@@ -1,0 +1,56 @@
+import { EmbedBuilder } from 'discord.js';
+import { isChannelsManager } from '../../utils/checkPermissions.js';
+
+export default {
+  name: 'lock',
+  description: 'Khóa kênh để ngăn @everyone gửi tin nhắn',
+
+  async execute(message, args) {
+    try {
+      if (!isChannelsManager(message)) {
+        return message.reply('Bạn không có quyền sử dụng lệnh này!');
+      }
+
+      let targetChannel = message.channel;
+      let reason = '';
+
+      if (message.mentions.channels.size > 0) {
+        targetChannel = message.mentions.channels.first();
+
+        reason = args.slice(1).join(' ');
+      } else {
+        reason = args.join(' ');
+      }
+
+      await targetChannel.permissionOverwrites.edit(
+        message.guild.roles.everyone,
+        {
+          SendMessages: false,
+        }
+      );
+
+      const embed = new EmbedBuilder()
+        .setColor('#FF0000')
+        .setTitle('Kênh đã bị khóa')
+        .setDescription(
+          `Kênh ${targetChannel} đã bị khóa bởi ${message.author}`
+        )
+        .addFields({
+          name: 'Lý do',
+          value: reason || 'Không có lý do',
+        })
+        .setTimestamp();
+
+      await targetChannel.send({ embeds: [embed] });
+
+      if (message.channel.id !== targetChannel.id) {
+        await message.reply({ embeds: [embed] });
+      }
+
+      await message.delete().catch(() => {});
+    } catch (error) {
+      console.error('Lỗi lệnh lock:', error);
+      await message.reply('❌ Có lỗi xảy ra khi khóa kênh!');
+    }
+  },
+};

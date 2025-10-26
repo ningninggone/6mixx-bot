@@ -11,3 +11,9 @@ export const isMessagesManager = (message) => {
     PermissionsBitField.Flags.ManageMessages
   );
 };
+
+export const isChannelsManager = (message) => {
+  return message.member.permissions.has(
+    PermissionsBitField.Flags.ManageChannels
+  );
+};
