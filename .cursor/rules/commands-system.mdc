@@ -1,0 +1,100 @@
+---
+globs: src/commands/**/*.js
+---
+
+# Command System Rules
+
+## Cấu trúc Command File
+
+Tất cả commands phải export default một object với format:
+
+```javascript
+export default {
+  name: 'commandname', // Tên command (lowercase)
+  description: 'Mô tả ngắn gọn', // Mô tả command
+
+  async execute(message, args, client) {
+    // message: Discord.Message object
+    // args: Array of string arguments
+    // client: Discord.Client instance
+    // Logic của command ở đây
+  },
+};
+```
+
+## Auto-Loading
+
+- Commands được tự động load từ [src/commands/index.js](mdc:src/commands/index.js)
+- Hỗ trợ nested folders: `commands/category/command.js`
+- Bot sẽ scan tất cả `.js` files trong subdirectories
+- Restart bot để reload commands
+
+## Command Categories
+
+- **admin/**: Commands quản trị (hiện trống - đã xóa setprefix)
+- **werewolf/**: Game Ma sói (chưa implement)
+- **wordchain/**: Game Nối từ (chưa implement)
+
+## Prefix System
+
+- **PREFIX CỐ ĐỊNH**: Lấy từ `process.env.DEFAULT_PREFIX` hoặc mặc định `m.`
+- **KHÔNG THỂ thay đổi prefix** - đã xóa logic prefix động
+- **KHÔNG CÓ command setprefix** - đã xóa
+
+## Command Execution Flow
+
+```
+User: m.command arg1 arg2
+         ↓
+messageCreate event (events/messageCreate.js)
+         ↓
+Check prefix từ .env
+         ↓
+Parse: commandName = "command", args = ["arg1", "arg2"]
+         ↓
+Find command: client.commands.get("command")
+         ↓
+Execute: command.execute(message, args, client)
+```
+
+## Best Practices
+
+1. **Luôn validate input**: Kiểm tra args trước khi dùng
+2. **Error handling**: Wrap code trong try-catch
+3. **User feedback**: Reply message để user biết kết quả
+4. **Permissions**: Check permissions nếu cần (VD: Administrator)
+5. **Async/await**: Dùng async/await cho DB operations
+
+##Ví dụ Command Template
+
+```javascript
+import { PermissionFlagsBits } from 'discord.js';
+
+export default {
+  name: 'example',
+  description: 'Example command',
+
+  async execute(message, args, client) {
+    // Check permissions (nếu cần)
+    if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
+      return message.reply('❌ Chỉ Admin mới dùng được lệnh này!');
+    }
+
+    // Validate args
+    if (!args[0]) {
+      return message.reply(
+        '❌ Thiếu argument!\nCách dùng: `m.example <value>`'
+      );
+    }
+
+    try {
+      // Command logic
+      const result = await someAsyncOperation(args[0]);
+      await message.reply(`✅ Thành công: ${result}`);
+    } catch (error) {
+      console.error('Lỗi command example:', error);
+      await message.reply('❌ Có lỗi xảy ra!');
+    }
+  },
+};
+```

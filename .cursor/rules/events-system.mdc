@@ -1,0 +1,111 @@
+---
+globs: src/events/**/*.js
+---
+
+# Event System Rules
+
+## Cấu trúc Event File
+
+Tất cả events phải export default một object với format:
+
+```javascript
+export default {
+  name: 'eventName',  // Tên event của Discord.js (VD: messageCreate, guildMemberAdd)
+
+  execute(...args, client) {
+    // ...args: Arguments mà Discord.js pass vào event
+    // client: Discord.Client instance (được pass tự động bởi event loader)
+
+    // Logic xử lý event ở đây
+  },
+};
+```
+
+## Auto-Loading
+
+Events được tự động load từ [src/events/index.js](mdc:src/events/index.js):
+
+- Scan tất cả `.js` files trong `src/events/` (trừ `index.js`)
+- Register event với Discord client: `client.on(eventName, handler)`
+- Restart bot để reload events
+
+## Available Events
+
+### messageCreate ([messageCreate.js](mdc:src/events/messageCreate.js))
+
+Xử lý tin nhắn từ người dùng.
+
+**Args**: `message, client`
+
+**Logic**:
+
+1. Bỏ qua bot messages và DM
+2. Lấy prefix từ `.env` (DEFAULT_PREFIX)
+3. Parse command và arguments
+4. Execute command từ `client.commands`
+
+**Important**:
+
+- Prefix CỐ ĐỊNH từ env, KHÔNG query database
+- Dùng `\s+` để split arguments (stable hơn `/ +/`)
+
+### ready ([ready.js](mdc:src/events/ready.js))
+
+Trigger khi bot khởi động xong.
+
+**Args**: `client`
+
+**Logic**:
+
+1. Log bot info (tag, số servers)
+2. Set presence/activity từ `.env`:
+   - `ACTIVITY_NAME`: Tên activity
+   - `ACTIVITY_TYPE`: Playing/Listening/Watching/Competing/Streaming
+
+**Important**:
+
+- Activity lấy từ `.env`, KHÔNG lấy từ database
+- Nếu muốn lấy từ DB, cần chỉ định guild cụ thể (bot có thể ở nhiều servers)
+
+## Discord.js Event Names
+
+Common events:
+
+- `messageCreate` - Tin nhắn mới
+- `messageDelete` - Tin nhắn bị xóa
+- `messageUpdate` - Tin nhắn bị sửa
+- `interactionCreate` - Slash command/button/select menu
+- `guildMemberAdd` - Member join server
+- `guildMemberRemove` - Member leave server
+- `guildCreate` - Bot join server mới
+- `guildDelete` - Bot bị kick khỏi server
+- `ready` - Bot sẵn sàng (Discord.js v13)
+- `clientReady` - Bot sẵn sàng (Discord.js v14+)
+
+## Best Practices
+
+1. **Event name**: Dùng đúng tên event của Discord.js
+2. **Error handling**: Luôn wrap trong try-catch
+3. **Performance**: Tránh query DB không cần thiết
+4. **Async**: Dùng async/await cho operations chậm
+5. **Logging**: Log errors để debug
+
+##Ví dụ Event Template
+
+```javascript
+export default {
+  name: 'guildMemberAdd',
+
+  async execute(member, client) {
+    try {
+      // Welcome message
+      const channel = member.guild.systemChannel;
+      if (channel) {
+        await channel.send(`Chào mừng ${member} đến với server! 🎉`);
+      }
+    } catch (error) {
+      console.error('Lỗi guildMemberAdd event:', error);
+    }
+  },
+};
+```
