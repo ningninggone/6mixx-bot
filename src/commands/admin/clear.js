@@ -13,6 +13,9 @@ export default {
       if (isNaN(amount) || amount < 1 || amount > 300)
         return message.reply('Số lượng phải nằm trong khoảng **1–300**.');
 
+      // Xóa tin nhắn lệnh trước
+      await message.delete().catch(() => {});
+
       const users = message.mentions.users;
 
       let deletedCount = 0;
