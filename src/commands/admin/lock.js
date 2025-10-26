@@ -39,6 +39,10 @@ export default {
           name: 'Lý do',
           value: reason || 'Không có lý do',
         })
+        .setFooter({
+          text: `Yêu cầu bởi ${message.author.tag}`,
+          iconURL: message.author.displayAvatarURL(),
+        })
         .setTimestamp();
 
       await targetChannel.send({ embeds: [embed] });

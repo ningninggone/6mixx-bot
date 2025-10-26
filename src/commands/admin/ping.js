@@ -27,7 +27,7 @@ export default {
           { name: 'Độ trễ API', value: `\`${apiLatency}ms\``, inline: true }
         )
         .setFooter({
-          text: `${message.author.tag}`,
+          text: `Yêu cầu bởi ${message.author.tag}`,
           iconURL: message.author.displayAvatarURL(),
         })
         .setTimestamp();
