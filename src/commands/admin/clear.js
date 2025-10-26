@@ -9,7 +9,7 @@ export default {
       if (!isMessagesManager(message))
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
 
-      const amount = parseInt(args[0]);
+      const amount = parseInt(args[0]) + 1;
       if (isNaN(amount) || amount < 1 || amount > 300)
         return message.reply('Số lượng phải nằm trong khoảng **1–300**.');
 
