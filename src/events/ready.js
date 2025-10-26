@@ -1,3 +1,5 @@
+import { ActivityType } from 'discord.js';
+
 export default {
   name: 'clientReady',
 
@@ -8,7 +10,9 @@ export default {
 
     // Set bot status
     client.user.setPresence({
-      activities: [{ name: 'm.help | Mix Mix Bot' }],
+      activities: [
+        { name: 'NMIXX - BLUE VALENTINE', type: ActivityType.Listening },
+      ],
       status: 'online',
     });
   },

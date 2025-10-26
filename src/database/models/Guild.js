@@ -12,7 +12,6 @@ const guildSchema = new mongoose.Schema(
       playChannelId: { type: String, default: null },
       setupRoles: [{ type: String, required: true }],
     },
-    prefix: { type: String, default: 'm.' },
   },
   {
     timestamps: true,
