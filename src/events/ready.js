@@ -9,7 +9,7 @@ export default {
     );
 
     client.user.setPresence({
-      activities: [{ name: 'Always with NMIXX', type: ActivityType.Playing }],
+      activities: [{ name: 'Always with NMIXX', type: ActivityType.Listening }],
       status: 'online',
     });
   },
