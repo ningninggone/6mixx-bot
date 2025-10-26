@@ -35,7 +35,7 @@ export default {
       await sent.edit({ content: null, embeds: [embed] });
     } catch (error) {
       console.error('Lỗi lệnh ping:', error);
-      await message.reply('Có lỗi xảy ra khi ping!');
+      await message.reply('❌ Có lỗi xảy ra khi ping!');
     }
   },
 };
