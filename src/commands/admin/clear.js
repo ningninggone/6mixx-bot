@@ -9,7 +9,7 @@ export default {
       if (!isMessagesManager(message))
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
 
-      const amount = parseInt(args[0]) + 1;
+      const amount = parseInt(args[0]);
       if (isNaN(amount) || amount < 1 || amount > 300)
         return message.reply('Số lượng phải nằm trong khoảng **1–300**.');
 
@@ -48,7 +48,7 @@ export default {
           ? ` từ ${users.map((u) => u.tag).join(', ')}`
           : '';
       const infoMessage = await message.channel.send(
-        `Đã xóa **${deletedCount - 1}** tin nhắn${userPart}.`
+        `Đã xóa **${deletedCount}** tin nhắn${userPart}.`
       );
 
       setTimeout(() => infoMessage.delete().catch(() => {}), 1000);
