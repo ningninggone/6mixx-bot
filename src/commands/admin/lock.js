@@ -48,7 +48,7 @@ export default {
       await targetChannel.send({ embeds: [embed] });
 
       if (message.channel.id !== targetChannel.id) {
-        await message.reply({ embeds: [embed] });
+        await message.channel.send({ embeds: [embed] });
       }
 
       await message.delete().catch(() => {});
