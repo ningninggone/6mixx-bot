@@ -4,15 +4,12 @@ export default {
   name: 'clientReady',
 
   execute(client) {
-    console.log('✅ Bot đã sẵn sàng!');
-    console.log(`📱 Đăng nhập với tên: ${client.user.tag}`);
-    console.log(`🏠 Đang hoạt động trong ${client.guilds.cache.size} servers`);
+    console.log(
+      `Bot sẵn sàng | ${client.user.tag} | ${client.guilds.cache.size} servers`
+    );
 
-    // Set bot status
     client.user.setPresence({
-      activities: [
-        { name: 'NMIXX - BLUE VALENTINE', type: ActivityType.Listening },
-      ],
+      activities: [{ name: 'Always with NMIXX', type: ActivityType.Playing }],
       status: 'online',
     });
   },
