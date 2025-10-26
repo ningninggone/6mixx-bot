@@ -48,7 +48,7 @@ export default {
           ? ` từ ${users.map((u) => u.tag).join(', ')}`
           : '';
       const infoMessage = await message.channel.send(
-        `Đã xóa **${deletedCount}** tin nhắn${userPart}.`
+        `Đã xóa **${deletedCount - 1}** tin nhắn${userPart}.`
       );
 
       setTimeout(() => infoMessage.delete().catch(() => {}), 1000);
