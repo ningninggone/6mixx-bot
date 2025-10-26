@@ -2,37 +2,36 @@ export default {
   name: 'messageCreate',
 
   async execute(message, client) {
-    // Bỏ qua bot messages
-    if (message.author.bot) return;
+    // 🚫 Bỏ qua tin nhắn từ bot hoặc tin nhắn DM
+    if (message.author.bot || !message.guild) return;
 
-    // Chỉ xử lý message trong guild
-    if (!message.guild) return;
+    // 🔑 Lấy prefix từ biến môi trường (.env) hoặc mặc định
+    const prefix = process.env.DEFAULT_PREFIX ?? 'm.';
 
-    // Lấy prefix từ .env
-    const prefix = process.env.DEFAULT_PREFIX || 'm.';
-
-    // Kiểm tra message có bắt đầu bằng prefix không
+    // ⚡ Bỏ qua nếu message không bắt đầu bằng prefix
     if (!message.content.startsWith(prefix)) return;
 
+    // 🧩 Cắt prefix và tách command/arguments
+    const [commandName, ...args] = message.content
+      .slice(prefix.length)
+      .trim()
+      .split(/\s+/); // dùng \s+ để nhận cả tab, newline (ổn định hơn / +/)
+
+    if (!commandName) return;
+
+    // 🔍 Tìm command trong Collection
+    const command = client.commands.get(commandName.toLowerCase());
+    if (!command) return;
+
+    // 🛠️ Thực thi command
     try {
-      // Parse command và arguments
-      const args = message.content.slice(prefix.length).trim().split(/ +/);
-      const commandName = args.shift().toLowerCase();
-
-      // Tìm command
-      const command = client.commands.get(commandName);
-
-      if (!command) return;
-
-      // Execute command
       await command.execute(message, args, client);
     } catch (error) {
-      console.error('❌ Lỗi khi xử lý message:', error);
+      console.error(`Lỗi khi thực thi lệnh "${commandName}":`, error);
 
-      try {
-        await message.reply('❌ Có lỗi xảy ra khi thực thi lệnh!');
-      } catch (replyError) {
-        console.error('❌ Không thể reply:', replyError);
+      // 🗨️ Thông báo lỗi cho user (chỉ khi có thể)
+      if (message.channel?.send) {
+        await message.channel.send('Có lỗi xảy ra khi thực thi lệnh này!');
       }
     }
   },
