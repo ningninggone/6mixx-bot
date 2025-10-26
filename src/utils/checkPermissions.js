@@ -1,0 +1,13 @@
+import { PermissionsBitField } from 'discord.js';
+
+export const isAdministrator = (message) => {
+  return message.member.permissions.has(
+    PermissionsBitField.Flags.Administrator
+  );
+};
+
+export const isMessagesManager = (message) => {
+  return message.member.permissions.has(
+    PermissionsBitField.Flags.ManageMessages
+  );
+};

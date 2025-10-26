@@ -1,5 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
-import { isAdmin } from '../../utils/isAdmin.js';
+import { isAdministrator } from '../../utils/checkPermissions.js';
 
 export default {
   name: 'ping',
@@ -7,7 +7,7 @@ export default {
 
   async execute(message, args, client) {
     try {
-      if (!isAdmin(message)) {
+      if (!isAdministrator(message)) {
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
