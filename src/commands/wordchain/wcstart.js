@@ -5,7 +5,7 @@ import {
   createSuccessEmbed,
 } from './utils/createGameEmbed.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
-import { createNewGame } from './utils/createNewGame.js';
+import { createAutoGame } from './utils/createNewGame.js';
 import { updateGameStatus } from './utils/updateGameStatus.js';
 import { getRandomWord } from './utils/getRandomWord.js';
 
@@ -50,13 +50,9 @@ export default {
         : [currentChannelId];
       await deleteOldGames(channelsToClean);
 
-      // Tạo game mới
+      // Tạo game mới (không gán người chơi đầu tiên)
       const startWord = getRandomWord();
-      const newGame = createNewGame(
-        currentChannelId,
-        startWord,
-        message.author
-      );
+      const newGame = createAutoGame(currentChannelId, startWord);
 
       // Chuẩn bị các tác vụ song song
       const tasks = [

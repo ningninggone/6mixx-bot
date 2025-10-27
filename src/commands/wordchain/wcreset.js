@@ -1,7 +1,7 @@
 import { isAdministrator } from '../../utils/checkPermissions.js';
 import { getGuildConfig } from './utils/getGuildConfig.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
-import { createNewGame } from './utils/createNewGame.js';
+import { createAutoGame } from './utils/createNewGame.js';
 import { updateGameStatus } from './utils/updateGameStatus.js';
 import { getRandomWord } from './utils/getRandomWord.js';
 import {
@@ -36,13 +36,9 @@ export default {
       // Xóa game cũ
       await deleteOldGames([currentChannelId]);
 
-      // Tạo game mới
+      // Tạo game mới (không gán người chơi đầu tiên)
       const startWord = getRandomWord();
-      const newGame = createNewGame(
-        currentChannelId,
-        startWord,
-        message.author
-      );
+      const newGame = createAutoGame(currentChannelId, startWord);
 
       // Thực thi song song
       await Promise.all([

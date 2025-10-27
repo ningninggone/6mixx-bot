@@ -10,7 +10,7 @@ import {
 import { updateGameState, endGame } from './updateGameState.js';
 import { updateGameStatus } from './updateGameStatus.js';
 import { getRandomWord } from './getRandomWord.js';
-import { createNewGame } from './createNewGame.js';
+import { createAutoGame } from './createNewGame.js';
 
 const BLUE_TICK = '<:blue_tick:1432226529131233383>';
 const RED_TICK = '<:red_tick:1432226447455551571>';
@@ -142,17 +142,13 @@ export async function handleWordChainMessage(message) {
         })
         .setTimestamp();
 
-      // Tạo game mới tự động
+      // Tạo game mới tự động (không gán người chơi đầu tiên)
       const newStartWord = getRandomWord();
-      const newGame = createNewGame(
-        message.channel.id,
-        newStartWord,
-        message.author
-      );
+      const newGame = createAutoGame(message.channel.id, newStartWord);
 
       const newGameEmbed = new EmbedBuilder()
         .setColor('#00FF99')
-        .setTitle('🎮 GAME MỚI BẮT ĐẦU!')
+        .setTitle('GAME MỚI BẮT ĐẦU!')
         .setDescription('Trò chơi nối từ mới đã tự động bắt đầu.')
         .addFields({
           name: 'Từ bắt đầu',
