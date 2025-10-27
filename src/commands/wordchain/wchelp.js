@@ -3,31 +3,31 @@ import { EmbedBuilder } from 'discord.js';
 export default {
   name: 'wchelp',
   aliases: ['wch', 'wccommands'],
-  description: 'Hiển thị danh sách lệnh của game nối từ',
+  description: 'Hiển thị danh sách lệnh của trò chơi nối từ',
 
   async execute(message) {
     try {
       // Tạo embed với danh sách commands
       const embed = new EmbedBuilder()
         .setColor('#00D9FF')
-        .setTitle('HƯỚNG DẪN GAME NỐI TỪ TIẾNG VIỆT')
+        .setTitle('HƯỚNG DẪN TRÒ CHƠI NỐI TỪ TIẾNG VIỆT')
         .setDescription(
           'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.'
         )
         .addFields(
           {
-            name: 'QUẢN LÝ GAME',
+            name: 'QUẢN LÝ TRÒ CHƠI',
             value:
-              '`m.wcstart` (`wct`, `wcgo`) - Bắt đầu game nối từ\n' +
-              '`m.wcstop` (`wcx`, `wcend`) - Tạm dừng game\n' +
-              '`m.wcrestart` (`wcrs`) - Tiếp tục game đã dừng\n' +
-              '`m.wcreset` (`wcr`) - Reset và tạo game mới',
+              '`m.wcstart` (`wct`, `wcgo`) - Bắt đầu trò chơi nối từ\n' +
+              '`m.wcstop` (`wcx`, `wcend`) - Tạm dừng trò chơi\n' +
+              '`m.wcrestart` (`wcrs`) - Tiếp tục trò chơi đã dừng\n' +
+              '`m.wcreset` (`wcr`) - Reset và tạo trò chơi mới',
             inline: false,
           },
           {
             name: 'TRỢ GIÚP',
             value:
-              '`m.wcsearch <từ>` (`wcs`, `wcfind`, `wcf`) - Tìm từ bắt đầu bằng chữ cho trước (max 10 lần/game)\n' +
+              '`m.wcsearch <từ>` (`wcs`, `wcfind`, `wcf`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa 5 lần/lượt chơi)\n' +
               '`m.wchelp` (`wch`) - Hiển thị hướng dẫn này',
             inline: false,
           },

@@ -53,7 +53,7 @@ export default {
         message.channel.send({
           embeds: [
             createSuccessEmbed(
-              'Game đã được làm mới',
+              'Trò chơi đã được làm mới',
               'Trò chơi nối từ đã được làm mới.',
               {
                 name: 'Từ bắt đầu mới',

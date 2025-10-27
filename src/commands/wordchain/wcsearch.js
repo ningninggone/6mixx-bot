@@ -10,7 +10,7 @@ import { WordChainGame } from '../../database/models/WordChainGame.js';
 export default {
   name: 'wcsearch',
   aliases: ['wcs', 'wcfind', 'wcf'],
-  description: 'Tìm các từ bắt đầu bằng chữ cho trước (tối đa 10 lần/game)',
+  description: 'Tìm các từ bắt đầu bằng chữ cho trước (tối đa 5 lần/game)',
 
   async execute(message, args) {
     try {
@@ -42,10 +42,10 @@ export default {
       const userId = message.author.id;
       const player = game.players.find((p) => p.userId === userId);
 
-      if (player && player.searchCount >= 10) {
+      if (player && player.searchCount >= 5) {
         const embed = createErrorEmbed(
           'Đã hết lượt tìm kiếm',
-          'Bạn đã sử dụng hết 10 lượt tìm kiếm trong game này.'
+          'Bạn đã sử dụng hết 5 lượt tìm kiếm trong lần chơi này.'
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -97,7 +97,7 @@ export default {
 
       // Tính số lần search còn lại
       const currentSearchCount = (player?.searchCount || 0) + 1;
-      const remainingSearches = 10 - currentSearchCount;
+      const remainingSearches = 5 - currentSearchCount;
 
       // Tạo embed kết quả
       const maxDisplay = 3;
@@ -123,7 +123,7 @@ export default {
       // Thêm thông tin số lần search còn lại
       embed.addFields({
         name: 'Lượt tìm kiếm còn lại',
-        value: `${remainingSearches}/10`,
+        value: `${remainingSearches}/5`,
         inline: true,
       });
 
