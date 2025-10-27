@@ -1,13 +1,19 @@
 import { EmbedBuilder } from 'discord.js';
-import { getGuildConfig } from './getGuildConfig.js';
-import { getCurrentGame } from './getCurrentGame.js';
+import { getCachedGuildConfig } from '../../../utils/cacheManager.js';
+import {
+  getOrLoadGame,
+  getCachedGame,
+  addWordToGame,
+  removeGameCache,
+  setGameCache,
+} from './gameStateManager.js';
 import {
   isWordInDictionary,
   getLastChar,
   getFirstChar,
   hasNextWord,
 } from './validateWord.js';
-import { updateGameState, endGame } from './updateGameState.js';
+import { endGame } from './updateGameState.js';
 import { updateGameStatus } from './updateGameStatus.js';
 import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
@@ -24,8 +30,8 @@ export async function handleWordChainMessage(message) {
   // Bỏ qua bot messages
   if (message.author.bot) return;
 
-  // Lấy config game từ database
-  const config = await getGuildConfig(message.guild.id);
+  // Lấy config game từ cache (không query DB)
+  const config = await getCachedGuildConfig(message.guild.id);
   const { playChannelId, isPlaying } = config || {};
 
   // Bỏ qua nếu không phải kênh game hoặc game không đang chơi
@@ -33,8 +39,8 @@ export async function handleWordChainMessage(message) {
     return;
   }
 
-  // Lấy game hiện tại từ database
-  const game = await getCurrentGame(message.channel.id);
+  // Lấy game từ cache (query DB chỉ lần đầu)
+  const game = await getOrLoadGame(message.channel.id);
   if (!game) return;
 
   // Parse message content
@@ -98,14 +104,15 @@ export async function handleWordChainMessage(message) {
     // Từ hợp lệ - React với blue tick
     await message.react(BLUE_TICK).catch(() => {});
 
-    // Cập nhật game state trong database
-    await updateGameState(message.channel.id, userWord, message.author);
+    // Cập nhật game state trong cache và DB (async)
+    await addWordToGame(message.channel.id, userWord, message.author);
 
     // Kiểm tra xem còn từ nào có thể nối tiếp không
     const nextChar = getLastChar(userWord, userWordParts);
 
-    // Tạo usedWords mới để kiểm tra (tránh query DB lần nữa)
-    const newUsedWords = [...game.usedWords, userWord];
+    // Lấy usedWords mới nhất từ cache (đã update ở trên)
+    const updatedGame = getCachedGame(message.channel.id);
+    const newUsedWords = updatedGame.usedWords;
 
     if (!hasNextWord(nextChar, newUsedWords)) {
       // Không còn từ nào - Người này thắng!
@@ -114,6 +121,9 @@ export async function handleWordChainMessage(message) {
         message.author.id,
         message.author.username
       );
+
+      // Xóa game khỏi cache
+      removeGameCache(message.channel.id);
 
       // Cập nhật trạng thái game trong Guild
       await updateGameStatus(message.guild.id, false);
@@ -168,11 +178,16 @@ export async function handleWordChainMessage(message) {
         })
         .setTimestamp();
 
-      // Gửi cả 2 embeds và lưu game mới (song song)
+      // Save game mới vào DB
+      const savedGame = await newGame.save();
+
+      // Cache game mới
+      setGameCache(message.channel.id, savedGame.toObject());
+
+      // Gửi embeds và update status (song song)
       await Promise.all([
         message.channel.send({ embeds: [statsEmbed] }),
         message.channel.send({ embeds: [newGameEmbed] }),
-        newGame.save(),
         updateGameStatus(message.guild.id, true),
       ]);
     }

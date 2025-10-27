@@ -1,5 +1,8 @@
 import { isAdministrator } from '../../utils/checkPermissions.js';
-import { getGuildConfig } from './utils/getGuildConfig.js';
+import {
+  getCachedGuildConfig,
+  invalidateGuildCache,
+} from '../../utils/cacheManager.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -8,6 +11,7 @@ import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
 import { updateGameStatus } from './utils/updateGameStatus.js';
 import { getRandomWord } from './utils/getRandomWord.js';
+import { setGameCache, removeGameCache } from './utils/gameStateManager.js';
 
 export default {
   name: 'wcstart',
@@ -20,8 +24,8 @@ export default {
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
-      // Lấy config game từ database
-      const config = await getGuildConfig(message.guild.id);
+      // Lấy config game từ cache
+      const config = await getCachedGuildConfig(message.guild.id);
       const { playChannelId, isPlaying } = config || {};
       const currentChannelId = message.channel.id;
 
@@ -46,6 +50,12 @@ export default {
         return message.channel.send({ embeds: [embed] });
       }
 
+      // Xóa cache của channels cũ
+      if (playChannelId) {
+        removeGameCache(playChannelId);
+      }
+      removeGameCache(currentChannelId);
+
       // Xóa các game cũ chưa kết thúc
       const channelsToClean = playChannelId
         ? [currentChannelId, playChannelId]
@@ -55,6 +65,13 @@ export default {
       // Tạo game mới với từ random
       const startWord = getRandomWord();
       const newGame = createAutoGame(currentChannelId, startWord);
+
+      // Save game và cache
+      const savedGame = await newGame.save();
+      setGameCache(currentChannelId, savedGame.toObject());
+
+      // Invalidate guild cache vì config đã thay đổi
+      invalidateGuildCache(message.guild.id);
 
       // Chuẩn bị các tác vụ song song
       const tasks = [
@@ -69,7 +86,6 @@ export default {
           ],
         }),
         updateGameStatus(message.guild.id, true, currentChannelId),
-        newGame.save(),
       ];
 
       // Thông báo hủy game cũ (nếu có)

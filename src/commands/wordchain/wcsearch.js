@@ -1,5 +1,5 @@
-import { getGuildConfig } from './utils/getGuildConfig.js';
-import { getCurrentGame } from './utils/getCurrentGame.js';
+import { getCachedGuildConfig } from '../../utils/cacheManager.js';
+import { getOrLoadGame } from './utils/gameStateManager.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -18,8 +18,8 @@ export default {
         return message.reply('Vui lòng nhập từ cần tìm kiếm!');
       }
 
-      // Lấy config game từ database
-      const config = await getGuildConfig(message.guild.id);
+      // Lấy config game từ cache
+      const config = await getCachedGuildConfig(message.guild.id);
       const { playChannelId } = config || {};
 
       // Kiểm tra: Phải ở kênh game
@@ -32,8 +32,8 @@ export default {
         return message.channel.send({ embeds: [embed] });
       }
 
-      // Lấy game hiện tại
-      const game = await getCurrentGame(message.channel.id);
+      // Lấy game từ cache
+      const game = await getOrLoadGame(message.channel.id);
       if (!game) {
         return message.reply('Không có game nào đang diễn ra!');
       }

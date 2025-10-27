@@ -1,6 +1,6 @@
 import { isAdministrator } from '../../utils/checkPermissions.js';
-import { getGuildConfig } from './utils/getGuildConfig.js';
-import { getCurrentGame } from './utils/getCurrentGame.js';
+import { getCachedGuildConfig, invalidateGuildCache } from '../../utils/cacheManager.js';
+import { getOrLoadGame } from './utils/gameStateManager.js';
 import { updateGameStatus } from './utils/updateGameStatus.js';
 import {
   createErrorEmbed,
@@ -18,8 +18,8 @@ export default {
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
-      // Lấy config game từ database
-      const config = await getGuildConfig(message.guild.id);
+      // Lấy config game từ cache
+      const config = await getCachedGuildConfig(message.guild.id);
       const { playChannelId, isPlaying } = config || {};
       const currentChannelId = message.channel.id;
 
@@ -43,9 +43,12 @@ export default {
         return message.channel.send({ embeds: [embed] });
       }
 
-      // Lấy từ hiện tại từ game
-      const currentGame = await getCurrentGame(currentChannelId);
+      // Lấy từ hiện tại từ cache
+      const currentGame = await getOrLoadGame(currentChannelId);
       const currentWord = currentGame?.currentWord || 'không có';
+
+      // Invalidate cache vì config thay đổi
+      invalidateGuildCache(message.guild.id);
 
       // Cập nhật trạng thái và gửi thông báo song song
       await Promise.all([

@@ -1,9 +1,10 @@
 import { isAdministrator } from '../../utils/checkPermissions.js';
-import { getGuildConfig } from './utils/getGuildConfig.js';
+import { getCachedGuildConfig } from '../../utils/cacheManager.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
 import { updateGameStatus } from './utils/updateGameStatus.js';
 import { getRandomWord } from './utils/getRandomWord.js';
+import { setGameCache, removeGameCache } from './utils/gameStateManager.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -20,8 +21,8 @@ export default {
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
-      // Lấy config game từ database
-      const config = await getGuildConfig(message.guild.id);
+      // Lấy config game từ cache
+      const config = await getCachedGuildConfig(message.guild.id);
       const { playChannelId } = config || {};
       const currentChannelId = message.channel.id;
 
@@ -35,14 +36,19 @@ export default {
         return message.channel.send({ embeds: [embed] });
       }
 
-      // Xóa game cũ chưa kết thúc
+      // Xóa cache và game cũ
+      removeGameCache(currentChannelId);
       await deleteOldGames([currentChannelId]);
 
       // Tạo game mới với từ random
       const startWord = getRandomWord();
       const newGame = createAutoGame(currentChannelId, startWord);
 
-      // Thực thi song song: gửi message, update status, save game
+      // Save và cache game mới
+      const savedGame = await newGame.save();
+      setGameCache(currentChannelId, savedGame.toObject());
+
+      // Thực thi song song: gửi message, update status
       await Promise.all([
         message.channel.send({
           embeds: [
@@ -58,7 +64,6 @@ export default {
           ],
         }),
         updateGameStatus(message.guild.id, true),
-        newGame.save(),
       ]);
 
       // Xóa tin nhắn lệnh
