@@ -4,8 +4,10 @@ export default {
   name: 'messageCreate',
 
   async execute(message, client) {
+    // Bỏ qua bot messages và DMs
     if (message.author.bot || !message.guild) return;
 
+    // Lấy prefix từ environment variables
     const prefix = process.env.DEFAULT_PREFIX ?? 'm.';
 
     // Xử lý word chain game (nếu không phải command)
@@ -18,7 +20,7 @@ export default {
       return;
     }
 
-    // Xử lý commands
+    // Parse command name và arguments
     const [commandName, ...args] = message.content
       .slice(prefix.length)
       .trim()
@@ -26,12 +28,15 @@ export default {
 
     if (!commandName) return;
 
+    // Tìm command trong client.commands
     const command = client.commands.get(commandName.toLowerCase());
 
+    // Log command execution
     console.log(`Lệnh đến từ ${message.author.username}`);
 
     if (!command) return;
 
+    // Execute command với error handling
     try {
       await command.execute(message, args, client);
     } catch (error) {
