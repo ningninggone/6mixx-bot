@@ -109,19 +109,31 @@ export async function addWordToGame(channelId, word, author) {
   }
 
   // Save vào DB (async, không chờ)
-  WordChainGame.updateOne(
-    { channelId, endedAt: null },
-    {
-      $set: {
-        currentWord: word,
-        lastPlayer: game.lastPlayer,
-      },
-      $push: { usedWords: word },
-      $inc: {
-        [`players.${playerIndex === -1 ? 0 : playerIndex}.wordsCount`]: 1,
-      },
-    }
-  ).catch((err) => console.error('Lỗi khi save game state:', err));
+  const dbUpdate = {
+    $set: {
+      currentWord: word,
+      lastPlayer: game.lastPlayer,
+    },
+    $push: { usedWords: word },
+  };
+
+  // Nếu player mới, thêm vào array; nếu đã có, increment wordsCount
+  if (playerIndex === -1) {
+    dbUpdate.$push.players = {
+      userId: author.id,
+      username: author.username,
+      wordsCount: 1,
+      searchCount: 0,
+    };
+  } else {
+    dbUpdate.$inc = {
+      [`players.${playerIndex}.wordsCount`]: 1,
+    };
+  }
+
+  WordChainGame.updateOne({ channelId, endedAt: null }, dbUpdate).catch((err) =>
+    console.error('Lỗi khi save game state:', err)
+  );
 }
 
 /**

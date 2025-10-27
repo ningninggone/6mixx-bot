@@ -59,10 +59,10 @@ export async function endGame(channelId, winnerId, winnerUsername) {
   const endedAt = Date.now();
   const duration = endedAt - game.startedAt;
 
-  // Sắp xếp players theo wordsCount giảm dần
-  const sortedPlayers = [...game.players].sort(
-    (a, b) => b.wordsCount - a.wordsCount
-  );
+  // Sắp xếp players theo wordsCount giảm dần (filter null trước)
+  const sortedPlayers = [...game.players]
+    .filter((p) => p && p.wordsCount !== undefined)
+    .sort((a, b) => b.wordsCount - a.wordsCount);
 
   // Tạo stats object trước khi xóa
   const stats = {
