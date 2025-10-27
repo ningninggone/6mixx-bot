@@ -42,11 +42,16 @@ export async function handleWordChainMessage(message) {
   // Chỉ xử lý tin nhắn có đúng 2 từ
   if (words.length !== 2) return;
 
+  // Normalize và split 1 lần, cache lại để tái sử dụng
   const userWord = content.toLowerCase();
+  const userWordParts = userWord.split(' ');
+
   const lastWord = game.currentWord;
   const lastPlayerId = game.lastPlayer?.userId || null;
+
+  // Dùng cached parts để tránh split nhiều lần
   const lastChar = getLastChar(lastWord);
-  const firstChar = getFirstChar(userWord);
+  const firstChar = getFirstChar(userWord, userWordParts);
 
   try {
     // ❌ Kiểm tra 1: Người chơi gửi 2 lần liên tiếp (bỏ qua nếu chưa có người chơi nào)
@@ -69,20 +74,21 @@ export async function handleWordChainMessage(message) {
       return;
     }
 
-    // ❌ Kiểm tra 3: Từ không có trong từ điển
-    if (!isWordInDictionary(userWord)) {
+    // ❌ Kiểm tra 3: Từ không có trong từ điển (dùng cached parts)
+    if (!isWordInDictionary(userWord, userWordParts)) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('Từ này không có trong từ điển!');
+      const errorMsg = await message.reply('📕 Từ này không có trong từ điển!');
       setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
       return;
     }
 
-    // ❌ Kiểm tra 4: Từ đã được sử dụng
-    if (game.usedWords.includes(userWord)) {
+    // ❌ Kiểm tra 4: Từ đã được sử dụng (dùng Set cho O(1) lookup)
+    const usedWordsSet = new Set(game.usedWords);
+    if (usedWordsSet.has(userWord)) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('Từ này đã được sử dụng rồi!');
+      const errorMsg = await message.reply('♻️ Từ này đã được sử dụng rồi!');
       setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
       return;
     }
@@ -94,10 +100,12 @@ export async function handleWordChainMessage(message) {
     await updateGameState(message.channel.id, userWord, message.author);
 
     // Kiểm tra xem còn từ nào có thể nối tiếp không
-    const nextChar = getLastChar(userWord);
-    const updatedGame = await getCurrentGame(message.channel.id);
+    const nextChar = getLastChar(userWord, userWordParts);
 
-    if (!hasNextWord(nextChar, updatedGame.usedWords)) {
+    // Tạo usedWords mới (bao gồm từ vừa thêm) để kiểm tra
+    const newUsedWords = [...game.usedWords, userWord];
+
+    if (!hasNextWord(nextChar, newUsedWords)) {
       // 🏆 Không còn từ nào → Người này thắng!
       const stats = await endGame(
         message.channel.id,
