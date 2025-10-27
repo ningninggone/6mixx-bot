@@ -116,8 +116,11 @@ export async function handleWordChainMessage(message) {
 
     if (!hasNextWord(nextChar, newUsedWords)) {
       // Không còn từ nào - Người này thắng!
+      // Lấy game từ cache để tính stats
+      const finalGameState = getCachedGame(message.channel.id);
+
       const stats = await endGame(
-        message.channel.id,
+        finalGameState,
         message.author.id,
         message.author.username
       );
