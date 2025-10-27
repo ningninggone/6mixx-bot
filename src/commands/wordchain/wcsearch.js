@@ -9,6 +9,7 @@ import { WordChainGame } from '../../database/models/WordChainGame.js';
 
 export default {
   name: 'wcsearch',
+  aliases: ['wcs', 'wcfind', 'wcf'],
   description: 'Tìm các từ bắt đầu bằng chữ cho trước (tối đa 10 lần/game)',
 
   async execute(message, args) {
@@ -102,7 +103,7 @@ export default {
       const remainingSearches = 10 - currentSearchCount;
 
       // Tạo embed kết quả
-      const maxDisplay = 5;
+      const maxDisplay = 3;
       const displayResults = results.slice(0, maxDisplay);
       const wordList = displayResults
         .map((word) => `${searchWord} ${word}`)

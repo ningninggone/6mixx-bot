@@ -12,6 +12,7 @@ import {
 
 export default {
   name: 'wcstop',
+  aliases: ['wcx', 'wcend'],
   description: 'Tạm dừng trò chơi nối từ',
 
   async execute(message) {

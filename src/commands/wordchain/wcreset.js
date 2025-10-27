@@ -12,6 +12,7 @@ import {
 
 export default {
   name: 'wcreset',
+  aliases: ['wcr', 'resetwc'],
   description: 'Reset và tạo game nối từ mới',
 
   async execute(message) {

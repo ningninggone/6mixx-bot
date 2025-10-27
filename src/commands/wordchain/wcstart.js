@@ -15,6 +15,7 @@ import { setGameCache, removeGameCache } from './utils/gameStateManager.js';
 
 export default {
   name: 'wcstart',
+  aliases: ['wct', 'wcgo'],
   description: 'Bắt đầu trò chơi nối từ',
 
   async execute(message) {

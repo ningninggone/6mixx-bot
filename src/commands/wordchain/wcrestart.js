@@ -1,5 +1,8 @@
 import { isAdministrator } from '../../utils/checkPermissions.js';
-import { getCachedGuildConfig, invalidateGuildCache } from '../../utils/cacheManager.js';
+import {
+  getCachedGuildConfig,
+  invalidateGuildCache,
+} from '../../utils/cacheManager.js';
 import { getOrLoadGame } from './utils/gameStateManager.js';
 import { updateGameStatus } from './utils/updateGameStatus.js';
 import {
@@ -9,6 +12,7 @@ import {
 
 export default {
   name: 'wcrestart',
+  aliases: ['wcrs', 'restartwc'],
   description: 'Tiếp tục trò chơi nối từ đã tạm dừng',
 
   async execute(message) {
