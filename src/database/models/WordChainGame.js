@@ -35,6 +35,7 @@ const wordChainGameSchema = new mongoose.Schema(
         userId: { type: String, required: true },
         username: { type: String, required: true },
         wordsCount: { type: Number, default: 0 },
+        searchCount: { type: Number, default: 0 },
       },
     ],
     winner: {
