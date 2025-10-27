@@ -11,6 +11,7 @@ import { updateGameState, endGame } from './updateGameState.js';
 import { updateGameStatus } from './updateGameStatus.js';
 import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
+import { deleteOldGames } from './deleteOldGames.js';
 
 // Custom emoji IDs
 const BLUE_TICK = '<:blue_tick:1432226529131233383>';
@@ -153,6 +154,9 @@ export async function handleWordChainMessage(message) {
           text: `Từ bắt đầu: ${stats.startWord} | Từ kết thúc: ${stats.finalWord}`,
         })
         .setTimestamp();
+
+      // Xóa game cũ trước khi tạo game mới (đảm bảo chỉ có 1 bản ghi)
+      await deleteOldGames([message.channel.id]);
 
       // Tạo game mới tự động
       const newStartWord = getRandomWord();
