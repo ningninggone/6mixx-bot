@@ -10,7 +10,7 @@ const guildSchema = new mongoose.Schema(
     },
     wordChainConfig: {
       playChannelId: { type: String, default: null },
-      setupRoles: [{ type: String, required: true }],
+      isPlaying: { type: Boolean, default: false },
     },
   },
   {
