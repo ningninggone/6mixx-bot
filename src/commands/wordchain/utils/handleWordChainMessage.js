@@ -9,6 +9,8 @@ import {
 } from './validateWord.js';
 import { updateGameState, endGame } from './updateGameState.js';
 import { updateGameStatus } from './updateGameStatus.js';
+import { getRandomWord } from './getRandomWord.js';
+import { createNewGame } from './createNewGame.js';
 
 const BLUE_TICK = '<:blue_tick:1432226529131233383>';
 const RED_TICK = '<:red_tick:1432226447455551571>';
@@ -51,7 +53,7 @@ export async function handleWordChainMessage(message) {
     if (message.author.id === lastPlayerId) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('⏳ Chưa đến lượt của bạn!');
+      const errorMsg = await message.reply('Chưa đến lượt của bạn!');
       setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
       return;
     }
@@ -61,7 +63,7 @@ export async function handleWordChainMessage(message) {
       await message.react(RED_TICK).catch(() => {});
 
       const errorMsg = await message.reply(
-        `❌ Từ bắt đầu phải là \`${lastChar}\``
+        `Từ bắt đầu phải là \`${lastChar}\``
       );
       setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
       return;
@@ -71,7 +73,7 @@ export async function handleWordChainMessage(message) {
     if (!isWordInDictionary(userWord)) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('📕 Từ này không có trong từ điển!');
+      const errorMsg = await message.reply('Từ này không có trong từ điển!');
       setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
       return;
     }
@@ -80,7 +82,7 @@ export async function handleWordChainMessage(message) {
     if (game.usedWords.includes(userWord)) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('♻️ Từ này đã được sử dụng rồi!');
+      const errorMsg = await message.reply('Từ này đã được sử dụng rồi!');
       setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
       return;
     }
@@ -115,7 +117,7 @@ export async function handleWordChainMessage(message) {
         .map((p, idx) => `${idx + 1}. **${p.username}** - ${p.wordsCount} từ`)
         .join('\n');
 
-      const embed = new EmbedBuilder()
+      const statsEmbed = new EmbedBuilder()
         .setColor('#FFD700')
         .setTitle('🏆 GAME KẾT THÚC!')
         .setDescription(
@@ -140,7 +142,31 @@ export async function handleWordChainMessage(message) {
         })
         .setTimestamp();
 
-      await message.channel.send({ embeds: [embed] });
+      // Tạo game mới tự động
+      const newStartWord = getRandomWord();
+      const newGame = createNewGame(
+        message.channel.id,
+        newStartWord,
+        message.author
+      );
+
+      const newGameEmbed = new EmbedBuilder()
+        .setColor('#00FF99')
+        .setTitle('🎮 GAME MỚI BẮT ĐẦU!')
+        .setDescription('Trò chơi nối từ mới đã tự động bắt đầu.')
+        .addFields({
+          name: 'Từ bắt đầu',
+          value: `\`\`\`fix\n${newStartWord}\n\`\`\``,
+        })
+        .setTimestamp();
+
+      // Gửi cả 2 embeds và lưu game mới
+      await Promise.all([
+        message.channel.send({ embeds: [statsEmbed] }),
+        message.channel.send({ embeds: [newGameEmbed] }),
+        newGame.save(),
+        updateGameStatus(message.guild.id, true),
+      ]);
     }
   } catch (error) {
     console.error('Lỗi khi xử lý word chain message:', error);

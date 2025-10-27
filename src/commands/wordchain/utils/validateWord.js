@@ -31,30 +31,30 @@ export function isWordInDictionary(word) {
 export function getLastChar(word) {
   const normalized = word.toLowerCase().trim();
   const parts = normalized.split(' ');
-  
+
   if (parts.length >= 2) {
     // Trả về toàn bộ từ thứ 2
     return parts[1];
   }
-  
+
   return '';
 }
 
 /**
  * Lấy từ đầu (prefix của từ hiện tại)
- * VD: "hậu cung" → "hậu" 
+ * VD: "hậu cung" → "hậu"
  * @param {string} word - Từ (format: "từ1 từ2")
  * @returns {string} - Prefix của từ hiện tại
  */
 export function getFirstChar(word) {
   const normalized = word.toLowerCase().trim();
   const parts = normalized.split(' ');
-  
+
   if (parts.length >= 1) {
     // Trả về toàn bộ từ đầu
     return parts[0];
   }
-  
+
   return '';
 }
 
