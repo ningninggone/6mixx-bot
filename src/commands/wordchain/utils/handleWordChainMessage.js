@@ -155,10 +155,7 @@ export async function handleWordChainMessage(message) {
         })
         .setTimestamp();
 
-      // Xóa game cũ trước khi tạo game mới (đảm bảo chỉ có 1 bản ghi)
-      await deleteOldGames([message.channel.id]);
-
-      // Tạo game mới tự động
+      // Tạo game mới tự động (game cũ đã bị xóa bởi endGame)
       const newStartWord = getRandomWord();
       const newGame = createAutoGame(message.channel.id, newStartWord);
 

@@ -41,7 +41,7 @@ export async function updateGameState(channelId, newWord, author) {
 }
 
 /**
- * Kết thúc game và trả về thống kê
+ * Kết thúc game, lấy thống kê và XÓA bản ghi
  * @param {string} channelId - Channel ID
  * @param {string} winnerId - ID người thắng
  * @param {string} winnerUsername - Username người thắng
@@ -55,27 +55,31 @@ export async function endGame(channelId, winnerId, winnerUsername) {
 
   if (!game) return null;
 
-  // Cập nhật winner và endedAt
-  game.winner = {
-    userId: winnerId,
-    username: winnerUsername,
-  };
-  game.endedAt = Date.now();
-
-  await game.save();
+  // Tính thời gian chơi
+  const endedAt = Date.now();
+  const duration = endedAt - game.startedAt;
 
   // Sắp xếp players theo wordsCount giảm dần
   const sortedPlayers = [...game.players].sort(
     (a, b) => b.wordsCount - a.wordsCount
   );
 
-  return {
-    winner: game.winner,
+  // Tạo stats object trước khi xóa
+  const stats = {
+    winner: {
+      userId: winnerId,
+      username: winnerUsername,
+    },
     startWord: game.startWord,
     finalWord: game.currentWord,
     totalWords: game.usedWords.length,
     totalPlayers: game.players.length,
     topPlayers: sortedPlayers.slice(0, 10), // Top 10
-    duration: game.endedAt - game.startedAt,
+    duration: duration,
   };
+
+  // XÓA bản ghi game (không lưu vào DB nữa)
+  await WordChainGame.deleteOne({ _id: game._id });
+
+  return stats;
 }
