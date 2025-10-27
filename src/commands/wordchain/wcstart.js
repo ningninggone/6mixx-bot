@@ -1,7 +1,12 @@
-import { EmbedBuilder } from 'discord.js';
 import { isAdministrator } from '../../utils/checkPermissions.js';
-import { Guild } from '../../database/models/Guild.js';
-import { WordChainGame } from '../../database/models/WordChainGame.js';
+import { getGuildConfig } from './utils/getGuildConfig.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+} from './utils/createGameEmbed.js';
+import { deleteOldGames } from './utils/deleteOldGames.js';
+import { createNewGame } from './utils/createNewGame.js';
+import { updateGameStatus } from './utils/updateGameStatus.js';
 import { getRandomWord } from './utils/getRandomWord.js';
 
 export default {
@@ -14,144 +19,77 @@ export default {
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
-      const guild = await Guild.findOne(
-        { guildId: message.guild.id },
-        'wordChainConfig'
-      ).lean();
-
-      const { playChannelId, isPlaying } = guild.wordChainConfig || {};
+      const config = await getGuildConfig(message.guild.id);
+      const { playChannelId, isPlaying } = config || {};
       const currentChannelId = message.channel.id;
 
-      // Check: Game đang chơi ở kênh này
+      // Kiểm tra: Game đang chơi ở kênh này
       if (playChannelId === currentChannelId) {
-        return message.channel.send({
-          embeds: [
-            new EmbedBuilder()
-              .setColor('#FF0000')
-              .setTitle('Không thể bắt đầu!')
-              .setDescription('Trò chơi nối từ đang diễn ra ở kênh này.')
-              .setFields([
-                {
-                  name: 'Trạng thái',
-                  value: isPlaying ? 'Đang chơi' : 'Đang dừng',
-                },
-              ])
-              .setFooter({
-                text: `Yêu cầu bởi ${message.author.tag}`,
-                iconURL: message.author.displayAvatarURL(),
-              })
-              .setTimestamp(),
-          ],
-        });
+        const embed = createErrorEmbed(
+          'Không thể bắt đầu!',
+          'Trò chơi nối từ đang diễn ra ở kênh này.',
+          message.author,
+          { name: 'Trạng thái', value: isPlaying ? 'Đang chơi' : 'Đang dừng' }
+        );
+        return message.channel.send({ embeds: [embed] });
       }
 
-      // Check: Game đang chơi ở kênh khác
+      // Kiểm tra: Game đang chơi ở kênh khác
       if (isPlaying && playChannelId && playChannelId !== currentChannelId) {
-        return message.channel.send({
-          embeds: [
-            new EmbedBuilder()
-              .setColor('#FF0000')
-              .setTitle('Không thể bắt đầu!')
-              .setDescription(
-                `Trò chơi nối từ đang diễn ra ở kênh <#${playChannelId}>.\nDừng game ở đó trước khi bắt đầu ở đây.`
-              )
-              .setFooter({
-                text: `Yêu cầu bởi ${message.author.tag}`,
-                iconURL: message.author.displayAvatarURL(),
-              })
-              .setTimestamp(),
-          ],
-        });
+        const embed = createErrorEmbed(
+          'Không thể bắt đầu!',
+          `Trò chơi nối từ đang diễn ra ở kênh <#${playChannelId}>.\nDừng game ở đó trước khi bắt đầu ở đây.`,
+          message.author
+        );
+        return message.channel.send({ embeds: [embed] });
       }
 
-      // Xóa game cũ nếu có (trong channel hiện tại hoặc channel cũ)
-      if (playChannelId) {
-        await WordChainGame.deleteMany({
-          channelId: { $in: [currentChannelId, playChannelId] },
-          endedAt: null,
-        });
-      }
+      // Xóa game cũ nếu có
+      const channelsToClean = playChannelId
+        ? [currentChannelId, playChannelId]
+        : [currentChannelId];
+      await deleteOldGames(channelsToClean);
 
-      // Lấy từ random trước để tránh await trong embed
+      // Tạo game mới
       const startWord = getRandomWord();
+      const newGame = createNewGame(
+        currentChannelId,
+        startWord,
+        message.author
+      );
 
-      // Tạo game record mới
-      const newGame = new WordChainGame({
-        channelId: currentChannelId,
-        startWord: startWord,
-        currentWord: startWord,
-        lastPlayer: {
-          userId: message.author.id,
-          username: message.author.username,
-        },
-        usedWords: [startWord],
-        players: [
-          {
-            userId: message.author.id,
-            username: message.author.username,
-            wordsCount: 1,
-          },
-        ],
-        startedAt: Date.now(),
-        endedAt: null,
-      });
-
-      const promises = [
-        // Gửi message start game
+      // Chuẩn bị các tác vụ song song
+      const tasks = [
         message.channel.send({
           embeds: [
-            new EmbedBuilder()
-              .setColor('#00FF99')
-              .setTitle('Bắt đầu trò chơi!')
-              .setDescription('Trò chơi nối từ đã bắt đầu ở kênh này.')
-              .addFields({
-                name: 'Từ bắt đầu',
-                value: `\`\`\`fix\n${startWord}\n\`\`\``,
-              })
-              .setTimestamp(),
+            createSuccessEmbed(
+              'Bắt đầu trò chơi!',
+              'Trò chơi nối từ đã bắt đầu ở kênh này.',
+              message.author,
+              { name: 'Từ bắt đầu', value: `\`\`\`fix\n${startWord}\n\`\`\`` }
+            ),
           ],
         }),
-
-        // Update Guild config
-        Guild.updateOne(
-          { guildId: message.guild.id },
-          {
-            $set: {
-              'wordChainConfig.playChannelId': currentChannelId,
-              'wordChainConfig.isPlaying': true,
-            },
-          },
-          { upsert: true }
-        ),
-
-        // Lưu game vào WordChainGame collection
+        updateGameStatus(message.guild.id, true, currentChannelId),
         newGame.save(),
       ];
 
-      // Nếu có kênh cũ, gửi thông báo hủy
+      // Thông báo hủy game cũ nếu có
       if (playChannelId && playChannelId !== currentChannelId) {
         const oldChannel = message.guild.channels.cache.get(playChannelId);
         if (oldChannel) {
-          promises.push(
-            oldChannel.send({
-              embeds: [
-                new EmbedBuilder()
-                  .setColor('#FF6B6B')
-                  .setTitle('Trò chơi đã bị hủy!')
-                  .setDescription(
-                    `Game nối từ đã chuyển sang kênh <#${currentChannelId}>.`
-                  )
-                  .setTimestamp(),
-              ],
-            })
-          );
+          const cancelEmbed = createErrorEmbed(
+            'Trò chơi đã bị hủy!',
+            `Game nối từ đã chuyển sang kênh <#${currentChannelId}>.`,
+            message.author
+          ).setColor('#FF6B6B');
+
+          tasks.push(oldChannel.send({ embeds: [cancelEmbed] }));
         }
       }
 
-      // Execute tất cả promises cùng lúc
-      await Promise.all(promises);
-
-      // Xóa tin nhắn lệnh
+      // Thực thi tất cả tác vụ
+      await Promise.all(tasks);
       await message.delete().catch(() => {});
     } catch (error) {
       console.error('Lỗi lệnh wcstart:', error);

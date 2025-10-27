@@ -1,8 +1,13 @@
-import { EmbedBuilder } from 'discord.js';
 import { isAdministrator } from '../../utils/checkPermissions.js';
-import { Guild } from '../../database/models/Guild.js';
-import { WordChainGame } from '../../database/models/WordChainGame.js';
+import { getGuildConfig } from './utils/getGuildConfig.js';
+import { deleteOldGames } from './utils/deleteOldGames.js';
+import { createNewGame } from './utils/createNewGame.js';
+import { updateGameStatus } from './utils/updateGameStatus.js';
 import { getRandomWord } from './utils/getRandomWord.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+} from './utils/createGameEmbed.js';
 
 export default {
   name: 'wcreset',
@@ -14,103 +19,50 @@ export default {
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
+      const config = await getGuildConfig(message.guild.id);
+      const { playChannelId } = config || {};
       const currentChannelId = message.channel.id;
-
-      // Lấy config từ Guild
-      const guild = await Guild.findOne(
-        { guildId: message.guild.id },
-        'wordChainConfig'
-      ).lean();
-
-      const { playChannelId } = guild?.wordChainConfig || {};
 
       // Kiểm tra: Phải là kênh game
       if (!playChannelId || playChannelId !== currentChannelId) {
-        return message.channel.send({
-          embeds: [
-            new EmbedBuilder()
-              .setColor('#FF0000')
-              .setTitle('Không thể reset!')
-              .setDescription(
-                'Trò chơi nối từ không được thiết lập ở kênh này.'
-              )
-              .setFooter({
-                text: `Yêu cầu bởi ${message.author.tag}`,
-                iconURL: message.author.displayAvatarURL(),
-              })
-              .setTimestamp(),
-          ],
-        });
+        const embed = createErrorEmbed(
+          'Không thể reset!',
+          'Trò chơi nối từ không được thiết lập ở kênh này.',
+          message.author
+        );
+        return message.channel.send({ embeds: [embed] });
       }
 
       // Xóa game cũ
-      await WordChainGame.deleteMany({
-        channelId: currentChannelId,
-        endedAt: null,
-      });
+      await deleteOldGames([currentChannelId]);
 
-      // Lấy từ random mới
+      // Tạo game mới
       const startWord = getRandomWord();
+      const newGame = createNewGame(
+        currentChannelId,
+        startWord,
+        message.author
+      );
 
-      // Tạo game record mới
-      const newGame = new WordChainGame({
-        channelId: currentChannelId,
-        startWord: startWord,
-        currentWord: startWord,
-        lastPlayer: {
-          userId: message.author.id,
-          username: message.author.username,
-        },
-        usedWords: [startWord],
-        players: [
-          {
-            userId: message.author.id,
-            username: message.author.username,
-            wordsCount: 1,
-          },
-        ],
-        startedAt: Date.now(),
-        endedAt: null,
-      });
-
-      // Parallel execution
-      const promises = [
-        // Gửi message reset
+      // Thực thi song song
+      await Promise.all([
         message.channel.send({
           embeds: [
-            new EmbedBuilder()
-              .setColor('#00FF99')
-              .setTitle('Game đã được làm mới!')
-              .setDescription('Trò chơi nối từ đã được làm mới.')
-              .addFields({
+            createSuccessEmbed(
+              'Game đã được làm mới!',
+              'Trò chơi nối từ đã được làm mới.',
+              message.author,
+              {
                 name: 'Từ bắt đầu mới',
                 value: `\`\`\`fix\n${startWord}\n\`\`\``,
-              })
-              .setFooter({
-                text: `Yêu cầu bởi ${message.author.tag}`,
-                iconURL: message.author.displayAvatarURL(),
-              })
-              .setTimestamp(),
+              }
+            ),
           ],
         }),
-
-        // Update Guild config (set isPlaying = true)
-        Guild.updateOne(
-          { guildId: message.guild.id },
-          {
-            $set: {
-              'wordChainConfig.isPlaying': true,
-            },
-          }
-        ),
-
-        // Lưu game mới
+        updateGameStatus(message.guild.id, true),
         newGame.save(),
-      ];
+      ]);
 
-      await Promise.all(promises);
-
-      // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
       console.error('Lỗi lệnh wcreset:', error);

@@ -1,7 +1,11 @@
-import { EmbedBuilder } from 'discord.js';
 import { isAdministrator } from '../../utils/checkPermissions.js';
-import { Guild } from '../../database/models/Guild.js';
-import { WordChainGame } from '../../database/models/WordChainGame.js';
+import { getGuildConfig } from './utils/getGuildConfig.js';
+import { getCurrentGame } from './utils/getCurrentGame.js';
+import { updateGameStatus } from './utils/updateGameStatus.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+} from './utils/createGameEmbed.js';
 
 export default {
   name: 'wcrestart',
@@ -13,89 +17,52 @@ export default {
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
+      const config = await getGuildConfig(message.guild.id);
+      const { playChannelId, isPlaying } = config || {};
       const currentChannelId = message.channel.id;
 
-      // Lấy config từ Guild
-      const guild = await Guild.findOne(
-        { guildId: message.guild.id },
-        'wordChainConfig'
-      ).lean();
-
-      const { playChannelId, isPlaying } = guild?.wordChainConfig || {};
-
-      // Trường hợp 1: Kênh này không phải kênh game
+      // Kiểm tra: Kênh game
       if (!playChannelId || playChannelId !== currentChannelId) {
-        return message.channel.send({
-          embeds: [
-            new EmbedBuilder()
-              .setColor('#FF0000')
-              .setTitle('Không thể tiếp tục!')
-              .setDescription('Trò chơi nối từ không diễn ra ở kênh này.')
-              .setFooter({
-                text: `Yêu cầu bởi ${message.author.tag}`,
-                iconURL: message.author.displayAvatarURL(),
-              })
-              .setTimestamp(),
-          ],
-        });
+        const embed = createErrorEmbed(
+          'Không thể tiếp tục!',
+          'Trò chơi nối từ không diễn ra ở kênh này.',
+          message.author
+        );
+        return message.channel.send({ embeds: [embed] });
       }
 
-      // Trường hợp 2: Game đang chơi rồi
+      // Kiểm tra: Game đang chơi rồi
       if (isPlaying) {
-        return message.channel.send({
-          embeds: [
-            new EmbedBuilder()
-              .setColor('#00FF99')
-              .setTitle('Game đang chơi')
-              .setDescription('Trò chơi nối từ đang diễn ra.')
-              .setFooter({
-                text: `Yêu cầu bởi ${message.author.tag}`,
-                iconURL: message.author.displayAvatarURL(),
-              })
-              .setTimestamp(),
-          ],
-        });
+        const embed = createSuccessEmbed(
+          'Game đang chơi',
+          'Trò chơi nối từ đang diễn ra.',
+          message.author
+        );
+        return message.channel.send({ embeds: [embed] });
       }
 
-      // Trường hợp 3: Game đang dừng → Tiếp tục
-      // Lấy game hiện tại để lấy từ cuối
-      const currentGame = await WordChainGame.findOne({
-        channelId: currentChannelId,
-        endedAt: null,
-      }).lean();
-
+      // Lấy từ hiện tại
+      const currentGame = await getCurrentGame(currentChannelId);
       const currentWord = currentGame?.currentWord || 'không có';
 
-      // Update trạng thái
-      await Guild.updateOne(
-        { guildId: message.guild.id },
-        {
-          $set: {
-            'wordChainConfig.isPlaying': true,
-          },
-        }
-      );
+      // Cập nhật trạng thái và gửi thông báo song song
+      await Promise.all([
+        updateGameStatus(message.guild.id, true),
+        message.channel.send({
+          embeds: [
+            createSuccessEmbed(
+              'Game đã tiếp tục',
+              'Trò chơi nối từ đã được tiếp tục.',
+              message.author,
+              {
+                name: 'Từ hiện tại',
+                value: `\`\`\`fix\n${currentWord}\n\`\`\``,
+              }
+            ),
+          ],
+        }),
+      ]);
 
-      // Gửi thông báo
-      await message.channel.send({
-        embeds: [
-          new EmbedBuilder()
-            .setColor('#00FF99')
-            .setTitle('Game đã tiếp tục')
-            .setDescription('Trò chơi nối từ đã được tiếp tục.')
-            .addFields({
-              name: 'Từ hiện tại',
-              value: `\`\`\`fix\n${currentWord}\n\`\`\``,
-            })
-            .setFooter({
-              text: `Yêu cầu bởi ${message.author.tag}`,
-              iconURL: message.author.displayAvatarURL(),
-            })
-            .setTimestamp(),
-        ],
-      });
-
-      // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
       console.error('Lỗi lệnh wcrestart:', error);
