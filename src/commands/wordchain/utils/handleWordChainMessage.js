@@ -11,7 +11,6 @@ import { updateGameState, endGame } from './updateGameState.js';
 import { updateGameStatus } from './updateGameStatus.js';
 import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
-import { deleteOldGames } from './deleteOldGames.js';
 
 // Custom emoji IDs
 const BLUE_TICK = '<:blue_tick:1432226529131233383>';
@@ -62,7 +61,7 @@ export async function handleWordChainMessage(message) {
       await message.react(RED_TICK).catch(() => {});
 
       const errorMsg = await message.reply('Chưa đến lượt của bạn!');
-      setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
+      setTimeout(() => errorMsg.delete().catch(() => {}), 1500);
       return;
     }
 
@@ -73,7 +72,7 @@ export async function handleWordChainMessage(message) {
       const errorMsg = await message.reply(
         `Từ bắt đầu phải là \`${lastChar}\``
       );
-      setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
+      setTimeout(() => errorMsg.delete().catch(() => {}), 1500);
       return;
     }
 
@@ -82,7 +81,7 @@ export async function handleWordChainMessage(message) {
       await message.react(RED_TICK).catch(() => {});
 
       const errorMsg = await message.reply('Từ này không có trong từ điển!');
-      setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
+      setTimeout(() => errorMsg.delete().catch(() => {}), 1500);
       return;
     }
 
@@ -92,7 +91,7 @@ export async function handleWordChainMessage(message) {
       await message.react(RED_TICK).catch(() => {});
 
       const errorMsg = await message.reply('Từ này đã được sử dụng rồi!');
-      setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
+      setTimeout(() => errorMsg.delete().catch(() => {}), 1500);
       return;
     }
 

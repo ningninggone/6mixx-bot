@@ -1,6 +1,9 @@
 import { getGuildConfig } from './utils/getGuildConfig.js';
 import { getCurrentGame } from './utils/getCurrentGame.js';
-import { createErrorEmbed, createSuccessEmbed } from './utils/createGameEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+} from './utils/createGameEmbed.js';
 import { vietnameseDictionary } from '../../data/vietnamese-dictionary.js';
 import { WordChainGame } from '../../database/models/WordChainGame.js';
 
