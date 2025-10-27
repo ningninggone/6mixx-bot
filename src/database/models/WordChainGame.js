@@ -7,10 +7,6 @@ const wordChainGameSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
-    startedBy: {
-      userId: { type: String, required: true },
-      username: { type: String, required: true },
-    },
     startWord: {
       type: String,
       required: true,
@@ -59,4 +55,9 @@ const wordChainGameSchema = new mongoose.Schema(
   {
     timestamps: true,
   }
+);
+
+export const WordChainGame = mongoose.model(
+  'WordChainGame',
+  wordChainGameSchema
 );
