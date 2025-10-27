@@ -44,13 +44,13 @@ export async function handleWordChainMessage(message) {
 
   const userWord = content.toLowerCase();
   const lastWord = game.currentWord;
-  const lastPlayerId = game.lastPlayer.userId;
+  const lastPlayerId = game.lastPlayer?.userId || null;
   const lastChar = getLastChar(lastWord);
   const firstChar = getFirstChar(userWord);
 
   try {
-    // ❌ Kiểm tra 1: Người chơi gửi 2 lần liên tiếp
-    if (message.author.id === lastPlayerId) {
+    // ❌ Kiểm tra 1: Người chơi gửi 2 lần liên tiếp (bỏ qua nếu chưa có người chơi nào)
+    if (lastPlayerId && message.author.id === lastPlayerId) {
       await message.react(RED_TICK).catch(() => {});
 
       const errorMsg = await message.reply('Chưa đến lượt của bạn!');

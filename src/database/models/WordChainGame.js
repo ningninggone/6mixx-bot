@@ -20,8 +20,8 @@ const wordChainGameSchema = new mongoose.Schema(
       trim: true,
     },
     lastPlayer: {
-      userId: { type: String, required: true },
-      username: { type: String, required: true },
+      userId: { type: String },
+      username: { type: String },
     },
     usedWords: [
       {
