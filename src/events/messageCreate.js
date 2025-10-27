@@ -1,3 +1,5 @@
+import { handleWordChainMessage } from '../commands/wordchain/utils/handleWordChainMessage.js';
+
 export default {
   name: 'messageCreate',
 
@@ -6,8 +8,17 @@ export default {
 
     const prefix = process.env.DEFAULT_PREFIX ?? 'm.';
 
-    if (!message.content.startsWith(prefix)) return;
+    // Xử lý word chain game (nếu không phải command)
+    if (!message.content.startsWith(prefix)) {
+      try {
+        await handleWordChainMessage(message);
+      } catch (error) {
+        console.error('Lỗi khi xử lý word chain message:', error);
+      }
+      return;
+    }
 
+    // Xử lý commands
     const [commandName, ...args] = message.content
       .slice(prefix.length)
       .trim()

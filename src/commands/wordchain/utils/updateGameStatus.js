@@ -15,4 +15,3 @@ export async function updateGameStatus(guildId, isPlaying, channelId = null) {
 
   return Guild.updateOne({ guildId }, { $set: updateData }, { upsert: true });
 }
-
