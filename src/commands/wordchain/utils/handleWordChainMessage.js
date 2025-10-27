@@ -136,9 +136,9 @@ export async function handleWordChainMessage(message) {
       const minutes = Math.floor(duration / 60);
       const seconds = duration % 60;
 
-      // Format top players
+      // Format top players (tag users)
       const topPlayersText = stats.topPlayers
-        .map((p, idx) => `${idx + 1}. ${p.username} - ${p.wordsCount} từ`)
+        .map((p, idx) => `${idx + 1}. <@${p.userId}> - ${p.wordsCount} từ`)
         .join('\n');
 
       // Tạo embed thống kê game
