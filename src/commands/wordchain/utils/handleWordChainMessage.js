@@ -146,7 +146,7 @@ export async function handleWordChainMessage(message) {
         .setColor('#FFD700')
         .setTitle('GAME KẾT THÚC')
         .setDescription(
-          `Chúc mừng <@${stats.winner.userId}> đã chiến thắng!\n\nKhông còn từ nào có thể nối tiếp từ "${stats.finalWord}".`
+          `Chúc mừng <@${stats.winner.userId}> đã chiến thắng!\n\nKhông còn từ nào có thể nối tiếp từ \`${stats.finalWord}\`.`
         )
         .addFields(
           { name: 'Tổng số từ', value: `${stats.totalWords}`, inline: true },

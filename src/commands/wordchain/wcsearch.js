@@ -27,8 +27,7 @@ export default {
       if (!playChannelId || playChannelId !== message.channel.id) {
         const embed = createErrorEmbed(
           'Không thể tìm kiếm',
-          'Lệnh này chỉ dùng được ở kênh chơi game nối từ.',
-          message.author
+          'Lệnh này chỉ dùng được ở kênh chơi game nối từ.'
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -46,8 +45,7 @@ export default {
       if (player && player.searchCount >= 10) {
         const embed = createErrorEmbed(
           'Đã hết lượt tìm kiếm',
-          'Bạn đã sử dụng hết 10 lượt tìm kiếm trong game này.',
-          message.author
+          'Bạn đã sử dụng hết 10 lượt tìm kiếm trong game này.'
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -60,8 +58,7 @@ export default {
       if (!results || results.length === 0) {
         const embed = createErrorEmbed(
           'Không tìm thấy',
-          `Không có từ nào bắt đầu bằng "${searchWord}".`,
-          message.author
+          `Không có từ nào bắt đầu bằng "${searchWord}".`
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -111,8 +108,7 @@ export default {
 
       const embed = createSuccessEmbed(
         `Kết quả tìm kiếm: "${searchWord}"`,
-        wordList,
-        message.author
+        wordList
       );
 
       // Thêm các từ còn lại (nếu có)

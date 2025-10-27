@@ -572,6 +572,7 @@ export const vietnameseDictionary = {
   bải: ['hoải', 'hải'],
   bám: ['bíu', 'càng', 'trụ', 'víu'],
   bản: [
+    'tin',
     'chính',
     'chất',
     'doanh',

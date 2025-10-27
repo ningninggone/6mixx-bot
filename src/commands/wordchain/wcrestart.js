@@ -31,8 +31,7 @@ export default {
       if (!playChannelId || playChannelId !== currentChannelId) {
         const embed = createErrorEmbed(
           'Không thể tiếp tục',
-          'Trò chơi nối từ không diễn ra ở kênh này.',
-          message.author
+          'Trò chơi nối từ không diễn ra ở kênh này.'
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -41,8 +40,7 @@ export default {
       if (isPlaying) {
         const embed = createSuccessEmbed(
           'Game đang chơi',
-          'Trò chơi nối từ đang diễn ra.',
-          message.author
+          'Trò chơi nối từ đang diễn ra.'
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -62,7 +60,6 @@ export default {
             createSuccessEmbed(
               'Game đã tiếp tục',
               'Trò chơi nối từ đã được tiếp tục.',
-              message.author,
               {
                 name: 'Từ hiện tại',
                 value: `\`\`\`fix\n${currentWord}\n\`\`\``,

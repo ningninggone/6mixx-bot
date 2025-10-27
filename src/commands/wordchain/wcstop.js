@@ -31,8 +31,7 @@ export default {
       if (!playChannelId || playChannelId !== currentChannelId) {
         const embed = createErrorEmbed(
           'Không thể dừng',
-          'Trò chơi nối từ không diễn ra ở kênh này.',
-          message.author
+          'Trò chơi nối từ không diễn ra ở kênh này.'
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -41,8 +40,7 @@ export default {
       if (!isPlaying) {
         const embed = createWarningEmbed(
           'Game đang dừng',
-          'Trò chơi nối từ đã được tạm dừng trước đó.',
-          message.author
+          'Trò chơi nối từ đã được tạm dừng trước đó.'
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -62,7 +60,6 @@ export default {
             createWarningEmbed(
               'Game đã tạm dừng',
               'Trò chơi nối từ đã được tạm dừng.',
-              message.author,
               { name: 'Từ cuối', value: `\`\`\`fix\n${currentWord}\n\`\`\`` }
             ),
           ],

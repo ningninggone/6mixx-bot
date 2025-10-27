@@ -7,16 +7,11 @@ import { EmbedBuilder } from 'discord.js';
  * @param {Object} author - Discord user object
  * @returns {EmbedBuilder}
  */
-export function createErrorEmbed(title, description, author) {
+export function createErrorEmbed(title, description) {
   return new EmbedBuilder()
     .setColor('#FF0000')
     .setTitle(title)
-    .setDescription(description)
-    .setFooter({
-      text: `Yêu cầu bởi ${author.tag}`,
-      iconURL: author.displayAvatarURL(),
-    })
-    .setTimestamp();
+    .setDescription(description);
 }
 
 /**
@@ -27,16 +22,11 @@ export function createErrorEmbed(title, description, author) {
  * @param {Object} [fields] - Fields bổ sung
  * @returns {EmbedBuilder}
  */
-export function createSuccessEmbed(title, description, author, fields = null) {
+export function createSuccessEmbed(title, description, fields = null) {
   const embed = new EmbedBuilder()
     .setColor('#00FF99')
     .setTitle(title)
-    .setDescription(description)
-    .setFooter({
-      text: `Yêu cầu bởi ${author.tag}`,
-      iconURL: author.displayAvatarURL(),
-    })
-    .setTimestamp();
+    .setDescription(description);
 
   if (fields) {
     embed.addFields(fields);
@@ -53,16 +43,11 @@ export function createSuccessEmbed(title, description, author, fields = null) {
  * @param {Object} [fields] - Fields bổ sung
  * @returns {EmbedBuilder}
  */
-export function createWarningEmbed(title, description, author, fields = null) {
+export function createWarningEmbed(title, description, fields = null) {
   const embed = new EmbedBuilder()
     .setColor('#FFA500')
     .setTitle(title)
-    .setDescription(description)
-    .setFooter({
-      text: `Yêu cầu bởi ${author.tag}`,
-      iconURL: author.displayAvatarURL(),
-    })
-    .setTimestamp();
+    .setDescription(description);
 
   if (fields) {
     embed.addFields(fields);

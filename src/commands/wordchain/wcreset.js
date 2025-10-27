@@ -31,8 +31,7 @@ export default {
       if (!playChannelId || playChannelId !== currentChannelId) {
         const embed = createErrorEmbed(
           'Không thể reset',
-          'Trò chơi nối từ không được thiết lập ở kênh này.',
-          message.author
+          'Trò chơi nối từ không được thiết lập ở kênh này.'
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -56,7 +55,6 @@ export default {
             createSuccessEmbed(
               'Game đã được làm mới',
               'Trò chơi nối từ đã được làm mới.',
-              message.author,
               {
                 name: 'Từ bắt đầu mới',
                 value: `\`\`\`fix\n${startWord}\n\`\`\``,

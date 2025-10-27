@@ -35,7 +35,6 @@ export default {
         const embed = createErrorEmbed(
           'Không thể bắt đầu',
           'Trò chơi nối từ đang diễn ra ở kênh này.',
-          message.author,
           { name: 'Trạng thái', value: isPlaying ? 'Đang chơi' : 'Đang dừng' }
         );
         return message.channel.send({ embeds: [embed] });
@@ -45,8 +44,7 @@ export default {
       if (isPlaying && playChannelId && playChannelId !== currentChannelId) {
         const embed = createErrorEmbed(
           'Không thể bắt đầu',
-          `Trò chơi nối từ đang diễn ra ở kênh <#${playChannelId}>.\nDừng game ở đó trước khi bắt đầu ở đây.`,
-          message.author
+          `Trò chơi nối từ đang diễn ra ở kênh <#${playChannelId}>.\nDừng game ở đó trước khi bắt đầu ở đây.`
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -81,7 +79,6 @@ export default {
             createSuccessEmbed(
               'Bắt đầu trò chơi',
               'Trò chơi nối từ đã bắt đầu ở kênh này.',
-              message.author,
               { name: 'Từ bắt đầu', value: `\`\`\`fix\n${startWord}\n\`\`\`` }
             ),
           ],
@@ -95,8 +92,7 @@ export default {
         if (oldChannel) {
           const cancelEmbed = createErrorEmbed(
             'Trò chơi đã bị hủy',
-            `Game nối từ đã chuyển sang kênh <#${currentChannelId}>.`,
-            message.author
+            `Game nối từ đã chuyển sang kênh <#${currentChannelId}>.`
           ).setColor('#FF6B6B');
 
           tasks.push(oldChannel.send({ embeds: [cancelEmbed] }));
