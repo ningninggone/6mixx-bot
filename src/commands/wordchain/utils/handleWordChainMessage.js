@@ -12,6 +12,7 @@ import { updateGameStatus } from './updateGameStatus.js';
 import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
 
+// Custom emoji IDs
 const BLUE_TICK = '<:blue_tick:1432226529131233383>';
 const RED_TICK = '<:red_tick:1432226447455551571>';
 
@@ -23,38 +24,39 @@ export async function handleWordChainMessage(message) {
   // Bỏ qua bot messages
   if (message.author.bot) return;
 
-  // Kiểm tra xem có phải kênh game không
+  // Lấy config game từ database
   const config = await getGuildConfig(message.guild.id);
   const { playChannelId, isPlaying } = config || {};
 
-  // Không phải kênh game hoặc game không đang chơi
+  // Bỏ qua nếu không phải kênh game hoặc game không đang chơi
   if (!playChannelId || playChannelId !== message.channel.id || !isPlaying) {
     return;
   }
 
-  // Lấy game hiện tại
+  // Lấy game hiện tại từ database
   const game = await getCurrentGame(message.channel.id);
   if (!game) return;
 
+  // Parse message content
   const content = message.content.trim();
   const words = content.split(/\s+/);
 
   // Chỉ xử lý tin nhắn có đúng 2 từ
   if (words.length !== 2) return;
 
-  // Normalize và split 1 lần, cache lại để tái sử dụng
+  // Normalize và cache để tái sử dụng (tối ưu performance)
   const userWord = content.toLowerCase();
   const userWordParts = userWord.split(' ');
 
   const lastWord = game.currentWord;
   const lastPlayerId = game.lastPlayer?.userId || null;
 
-  // Dùng cached parts để tránh split nhiều lần
+  // Lấy ký tự đầu/cuối để so sánh (dùng cached parts)
   const lastChar = getLastChar(lastWord);
   const firstChar = getFirstChar(userWord, userWordParts);
 
   try {
-    // ❌ Kiểm tra 1: Người chơi gửi 2 lần liên tiếp (bỏ qua nếu chưa có người chơi nào)
+    // Validation 1: Kiểm tra người chơi gửi 2 lần liên tiếp
     if (lastPlayerId && message.author.id === lastPlayerId) {
       await message.react(RED_TICK).catch(() => {});
 
@@ -63,7 +65,7 @@ export async function handleWordChainMessage(message) {
       return;
     }
 
-    // ❌ Kiểm tra 2: Từ đầu không khớp với ký tự cuối của từ trước
+    // Validation 2: Kiểm tra từ đầu khớp với từ cuối của từ trước
     if (firstChar !== lastChar) {
       await message.react(RED_TICK).catch(() => {});
 
@@ -74,39 +76,39 @@ export async function handleWordChainMessage(message) {
       return;
     }
 
-    // ❌ Kiểm tra 3: Từ không có trong từ điển (dùng cached parts)
+    // Validation 3: Kiểm tra từ có trong từ điển
     if (!isWordInDictionary(userWord, userWordParts)) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('📕 Từ này không có trong từ điển!');
+      const errorMsg = await message.reply('Từ này không có trong từ điển!');
       setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
       return;
     }
 
-    // ❌ Kiểm tra 4: Từ đã được sử dụng (dùng Set cho O(1) lookup)
+    // Validation 4: Kiểm tra từ đã được sử dụng (dùng Set cho O(1) lookup)
     const usedWordsSet = new Set(game.usedWords);
     if (usedWordsSet.has(userWord)) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('♻️ Từ này đã được sử dụng rồi!');
+      const errorMsg = await message.reply('Từ này đã được sử dụng rồi!');
       setTimeout(() => errorMsg.delete().catch(() => {}), 2000);
       return;
     }
 
-    // ✅ Từ hợp lệ - React blue tick
+    // Từ hợp lệ - React với blue tick
     await message.react(BLUE_TICK).catch(() => {});
 
-    // Cập nhật game state
+    // Cập nhật game state trong database
     await updateGameState(message.channel.id, userWord, message.author);
 
     // Kiểm tra xem còn từ nào có thể nối tiếp không
     const nextChar = getLastChar(userWord, userWordParts);
 
-    // Tạo usedWords mới (bao gồm từ vừa thêm) để kiểm tra
+    // Tạo usedWords mới để kiểm tra (tránh query DB lần nữa)
     const newUsedWords = [...game.usedWords, userWord];
 
     if (!hasNextWord(nextChar, newUsedWords)) {
-      // 🏆 Không còn từ nào → Người này thắng!
+      // Không còn từ nào - Người này thắng!
       const stats = await endGame(
         message.channel.id,
         message.author.id,
@@ -116,47 +118,49 @@ export async function handleWordChainMessage(message) {
       // Cập nhật trạng thái game trong Guild
       await updateGameStatus(message.guild.id, false);
 
-      // Tạo embed thống kê
+      // Tính thời gian chơi
       const duration = Math.floor(stats.duration / 1000); // seconds
       const minutes = Math.floor(duration / 60);
       const seconds = duration % 60;
 
+      // Format top players
       const topPlayersText = stats.topPlayers
-        .map((p, idx) => `${idx + 1}. **${p.username}** - ${p.wordsCount} từ`)
+        .map((p, idx) => `${idx + 1}. ${p.username} - ${p.wordsCount} từ`)
         .join('\n');
 
+      // Tạo embed thống kê game
       const statsEmbed = new EmbedBuilder()
         .setColor('#FFD700')
-        .setTitle('🏆 GAME KẾT THÚC!')
+        .setTitle('GAME KẾT THÚC')
         .setDescription(
-          `Chúc mừng <@${stats.winner.userId}> đã chiến thắng!\n\nKhông còn từ nào có thể nối tiếp từ **"${stats.finalWord}"**.`
+          `Chúc mừng <@${stats.winner.userId}> đã chiến thắng!\n\nKhông còn từ nào có thể nối tiếp từ "${stats.finalWord}".`
         )
         .addFields(
-          { name: '📊 Tổng số từ', value: `${stats.totalWords}`, inline: true },
+          { name: 'Tổng số từ', value: `${stats.totalWords}`, inline: true },
           {
-            name: '👥 Số người chơi',
+            name: 'Số người chơi',
             value: `${stats.totalPlayers}`,
             inline: true,
           },
           {
-            name: '⏱️ Thời gian',
+            name: 'Thời gian',
             value: `${minutes}m ${seconds}s`,
             inline: true,
           },
-          { name: '🥇 Top người chơi', value: topPlayersText || 'Không có' }
+          { name: 'Top người chơi', value: topPlayersText || 'Không có' }
         )
         .setFooter({
           text: `Từ bắt đầu: ${stats.startWord} | Từ kết thúc: ${stats.finalWord}`,
         })
         .setTimestamp();
 
-      // Tạo game mới tự động (không gán người chơi đầu tiên)
+      // Tạo game mới tự động
       const newStartWord = getRandomWord();
       const newGame = createAutoGame(message.channel.id, newStartWord);
 
       const newGameEmbed = new EmbedBuilder()
         .setColor('#00FF99')
-        .setTitle('GAME MỚI BẮT ĐẦU!')
+        .setTitle('GAME MỚI BẮT ĐẦU')
         .setDescription('Trò chơi nối từ mới đã tự động bắt đầu.')
         .addFields({
           name: 'Từ bắt đầu',
@@ -164,7 +168,7 @@ export async function handleWordChainMessage(message) {
         })
         .setTimestamp();
 
-      // Gửi cả 2 embeds và lưu game mới
+      // Gửi cả 2 embeds và lưu game mới (song song)
       await Promise.all([
         message.channel.send({ embeds: [statsEmbed] }),
         message.channel.send({ embeds: [newGameEmbed] }),
