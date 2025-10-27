@@ -33,11 +33,30 @@ export async function loadCommands(client) {
         const command = await import(filePath);
 
         if (command.default && command.default.name) {
+          // Set command theo name
           client.commands.set(command.default.name, command.default);
           commandCount++;
-          console.log(
-            `  ✅ Loaded: ${command.default.name} (${folder}/${file})`
-          );
+
+          // Set aliases nếu có
+          if (
+            command.default.aliases &&
+            Array.isArray(command.default.aliases)
+          ) {
+            for (const alias of command.default.aliases) {
+              client.commands.set(alias, command.default);
+            }
+            console.log(
+              `  ✅ Loaded: ${
+                command.default.name
+              } (aliases: ${command.default.aliases.join(
+                ', '
+              )}) (${folder}/${file})`
+            );
+          } else {
+            console.log(
+              `  ✅ Loaded: ${command.default.name} (${folder}/${file})`
+            );
+          }
         }
       } catch (error) {
         console.error(`  ❌ Lỗi khi load ${folder}/${file}:`, error.message);
