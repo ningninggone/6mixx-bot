@@ -1,0 +1,407 @@
+---
+alwaysApply: true
+---
+
+# Coding Style & Best Practices
+
+## 📝 **Comment Style**
+
+### **JSDoc cho Functions**
+
+```javascript
+/**
+ * Mô tả ngắn gọn function làm gì (1 dòng)
+ * @param {Type} paramName - Mô tả parameter
+ * @returns {Type} Mô tả giá trị trả về
+ */
+export async function functionName(paramName) {
+  // Implementation
+}
+```
+
+**Quy tắc:**
+
+- ✅ Dùng JSDoc cho **tất cả exported functions**
+- ✅ Mô tả ngắn gọn, rõ ràng (tiếng Việt OK)
+- ✅ Ghi rõ `@param` với type và mô tả
+- ✅ Ghi rõ `@returns` nếu function có return value
+- ✅ Thêm `@deprecated` cho functions không còn dùng
+
+### **Inline Comments**
+
+```javascript
+// Single-line comment - giải thích logic phức tạp
+const result = complexOperation(); // Trailing comment nếu cần
+
+// Multi-step explanation
+// Dùng nhiều dòng // thay vì /* */
+// Để dễ đọc và dễ comment/uncomment
+```
+
+**Quy tắc:**
+
+- ✅ Comment **tại sao** (why) hơn là **cái gì** (what)
+- ✅ Comment cho logic phức tạp, edge cases
+- ✅ Dùng `//` cho inline, không dùng `/* */`
+- ❌ Không comment code rõ ràng (self-explanatory)
+- ✅ Dùng tiếng Việt hoặc tiếng Anh, nhất quán trong file
+
+### **Section Comments**
+
+```javascript
+// ============================================
+// DATABASE OPERATIONS
+// ============================================
+
+// Validation 1: Kiểm tra điều kiện A
+if (!condition) return;
+
+// Validation 2: Kiểm tra điều kiện B
+if (!condition2) return;
+```
+
+**Quy tắc:**
+
+- ✅ Dùng section comments cho nhóm logic lớn
+- ✅ Đánh số các bước validation/processing (Validation 1, 2, 3...)
+- ✅ Giúp dễ scan code và hiểu luồng xử lý
+
+---
+
+## 🏗️ **Code Organization**
+
+### **Import Order**
+
+```javascript
+// 1. External packages (Discord.js, etc.)
+import { EmbedBuilder } from 'discord.js';
+
+// 2. Internal utilities (cacheManager, permissions)
+import { getCachedGuildConfig } from '../../utils/cacheManager.js';
+import { isAdministrator } from '../../utils/checkPermissions.js';
+
+// 3. Local utilities (cùng folder)
+import { createErrorEmbed } from './utils/createGameEmbed.js';
+import { getRandomWord } from './utils/getRandomWord.js';
+
+// 4. Constants (nếu có)
+const BLUE_TICK = '<:blue_tick:123>';
+```
+
+**Quy tắc:**
+
+- ✅ Nhóm imports theo: External → Internal → Local
+- ✅ Dòng trống giữa các nhóm
+- ✅ Sắp xếp alphabetically trong mỗi nhóm (không bắt buộc)
+- ✅ Luôn có `.js` extension
+
+### **Variable Declarations**
+
+```javascript
+// ✅ Destructure khi lấy nhiều fields
+const { playChannelId, isPlaying } = config || {};
+
+// ✅ Const by default, let khi cần reassign
+const result = await operation();
+let counter = 0;
+
+// ✅ Cache values để tái sử dụng
+const userWord = content.toLowerCase();
+const userWordParts = userWord.split(' '); // Cache để không split nhiều lần
+```
+
+**Quy tắc:**
+
+- ✅ Dùng `const` mặc định, `let` khi cần reassign
+- ❌ Không dùng `var`
+- ✅ Destructure objects khi lấy >= 2 fields
+- ✅ Cache giá trị để tối ưu performance
+
+### **Function Structure**
+
+```javascript
+export async function functionName(params) {
+  // 1. Guard clauses - early returns
+  if (!params) return null;
+  if (invalidCondition) return;
+
+  // 2. Variable declarations
+  const data = await fetchData();
+  const processed = processData(data);
+
+  // 3. Main logic
+  const result = await mainOperation(processed);
+
+  // 4. Return
+  return result;
+}
+```
+
+**Quy tắc:**
+
+- ✅ Guard clauses ở đầu (early returns)
+- ✅ Khai báo variables trước khi dùng
+- ✅ Main logic ở giữa
+- ✅ Return ở cuối (trừ guard clauses)
+- ✅ Dùng blank lines để tách sections
+
+---
+
+## ⚡ **Performance Patterns**
+
+### **Caching Values**
+
+```javascript
+// ✅ Cache để tránh tính toán/parse nhiều lần
+const userWord = content.toLowerCase();
+const userWordParts = userWord.split(' ');
+
+// Dùng lại userWordParts nhiều lần
+const firstChar = getFirstChar(userWord, userWordParts);
+const isValid = isWordInDictionary(userWord, userWordParts);
+```
+
+### **Set for O(1) Lookup**
+
+```javascript
+// ✅ Dùng Set cho lookup nhanh
+const usedWordsSet = new Set(game.usedWords);
+if (usedWordsSet.has(userWord)) {
+  // Fast O(1) lookup
+}
+
+// ✅ Cache Set nếu kiểm tra nhiều lần
+const targetUserIds = new Set(users.keys());
+```
+
+### **Parallel Operations**
+
+```javascript
+// ✅ Dùng Promise.all cho parallel tasks
+await Promise.all([
+  message.channel.send({ embeds: [embed] }),
+  updateGameStatus(guildId, true),
+  deleteOldGames(channels),
+]);
+
+// ❌ Không await tuần tự khi không cần
+// await sendMessage();
+// await updateStatus();
+```
+
+### **Async Fire-and-Forget**
+
+```javascript
+// ✅ Async DB writes không cần chờ
+WordChainGame.updateOne({ ... }, updates).catch((err) =>
+  console.error('Lỗi:', err)
+);
+
+// ✅ Luôn có .catch() để handle errors
+message.delete().catch(() => {});
+```
+
+---
+
+## 🎨 **Code Style**
+
+### **Naming Conventions**
+
+```javascript
+// ✅ camelCase cho variables và functions
+const userName = 'John';
+async function getUserData() {}
+
+// ✅ PascalCase cho classes và components
+class WordChainGame {}
+
+// ✅ UPPER_SNAKE_CASE cho constants
+const BLUE_TICK = '<:blue_tick:123>';
+const MAX_RETRIES = 3;
+
+// ✅ Descriptive names (tiếng Anh hoặc tiếng Việt)
+const playChannelId = '123';
+const totalWords = 100;
+```
+
+### **String Formatting**
+
+```javascript
+// ✅ Template literals cho string interpolation
+const message = `Từ bắt đầu phải là \`${lastChar}\``;
+
+// ✅ Backticks cho code trong Discord messages
+value: `\`\`\`fix\n${startWord}\n\`\`\``;
+
+// ✅ Single quotes cho plain strings (hoặc double quotes, nhất quán)
+const text = 'Hello world';
+```
+
+### **Error Handling**
+
+```javascript
+// ✅ Try-catch cho async operations
+try {
+  const result = await riskyOperation();
+  return result;
+} catch (error) {
+  console.error('Lỗi khi làm X:', error);
+  await message.reply('Có lỗi xảy ra!');
+}
+
+// ✅ .catch() cho promises không await
+message.delete().catch(() => {});
+message.react(EMOJI).catch(() => {});
+
+// ✅ Console.error với context rõ ràng
+console.error('Lỗi lệnh wcstart:', error);
+console.error('Lỗi khi save game state:', err);
+```
+
+### **Conditional Logic**
+
+```javascript
+// ✅ Early returns cho validation
+if (!params) return null;
+if (invalidCondition) {
+  await sendError();
+  return;
+}
+
+// ✅ Ternary cho simple conditionals
+const value = condition ? trueValue : falseValue;
+
+// ✅ Optional chaining cho nested properties
+const userId = game.lastPlayer?.userId || null;
+
+// ✅ Nullish coalescing cho default values
+const config = data.config ?? defaultConfig;
+```
+
+---
+
+## 📦 **Utility Functions**
+
+### **Single Responsibility**
+
+```javascript
+// ✅ Mỗi function làm 1 việc duy nhất
+export function getCachedGame(channelId) {
+  return activeGames.get(channelId) || null;
+}
+
+export async function loadGameToCache(channelId) {
+  const game = await WordChainGame.findOne({ ... });
+  if (game) activeGames.set(channelId, game);
+  return game;
+}
+
+// ✅ Compose functions nhỏ thành functions lớn
+export async function getOrLoadGame(channelId) {
+  let game = getCachedGame(channelId);
+  if (game) return game;
+  return await loadGameToCache(channelId);
+}
+```
+
+### **Reusable Utilities**
+
+```javascript
+// ✅ Tách logic chung vào utils/
+// validateWord.js
+export function isWordInDictionary(word, parts) { ... }
+export function getLastChar(word, parts) { ... }
+export function hasNextWord(char, usedWords) { ... }
+
+// ✅ Import và dùng lại nhiều nơi
+import { isWordInDictionary, getLastChar } from './validateWord.js';
+```
+
+---
+
+## 🚫 **Anti-Patterns (TRÁNH)**
+
+```javascript
+// ❌ KHÔNG có unused variables
+// const unused = 123; // Delete if not used
+
+// ❌ KHÔNG có console.log (dùng console.error cho errors)
+// console.log('Debug message'); // Remove before commit
+
+// ❌ KHÔNG hardcode values
+// const channelId = '1234567890'; // Use config/env
+
+// ❌ KHÔNG có nested callbacks (callback hell)
+// fetchData((data) => {
+//   processData(data, (result) => { ... });
+// });
+// ✅ Dùng async/await
+
+// ❌ KHÔNG ignore errors
+// await operation(); // No error handling
+// ✅ Luôn có try-catch hoặc .catch()
+
+// ❌ KHÔNG có magic numbers
+// if (count > 100) { ... }
+// ✅ const MAX_COUNT = 100;
+
+// ❌ KHÔNG mutate parameters
+function updateUser(user) {
+  user.name = 'New'; // ❌ Mutating param
+  return user;
+}
+// ✅ Return new object
+function updateUser(user) {
+  return { ...user, name: 'New' };
+}
+```
+
+---
+
+## 📊 **Discord.js Specific**
+
+### **Message Handling**
+
+```javascript
+// ✅ Kiểm tra bot messages
+if (message.author.bot) return;
+
+// ✅ Delete command messages
+await message.delete().catch(() => {});
+
+// ✅ Temporary error messages
+const errorMsg = await message.reply('Lỗi!');
+setTimeout(() => errorMsg.delete().catch(() => {}), 1500);
+
+// ✅ React với emojis
+await message.react(BLUE_TICK).catch(() => {});
+```
+
+### **Embeds**
+
+```javascript
+// ✅ Dùng EmbedBuilder
+const embed = new EmbedBuilder()
+  .setColor('#00FF99')
+  .setTitle('Tiêu đề')
+  .setDescription('Mô tả')
+  .addFields(
+    { name: 'Field 1', value: 'Value 1', inline: true },
+    { name: 'Field 2', value: 'Value 2', inline: true }
+  )
+  .setTimestamp();
+
+await message.channel.send({ embeds: [embed] });
+```
+
+---
+
+## 🎯 **Tóm tắt**
+
+1. **Comments**: JSDoc cho functions, inline cho logic phức tạp
+2. **Organization**: Group imports, guard clauses đầu, main logic giữa
+3. **Performance**: Cache values, dùng Set, Promise.all, async writes
+4. **Style**: camelCase, template literals, early returns
+5. **Utilities**: Single responsibility, reusable functions
+6. **Errors**: Try-catch, .catch(), context rõ ràng
+7. **Anti-patterns**: Tránh unused vars, magic numbers, nested callbacks

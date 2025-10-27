@@ -162,9 +162,6 @@ export async function handleWordChainMessage(message) {
           },
           { name: 'Top người chơi', value: topPlayersText || 'Không có' }
         )
-        .setFooter({
-          text: `Từ bắt đầu: ${stats.startWord} | Từ kết thúc: ${stats.finalWord}`,
-        })
         .setTimestamp();
 
       // Tạo game mới tự động (game cũ đã bị xóa bởi endGame)
