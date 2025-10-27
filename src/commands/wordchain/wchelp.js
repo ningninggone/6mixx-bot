@@ -41,12 +41,7 @@ export default {
               '- **Không được** chơi 2 lượt liên tiếp\n',
             inline: false,
           }
-        )
-        .setFooter({
-          text: `Yêu cầu bởi ${message.author.tag}`,
-          iconURL: message.author.displayAvatarURL(),
-        })
-        .setTimestamp();
+        );
 
       await message.channel.send({ embeds: [embed] });
 

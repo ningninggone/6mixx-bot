@@ -32,7 +32,7 @@ export default {
     const command = client.commands.get(commandName.toLowerCase());
 
     // Log command execution
-    console.log(`Lệnh đến từ ${message.author.username}`);
+    console.log(`Lệnh ${commandName} được gọi bởi ${message.author.username}`);
 
     if (!command) return;
 

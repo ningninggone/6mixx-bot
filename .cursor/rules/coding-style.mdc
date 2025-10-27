@@ -388,8 +388,7 @@ const embed = new EmbedBuilder()
   .addFields(
     { name: 'Field 1', value: 'Value 1', inline: true },
     { name: 'Field 2', value: 'Value 2', inline: true }
-  )
-  .setTimestamp();
+  );
 
 await message.channel.send({ embeds: [embed] });
 ```

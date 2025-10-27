@@ -20,25 +20,18 @@ export default {
       const apiLatency = Math.round(client.ws.ping);
 
       // Tạo embed kết quả
-      const embed = new EmbedBuilder()
-        .setColor('#00FF99')
-        .addFields(
-          {
-            name: 'Độ trễ tin nhắn',
-            value: `\`${messageLatency}ms\``,
-            inline: true,
-          },
-          {
-            name: 'Độ trễ API',
-            value: `\`${apiLatency}ms\``,
-            inline: true,
-          }
-        )
-        .setFooter({
-          text: `Yêu cầu bởi ${message.author.tag}`,
-          iconURL: message.author.displayAvatarURL(),
-        })
-        .setTimestamp();
+      const embed = new EmbedBuilder().setColor('#00FF99').addFields(
+        {
+          name: 'Độ trễ tin nhắn',
+          value: `\`${messageLatency}ms\``,
+          inline: true,
+        },
+        {
+          name: 'Độ trễ API',
+          value: `\`${apiLatency}ms\``,
+          inline: true,
+        }
+      );
 
       // Cập nhật tin nhắn với embed
       await sent.edit({ content: null, embeds: [embed] });

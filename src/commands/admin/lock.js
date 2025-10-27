@@ -41,12 +41,7 @@ export default {
         .addFields({
           name: 'Lý do',
           value: reason || 'Không có lý do',
-        })
-        .setFooter({
-          text: `Yêu cầu bởi ${message.author.tag}`,
-          iconURL: message.author.displayAvatarURL(),
-        })
-        .setTimestamp();
+        });
 
       // Gửi thông báo ở kênh bị khóa
       await targetChannel.send({ embeds: [embed] });

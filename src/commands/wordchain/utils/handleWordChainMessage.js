@@ -161,8 +161,7 @@ export async function handleWordChainMessage(message) {
             inline: true,
           },
           { name: 'Top người chơi', value: topPlayersText || 'Không có' }
-        )
-        .setTimestamp();
+        );
 
       // Tạo game mới tự động (game cũ đã bị xóa bởi endGame)
       const newStartWord = getRandomWord();
@@ -175,8 +174,7 @@ export async function handleWordChainMessage(message) {
         .addFields({
           name: 'Từ bắt đầu',
           value: `\`\`\`fix\n${newStartWord}\n\`\`\``,
-        })
-        .setTimestamp();
+        });
 
       // Save game mới vào DB
       const savedGame = await newGame.save();

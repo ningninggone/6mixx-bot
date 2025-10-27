@@ -22,12 +22,7 @@ export default {
         const embed = new EmbedBuilder()
           .setColor('#00ADEF')
           .setTitle(`Avatar của ${user.tag}`)
-          .setImage(avatarURL)
-          .setFooter({
-            text: `Yêu cầu bởi ${message.author.tag}`,
-            iconURL: message.author.displayAvatarURL(),
-          })
-          .setTimestamp();
+          .setImage(avatarURL);
 
         embeds.push(embed);
       }

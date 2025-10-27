@@ -1,0 +1,66 @@
+export const WEREWOLF_ROLES = {
+  WEREWOLF: {
+    id: 'werewolf',
+    name: 'Sói',
+    team: 'werewolf',
+    description: 'Giết 1 người mỗi đêm',
+    emoji: '🐺',
+  },
+  ALPHA_WEREWOLF: {
+    id: 'alpha_werewolf',
+    name: 'Sói Alpha',
+    team: 'werewolf',
+    description: 'Sói mạnh nhất, có quyền quyết định cuối cùng',
+    emoji: '🔴🐺',
+  },
+  SEER: {
+    id: 'seer',
+    name: 'Tiên Tri',
+    team: 'villager',
+    description: 'Nhìn thấy vai trò của 1 người mỗi đêm',
+    emoji: '🔮',
+  },
+  GUARD: {
+    id: 'guard',
+    name: 'Bảo Vệ',
+    team: 'villager',
+    description:
+      'Bảo vệ 1 người mỗi đêm (không thể bảo vệ 1 người 2 đêm liên tiếp)',
+    emoji: '🛡️',
+  },
+  WITCH: {
+    id: 'witch',
+    name: 'Phù Thủy',
+    team: 'villager',
+    description: 'Có 1 thuốc cứu và 1 thuốc độc (dùng 1 lần mỗi loại)',
+    emoji: '🧙',
+  },
+  HUNTER: {
+    id: 'hunter',
+    name: 'Thợ Săn',
+    team: 'villager',
+    description: 'Khi chết có thể bắn 1 người',
+    emoji: '🏹',
+  },
+  DOCTOR: {
+    id: 'doctor',
+    name: 'Bác Sĩ',
+    team: 'villager',
+    description: 'Cứu 1 người mỗi đêm',
+    emoji: '⚕️',
+  },
+  FOOL: {
+    id: 'fool',
+    name: 'Thằng Ngố',
+    team: 'villager',
+    description: 'Không thể bị vote ban ngày (tiết lộ vai trò khi bị vote)',
+    emoji: '🤡',
+  },
+  VILLAGER: {
+    id: 'villager',
+    name: 'Dân Làng',
+    team: 'villager',
+    description: 'Không có kỹ năng đặc biệt',
+    emoji: '👤',
+  },
+};
