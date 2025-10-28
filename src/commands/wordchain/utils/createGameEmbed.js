@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
+import { EMBED_COLORS } from '../../constants/config.js';
 
 /**
  * Tạo embed thông báo lỗi
@@ -9,7 +10,7 @@ import { EmbedBuilder } from 'discord.js';
  */
 export function createErrorEmbed(title, description) {
   return new EmbedBuilder()
-    .setColor('#FF0000')
+    .setColor(EMBED_COLORS.ERROR)
     .setTitle(title)
     .setDescription(description);
 }
@@ -24,7 +25,7 @@ export function createErrorEmbed(title, description) {
  */
 export function createSuccessEmbed(title, description, fields = null) {
   const embed = new EmbedBuilder()
-    .setColor('#00FF99')
+    .setColor(EMBED_COLORS.SUCCESS)
     .setTitle(title)
     .setDescription(description);
 
@@ -45,7 +46,7 @@ export function createSuccessEmbed(title, description, fields = null) {
  */
 export function createWarningEmbed(title, description, fields = null) {
   const embed = new EmbedBuilder()
-    .setColor('#FFA500')
+    .setColor(EMBED_COLORS.WARNING)
     .setTitle(title)
     .setDescription(description);
 

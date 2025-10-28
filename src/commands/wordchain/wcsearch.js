@@ -6,6 +6,7 @@ import {
 } from './utils/createGameEmbed.js';
 import { vietnameseDictionary } from '../../data/vietnamese-dictionary.js';
 import { WordChainGame } from '../../database/models/WordChainGame.js';
+import { WORDCHAIN_CONFIG } from '../constants/config.js';
 
 export default {
   name: 'wcsearch',
@@ -42,10 +43,13 @@ export default {
       const userId = message.author.id;
       const player = game.players.find((p) => p.userId === userId);
 
-      if (player && player.searchCount >= 5) {
+      if (
+        player &&
+        player.searchCount >= WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
+      ) {
         const embed = createErrorEmbed(
           'Đã hết lượt tìm kiếm',
-          'Bạn đã sử dụng hết 5 lượt tìm kiếm trong lần chơi này.'
+          `Bạn đã sử dụng hết ${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME} lượt tìm kiếm trong lần chơi này.`
         );
         return message.channel.send({ embeds: [embed] });
       }
@@ -97,11 +101,14 @@ export default {
 
       // Tính số lần search còn lại
       const currentSearchCount = (player?.searchCount || 0) + 1;
-      const remainingSearches = 5 - currentSearchCount;
+      const remainingSearches =
+        WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME - currentSearchCount;
 
       // Tạo embed kết quả
-      const maxDisplay = 3;
-      const displayResults = results.slice(0, maxDisplay);
+      const displayResults = results.slice(
+        0,
+        WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY
+      );
       const wordList = displayResults
         .map((word) => `${searchWord} ${word}`)
         .join('\n');
@@ -111,21 +118,23 @@ export default {
         wordList
       );
 
+      // Thêm lượt tìm kiếm còn lại
+      embed.addFields({
+        name: 'Lượt tìm kiếm còn lại',
+        value: `${remainingSearches}/${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME}`,
+        inline: true,
+      });
+
       // Thêm các từ còn lại (nếu có)
-      if (results.length > maxDisplay) {
-        const remaining = results.slice(maxDisplay);
+      if (results.length > WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY) {
+        const remaining = results.slice(
+          WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY
+        );
         embed.addFields({
           name: `Và ${remaining.length} từ khác...`,
           value: remaining.join(', '),
         });
       }
-
-      // Thêm thông tin số lần search còn lại
-      embed.addFields({
-        name: 'Lượt tìm kiếm còn lại',
-        value: `${remainingSearches}/5`,
-        inline: true,
-      });
 
       await message.channel.send({ embeds: [embed] });
     } catch (error) {

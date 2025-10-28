@@ -17,10 +17,15 @@ import { endGame } from './updateGameState.js';
 import { updateGameStatus } from './updateGameStatus.js';
 import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
+import {
+  WORDCHAIN_CONFIG,
+  EMOJIS,
+  EMBED_COLORS,
+} from '../../constants/config.js';
 
-// Custom emoji IDs
-const BLUE_TICK = '<:blue_tick:1432226529131233383>';
-const RED_TICK = '<:red_tick:1432226447455551571>';
+// Custom emoji IDs (từ config)
+const BLUE_TICK = EMOJIS.BLUE_TICK;
+const RED_TICK = EMOJIS.RED_TICK;
 
 /**
  * Xử lý tin nhắn trong game nối từ
@@ -67,7 +72,10 @@ export async function handleWordChainMessage(message) {
       await message.react(RED_TICK).catch(() => {});
 
       const errorMsg = await message.reply('Chưa đến lượt của bạn!');
-      setTimeout(() => errorMsg.delete().catch(() => {}), 1500);
+      setTimeout(
+        () => errorMsg.delete().catch(() => {}),
+        WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
+      );
       return;
     }
 
@@ -78,7 +86,10 @@ export async function handleWordChainMessage(message) {
       const errorMsg = await message.reply(
         `Từ bắt đầu phải là \`${lastChar}\``
       );
-      setTimeout(() => errorMsg.delete().catch(() => {}), 1500);
+      setTimeout(
+        () => errorMsg.delete().catch(() => {}),
+        WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
+      );
       return;
     }
 
@@ -87,7 +98,10 @@ export async function handleWordChainMessage(message) {
       await message.react(RED_TICK).catch(() => {});
 
       const errorMsg = await message.reply('Từ này không có trong từ điển!');
-      setTimeout(() => errorMsg.delete().catch(() => {}), 1500);
+      setTimeout(
+        () => errorMsg.delete().catch(() => {}),
+        WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
+      );
       return;
     }
 
@@ -97,7 +111,10 @@ export async function handleWordChainMessage(message) {
       await message.react(RED_TICK).catch(() => {});
 
       const errorMsg = await message.reply('Từ này đã được sử dụng rồi!');
-      setTimeout(() => errorMsg.delete().catch(() => {}), 1500);
+      setTimeout(
+        () => errorMsg.delete().catch(() => {}),
+        WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
+      );
       return;
     }
 
@@ -155,7 +172,7 @@ export async function handleWordChainMessage(message) {
 
       // Tạo embed thống kê game
       const statsEmbed = new EmbedBuilder()
-        .setColor('#FFD700')
+        .setColor(EMBED_COLORS.GAME_END)
         .setTitle('GAME KẾT THÚC')
         .setDescription(
           `Chúc mừng <@${stats.winner.userId}> đã chiến thắng!\n\nKhông còn từ nào có thể nối tiếp từ \`${stats.finalWord}\`.`
@@ -180,7 +197,7 @@ export async function handleWordChainMessage(message) {
       const newGame = createAutoGame(message.channel.id, newStartWord);
 
       const newGameEmbed = new EmbedBuilder()
-        .setColor('#00FF99')
+        .setColor(EMBED_COLORS.SUCCESS)
         .setTitle('GAME MỚI BẮT ĐẦU')
         .setDescription('Trò chơi nối từ mới đã tự động bắt đầu.')
         .addFields({

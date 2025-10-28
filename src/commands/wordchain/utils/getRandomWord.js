@@ -1,4 +1,5 @@
 import { vietnameseDictionary } from '../../../data/vietnamese-dictionary.js';
+import { WORDCHAIN_CONFIG } from '../../constants/config.js';
 
 /**
  * Lấy từ random từ dictionary
@@ -10,7 +11,7 @@ export function getRandomWord() {
 
   // Lặp cho đến khi tìm được từ hợp lệ
   let attempts = 0;
-  const maxAttempts = 100; // Giới hạn để tránh infinite loop
+  const maxAttempts = WORDCHAIN_CONFIG.MAX_RANDOM_WORD_ATTEMPTS;
 
   while (attempts < maxAttempts) {
     const keyIndex = Math.floor(Math.random() * allKeys.length);
@@ -38,7 +39,7 @@ export function getRandomWord() {
     attempts++;
   }
 
-  // Fallback: nếu không tìm được sau 100 lần thử, lấy bất kỳ
+  // Fallback: nếu không tìm được sau maxAttempts lần thử, lấy bất kỳ
   const fallbackKey = allKeys[Math.floor(Math.random() * allKeys.length)];
   const fallbackValues = vietnameseDictionary[fallbackKey];
   const fallbackWord =

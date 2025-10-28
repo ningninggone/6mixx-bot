@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
+import { WORDCHAIN_CONFIG } from '../constants/config.js';
 
 export default {
   name: 'wchelp',
@@ -27,7 +28,7 @@ export default {
           {
             name: 'TRỢ GIÚP',
             value:
-              '`m.wcsearch <từ>` (`wcs`, `wcfind`, `wcf`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa 5 lần/lượt chơi)\n' +
+              `\`m.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa ${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME} lần/game)\n` +
               '`m.wchelp` (`wch`) - Hiển thị hướng dẫn này',
             inline: false,
           },
@@ -45,8 +46,11 @@ export default {
 
       await message.channel.send({ embeds: [embed] });
 
-      // Xóa tin nhắn lệnh sau 2 giây
-      setTimeout(() => message.delete().catch(() => {}), 2000);
+      // Xóa tin nhắn lệnh
+      setTimeout(
+        () => message.delete().catch(() => {}),
+        WORDCHAIN_CONFIG.HELP_MESSAGE_DELETE_DELAY
+      );
     } catch (error) {
       console.error('Lỗi lệnh wchelp:', error);
       await message.reply('Có lỗi xảy ra khi hiển thị hướng dẫn!');

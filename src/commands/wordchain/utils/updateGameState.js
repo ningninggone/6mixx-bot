@@ -1,4 +1,5 @@
 import { WordChainGame } from '../../../database/models/WordChainGame.js';
+import { WORDCHAIN_CONFIG } from '../../constants/config.js';
 
 /**
  * DEPRECATED: Function này không còn dùng nữa
@@ -44,7 +45,7 @@ export async function endGame(gameCache, winnerId, winnerUsername) {
     finalWord: gameCache.currentWord,
     totalWords: gameCache.usedWords.length,
     totalPlayers: validPlayers.length,
-    topPlayers: sortedPlayers.slice(0, 10), // Top 10
+    topPlayers: sortedPlayers.slice(0, WORDCHAIN_CONFIG.TOP_PLAYERS_COUNT),
     duration: duration,
   };
 

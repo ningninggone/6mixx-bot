@@ -1,4 +1,5 @@
 import { isMessagesManager } from '../../utils/checkPermissions.js';
+import { ADMIN_CONFIG } from '../constants/config.js';
 
 export default {
   name: 'clear',
@@ -100,9 +101,12 @@ export default {
         resultMessage += ` từ ${userTags}`;
       }
 
-      // Gửi và tự động xóa sau 3 giây
+      // Gửi và tự động xóa
       const infoMessage = await message.channel.send(resultMessage);
-      setTimeout(() => infoMessage.delete().catch(() => {}), 3000);
+      setTimeout(
+        () => infoMessage.delete().catch(() => {}),
+        ADMIN_CONFIG.CLEAR_INFO_MESSAGE_DELAY
+      );
     } catch (error) {
       console.error('Lỗi lệnh clear:', error);
       await message.reply('Có lỗi xảy ra khi xóa tin nhắn!');
