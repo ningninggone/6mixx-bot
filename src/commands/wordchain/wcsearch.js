@@ -30,7 +30,7 @@ export default {
           'Không thể tìm kiếm',
           'Lệnh này chỉ dùng được ở kênh chơi game nối từ.'
         );
-        return message.channel.reply({ embeds: [embed] });
+        return message.reply({ embeds: [embed] });
       }
 
       // Lấy game từ cache
@@ -51,7 +51,7 @@ export default {
           'Đã hết lượt tìm kiếm',
           `Bạn đã sử dụng hết ${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME} lượt tìm kiếm trong lần chơi này.`
         );
-        return message.channel.reply({ embeds: [embed] });
+        return message.reply({ embeds: [embed] });
       }
 
       // Tìm kiếm trong dictionary
@@ -64,7 +64,7 @@ export default {
           'Không tìm thấy',
           `Không có từ nào bắt đầu bằng "${searchWord}".`
         );
-        return message.channel.reply({ embeds: [embed] });
+        return message.reply({ embeds: [embed] });
       }
 
       // Tính số lần search hiện tại
