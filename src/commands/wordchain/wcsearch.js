@@ -67,21 +67,39 @@ export default {
         return message.channel.send({ embeds: [embed] });
       }
 
-      // Tăng searchCount cho người dùng
-      await WordChainGame.updateOne(
-        {
-          channelId: message.channel.id,
-          endedAt: null,
-          'players.userId': userId,
-        },
-        {
-          $inc: { 'players.$.searchCount': 1 },
-        }
-      );
+      // Tính số lần search hiện tại
+      const currentSearchCount = (player?.searchCount || 0) + 1;
 
-      // Nếu người dùng chưa có trong players, thêm vào
-      if (!player) {
-        await WordChainGame.updateOne(
+      // Update cache
+      if (player) {
+        // Player đã tồn tại - increment searchCount trong cache
+        player.searchCount = currentSearchCount;
+      } else {
+        // Player mới - thêm vào cache
+        game.players.push({
+          userId: userId,
+          username: message.author.username,
+          wordsCount: 0,
+          searchCount: 1,
+        });
+      }
+
+      // Update DB
+      if (player) {
+        // Player đã tồn tại - increment trong DB
+        WordChainGame.updateOne(
+          {
+            channelId: message.channel.id,
+            endedAt: null,
+            'players.userId': userId,
+          },
+          {
+            $inc: { 'players.$.searchCount': 1 },
+          }
+        ).catch((err) => console.error('Lỗi khi update searchCount:', err));
+      } else {
+        // Player mới - push vào DB
+        WordChainGame.updateOne(
           {
             channelId: message.channel.id,
             endedAt: null,
@@ -96,11 +114,10 @@ export default {
               },
             },
           }
-        );
+        ).catch((err) => console.error('Lỗi khi push player:', err));
       }
 
       // Tính số lần search còn lại
-      const currentSearchCount = (player?.searchCount || 0) + 1;
       const remainingSearches =
         WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME - currentSearchCount;
 
