@@ -123,11 +123,11 @@ export default {
 
 ## Wordchain Commands & Aliases
 
-| Command     | Aliases                | Description                |
-| ----------- | ---------------------- | -------------------------- |
-| `wcstart`   | `wct`, `wcgo`          | Bắt đầu game nối từ        |
-| `wcstop`    | `wcx`, `wcend`         | Tạm dừng game              |
-| `wcrestart` | `wcrs`, `restartwc`    | Tiếp tục game đã dừng      |
-| `wcreset`   | `wcr`, `resetwc`       | Reset và tạo game mới      |
-| `wcsearch`  | `wcs`, `wcfind`, `wcf` | Tìm từ (max 10 lần/game)   |
-| `wchelp`    | `wch`, `wccommands`    | Hiển thị hướng dẫn và lệnh |
+| Command     | Aliases                | Description             |
+| ----------- | ---------------------- | ----------------------- |
+| `wcstart`   | `wct`, `wcgo`          | Bắt đầu game nối từ     |
+| `wcstop`    | `wcx`, `wcend`         | Tạm dừng game           |
+| `wcrestart` | `wcrs`, `restartwc`    | Tiếp tục game đã dừng   |
+| `wcreset`   | `wcr`, `resetwc`       | Reset và tạo game mới   |
+| `wcsearch`  | `wcs`, `wcfind`, `wcf` | Tìm từ (max 5 lần/game) |
+| `wchelp`    | `wch`, `wccommands`    | Hiển thị hướng dẫn      |
