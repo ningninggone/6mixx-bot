@@ -132,9 +132,21 @@ export async function handleWordChainMessage(message) {
       await updateGameStatus(message.guild.id, false);
 
       // Tính thời gian chơi
-      const duration = Math.floor(stats.duration / 1000); // seconds
-      const minutes = Math.floor(duration / 60);
+      const duration = Math.floor(stats.duration / 1000); // tổng số giây
+
+      const hours = Math.floor(duration / 3600);
+      const minutes = Math.floor((duration % 3600) / 60);
       const seconds = duration % 60;
+
+      // Format thời gian hiển thị
+      let formattedDuration;
+      if (hours > 0) {
+        formattedDuration = `${hours}h ${minutes}m ${seconds}s`;
+      } else if (minutes > 0) {
+        formattedDuration = `${minutes}m ${seconds}s`;
+      } else {
+        formattedDuration = `${seconds}s`;
+      }
 
       // Format top players (tag users)
       const topPlayersText = stats.topPlayers
@@ -157,7 +169,7 @@ export async function handleWordChainMessage(message) {
           },
           {
             name: 'Thời gian',
-            value: `${minutes}m ${seconds}s`,
+            value: formattedDuration,
             inline: true,
           },
           { name: 'Top người chơi', value: topPlayersText || 'Không có' }
