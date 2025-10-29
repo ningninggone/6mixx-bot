@@ -152,8 +152,8 @@ async function handleGuardPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  // Đợi 30s
-  await delay(30000);
+  // Đợi action time
+  await delay(game.settings.nightActionTime * 1000);
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -357,7 +357,7 @@ async function handleWolvesPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  await delay(60000);
+  await delay(game.settings.wolvesDiscussionTime * 1000);
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
@@ -519,7 +519,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
         components: [new ActionRowBuilder().addComponents(buttons)],
       });
 
-      await delay(15000);
+      await delay(game.settings.nightActionTime * 1000);
 
       // Reload game
       const updatedGame = await WerewolfGame.findById(game._id);
@@ -563,7 +563,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
       components: rows,
     });
 
-    await delay(15000);
+    await delay(game.settings.nightActionTime * 1000);
 
     const updatedGame2 = await WerewolfGame.findById(game._id);
     Object.assign(game, updatedGame2);
@@ -620,12 +620,14 @@ export async function startDayPhase(client, game) {
     }
 
     // Áp dụng sói gây mê
+    let mutedPlayerInfo = null;
     if (game.currentNightActions.sleepWolfMuted) {
       const mutedPlayer = game.players.find(
         (p) => p.userId === game.currentNightActions.sleepWolfMuted
       );
       if (mutedPlayer && mutedPlayer.isAlive) {
         mutedPlayer.isMuted = true;
+        mutedPlayerInfo = mutedPlayer;
         await discussionChannel.permissionOverwrites.edit(mutedPlayer.userId, {
           SendMessages: false,
         });
@@ -681,6 +683,25 @@ export async function startDayPhase(client, game) {
                 `✨ **Không ai chết đêm qua!**\n\n` +
                 `_Nhưng đừng vội mừng, nguy hiểm vẫn còn ẩn náu giữa các bạn..._"`
             ),
+        ],
+      });
+    }
+
+    // Thông báo người bị gây mê
+    if (mutedPlayerInfo) {
+      await discussionChannel.send({
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#4B0082')
+            .setTitle('😴 AI ĐÓ BỊ GÂY MÊ!')
+            .setDescription(
+              `_"Làn khói mê hoặc đã lan tỏa trong đêm..."_\n\n` +
+                `💤 **<@${mutedPlayerInfo.userId}>** đã bị **gây mê**!\n\n` +
+                `Họ **không thể nói** trong phiên thảo luận hôm nay.\n` +
+                `Bất kể họ muốn nói gì... lời nói sẽ không thốt ra được.\n\n` +
+                `_Họ chỉ có thể im lặng và lắng nghe..._`
+            )
+            .setFooter({ text: 'Ai đã gây mê họ?' }),
         ],
       });
     }
@@ -815,7 +836,7 @@ async function handleHunterDeath(client, game, deaths) {
     components: rows,
   });
 
-  await delay(20000);
+  await delay(game.settings.nightActionTime * 1000);
 
   // Reload game để lấy hunter action
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -879,7 +900,7 @@ async function handleMayorElection(client, game) {
     components: rows,
   });
 
-  await delay(30000);
+  await delay(game.settings.nightActionTime * 1000);
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -1175,7 +1196,7 @@ async function handleTieVote(client, game, candidates) {
     components: rows,
   });
 
-  await delay(30000);
+  await delay(game.settings.nightActionTime * 1000);
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);

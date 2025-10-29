@@ -52,9 +52,10 @@ const werewolfGameSchema = new mongoose.Schema(
     },
     players: [playerSchema],
     settings: {
-      discussionTime: { type: Number, default: 120 }, // seconds
-      votingTime: { type: Number, default: 60 }, // seconds
-      nightActionTime: { type: Number, default: 30 }, // seconds
+      discussionTime: { type: Number, default: 100 }, // seconds - thảo luận ban ngày
+      votingTime: { type: Number, default: 30 }, // seconds - vote treo cổ
+      nightActionTime: { type: Number, default: 20 }, // seconds - vote các role ban đêm
+      wolvesDiscussionTime: { type: Number, default: 60 }, // seconds - sói thảo luận
     },
     // Channels được tạo cho game này
     createdChannels: {
