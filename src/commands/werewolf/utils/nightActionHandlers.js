@@ -341,9 +341,6 @@ export async function handleWolvesAction(interaction) {
           .setFooter({
             text: 'Người có nhiều vote nhất sẽ bị cắn (nếu hòa sẽ random)',
           }),
-            `Đêm nay, các Sói muốn chọn ai để giết?\n\nMỗi sói vote 1 người, người có nhiều vote nhất sẽ bị chọn.\n\n` +
-              `**Hiện tại:** <@${targetUserId}> (${maxVotes} vote)`
-          ),
       ],
     });
   } catch (error) {
