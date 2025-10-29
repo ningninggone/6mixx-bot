@@ -2,37 +2,33 @@ import { EmbedBuilder } from 'discord.js';
 
 export default {
   name: 'kiss',
-  description: 'Gửi một nụ hôn tới người được tag',
+  description: 'Gửi một nụ hôn gió tới người được tag',
 
   async execute(message) {
     try {
-      // Kiểm tra có mention user không
       const targetUser = message.mentions.users.first();
-      if (!targetUser) {
-        return message.reply(
-          '❌ Bạn cần tag người muốn gửi nụ hôn!\nCách dùng: `m.kiss @người_dùng`'
-        );
-      }
+      const author = message.author;
 
-      // Không cho phép kiss chính mình
-      if (targetUser.id === message.author.id) {
-        return message.reply('❌ Bạn không thể gửi nụ hôn cho chính mình!');
-      }
+      const isSelf = !targetUser || targetUser.id === author.id;
 
-      // Tạo embed với tiêu đề và gif
-      const embed = new EmbedBuilder()
-        .setColor('#FF69B4')
-        .setTitle('Nụ hôn ngọt ngào!')
-        .setDescription(
-          `<@${message.author.id}> đã trao một nụ hôn nồng cháy cho <@${targetUser.id}>`
-        )
-        .setImage('https://c.tenor.com/Np8Pqe5K_8QAAAAd/tenor.gif');
+      const text = isSelf
+        ? `<@${author.id}> đã tự trao cho chính mình một nụ hôn!`
+        : `<@${author.id}> đã trao một nụ hôn nồng cháy cho <@${targetUser.id}>!`;
+
+      const imageUrl = 'https://c.tenor.com/Np8Pqe5K_8QAAAAd/tenor.gif';
+
+      // Tạo embed chỉ chứa hình ảnh (không có mô tả)
+      const embed = new EmbedBuilder().setColor('#FF69B4').setImage(imageUrl);
 
       await message.delete().catch(() => {});
-      await message.channel.send({ embeds: [embed] });
+      await message.channel.send({
+        content: text, // phần mô tả, có ping thật
+        embeds: [embed], // phần hình ảnh
+        allowedMentions: { parse: ['users'] },
+      });
     } catch (error) {
-      console.error('[KissCommandError]:', error);
-      await message.reply('❌ Có lỗi xảy ra khi gửi nụ hôn!');
+      console.error('[AirKissCommandError]:', error);
+      await message.reply('❌ Có lỗi xảy ra khi gửi nụ hôn gió!');
     }
   },
 };
