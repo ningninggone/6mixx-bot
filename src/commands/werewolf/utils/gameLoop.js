@@ -136,8 +136,8 @@ async function handleGuardPhase(client, game, discussionChannel) {
   });
 
   if (!guardPlayer) {
-    // Nếu chết, delay và thông báo đi ngủ
-    await delay(game.settings.nightActionTime * 1000);
+    // Nếu chết, delay 10s để giả lập role vẫn còn sống
+    await delay(10000);
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
@@ -248,8 +248,8 @@ async function handleSeerPhase(client, game, discussionChannel) {
   });
 
   if (!seerPlayer) {
-    // Nếu chết, delay và thông báo đi ngủ
-    await delay(game.settings.nightActionTime * 1000);
+    // Nếu chết, delay 10s để giả lập role vẫn còn sống
+    await delay(10000);
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
@@ -528,7 +528,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   const curseWolfPlayer = game.players.find(
     (p) => p.role === 'curse_wolf' && p.isAlive
   );
-  
+
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
@@ -538,9 +538,9 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     ],
   });
 
-  // Nếu chết hoặc đã dùng khả năng, delay và thông báo đi ngủ
+  // Nếu chết hoặc đã dùng khả năng, delay 10s để giả lập role vẫn còn sống
   if (!curseWolfPlayer || game.currentNightActions.curseWolfUsed) {
-    await delay(game.settings.nightActionTime * 1000);
+    await delay(10000);
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
@@ -660,8 +660,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
   });
 
   if (!witchPlayer) {
-    // Nếu chết, delay và thông báo đi ngủ
-    await delay(game.settings.nightActionTime * 1000);
+    // Nếu chết, delay 10s để giả lập role vẫn còn sống
+    await delay(10000);
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
