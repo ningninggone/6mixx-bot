@@ -17,7 +17,7 @@ export default {
   description: 'Tạo phòng chờ game Ma Sói',
   usage: 'wwstart',
 
-  async execute(message, args, client) {
+  async execute(message) {
     try {
       const guildId = message.guild.id;
       const channelId = message.channel.id;

@@ -1,4 +1,4 @@
-import { EmbedBuilder } from 'discord.js';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { startNightPhase } from './gameLoop.js';
 import { checkWinCondition } from './winConditionChecker.js';
@@ -15,7 +15,7 @@ export async function handleDayVote(interaction) {
     if (!game || game.status !== 'day') {
       await interaction.reply({
         content: '❌ Game không hợp lệ hoặc không phải thời điểm bỏ phiếu!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -27,7 +27,7 @@ export async function handleDayVote(interaction) {
     if (!player) {
       await interaction.reply({
         content: '❌ Bạn không có quyền bỏ phiếu!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -45,7 +45,7 @@ export async function handleDayVote(interaction) {
           .setColor('#FFA500')
           .setDescription(`✅ Bạn đã ${targetName}.`),
       ],
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
 
     // Update embed để show số vote hiện tại
@@ -83,7 +83,7 @@ export async function handleDayVote(interaction) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }
@@ -101,7 +101,7 @@ export async function handleMayorVote(interaction) {
     if (!game) {
       await interaction.reply({
         content: '❌ Game không hợp lệ!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -113,7 +113,7 @@ export async function handleMayorVote(interaction) {
     if (!player) {
       await interaction.reply({
         content: '❌ Bạn không có quyền bỏ phiếu!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -128,7 +128,7 @@ export async function handleMayorVote(interaction) {
           .setColor('#FFD700')
           .setDescription(`✅ Bạn đã vote <@${target}> làm Thị Trưởng.`),
       ],
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
 
     // Update embed
@@ -161,7 +161,7 @@ export async function handleMayorVote(interaction) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }
@@ -182,7 +182,7 @@ export async function handleMayorDecision(interaction, client) {
     if (!game) {
       await interaction.reply({
         content: '❌ Game không hợp lệ!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -194,7 +194,7 @@ export async function handleMayorDecision(interaction, client) {
     if (!mayor) {
       await interaction.reply({
         content: '❌ Chỉ Thị Trưởng mới có quyền quyết định!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -218,7 +218,7 @@ export async function handleMayorDecision(interaction, client) {
 
       await interaction.reply({
         content: '✅ Bạn đã quyết định tha.',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
 
       // Chuyển sang đêm tiếp theo
@@ -237,7 +237,7 @@ export async function handleMayorDecision(interaction, client) {
     if (!targetPlayer) {
       await interaction.reply({
         content: '❌ Không tìm thấy người chơi!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -261,7 +261,7 @@ export async function handleMayorDecision(interaction, client) {
 
     await interaction.reply({
       content: `✅ Bạn đã quyết định treo cổ <@${target}>.`,
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
 
     // Cấp quyền nghĩa địa
@@ -297,7 +297,7 @@ export async function handleMayorDecision(interaction, client) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }

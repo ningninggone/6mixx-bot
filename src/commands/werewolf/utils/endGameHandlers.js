@@ -1,4 +1,4 @@
-import { EmbedBuilder } from 'discord.js';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { deleteGameChannels } from './channelManager.js';
 
@@ -15,7 +15,7 @@ export async function handleRestartButton(interaction, client) {
     if (!game || game.status !== 'ended') {
       await interaction.reply({
         content: '❌ Game không hợp lệ!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -27,14 +27,13 @@ export async function handleRestartButton(interaction, client) {
     if (!isHost && !isAdmin) {
       await interaction.reply({
         content: '❌ Chỉ chủ phòng hoặc admin mới có thể bắt đầu lại game!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
 
     await interaction.reply({
       content: '⏳ Đang xóa channels và chuẩn bị game mới...',
-      ephemeral: false,
     });
 
     // Xóa tất cả channels
@@ -65,7 +64,7 @@ export async function handleRestartButton(interaction, client) {
       await interaction
         .reply({
           content: '❌ Có lỗi xảy ra khi xóa channels!',
-          ephemeral: true,
+          flags: [MessageFlags.Ephemeral],
         })
         .catch(() => {});
     }
@@ -85,7 +84,7 @@ export async function handleCleanupButton(interaction, client) {
     if (!game || game.status !== 'ended') {
       await interaction.reply({
         content: '❌ Game không hợp lệ!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -97,14 +96,13 @@ export async function handleCleanupButton(interaction, client) {
     if (!isHost && !isAdmin) {
       await interaction.reply({
         content: '❌ Chỉ chủ phòng hoặc admin mới có thể xóa channels!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
 
     await interaction.reply({
       content: '⏳ Đang xóa channels...',
-      ephemeral: false,
     });
 
     // Xóa tất cả channels
@@ -132,7 +130,7 @@ export async function handleCleanupButton(interaction, client) {
       await interaction
         .reply({
           content: '❌ Có lỗi xảy ra khi xóa channels!',
-          ephemeral: true,
+          flags: [MessageFlags.Ephemeral],
         })
         .catch(() => {});
     }

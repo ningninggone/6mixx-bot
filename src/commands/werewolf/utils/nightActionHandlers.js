@@ -1,4 +1,4 @@
-import { EmbedBuilder } from 'discord.js';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 
 /**
@@ -13,7 +13,7 @@ export async function handleGuardAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -26,7 +26,7 @@ export async function handleGuardAction(interaction) {
     if (!player) {
       await interaction.reply({
         content: '❌ Bạn không có quyền thực hiện hành động này!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -46,7 +46,7 @@ export async function handleGuardAction(interaction) {
           .setColor('#3498DB')
           .setDescription(`✅ Bạn đã chọn bảo vệ ${targetName}.`),
       ],
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
 
     // Disable buttons
@@ -56,7 +56,7 @@ export async function handleGuardAction(interaction) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }
@@ -74,7 +74,7 @@ export async function handleSeerAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -86,7 +86,7 @@ export async function handleSeerAction(interaction) {
     if (!player) {
       await interaction.reply({
         content: '❌ Bạn không có quyền thực hiện hành động này!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -98,7 +98,7 @@ export async function handleSeerAction(interaction) {
             .setColor('#9B59B6')
             .setDescription('✅ Bạn đã chọn không soi ai.'),
         ],
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
 
       await interaction.message.edit({ components: [] });
@@ -122,7 +122,7 @@ export async function handleSeerAction(interaction) {
           .setColor(isWolf ? '#FF0000' : '#00FF00')
           .setDescription(`🔮 <@${target}> ${result}`),
       ],
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
 
     await interaction.message.edit({ components: [] });
@@ -131,7 +131,7 @@ export async function handleSeerAction(interaction) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }
@@ -149,7 +149,7 @@ export async function handleSleepWolfAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -162,7 +162,7 @@ export async function handleSleepWolfAction(interaction) {
     if (!player) {
       await interaction.reply({
         content: '❌ Bạn không có quyền thực hiện hành động này!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -181,7 +181,7 @@ export async function handleSleepWolfAction(interaction) {
           .setColor('#4B0082')
           .setDescription(`✅ Bạn đã chọn gây mê ${targetName}.`),
       ],
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
 
     await interaction.message.edit({ components: [] });
@@ -190,7 +190,7 @@ export async function handleSleepWolfAction(interaction) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }
@@ -208,7 +208,7 @@ export async function handleWolvesAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -223,7 +223,7 @@ export async function handleWolvesAction(interaction) {
     if (!player) {
       await interaction.reply({
         content: '❌ Bạn không có quyền thực hiện hành động này!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -274,7 +274,7 @@ export async function handleWolvesAction(interaction) {
             `✅ Bạn đã vote <@${target}>.\n\nHiện tại: <@${targetUserId}> đang dẫn đầu.`
           ),
       ],
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
 
     // Update embed để show current leading
@@ -293,7 +293,7 @@ export async function handleWolvesAction(interaction) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }
@@ -311,7 +311,7 @@ export async function handleCurseWolfAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -324,7 +324,7 @@ export async function handleCurseWolfAction(interaction) {
     if (!player) {
       await interaction.reply({
         content: '❌ Bạn không có quyền thực hiện hành động này!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -344,7 +344,7 @@ export async function handleCurseWolfAction(interaction) {
               `✅ Bạn đã nguyền <@${game.currentNightActions.wolvesTarget}>. Họ sẽ trở thành Sói!`
             ),
         ],
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
     } else {
       await interaction.reply({
@@ -353,7 +353,7 @@ export async function handleCurseWolfAction(interaction) {
             .setColor('#808080')
             .setDescription('✅ Bạn đã chọn không nguyền ai.'),
         ],
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
     }
 
@@ -363,7 +363,7 @@ export async function handleCurseWolfAction(interaction) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }
@@ -385,7 +385,7 @@ export async function handleWitchAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -397,7 +397,7 @@ export async function handleWitchAction(interaction) {
     if (!player) {
       await interaction.reply({
         content: '❌ Bạn không có quyền thực hiện hành động này!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -418,7 +418,7 @@ export async function handleWitchAction(interaction) {
                 `✅ Bạn đã cứu <@${game.currentNightActions.wolvesTarget}>.`
               ),
           ],
-          ephemeral: true,
+          flags: [MessageFlags.Ephemeral],
         });
       } else {
         await interaction.reply({
@@ -427,7 +427,7 @@ export async function handleWitchAction(interaction) {
               .setColor('#808080')
               .setDescription('✅ Bạn đã chọn không cứu.'),
           ],
-          ephemeral: true,
+          flags: [MessageFlags.Ephemeral],
         });
       }
 
@@ -440,7 +440,7 @@ export async function handleWitchAction(interaction) {
               .setColor('#808080')
               .setDescription('✅ Bạn đã chọn không độc ai.'),
           ],
-          ephemeral: true,
+          flags: [MessageFlags.Ephemeral],
         });
 
         await interaction.message.edit({ components: [] });
@@ -458,7 +458,7 @@ export async function handleWitchAction(interaction) {
             .setColor('#8B008B')
             .setDescription(`✅ Bạn đã độc <@${target}>.`),
         ],
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
 
       await interaction.message.edit({ components: [] });
@@ -468,7 +468,7 @@ export async function handleWitchAction(interaction) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }
@@ -486,7 +486,7 @@ export async function handleHunterAction(interaction) {
     if (!game) {
       await interaction.reply({
         content: '❌ Game không hợp lệ!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -498,7 +498,7 @@ export async function handleHunterAction(interaction) {
     if (!player) {
       await interaction.reply({
         content: '❌ Bạn không có quyền thực hiện hành động này!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -516,7 +516,7 @@ export async function handleHunterAction(interaction) {
           .setColor('#8B4513')
           .setDescription(`✅ Bạn đã chọn bắn ${targetName}.`),
       ],
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
 
     await interaction.message.edit({ components: [] });
@@ -525,7 +525,7 @@ export async function handleHunterAction(interaction) {
     await interaction
       .reply({
         content: '❌ Có lỗi xảy ra!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
   }

@@ -1,4 +1,4 @@
-import { EmbedBuilder } from 'discord.js';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { formatRoleList, assignRoles } from '../../../data/werewolf.js';
 import { createGameChannels } from './channelManager.js';
@@ -19,7 +19,7 @@ export async function handleJoinButton(interaction) {
     if (!game || game.status !== 'waiting') {
       await interaction.reply({
         content: '❌ Game không tồn tại hoặc đã bắt đầu!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -29,7 +29,7 @@ export async function handleJoinButton(interaction) {
     if (alreadyJoined) {
       await interaction.reply({
         content: '⚠️ Bạn đã tham gia rồi!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -38,7 +38,7 @@ export async function handleJoinButton(interaction) {
     if (game.players.length >= 20) {
       await interaction.reply({
         content: '❌ Phòng đã đầy (tối đa 20 người)!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -61,13 +61,13 @@ export async function handleJoinButton(interaction) {
 
     await interaction.reply({
       content: '✅ Bạn đã tham gia phòng!',
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
   } catch (error) {
     console.error('❌ Lỗi handleJoinButton:', error);
     await interaction.reply({
       content: '❌ Có lỗi xảy ra!',
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
   }
 }
@@ -86,7 +86,7 @@ export async function handleLeaveButton(interaction) {
     if (!game || game.status !== 'waiting') {
       await interaction.reply({
         content: '❌ Game không tồn tại hoặc đã bắt đầu!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -96,7 +96,7 @@ export async function handleLeaveButton(interaction) {
     if (playerIndex === -1) {
       await interaction.reply({
         content: '⚠️ Bạn chưa tham gia phòng!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -110,13 +110,13 @@ export async function handleLeaveButton(interaction) {
 
     await interaction.reply({
       content: '✅ Bạn đã rời phòng!',
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
   } catch (error) {
     console.error('❌ Lỗi handleLeaveButton:', error);
     await interaction.reply({
       content: '❌ Có lỗi xảy ra!',
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
   }
 }
@@ -136,7 +136,7 @@ export async function handleStartButton(interaction, client) {
     if (!game || game.status !== 'waiting') {
       await interaction.reply({
         content: '❌ Game không tồn tại hoặc đã bắt đầu!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -145,7 +145,7 @@ export async function handleStartButton(interaction, client) {
     if (game.hostId !== userId) {
       await interaction.reply({
         content: '❌ Chỉ chủ phòng mới có thể bắt đầu game!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -155,7 +155,7 @@ export async function handleStartButton(interaction, client) {
     if (playerCount < 5) {
       await interaction.reply({
         content: `❌ Cần tối thiểu 5 người để chơi! (Hiện tại: ${playerCount})`,
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -163,7 +163,7 @@ export async function handleStartButton(interaction, client) {
     if (playerCount > 20) {
       await interaction.reply({
         content: `❌ Tối đa 20 người! (Hiện tại: ${playerCount})`,
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -171,7 +171,6 @@ export async function handleStartButton(interaction, client) {
     // Reply ngay để tránh timeout
     await interaction.reply({
       content: '⏳ Vui lòng đợi 10s để trò chơi được thiết lập hoàn tất...',
-      ephemeral: false,
     });
 
     // Cập nhật status
@@ -217,7 +216,7 @@ export async function handleStartButton(interaction, client) {
     if (!interaction.replied) {
       await interaction.reply({
         content: '❌ Có lỗi xảy ra khi bắt đầu game!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
     }
   }
@@ -237,7 +236,7 @@ export async function handleCancelButton(interaction) {
     if (!game || game.status !== 'waiting') {
       await interaction.reply({
         content: '❌ Game không tồn tại hoặc đã bắt đầu!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -246,7 +245,7 @@ export async function handleCancelButton(interaction) {
     if (game.hostId !== userId) {
       await interaction.reply({
         content: '❌ Chỉ chủ phòng mới có thể hủy game!',
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
       return;
     }
@@ -266,13 +265,13 @@ export async function handleCancelButton(interaction) {
 
     await interaction.reply({
       content: '✅ Đã hủy phòng chơi!',
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
   } catch (error) {
     console.error('❌ Lỗi handleCancelButton:', error);
     await interaction.reply({
       content: '❌ Có lỗi xảy ra!',
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
   }
 }
