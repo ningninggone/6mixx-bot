@@ -362,8 +362,8 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   });
 
   if (!sleepWolfPlayer) {
-    // Nếu chết, delay và thông báo đi ngủ
-    await delay(game.settings.nightActionTime * 1000);
+    // Nếu chết, delay 10s để giả lập role vẫn còn sống
+    await delay(10000);
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
