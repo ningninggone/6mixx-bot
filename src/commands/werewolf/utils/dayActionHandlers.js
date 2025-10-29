@@ -125,17 +125,17 @@ export async function handleMayorVote(interaction) {
     game.mayorVotes.set(interaction.user.id, target);
     await game.save();
 
+    // Reply công khai để mọi người thấy
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
           .setColor('#FFD700')
           .setTitle('👑 Vote Thị Trưởng')
           .setDescription(
-            `✅ Bạn đã vote **<@${target}>** làm Thị Trưởng.\n\n` +
+            `👤 **<@${interaction.user.id}>** đã vote **<@${target}>** làm Thị Trưởng.\n\n` +
               `_Hãy hy vọng quyền lực rơi vào tay người xứng đáng..._`
           ),
       ],
-      flags: [MessageFlags.Ephemeral],
     });
 
     // Update embed
