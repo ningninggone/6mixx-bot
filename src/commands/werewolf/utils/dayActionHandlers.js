@@ -34,6 +34,14 @@ export async function handleDayVote(interaction) {
 
     // Lưu vote
     game.currentDayVotes.set(interaction.user.id, target);
+
+    // Check xem tất cả người còn sống đã vote chưa
+    const alivePlayers = game.players.filter((p) => p.isAlive);
+    const voteCount = game.currentDayVotes.size;
+    if (voteCount >= alivePlayers.length) {
+      game.dayAllVoted = true; // Tất cả đã vote
+    }
+
     await game.save();
 
     const message =
@@ -123,6 +131,14 @@ export async function handleMayorVote(interaction) {
 
     // Lưu vote
     game.mayorVotes.set(interaction.user.id, target);
+
+    // Check xem tất cả người còn sống đã vote chưa
+    const alivePlayers = game.players.filter((p) => p.isAlive);
+    const voteCount = game.mayorVotes.size;
+    if (voteCount >= alivePlayers.length) {
+      game.mayorAllVoted = true; // Tất cả đã vote
+    }
+
     await game.save();
 
     // Reply công khai để mọi người thấy
