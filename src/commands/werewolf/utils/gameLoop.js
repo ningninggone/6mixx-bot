@@ -624,15 +624,42 @@ async function handleWitchPhase(client, game, discussionChannel) {
         components: [new ActionRowBuilder().addComponents(buttons)],
       });
 
-      // Đợi action time hoặc cho đến khi witch save vote xong
-      await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
-        const g = await WerewolfGame.findById(game._id);
-        return g?.currentNightActions?.witchSaveVoted || false;
-      });
+      // Đợi action time hoặc cho đến khi witch save vote xong (với countdown)
+      await delayWithSkip(
+        game.settings.nightActionTime * 1000,
+        async () => {
+          const g = await WerewolfGame.findById(game._id);
+          return g?.currentNightActions?.witchSaveVoted || false;
+        },
+        witchChannel
+      );
 
       // Reload game
       const updatedGame = await WerewolfGame.findById(game._id);
       Object.assign(game, updatedGame);
+
+      // Thông báo kết quả trong kênh witch
+      if (updatedGame.currentNightActions.witchSaved === true) {
+        await witchChannel.send({
+          embeds: [
+            new EmbedBuilder()
+              .setColor('#00FF99')
+              .setTitle('🧪 Kết Quả Cứu')
+              .setDescription(
+                `✅ **Đã dùng bình cứu!**\n\n` +
+                  `_Người bị sói cắn sẽ sống sót..._`
+              ),
+          ],
+        });
+      } else {
+        await witchChannel.send({
+          embeds: [
+            new EmbedBuilder()
+              .setColor('#808080')
+              .setDescription('❌ **Không dùng bình cứu**'),
+          ],
+        });
+      }
     }
   }
 
@@ -672,14 +699,41 @@ async function handleWitchPhase(client, game, discussionChannel) {
       components: rows,
     });
 
-    // Đợi action time hoặc cho đến khi witch poison vote xong
-    await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
-      const g = await WerewolfGame.findById(game._id);
-      return g?.currentNightActions?.witchPoisonVoted || false;
-    });
+    // Đợi action time hoặc cho đến khi witch poison vote xong (với countdown)
+    await delayWithSkip(
+      game.settings.nightActionTime * 1000,
+      async () => {
+        const g = await WerewolfGame.findById(game._id);
+        return g?.currentNightActions?.witchPoisonVoted || false;
+      },
+      witchChannel
+    );
 
     const updatedGame2 = await WerewolfGame.findById(game._id);
     Object.assign(game, updatedGame2);
+
+    // Thông báo kết quả trong kênh witch
+    if (updatedGame2.currentNightActions.witchPoisoned) {
+      await witchChannel.send({
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setTitle('🧪 Kết Quả Độc')
+            .setDescription(
+              `✅ **Đã dùng bình độc:** <@${updatedGame2.currentNightActions.witchPoisoned}>\n\n` +
+                `_Họ sẽ chết vào sáng mai..._`
+            ),
+        ],
+      });
+    } else {
+      await witchChannel.send({
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#808080')
+            .setDescription('❌ **Không dùng bình độc**'),
+        ],
+      });
+    }
   }
 
   await discussionChannel.send({
