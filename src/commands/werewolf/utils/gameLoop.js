@@ -666,14 +666,14 @@ async function handleWitchPhase(client, game, discussionChannel) {
 
       let description = `_Mùi máu tanh tưởi lan tỏa trong không khí..._\n\n`;
       description += `💀 **Mục tiêu của Sói:** <@${target}>\n\n`;
-      
+
       // Không hiển thị người được guard bảo vệ - giữ bí mật
-      
+
       if (target === cursedTarget) {
         description += `🌑 **Người này đã bị Sói Nguyền nguyền rủa!**\n`;
         description += `_(Bạn KHÔNG THỂ cứu người bị nguyền)_\n\n`;
       }
-      
+
       description += `Bạn có muốn dùng **bình cứu** để cứu người này khỏi nanh vuốt của Sói?\n\n`;
 
       // Nếu người bị cắn cũng bị nguyền, không cho cứu
@@ -684,7 +684,9 @@ async function handleWitchPhase(client, game, discussionChannel) {
             new EmbedBuilder()
               .setColor('#E91E63')
               .setTitle('🧪 Phù Thủy - Bình Cứu')
-              .setDescription(description + `\n❌ **Không thể cứu người bị nguyền rủa.**`),
+              .setDescription(
+                description + `\n❌ **Không thể cứu người bị nguyền rủa.**`
+              ),
           ],
         });
         // Auto skip - không cho vote
@@ -863,6 +865,17 @@ export async function startDayPhase(client, game) {
         await discussionVoice.permissionOverwrites.edit(userId, {
           Speak: false,
         });
+
+        // Nếu là sói thì mute khỏi kênh hang-sói
+        if (['werewolf', 'sleep_wolf', 'curse_wolf'].includes(player.role)) {
+          const wolfDen = await client.channels.fetch(
+            game.createdChannels.wolfDen
+          );
+          await wolfDen.permissionOverwrites.edit(userId, {
+            ViewChannel: true, // Vẫn thấy kênh
+            SendMessages: false, // Nhưng không gửi tin nhắn được
+          });
+        }
       }
     }
 
@@ -1126,6 +1139,18 @@ async function handleHunterDeath(client, game, deaths) {
     );
     if (shotPlayer) {
       shotPlayer.isAlive = false;
+
+      // Nếu là sói thì mute khỏi kênh hang-sói
+      if (['werewolf', 'sleep_wolf', 'curse_wolf'].includes(shotPlayer.role)) {
+        const wolfDen = await client.channels.fetch(
+          game.createdChannels.wolfDen
+        );
+        await wolfDen.permissionOverwrites.edit(shotPlayer.userId, {
+          ViewChannel: true, // Vẫn thấy kênh
+          SendMessages: false, // Nhưng không gửi tin nhắn được
+        });
+      }
+
       await discussionChannel.send({
         embeds: [
           new EmbedBuilder()
@@ -1544,6 +1569,15 @@ async function executeHanging(client, game, userId) {
         .setFooter({ text: 'Liệu đây có phải quyết định đúng đắn?' }),
     ],
   });
+
+  // Nếu là sói thì mute khỏi kênh hang-sói
+  if (['werewolf', 'sleep_wolf', 'curse_wolf'].includes(player.role)) {
+    const wolfDen = await client.channels.fetch(game.createdChannels.wolfDen);
+    await wolfDen.permissionOverwrites.edit(userId, {
+      ViewChannel: true, // Vẫn thấy kênh
+      SendMessages: false, // Nhưng không gửi tin nhắn được
+    });
+  }
 
   // Cấp quyền nghĩa địa
   const graveyardChannel = await client.channels.fetch(
