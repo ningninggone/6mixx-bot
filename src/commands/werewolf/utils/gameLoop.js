@@ -169,7 +169,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
   });
 
   // Đợi action time hoặc cho đến khi guard vote xong (với countdown trong kênh guard)
-  const guardDone = await delayWithSkip(
+  await delayWithSkip(
     game.settings.nightActionTime * 1000,
     async () => {
       const g = await WerewolfGame.findById(game._id);
@@ -276,7 +276,7 @@ async function handleSeerPhase(client, game, discussionChannel) {
   });
 
   // Đợi action time hoặc cho đến khi seer vote xong (với countdown trong kênh seer)
-  const seerDone = await delayWithSkip(
+  await delayWithSkip(
     game.settings.nightActionTime * 1000,
     async () => {
       const g = await WerewolfGame.findById(game._id);
@@ -652,7 +652,6 @@ async function handleWitchPhase(client, game, discussionChannel) {
   // Bình cứu (nếu chưa dùng trong cả game)
   if (!game.witchSaveUsed) {
     if (target) {
-      const targetPlayer = game.players.find((p) => p.userId === target);
       const buttons = [
         new ButtonBuilder()
           .setCustomId(`ww_witch_save_yes_${game._id}`)
