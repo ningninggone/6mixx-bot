@@ -152,8 +152,11 @@ async function handleGuardPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  // Đợi action time
-  await delay(game.settings.nightActionTime * 1000);
+  // Đợi action time hoặc cho đến khi guard vote xong
+  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
+    const g = await WerewolfGame.findById(game._id);
+    return g?.currentNightActions?.guardVoted || false;
+  });
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -357,7 +360,16 @@ async function handleWolvesPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  await delay(game.settings.wolvesDiscussionTime * 1000);
+  // Đợi discussion time hoặc cho đến khi tất cả sói vote xong
+  await delayWithSkip(game.settings.wolvesDiscussionTime * 1000, async () => {
+    const g = await WerewolfGame.findById(game._id);
+    // Check xem tất cả sói đã vote chưa
+    const totalWolves = g.players.filter((p) =>
+      ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(p.role) && p.isAlive
+    ).length;
+    const voteCount = g.currentNightActions.wolvesVotes?.size || g.wolvesVotes?.size || 0;
+    return voteCount >= totalWolves;
+  });
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
@@ -1352,6 +1364,29 @@ async function endGame(client, game, winner) {
  */
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Delay với khả năng skip khi đã vote xong
+ * @param {Number} ms - Thời gian tối đa (milliseconds)
+ * @param {Function} checkFunction - Function trả về true nếu đã vote xong
+ * @returns {Promise}
+ */
+async function delayWithSkip(ms, checkFunction) {
+  const checkInterval = 1000; // Check mỗi 1 giây
+  const maxIterations = Math.ceil(ms / checkInterval);
+
+  for (let i = 0; i < maxIterations; i++) {
+    // Check xem đã vote xong chưa
+    const isDone = await checkFunction();
+    if (isDone) {
+      return; // Skip ngay lập tức
+    }
+
+    // Delay 1 giây (hoặc thời gian còn lại nếu < 1s)
+    const remainingTime = ms - i * checkInterval;
+    await delay(Math.min(checkInterval, remainingTime));
+  }
 }
 
 /**
