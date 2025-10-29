@@ -150,18 +150,13 @@ export default {
                   inline: true,
                 },
                 {
-                  name: 'Moderator',
-                  value: `${message.author.tag}`,
-                  inline: true,
-                },
-                {
                   name: 'Lý do',
                   value: reason,
                   inline: false,
                 }
               )
               .setFooter({
-                text: `ID: ${targetUser.id}`,
+                text: `Yêu cầu bởi ${message.author.username}`,
                 iconURL: message.author.displayAvatarURL({ dynamic: true }),
               })
               .setTimestamp();

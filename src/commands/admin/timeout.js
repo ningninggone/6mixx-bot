@@ -11,13 +11,13 @@ export default {
     try {
       // Kiểm tra quyền Moderate Members
       if (!isModerationManager(message)) {
-        return message.reply('❌ Bạn không có quyền sử dụng lệnh này!');
+        return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
       // Kiểm tra syntax
       if (args.length < 2) {
         return message.reply(
-          '❌ Cách dùng: `m.timeout @user <thời_gian> [lý_do]`\n' +
+          'Cách dùng: `m.timeout @user <thời_gian> [lý_do]`\n' +
             'Ví dụ:\n' +
             '• `m.timeout @user 12h12p2s` - 12 giờ 12 phút 2 giây\n' +
             '• `m.timeout @user 30p` - 30 phút\n' +
@@ -28,22 +28,22 @@ export default {
       // Parse user mention
       const targetUser = message.mentions.users.first();
       if (!targetUser) {
-        return message.reply('❌ Bạn cần tag người muốn timeout!');
+        return message.reply('Bạn cần tag người muốn timeout!');
       }
 
       const targetMember = message.guild.members.cache.get(targetUser.id);
       if (!targetMember) {
-        return message.reply('❌ Không tìm thấy thành viên này trong server!');
+        return message.reply('Không tìm thấy thành viên này trong server!');
       }
 
       // Không cho phép timeout bot
       if (targetUser.bot) {
-        return message.reply('❌ Không thể timeout bot!');
+        return message.reply('Không thể timeout bot!');
       }
 
       // Không cho phép mute chính mình
       if (targetUser.id === message.author.id) {
-        return message.reply('❌ Bạn không thể timeout chính mình!');
+        return message.reply('Bạn không thể timeout chính mình!');
       }
 
       // Check role hierarchy
@@ -52,7 +52,7 @@ export default {
         message.member.roles.highest.position
       ) {
         return message.reply(
-          '❌ Bạn không thể timeout người có vai trò cao hơn hoặc bằng bạn!'
+          'Bạn không thể timeout người có vai trò cao hơn hoặc bằng bạn!'
         );
       }
 
@@ -62,7 +62,7 @@ export default {
 
       if (!duration) {
         return message.reply(
-          '❌ Thời gian không hợp lệ!\n' +
+          'Thời gian không hợp lệ!\n' +
             'Format: `12h12p2s` (12giờ 12phút 2giây), `30p` (30phút), `1h` (1giờ)'
         );
       }
@@ -70,9 +70,7 @@ export default {
       // Thời gian tối đa 28 ngày (Discord limit)
       const maxDuration = 28 * 24 * 60 * 60 * 1000; // 28 days
       if (duration > maxDuration) {
-        return message.reply(
-          '❌ Thời gian timeout không được vượt quá 28 ngày!'
-        );
+        return message.reply('Thời gian timeout không được vượt quá 28 ngày!');
       }
 
       // Parse lý do (nếu có)
@@ -117,14 +115,14 @@ export default {
 
       // Handle specific errors
       if (error.code === 50013) {
-        return message.reply('❌ Bot không có quyền mute thành viên này!');
+        return message.reply('Bot không có quyền mute thành viên này!');
       }
 
       if (error.code === 50035) {
-        return message.reply('❌ Thời gian mute không hợp lệ!');
+        return message.reply('Thời gian mute không hợp lệ!');
       }
 
-      await message.reply('❌ Có lỗi xảy ra khi mute thành viên!');
+      await message.reply('Có lỗi xảy ra khi mute thành viên!');
     }
   },
 };
