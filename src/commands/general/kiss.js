@@ -22,9 +22,9 @@ export default {
       // Tạo embed với tiêu đề và gif
       const embed = new EmbedBuilder()
         .setColor('#FF69B4')
-        .setTitle('Nụ hôn bay tới!')
+        .setTitle('Nụ hôn ngọt ngào!')
         .setDescription(
-          `<@${message.author.id}> đã gửi một nụ hôn ngọt ngào tới <@${targetUser.id}>`
+          `<@${message.author.id}> đã trao một nụ hôn nồng cháy cho <@${targetUser.id}>`
         )
         .setImage('https://c.tenor.com/Np8Pqe5K_8QAAAAd/tenor.gif');
 
