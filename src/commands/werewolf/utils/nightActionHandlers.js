@@ -256,15 +256,21 @@ export async function handleWolvesAction(interaction) {
     // Lưu vote
     game.wolvesVotes.set(interaction.user.id, target);
 
-    // Đếm votes
+    // Nếu đã có vote trước đó, giữ nguyên mục tiêu cũ
+    // Nếu chưa có, set mục tiêu mới
+    if (!game.currentNightActions.wolvesTarget) {
+      game.currentNightActions.wolvesTarget = target;
+    }
+
+    // Đếm votes để hiển thị
     const voteCounts = {};
     for (const [, candidate] of game.wolvesVotes.entries()) {
       voteCounts[candidate] = (voteCounts[candidate] || 0) + 1;
     }
 
-    // Tìm người có nhiều vote nhất
+    // Tìm người có nhiều vote nhất (để hiển thị)
     let maxVotes = 0;
-    let targetUserId = null;
+    let targetUserId = game.currentNightActions.wolvesTarget;
     for (const [candidateId, count] of Object.entries(voteCounts)) {
       if (count > maxVotes) {
         maxVotes = count;
@@ -282,6 +288,7 @@ export async function handleWolvesAction(interaction) {
         topCandidates[Math.floor(Math.random() * topCandidates.length)];
     }
 
+    // Update mục tiêu nếu có vote mới nhiều hơn
     game.currentNightActions.wolvesTarget = targetUserId;
 
     // Check xem tất cả sói đã vote chưa
