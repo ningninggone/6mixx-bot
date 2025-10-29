@@ -4,6 +4,7 @@ import { parseDuration, formatDuration } from '../../utils/parseDuration.js';
 
 export default {
   name: 'timeout',
+  aliases: ['to', 'tout'],
   description: 'Timeout một thành viên trong server với thời gian xác định',
 
   async execute(message, args) {

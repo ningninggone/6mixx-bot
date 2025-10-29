@@ -3,6 +3,7 @@ import { isModerationManager } from '../../utils/checkPermissions.js';
 
 export default {
   name: 'untimeout',
+  aliases: ['uto, utout'],
   description: 'Gỡ mute (timeout) của một thành viên',
 
   async execute(message, args) {
