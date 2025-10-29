@@ -305,7 +305,11 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  await delay(game.settings.nightActionTime * 1000);
+  // Đợi action time hoặc cho đến khi sleep wolf vote xong
+  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
+    const g = await WerewolfGame.findById(game._id);
+    return g?.currentNightActions?.sleepWolfVoted || false;
+  });
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
@@ -464,7 +468,11 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     components: [new ActionRowBuilder().addComponents(buttons)],
   });
 
-  await delay(game.settings.nightActionTime * 1000);
+  // Đợi action time hoặc cho đến khi curse wolf vote xong
+  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
+    const g = await WerewolfGame.findById(game._id);
+    return g?.currentNightActions?.curseWolfVoted || false;
+  });
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
