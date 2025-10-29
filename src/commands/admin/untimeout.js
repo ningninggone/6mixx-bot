@@ -2,7 +2,7 @@ import { EmbedBuilder } from 'discord.js';
 import { isModerationManager } from '../../utils/checkPermissions.js';
 
 export default {
-  name: 'unmute',
+  name: 'untimeout',
   description: 'Gỡ mute (timeout) của một thành viên',
 
   async execute(message, args) {
@@ -14,13 +14,13 @@ export default {
 
       // Kiểm tra syntax
       if (args.length < 1) {
-        return message.reply('❌ Cách dùng: `m.unmute @user [lý_do]`');
+        return message.reply('❌ Cách dùng: `m.untimeout @user [lý_do]`');
       }
 
       // Parse user mention
       const targetUser = message.mentions.users.first();
       if (!targetUser) {
-        return message.reply('❌ Bạn cần tag người muốn gỡ mute!');
+        return message.reply('❌ Bạn cần tag người muốn gỡ timeout!');
       }
 
       const targetMember = message.guild.members.cache.get(targetUser.id);
@@ -28,9 +28,9 @@ export default {
         return message.reply('❌ Không tìm thấy thành viên này trong server!');
       }
 
-      // Không cho phép unmute bot
+      // Không cho phép untimeout bot
       if (targetUser.bot) {
-        return message.reply('❌ Không thể unmute bot!');
+        return message.reply('❌ Không thể untimeout bot!');
       }
 
       // Check role hierarchy
@@ -39,64 +39,56 @@ export default {
         message.member.roles.highest.position
       ) {
         return message.reply(
-          '❌ Bạn không thể unmute người có vai trò cao hơn hoặc bằng bạn!'
+          '❌ Bạn không thể untimeout người có vai trò cao hơn hoặc bằng bạn!'
         );
       }
 
       // Kiểm tra xem user có đang bị mute không
       if (!targetMember.isCommunicationDisabled()) {
-        return message.reply('❌ Thành viên này không đang bị mute!');
+        return message.reply('❌ Thành viên này không đang bị timeout!');
       }
 
       // Parse lý do (nếu có)
       const reason = args.slice(1).join(' ') || 'Không có lý do';
 
-      // Unmute user bằng cách set timeout về null
+      // Untimeout user bằng cách set timeout về null
       await targetMember.timeout(null, reason);
 
       // Tạo embed thông báo
       const embed = new EmbedBuilder()
         .setColor('#00FF00')
-        .setTitle('🔊 Thành viên đã được gỡ mute')
+        .setTitle('THÀNH VIÊN ĐÃ ĐƯỢC GỠ TIMEOUT')
         .setThumbnail(targetUser.displayAvatarURL({ dynamic: true }))
         .addFields(
           {
-            name: '👤 Thành viên',
-            value: `${targetUser.tag} (${targetUser.id})`,
+            name: 'Thành viên',
+            value: `<@${targetUser.id}>`,
             inline: true,
           },
           {
-            name: '👮 Moderator',
-            value: `${message.author.tag}`,
-            inline: true,
-          },
-          {
-            name: '📝 Lý do',
+            name: 'Lý do',
             value: reason,
             inline: false,
           }
         )
         .setFooter({
-          text: `ID: ${targetUser.id}`,
+          text: `Yêu cầu bởi ${message.author.username}`,
           iconURL: message.author.displayAvatarURL({ dynamic: true }),
         })
         .setTimestamp();
 
-      await message.reply({ embeds: [embed] });
+      await message.channel.send({ embeds: [embed] });
 
-      // Log thông tin
-      console.log(
-        `🔊 ${message.author.tag} đã unmute ${targetUser.tag} vì: ${reason}`
-      );
+      await message.delete().catch(() => {});
     } catch (error) {
-      console.error('[UnmuteCommandError]:', error);
+      console.error('[UnTimeoutCommandError]:', error);
 
       // Handle specific errors
       if (error.code === 50013) {
-        return message.reply('❌ Bot không có quyền unmute thành viên này!');
+        return message.reply('❌ Bot không có quyền untimeout thành viên này!');
       }
 
-      await message.reply('❌ Có lỗi xảy ra khi gỡ mute thành viên!');
+      await message.reply('❌ Có lỗi xảy ra khi gỡ timeout thành viên!');
     }
   },
 };

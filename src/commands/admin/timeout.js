@@ -3,8 +3,8 @@ import { isModerationManager } from '../../utils/checkPermissions.js';
 import { parseDuration, formatDuration } from '../../utils/parseDuration.js';
 
 export default {
-  name: 'mute',
-  description: 'Mute một thành viên trong server với thời gian xác định',
+  name: 'timeout',
+  description: 'Timeout một thành viên trong server với thời gian xác định',
 
   async execute(message, args) {
     try {
@@ -16,18 +16,18 @@ export default {
       // Kiểm tra syntax
       if (args.length < 2) {
         return message.reply(
-          '❌ Cách dùng: `m.mute @user <thời_gian> [lý_do]`\n' +
+          '❌ Cách dùng: `m.timeout @user <thời_gian> [lý_do]`\n' +
             'Ví dụ:\n' +
-            '• `m.mute @user 12h12p2s` - 12 giờ 12 phút 2 giây\n' +
-            '• `m.mute @user 30p` - 30 phút\n' +
-            '• `m.mute @user 1h` - 1 giờ'
+            '• `m.timeout @user 12h12p2s` - 12 giờ 12 phút 2 giây\n' +
+            '• `m.timeout @user 30p` - 30 phút\n' +
+            '• `m.timeout @user 1h` - 1 giờ'
         );
       }
 
       // Parse user mention
       const targetUser = message.mentions.users.first();
       if (!targetUser) {
-        return message.reply('❌ Bạn cần tag người muốn mute!');
+        return message.reply('❌ Bạn cần tag người muốn timeout!');
       }
 
       const targetMember = message.guild.members.cache.get(targetUser.id);
@@ -35,14 +35,14 @@ export default {
         return message.reply('❌ Không tìm thấy thành viên này trong server!');
       }
 
-      // Không cho phép mute bot
+      // Không cho phép timeout bot
       if (targetUser.bot) {
-        return message.reply('❌ Không thể mute bot!');
+        return message.reply('❌ Không thể timeout bot!');
       }
 
       // Không cho phép mute chính mình
       if (targetUser.id === message.author.id) {
-        return message.reply('❌ Bạn không thể mute chính mình!');
+        return message.reply('❌ Bạn không thể timeout chính mình!');
       }
 
       // Check role hierarchy
@@ -51,7 +51,7 @@ export default {
         message.member.roles.highest.position
       ) {
         return message.reply(
-          '❌ Bạn không thể mute người có vai trò cao hơn hoặc bằng bạn!'
+          '❌ Bạn không thể timeout người có vai trò cao hơn hoặc bằng bạn!'
         );
       }
 
@@ -69,58 +69,50 @@ export default {
       // Thời gian tối đa 28 ngày (Discord limit)
       const maxDuration = 28 * 24 * 60 * 60 * 1000; // 28 days
       if (duration > maxDuration) {
-        return message.reply('❌ Thời gian mute không được vượt quá 28 ngày!');
+        return message.reply(
+          '❌ Thời gian timeout không được vượt quá 28 ngày!'
+        );
       }
 
       // Parse lý do (nếu có)
       const reason = args.slice(2).join(' ') || 'Không có lý do';
 
-      // Mute user
+      // Timeout user
       await targetMember.timeout(duration, reason);
 
       // Tạo embed thông báo
       const embed = new EmbedBuilder()
         .setColor('#FFA500')
-        .setTitle('🔇 Thành viên đã bị mute')
+        .setTitle('THÀNH VIÊN BỊ TIMEOUT')
         .setThumbnail(targetUser.displayAvatarURL({ dynamic: true }))
         .addFields(
           {
-            name: '👤 Thành viên',
-            value: `${targetUser.tag} (${targetUser.id})`,
+            name: 'Thành viên',
+            value: `<@${targetUser.id}>`,
             inline: true,
           },
           {
-            name: '⏰ Thời gian',
+            name: 'Thời gian',
             value: formatDuration(duration),
             inline: true,
           },
           {
-            name: '👮 Moderator',
-            value: `${message.author.tag}`,
-            inline: true,
-          },
-          {
-            name: '📝 Lý do',
+            name: 'Lý do',
             value: reason,
             inline: false,
           }
         )
         .setFooter({
-          text: `ID: ${targetUser.id}`,
+          text: `Yêu cầu bởi ${message.author.username}`,
           iconURL: message.author.displayAvatarURL({ dynamic: true }),
         })
         .setTimestamp();
 
-      await message.reply({ embeds: [embed] });
+      await message.channel.send({ embeds: [embed] });
 
-      // Log thông tin
-      console.log(
-        `🔇 ${message.author.tag} đã mute ${
-          targetUser.tag
-        } trong ${formatDuration(duration)} vì: ${reason}`
-      );
+      await message.delete().catch(() => {});
     } catch (error) {
-      console.error('[MuteCommandError]:', error);
+      console.error('[TimeoutCommandError]:', error);
 
       // Handle specific errors
       if (error.code === 50013) {
