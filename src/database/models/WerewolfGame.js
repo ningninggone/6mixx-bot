@@ -5,7 +5,8 @@ import mongoose from 'mongoose';
  */
 const playerSchema = new mongoose.Schema({
   userId: { type: String, required: true },
-  username: { type: String, required: true },
+  username: { type: String, required: true }, // user.username (lowercase)
+  displayName: { type: String, required: true }, // Display name trong server
   role: { type: String, default: null }, // Role ID
   isAlive: { type: Boolean, default: true },
   isMuted: { type: Boolean, default: false }, // Bị sói gây mê

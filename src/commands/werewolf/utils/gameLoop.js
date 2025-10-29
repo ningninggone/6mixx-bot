@@ -1157,7 +1157,7 @@ async function handleTieVote(client, game, candidates) {
     const player = game.players.find((p) => p.userId === userId);
     return new ButtonBuilder()
       .setCustomId(`ww_mayordecide_${userId}_${game._id}`)
-      .setLabel(player.username)
+      .setLabel(player.displayName || player.username) // Dùng displayName, fallback về username
       .setStyle(ButtonStyle.Danger);
   });
 
@@ -1347,7 +1347,7 @@ function createPlayerButtons(players, prefix, gameId) {
   return players.map((p) =>
     new ButtonBuilder()
       .setCustomId(`${prefix}_${p.userId}_${gameId}`)
-      .setLabel(p.username)
+      .setLabel(p.displayName || p.username) // Dùng displayName, fallback về username
       .setStyle(ButtonStyle.Primary)
   );
 }

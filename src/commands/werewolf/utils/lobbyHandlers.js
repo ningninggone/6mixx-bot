@@ -63,6 +63,7 @@ export async function handleJoinButton(interaction) {
     game.players.push({
       userId,
       username,
+      displayName: interaction.member.displayName, // Tên hiển thị trong server
       role: null,
       isAlive: true,
       isMuted: false,
