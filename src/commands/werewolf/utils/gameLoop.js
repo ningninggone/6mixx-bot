@@ -227,7 +227,11 @@ async function handleSeerPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  await delay(game.settings.nightActionTime * 1000);
+  // Đợi action time hoặc cho đến khi seer vote xong
+  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
+    const g = await WerewolfGame.findById(game._id);
+    return g?.currentNightActions?.seerVoted || false;
+  });
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
