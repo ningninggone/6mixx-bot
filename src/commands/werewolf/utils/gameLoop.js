@@ -23,10 +23,15 @@ export async function startNightPhase(client, game) {
       embeds: [
         new EmbedBuilder()
           .setColor('#000033')
-          .setTitle(`Đêm thứ ${game.dayNumber}`)
+          .setTitle(`🌙 ĐÊM THỨ ${game.dayNumber}`)
           .setDescription(
-            'Đêm buông xuống, cả ngôi làng chìm vào giấc ngủ. Mọi người cùng nhắm mắt lại…'
-          ),
+            `_"Đêm đã buông xuống làng mạc yên bình..._\n\n` +
+              `Những ánh đèn dần tắt lịm. Tiếng gió rít qua kẽ cửa.\n` +
+              `Dân làng đang chìm vào giấc ngủ, không hay biết rằng...\n\n` +
+              `**Bóng tối đang cất giấu những bí mật đen tối.**\n\n` +
+              `👁️ _Các vai trò đặc biệt, hãy tỉnh dậy và làm nhiệm vụ của mình..._"`
+          )
+          .setFooter({ text: 'Hãy kiểm tra kênh riêng của bạn' }),
       ],
     });
 
@@ -106,7 +111,13 @@ async function handleGuardPhase(client, game, discussionChannel) {
   const guardPlayer = game.players.find((p) => p.role === 'guard' && p.isAlive);
   if (!guardPlayer) return;
 
-  await discussionChannel.send('Bảo vệ ơi, hãy tỉnh dậy…');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#3498DB')
+        .setDescription('_🛡️ Bảo vệ ơi, hãy tỉnh dậy..._'),
+    ],
+  });
 
   const guardChannel = await client.channels.fetch(game.createdChannels.guard);
 
@@ -132,8 +143,14 @@ async function handleGuardPhase(client, game, discussionChannel) {
     embeds: [
       new EmbedBuilder()
         .setColor('#3498DB')
+        .setTitle('🛡️ Bảo Vệ Hành Động')
         .setDescription(
-          'Đêm nay bạn muốn bảo vệ ai? Bạn có thể bảo vệ chính mình, nhưng không được bảo vệ cùng một người hai đêm liên tiếp.'
+          '_Bóng tối vây quanh, nguy hiểm rình rập..._\n\n' +
+            'Đêm nay bạn muốn dùng lá chắn của mình để **bảo vệ ai**?\n\n' +
+            '⚠️ **Lưu ý:**\n' +
+            '• Có thể bảo vệ chính mình\n' +
+            '• Không được bảo vệ cùng một người hai đêm liên tiếp\n' +
+            '• Chỉ ngăn được sói cắn, không ngăn được bình độc'
         ),
     ],
     components: rows,
@@ -146,7 +163,13 @@ async function handleGuardPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('Bảo vệ đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#3498DB')
+        .setDescription('_🛡️ Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._'),
+    ],
+  });
 }
 
 /**
@@ -156,11 +179,23 @@ async function handleSeerPhase(client, game, discussionChannel) {
   const seerPlayer = game.players.find((p) => p.role === 'seer' && p.isAlive);
   if (!seerPlayer) {
     await delay(10000);
-    await discussionChannel.send('Tiên tri đã đi ngủ sâu…');
+    await discussionChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#9B59B6')
+          .setDescription('_🔮 Tiên tri đã ngủ say..._'),
+      ],
+    });
     return;
   }
 
-  await discussionChannel.send('Tiên tri ơi, hãy tỉnh dậy…');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#9B59B6')
+        .setDescription('_🔮 Tiên tri ơi, hãy tỉnh dậy..._'),
+    ],
+  });
 
   const seerChannel = await client.channels.fetch(game.createdChannels.seer);
   const alivePlayers = game.players.filter(
@@ -182,8 +217,12 @@ async function handleSeerPhase(client, game, discussionChannel) {
     embeds: [
       new EmbedBuilder()
         .setColor('#9B59B6')
+        .setTitle('🔮 Tiên Tri Hành Động')
         .setDescription(
-          'Đêm nay, bạn muốn soi ai để biết người đó có phải là Sói hay không?'
+          '_Ánh trăng sáng rọi, mắt thần hiển linh..._\n\n' +
+            'Đêm nay, bạn muốn **soi vào tâm hồn** của ai?\n' +
+            'Năng lực của bạn sẽ tiết lộ **chân tướng** của họ.\n\n' +
+            '🔍 **Bạn sẽ biết họ có phải Sói hay không?**'
         ),
     ],
     components: rows,
@@ -194,7 +233,13 @@ async function handleSeerPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('Tiên tri đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#9B59B6')
+        .setDescription('_🔮 Tiên tri đã nhìn thấu sự thật, mời đi ngủ..._'),
+    ],
+  });
 }
 
 /**
@@ -206,11 +251,23 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   );
   if (!sleepWolfPlayer) {
     await delay(10000);
-    await discussionChannel.send('Sói gây mê đang ngủ say…');
+    await discussionChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#4B0082')
+          .setDescription('_😴 Sói gây mê đang yên giấc..._'),
+      ],
+    });
     return;
   }
 
-  await discussionChannel.send('Sói Gây Mê ơi, hãy tỉnh dậy…');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#4B0082')
+        .setDescription('_😴 Sói Gây Mê ơi, hãy tỉnh dậy..._'),
+    ],
+  });
 
   const sleepWolfChannel = await client.channels.fetch(
     game.createdChannels.sleepWolf
@@ -235,8 +292,12 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     embeds: [
       new EmbedBuilder()
         .setColor('#4B0082')
+        .setTitle('😴 Sói Gây Mê Hành Động')
         .setDescription(
-          'Đêm nay bạn muốn gây mê ai? Người đó sẽ không thể nói vào buổi sáng.'
+          '_Làn khói mê hoặc lan tỏa trong đêm..._\n\n' +
+            'Đêm nay bạn muốn **gây mê** ai?\n' +
+            'Người đó sẽ **mất tiếng** vào buổi sáng, không thể lên tiếng bênh vực mình.\n\n' +
+            '⚠️ **Lưu ý:** Không được gây mê cùng một người hai đêm liên tiếp'
         ),
     ],
     components: rows,
@@ -247,7 +308,15 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('Sói gây mê đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#4B0082')
+        .setDescription(
+          '_😴 Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'
+        ),
+    ],
+  });
 }
 
 /**
@@ -261,7 +330,13 @@ async function handleWolvesPhase(client, game, discussionChannel) {
 
   if (wolves.length === 0) return;
 
-  await discussionChannel.send('Đàn sói ơi, hãy tỉnh dậy…');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#8B0000')
+        .setDescription('_🐺 Đàn sói ơi, hãy tỉnh dậy..._'),
+    ],
+  });
 
   const wolfDen = await client.channels.fetch(game.createdChannels.wolfDen);
   const alivePlayers = game.players.filter((p) => p.isAlive);
@@ -275,8 +350,13 @@ async function handleWolvesPhase(client, game, discussionChannel) {
     embeds: [
       new EmbedBuilder()
         .setColor('#8B0000')
+        .setTitle('🐺 Đàn Sói Hành Động')
         .setDescription(
-          'Đêm nay, các Sói muốn chọn ai để giết?\n\nMỗi sói vote 1 người, người có nhiều vote nhất sẽ bị chọn.'
+          '_Tiếng hú rú vang lên trong bóng đêm..._\n\n' +
+            '**Đêm nay, đàn sói sẽ săn mồi ai?**\n\n' +
+            'Mỗi sói chọn 1 mục tiêu.\n' +
+            'Người có nhiều vote nhất sẽ là **con mồi đêm nay**.\n\n' +
+            '🩸 _Máu nóng đang thôi thúc bản năng săn mồi..._'
         ),
     ],
     components: rows,
@@ -287,7 +367,13 @@ async function handleWolvesPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('Đàn sói đã chọn xong con mồi, mời đi ngủ.');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#8B0000')
+        .setDescription('_🐺 Đàn sói đã chọn xong con mồi, mời đi ngủ..._'),
+    ],
+  });
 }
 
 /**
@@ -299,11 +385,23 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   );
   if (!curseWolfPlayer || game.currentNightActions.curseWolfUsed) {
     await delay(10000);
-    await discussionChannel.send('Sói nguyền đang yên nghỉ…');
+    await discussionChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#1C1C1C')
+          .setDescription('_🌑 Sói nguyền đang yên nghỉ..._'),
+      ],
+    });
     return;
   }
 
-  await discussionChannel.send('Sói Nguyền ơi, hãy tỉnh dậy…');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#1C1C1C')
+        .setDescription('_🌑 Sói Nguyền ơi, hãy tỉnh dậy..._'),
+    ],
+  });
 
   const curseWolfChannel = await client.channels.fetch(
     game.createdChannels.curseWolf
@@ -314,8 +412,8 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     await curseWolfChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#1C1C1C')
-          .setDescription('Không có người bị cắn đêm nay.'),
+          .setColor('#808080')
+          .setDescription('_Không có mục tiêu đêm nay..._'),
       ],
     });
     await delay(10000);
@@ -341,8 +439,13 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     embeds: [
       new EmbedBuilder()
         .setColor('#1C1C1C')
+        .setTitle('🌑 Sói Nguyền Hành Động')
         .setDescription(
-          `Bạn có muốn nguyền <@${targetPlayer.userId}> để biến họ thành Sói hay không?\n\n⚠️ **Lưu ý:** Bạn chỉ có 1 lần nguyền duy nhất!`
+          `_Lời nguyền cổ xưa đang chực chờ được thả ra..._\n\n` +
+            `Mục tiêu đêm nay: **<@${targetPlayer.userId}>**\n\n` +
+            `Bạn có muốn dùng **lời nguyền độc tố** để biến họ thành Sói?\n` +
+            `Nếu đồng ý, họ sẽ **không chết** mà **trở thành đồng loại** của chúng ta.\n\n` +
+            `⚠️ **CHỈ CÓ 1 LẦN DUY NHẤT!** Hãy quyết định thật kỹ.`
         ),
     ],
     components: [new ActionRowBuilder().addComponents(buttons)],
@@ -353,7 +456,13 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('Sói nguyền đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#1C1C1C')
+        .setDescription('_🌑 Sói nguyền đã quyết định, mời đi ngủ..._'),
+    ],
+  });
 }
 
 /**
@@ -363,11 +472,23 @@ async function handleWitchPhase(client, game, discussionChannel) {
   const witchPlayer = game.players.find((p) => p.role === 'witch' && p.isAlive);
   if (!witchPlayer) {
     await delay(10000);
-    await discussionChannel.send('Phù thủy đang mơ màng…');
+    await discussionChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#E91E63')
+          .setDescription('_🧪 Phù thủy đang mơ màng..._'),
+      ],
+    });
     return;
   }
 
-  await discussionChannel.send('Phù thủy ơi, hãy tỉnh dậy…');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#E91E63')
+        .setDescription('_🧪 Phù thủy ơi, hãy tỉnh dậy..._'),
+    ],
+  });
 
   const witchChannel = await client.channels.fetch(game.createdChannels.witch);
   const target = game.currentNightActions.wolvesTarget;
@@ -393,8 +514,12 @@ async function handleWitchPhase(client, game, discussionChannel) {
         embeds: [
           new EmbedBuilder()
             .setColor('#E91E63')
+            .setTitle('🧪 Phù Thủy - Bình Cứu')
             .setDescription(
-              `Đêm nay, người bị Sói tấn công là <@${targetPlayer.userId}>. Bạn có muốn cứu người này không?`
+              `_Mùi máu tanh tưởi lan tỏa trong không khí..._\n\n` +
+                `💀 **Mục tiêu của Sói:** <@${targetPlayer.userId}>\n\n` +
+                `Bạn có muốn dùng **bình cứu** để cứu người này khỏi nanh vuốt của Sói?\n\n` +
+                `⚠️ **Lưu ý:** Bạn chỉ có 1 bình cứu duy nhất!`
             ),
         ],
         components: [new ActionRowBuilder().addComponents(buttons)],
@@ -433,8 +558,13 @@ async function handleWitchPhase(client, game, discussionChannel) {
       embeds: [
         new EmbedBuilder()
           .setColor('#E91E63')
+          .setTitle('🧪 Phù Thủy - Bình Độc')
           .setDescription(
-            'Bạn có muốn dùng bình độc để giết một người khác không?'
+            `_Dược liệu độc tố sôi sục trong lọ thuốc..._\n\n` +
+              `Bạn có muốn dùng **bình độc** để giết một người?\n` +
+              `Họ sẽ **chết ngay lập tức** không có cơ hội phản kháng.\n\n` +
+              `⚠️ **Lưu ý:** Bạn chỉ có 1 bình độc duy nhất!\n` +
+              `💀 **Hãy chọn khôn ngoan...**`
           ),
       ],
       components: rows,
@@ -446,7 +576,13 @@ async function handleWitchPhase(client, game, discussionChannel) {
     Object.assign(game, updatedGame2);
   }
 
-  await discussionChannel.send('Phù thủy đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#E91E63')
+        .setDescription('_🧪 Phù thủy đã hoàn thành nghi lễ, mời đi ngủ..._'),
+    ],
+  });
 }
 
 /**
@@ -526,19 +662,32 @@ export async function startDayPhase(client, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#FF0000')
-            .setTitle('☀️ Bình minh đến...')
+            .setTitle(`☀️ BÌNH MINH NGÀY THỨ ${game.dayNumber}`)
             .setDescription(
-              `Đêm qua đã có những người này chết:\n${deathList}`
-            ),
+              `_"Ánh bình minh rọi xuống ngôi làng..._\n\n` +
+                `Dân làng từ từ tỉnh giấc, nhưng **không phải ai cũng còn sống**.\n` +
+                `Tiếng kêu la vang lên khi họ phát hiện ra...\n\n` +
+                `💀 **Những người đã ra đi đêm qua:**\n${deathList}\n\n` +
+                `_Máu tanh nồng nặc. Ai là kẻ sát nhân?_"`
+            )
+            .setFooter({
+              text: 'Nghĩa địa đã mở cửa cho những linh hồn này...',
+            }),
         ],
       });
     } else {
       await discussionChannel.send({
         embeds: [
           new EmbedBuilder()
-            .setColor('#00FF00')
-            .setTitle('☀️ Bình minh đến...')
-            .setDescription('Đêm qua không ai chết!'),
+            .setColor('#00FF99')
+            .setTitle(`☀️ BÌNH MINH NGÀY THỨ ${game.dayNumber}`)
+            .setDescription(
+              `_"Mặt trời ló dạng, ánh sáng xua tan bóng tối..._\n\n` +
+                `Dân làng từ từ tỉnh giấc, dò hỏi nhau về đêm qua.\n` +
+                `Và may mắn thay...\n\n` +
+                `✨ **Không ai chết đêm qua!**\n\n` +
+                `_Nhưng đừng vội mừng, nguy hiểm vẫn còn ẩn náu giữa các bạn..._"`
+            ),
         ],
       });
     }
@@ -632,8 +781,12 @@ async function handleHunterDeath(client, game, deaths) {
     embeds: [
       new EmbedBuilder()
         .setColor('#8B4513')
+        .setTitle('🔫 THỢ SĂN KÍCH HOẠT')
         .setDescription(
-          'Thợ Săn đã bị chết! Hãy kéo theo một người đi xuống địa ngục cùng bạn.'
+          `_"Từ vùng tối đêm, tiếng súng vang lên..._\n\n` +
+            `**Thợ Săn** đã ngã xuống, nhưng không đơn độc!\n` +
+            `Người này vẫn còn sức kéo **một người** cùng ra đi.\n\n` +
+            `💥 **Thợ Săn đang nhắm súng...**"`
         ),
     ],
   });
@@ -656,8 +809,14 @@ async function handleHunterDeath(client, game, deaths) {
     embeds: [
       new EmbedBuilder()
         .setColor('#8B4513')
+        .setTitle('🔫 Thợ Săn Hành Động')
         .setDescription(
-          'Thợ Săn ơi, bạn có 20 giây để bắn một người trước khi ra đi.'
+          `_Máu chảy đỏ, nhưng tay vẫn nắm chặt súng..._\n\n` +
+            `**Đây là cơ hội cuối cùng của bạn!**\n\n` +
+            `Bạn có **20 giây** để quyết định:\n` +
+            `• Bắn **một người** mà bạn nghi ngờ\n` +
+            `• Hoặc **không bắn ai** và ra đi yên lành\n\n` +
+            `💀 _Hãy chọn khôn ngoan, đây là viên đạn cuối cùng..._`
         ),
     ],
     components: rows,
@@ -679,7 +838,13 @@ async function handleHunterDeath(client, game, deaths) {
         embeds: [
           new EmbedBuilder()
             .setColor('#FF0000')
-            .setDescription(`<@${shotPlayer.userId}> đã bị bắn bởi Thợ Săn!`),
+            .setTitle('💥 TIẾNG SÚNG VANG LÊN!')
+            .setDescription(
+              `_BANG!_\n\n` +
+                `Thợ Săn đã kéo cò...\n\n` +
+                `💀 **<@${shotPlayer.userId}>** đã bị hạ gục!\n\n` +
+                `_Hai linh hồn cùng lìa xa trần thế..._`
+            ),
         ],
       });
     }
@@ -707,10 +872,16 @@ async function handleMayorElection(client, game) {
     embeds: [
       new EmbedBuilder()
         .setColor('#FFD700')
-        .setTitle('Bầu Thị Trưởng')
+        .setTitle('👑 BẦU THỊ TRƯỞNG')
         .setDescription(
-          'Sáng nay, dân làng sẽ bầu ra Thị Trưởng – người có 2 phiếu biểu quyết.\n\nMọi người có 30 giây để bỏ phiếu.'
-        ),
+          `_"Làng cần một người lãnh đạo trong thời kỳ đen tối này..."_\n\n` +
+            `🗳️ **Bầu cử Thị Trưởng**\n\n` +
+            `Người được bầu sẽ nhận được **quyền lực đặc biệt:**\n` +
+            `• Có **2 phiếu** khi bỏ phiếu treo cổ\n` +
+            `• Quyền quyết định khi **hòa phiếu**\n\n` +
+            `⏱️ Các bạn có **30 giây** để lựa chọn người xứng đáng!`
+        )
+        .setFooter({ text: 'Hãy chọn người bạn tin tưởng nhất!' }),
     ],
     components: rows,
   });
@@ -748,7 +919,13 @@ async function handleMayorElection(client, game) {
       embeds: [
         new EmbedBuilder()
           .setColor('#FFD700')
-          .setDescription(`<@${mayorId}> đã trở thành Thị Trưởng!`),
+          .setTitle('👑 THỊ TRƯỞNG MỚI')
+          .setDescription(
+            `_"Dân làng đã quyết định..."_\n\n` +
+              `🎉 **<@${mayorId}>** đã trở thành **Thị Trưởng**!\n\n` +
+              `Từ giờ, người này sẽ có **2 phiếu biểu quyết** và quyền quyết định khi hòa phiếu.\n\n` +
+              `_Hãy cầu nguyện rằng quyền lực này thuộc về kẻ thiện..._`
+          ),
       ],
     });
   }
@@ -771,22 +948,49 @@ async function handleDiscussion(client, game) {
     embeds: [
       new EmbedBuilder()
         .setColor('#00BFFF')
-        .setTitle('Thời gian thảo luận')
+        .setTitle('💬 THỜI GIAN THẢO LUẬN')
         .setDescription(
-          `Mọi người có **${discussionTime} giây** để thảo luận.`
-        ),
+          `_"Hãy lên tiếng trước khi quá muộn..."_\n\n` +
+            `Dân làng được **${discussionTime} giây** để:\n` +
+            `• Chia sẻ thông tin bạn biết\n` +
+            `• Bênh vực bản thân nếu bị nghi ngờ\n` +
+            `• Phân tích và suy luận\n` +
+            `• Tìm ra kẻ sói giữa chúng ta!\n\n` +
+            `🎤 _Hãy nói lên suy nghĩ của bạn..._`
+        )
+        .setFooter({ text: 'Lời nói có thể cứu mạng, hoặc dẫn đến cái chết' }),
     ],
   });
 
   // Countdown
   await delay((discussionTime - 30) * 1000);
-  await discussionChannel.send('⏱️ Còn 30 giây!');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#FFA500')
+        .setDescription('⏱️ **Còn 30 giây!** Hãy nhanh lên!'),
+    ],
+  });
 
   await delay(20000);
-  await discussionChannel.send('⏱️ Còn 10 giây!');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#FF0000')
+        .setDescription('⏱️ **Còn 10 giây!** Đưa ra lập luận cuối cùng!'),
+    ],
+  });
 
   await delay(10000);
-  await discussionChannel.send('⏱️ Hết thời gian thảo luận!');
+  await discussionChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setColor('#808080')
+        .setDescription(
+          '🔇 **Hết thời gian thảo luận!**\n\n_Im lặng bao trùm làng mạc..._'
+        ),
+    ],
+  });
 
   // Mute lại kênh
   const alivePlayers = game.players.filter((p) => p.isAlive);
@@ -823,10 +1027,16 @@ async function handleVoting(client, game) {
     embeds: [
       new EmbedBuilder()
         .setColor('#FFA500')
-        .setTitle('🗳️ Bỏ phiếu treo cổ')
+        .setTitle('🗳️ BỎ PHIẾU TREO CỔ')
         .setDescription(
-          `Mọi người muốn treo cổ ai? Bạn có **${game.settings.votingTime} giây** để quyết định.`
-        ),
+          `_"Ai là kẻ phản bội? Ai xứng đáng phải chết?"_\n\n` +
+            `⚖️ **Đã đến lúc ra quyết định sinh tử!**\n\n` +
+            `Mỗi người chọn **1 người** để treo cổ.\n` +
+            `Người có nhiều phiếu nhất sẽ bị **hành quyết công khai**.\n\n` +
+            `⏱️ Bạn có **${game.settings.votingTime} giây** để bỏ phiếu.\n\n` +
+            `💀 _Hãy chọn đúng, vì mạng sống của tất cả phụ thuộc vào điều này..._`
+        )
+        .setFooter({ text: 'Thị trưởng có 2 phiếu, hãy cân nhắc!' }),
     ],
     components: rows,
   });
@@ -871,7 +1081,12 @@ async function handleVoting(client, game) {
       embeds: [
         new EmbedBuilder()
           .setColor('#808080')
-          .setDescription('Không ai bị treo cổ ngày hôm nay.'),
+          .setTitle('⚖️ KẾT QUẢ BỎ PHIẾU')
+          .setDescription(
+            `_"Dân làng không thể đi đến quyết định..."_\n\n` +
+              `Không ai nhận đủ phiếu để bị treo cổ.\n\n` +
+              `🌙 **Đêm sẽ lại đến... và máu lại đổ.**`
+          ),
       ],
     });
 
@@ -907,8 +1122,12 @@ async function handleTieVote(client, game, candidates) {
       embeds: [
         new EmbedBuilder()
           .setColor('#808080')
+          .setTitle('⚖️ HÒA PHIẾU')
           .setDescription(
-            'Hòa phiếu và không có Thị Trưởng để quyết định. Không ai bị treo cổ.'
+            `_"Tiếng tranh cãi vang lên..."_\n\n` +
+              `📊 Có ${candidates.length} người bị hòa phiếu!\n\n` +
+              `Nhưng không có Thị Trưởng để quyết định.\n\n` +
+              `🌙 **Không ai bị treo cổ hôm nay.**`
           ),
       ],
     });
@@ -927,11 +1146,17 @@ async function handleTieVote(client, game, candidates) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#FFA500')
+        .setColor('#FFD700')
+        .setTitle('👑 THỊ TRƯỞNG QUYẾT ĐỊNH')
         .setDescription(
-          `Có ${candidates.length} người bị lên thớt vì có cùng số lượng phiếu:\n${candidateList}\n\n` +
-            `Thị trưởng <@${mayor.userId}> có 30 giây để chọn ai sẽ bị treo cổ hoặc tha.`
-        ),
+          `_"Hòa phiếu! Quyền lực thuộc về Thị Trưởng..."_\n\n` +
+            `⚖️ **${candidates.length} người đang đứng trên bờ vực sinh tử:**\n${candidateList}\n\n` +
+            `👑 **Thị Trưởng <@${mayor.userId}>**, bạn có **30 giây** để:\n` +
+            `• Chọn **1 người** để treo cổ\n` +
+            `• Hoặc **tha tất cả**\n\n` +
+            `💀 _Quyết định của bạn sẽ định hình vận mệnh của làng..._`
+        )
+        .setFooter({ text: 'Quyền lực lớn, trách nhiệm cũng lớn' }),
     ],
   });
 
@@ -993,7 +1218,14 @@ async function executeHanging(client, game, userId) {
     embeds: [
       new EmbedBuilder()
         .setColor('#FF0000')
-        .setDescription(`<@${userId}> đã bị treo cổ!`),
+        .setTitle('☠️ HÀNH QUYẾT CÔNG KHAI')
+        .setDescription(
+          `_"Dây thòng lọng được giật lên..."_\n\n` +
+            `Dân làng đã quyết định.\n\n` +
+            `⚰️ **<@${userId}>** đã bị **treo cổ**!\n\n` +
+            `_Linh hồn lìa khỏi thể xác, bí mật theo cùng..._`
+        )
+        .setFooter({ text: 'Liệu đây có phải quyết định đúng đắn?' }),
     ],
   });
 
@@ -1063,16 +1295,35 @@ async function endGame(client, game, winner) {
       .setEmoji('🗑️')
   );
 
+  const winMessage =
+    winner === 'villagers'
+      ? `_"Ánh bình minh cuối cùng đã đến..."_\n\n` +
+        `🎉 Tất cả những con **Sói** đã bị tiêu diệt!\n\n` +
+        `🏆 **DÂN LÀNG CHIẾN THẮNG!**\n\n` +
+        `Hòa bình trở lại với làng mạc. Những dân làng sống sót\n` +
+        `đã chứng minh được sự thông minh và đoàn kết của mình.\n\n` +
+        `✨ _Làng lại được sống trong ánh sáng..._`
+      : `_"Tiếng hú của sói vang vọng trong đêm..."_\n\n` +
+        `🐺 Đàn **Sói** đã hoàn toàn chiếm lĩnh làng!\n\n` +
+        `🏆 **MA SÓI CHIẾN THẮNG!**\n\n` +
+        `Bóng tối bao trùm. Dân làng không còn đủ sức chống trả.\n` +
+        `Những con sói đã thắng, và đêm sẽ trường tồn mãi mãi.\n\n` +
+        `🌑 _Làng giờ thuộc về bóng tối..._`;
+
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
         .setColor(color)
-        .setTitle('Game kết thúc!')
-        .setDescription(
-          `**${winnerTeam}** đã chiến thắng!\n\n` +
-            `**Bắt đầu lại:** Xóa channels và tạo game mới\n` +
-            `**Hủy:** Xóa tất cả channels`
-        ),
+        .setTitle(`🏁 GAME KẾT THÚC - ${winnerTeam.toUpperCase()} THẮNG!`)
+        .setDescription(winMessage)
+        .addFields({
+          name: '📊 Chế độ',
+          value:
+            '🔄 **Bắt đầu lại:** Xóa channels và tạo game mới\n' +
+            '🗑️ **Hủy:** Xóa tất cả channels',
+          inline: false,
+        })
+        .setFooter({ text: 'Cảm ơn các bạn đã chơi!' }),
     ],
     components: [endGameButtons],
   });

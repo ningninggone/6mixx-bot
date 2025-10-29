@@ -33,7 +33,13 @@ export async function handleRestartButton(interaction, client) {
     }
 
     await interaction.reply({
-      content: 'Đang xóa channels và chuẩn bị game mới...',
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#FFD700')
+          .setDescription(
+            '⏳ **Đang xóa channels và chuẩn bị game mới...**\n\n_Vui lòng đợi..._'
+          ),
+      ],
     });
 
     // Xóa tất cả channels
@@ -51,10 +57,13 @@ export async function handleRestartButton(interaction, client) {
       embeds: [
         new EmbedBuilder()
           .setColor('#00FF99')
+          .setTitle('✅ Đã Dọn Dẹp Xong!')
           .setDescription(
-            '✅ **Đã xóa tất cả channels!**\n\n' +
-              'Dùng lệnh `m.wwstart` để tạo game mới.'
-          ),
+            `Tất cả channels đã được xóa.\n\n` +
+              `🎮 **Sẵn sàng cho game mới!**\n\n` +
+              `Dùng lệnh \`m.wwstart\` để tạo phòng chơi mới.`
+          )
+          .setFooter({ text: 'Hẹn gặp lại trong trò chơi tiếp theo!' }),
       ],
     });
   } catch (error) {
@@ -102,7 +111,11 @@ export async function handleCleanupButton(interaction, client) {
     }
 
     await interaction.reply({
-      content: 'Đang xóa channels...',
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#FFD700')
+          .setDescription('⏳ **Đang xóa channels...**\n\n_Vui lòng đợi..._'),
+      ],
     });
 
     // Xóa tất cả channels
@@ -120,7 +133,13 @@ export async function handleCleanupButton(interaction, client) {
       embeds: [
         new EmbedBuilder()
           .setColor('#00FF99')
-          .setDescription('✅ **Đã xóa tất cả channels!**'),
+          .setTitle('✅ Đã Dọn Dẹp Xong!')
+          .setDescription(
+            `Tất cả channels đã được xóa.\n\n` +
+              `Cảm ơn các bạn đã chơi!\n\n` +
+              `🌙 _Cho đến khi đêm lại buông..._`
+          )
+          .setFooter({ text: 'Hẹn gặp lại!' }),
       ],
     });
   } catch (error) {

@@ -18,7 +18,13 @@ export async function handleJoinButton(interaction) {
 
     if (!game || game.status !== 'waiting') {
       await interaction.reply({
-        content: 'Game không tồn tại hoặc đã bắt đầu!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription(
+              '⚠️ **Không thể tham gia!**\n\nGame không tồn tại hoặc đã bắt đầu rồi.'
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -28,7 +34,11 @@ export async function handleJoinButton(interaction) {
     const alreadyJoined = game.players.some((p) => p.userId === userId);
     if (alreadyJoined) {
       await interaction.reply({
-        content: 'Bạn đã tham gia rồi!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FFA500')
+            .setDescription('✋ Bạn đã có mặt trong danh sách rồi!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -37,7 +47,13 @@ export async function handleJoinButton(interaction) {
     // Kiểm tra đã đủ 20 người chưa
     if (game.players.length >= 20) {
       await interaction.reply({
-        content: 'Phòng đã đầy (tối đa 20 người)!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription(
+              '🚫 **Phòng đã đầy!**\n\nĐã đủ 20 người chơi. Hãy chờ ván sau nhé!'
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -60,13 +76,23 @@ export async function handleJoinButton(interaction) {
     await updateLobbyEmbed(interaction, game);
 
     await interaction.reply({
-      content: 'Bạn đã tham gia phòng!',
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#00FF99')
+          .setDescription(
+            '✅ **Chào mừng đến làng Sói!**\n\nBạn đã tham gia thành công. Hãy chuẩn bị tinh thần cho một đêm dài đầy bí ẩn...'
+          ),
+      ],
       flags: [MessageFlags.Ephemeral],
     });
   } catch (error) {
     console.error('❌ Lỗi handleJoinButton:', error);
     await interaction.reply({
-      content: '❌ Có lỗi xảy ra!',
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#FF0000')
+          .setDescription('❌ Đã xảy ra lỗi khi tham gia!'),
+      ],
       flags: [MessageFlags.Ephemeral],
     });
   }
@@ -85,7 +111,13 @@ export async function handleLeaveButton(interaction) {
 
     if (!game || game.status !== 'waiting') {
       await interaction.reply({
-        content: 'Game không tồn tại hoặc đã bắt đầu!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription(
+              '⚠️ **Không thể rời!**\n\nGame không tồn tại hoặc đã bắt đầu rồi.'
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -95,7 +127,11 @@ export async function handleLeaveButton(interaction) {
     const playerIndex = game.players.findIndex((p) => p.userId === userId);
     if (playerIndex === -1) {
       await interaction.reply({
-        content: 'Bạn chưa tham gia phòng!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FFA500')
+            .setDescription('❓ Bạn chưa tham gia phòng này mà!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -109,13 +145,21 @@ export async function handleLeaveButton(interaction) {
     await updateLobbyEmbed(interaction, game);
 
     await interaction.reply({
-      content: 'Bạn đã rời phòng!',
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#808080')
+          .setDescription('👋 Bạn đã rời khỏi làng. Hẹn gặp lại!'),
+      ],
       flags: [MessageFlags.Ephemeral],
     });
   } catch (error) {
     console.error('❌ Lỗi handleLeaveButton:', error);
     await interaction.reply({
-      content: '❌ Có lỗi xảy ra!',
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#FF0000')
+          .setDescription('❌ Đã xảy ra lỗi khi rời phòng!'),
+      ],
       flags: [MessageFlags.Ephemeral],
     });
   }
@@ -144,7 +188,11 @@ export async function handleStartButton(interaction, client) {
     // Validation 1: Chỉ host mới bắt đầu được
     if (game.hostId !== userId) {
       await interaction.reply({
-        content: 'Chỉ chủ phòng mới có thể bắt đầu game!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription('🚫 Chỉ chủ phòng mới có quyền bắt đầu trò chơi!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -154,7 +202,13 @@ export async function handleStartButton(interaction, client) {
     const playerCount = game.players.length;
     if (playerCount < 5) {
       await interaction.reply({
-        content: `❌ Cần tối thiểu 5 người để chơi! (Hiện tại: ${playerCount})`,
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription(
+              `⚠️ **Chưa đủ người chơi!**\n\nCần tối thiểu **5 người** để bắt đầu.\nHiện tại: **${playerCount} người**`
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -162,7 +216,13 @@ export async function handleStartButton(interaction, client) {
 
     if (playerCount > 20) {
       await interaction.reply({
-        content: `❌ Tối đa 20 người! (Hiện tại: ${playerCount})`,
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription(
+              `🚫 **Quá nhiều người chơi!**\n\nTối đa **20 người**.\nHiện tại: **${playerCount} người**`
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -170,7 +230,16 @@ export async function handleStartButton(interaction, client) {
 
     // Reply ngay để tránh timeout
     await interaction.reply({
-      content: 'Vui lòng đợi 10s để trò chơi được thiết lập hoàn tất...',
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#FFD700')
+          .setDescription(
+            '⏳ **Đang chuẩn bị trò chơi...**\n\n' +
+              '🎭 Đang phân phát vai trò bí mật...\n' +
+              '🏠 Đang tạo các kênh riêng tư...\n\n' +
+              '_Vui lòng chờ 10 giây..._'
+          ),
+      ],
     });
 
     // Cập nhật status
@@ -198,8 +267,16 @@ export async function handleStartButton(interaction, client) {
     await channel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#00FF99')
-          .setDescription('**Trò chơi đã bắt đầu!**'),
+          .setColor('#9B59B6')
+          .setTitle('🌙 TRÒ CHƠI MA SÓI BẮT ĐẦU!')
+          .setDescription(
+            `Đêm đã buông xuống làng **${interaction.guild.name}**...\n\n` +
+              `Những bóng đen bắt đầu lẩn khuất trong bóng tối.\n` +
+              `Dân làng đang không hay biết rằng, giữa họ có những con sói đội lốt người...\n\n` +
+              `🎭 **${playerCount} người** đã nhận vai trò bí mật của mình.\n` +
+              `📜 Hãy kiểm tra các kênh riêng để biết vai trò của bạn!`
+          )
+          .setFooter({ text: 'Chúc các bạn may mắn!' }),
       ],
     });
 
@@ -215,7 +292,13 @@ export async function handleStartButton(interaction, client) {
 
     if (!interaction.replied) {
       await interaction.reply({
-        content: 'Có lỗi xảy ra khi bắt đầu game!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription(
+              '❌ **Đã xảy ra lỗi!**\n\nKhông thể bắt đầu game. Vui lòng thử lại sau.'
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
     }
@@ -235,7 +318,13 @@ export async function handleCancelButton(interaction) {
 
     if (!game || game.status !== 'waiting') {
       await interaction.reply({
-        content: 'Game không tồn tại hoặc đã bắt đầu!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription(
+              '⚠️ **Không thể hủy!**\n\nGame không tồn tại hoặc đã bắt đầu rồi.'
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -244,7 +333,11 @@ export async function handleCancelButton(interaction) {
     // Chỉ host mới hủy được
     if (game.hostId !== userId) {
       await interaction.reply({
-        content: 'Chỉ chủ phòng mới có thể hủy game!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription('🚫 Chỉ chủ phòng mới có quyền hủy game!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -257,20 +350,31 @@ export async function handleCancelButton(interaction) {
     await interaction.message.edit({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FF0000')
-          .setDescription('**Phòng chơi đã bị hủy bởi chủ phòng**'),
+          .setColor('#808080')
+          .setTitle('🚫 Phòng Chơi Đã Hủy')
+          .setDescription(
+            'Chủ phòng đã quyết định hủy trò chơi.\n\n_Hãy tạo phòng mới bằng lệnh `m.wwstart`_'
+          ),
       ],
       components: [],
     });
 
     await interaction.reply({
-      content: 'Đã hủy phòng chơi!',
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#00FF99')
+          .setDescription('✅ Đã hủy phòng chơi thành công!'),
+      ],
       flags: [MessageFlags.Ephemeral],
     });
   } catch (error) {
     console.error('❌ Lỗi handleCancelButton:', error);
     await interaction.reply({
-      content: '❌ Có lỗi xảy ra!',
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#FF0000')
+          .setDescription('❌ Đã xảy ra lỗi khi hủy phòng!'),
+      ],
       flags: [MessageFlags.Ephemeral],
     });
   }
@@ -300,32 +404,35 @@ async function updateLobbyEmbed(interaction, game) {
 
   const embed = new EmbedBuilder()
     .setColor('#9B59B6')
-    .setTitle('Phòng chờ Ma Sói')
+    .setTitle('🌙 PHÒNG CHỜ MA SÓI')
     .setDescription(
-      `**Chủ phòng:** <@${game.hostId}>\n` +
-        `**Chế độ:** Cơ bản\n` +
-        `**Số người chơi:** ${playerCount}/20`
+      `Một đêm đen tối đang chờ đợi... Hãy tập hợp dân làng!\n\n` +
+        `👑 **Chủ phòng:** <@${game.hostId}>\n` +
+        `🎯 **Chế độ:** Cơ bản\n` +
+        `👥 **Người chơi:** ${playerCount}/20`
     )
     .addFields(
       {
-        name: '👥 Danh sách người chơi',
-        value: playerList,
+        name: '📋 Danh Sách Người Chơi',
+        value: playerList || '_(Chưa có ai tham gia)_',
         inline: false,
       },
       {
-        name: '🎭 Danh sách vai trò',
+        name: '🎭 Phân Bổ Vai Trò Dự Kiến',
         value: roleList,
         inline: false,
       },
       {
-        name: 'Cài đặt',
+        name: '⚙️ Cài Đặt Thời Gian',
         value:
-          `Thời gian thảo luận: **${game.settings.discussionTime}s**\n` +
-          `Thời gian bỏ phiếu: **${game.settings.votingTime}s**`,
+          `⏱️ Thảo luận ban ngày: **${game.settings.discussionTime}s**\n` +
+          `🗳️ Bỏ phiếu treo cổ: **${game.settings.votingTime}s**`,
         inline: false,
       }
     )
-    .setFooter({ text: 'Nhấn "Tham gia" để tham gia phòng' });
+    .setFooter({
+      text: '💡 Nhấn "Tham gia" để bước vào làng, "Bắt đầu" khi đủ người (5-20 người)',
+    });
 
   await interaction.message.edit({ embeds: [embed] });
 }

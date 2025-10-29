@@ -36,14 +36,17 @@ export async function handleDayVote(interaction) {
     game.currentDayVotes.set(interaction.user.id, target);
     await game.save();
 
-    const targetName =
-      target === 'skip' ? 'bỏ phiếu trắng' : `vote <@${target}>`;
+    const message =
+      target === 'skip'
+        ? '🤷 Bạn đã **bỏ phiếu trắng**.\n\n_Không ai bị treo cổ từ phiếu của bạn..._'
+        : `⚖️ Bạn đã vote **<@${target}>**.\n\n_Liệu đây có phải quyết định đúng đắn?_`;
 
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
           .setColor('#FFA500')
-          .setDescription(`✅ Bạn đã ${targetName}.`),
+          .setTitle('🗳️ Vote Thành Công')
+          .setDescription(message),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -126,7 +129,11 @@ export async function handleMayorVote(interaction) {
       embeds: [
         new EmbedBuilder()
           .setColor('#FFD700')
-          .setDescription(`✅ Bạn đã vote <@${target}> làm Thị Trưởng.`),
+          .setTitle('👑 Vote Thị Trưởng')
+          .setDescription(
+            `✅ Bạn đã vote **<@${target}>** làm Thị Trưởng.\n\n` +
+              `_Hãy hy vọng quyền lực rơi vào tay người xứng đáng..._`
+          ),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -210,14 +217,22 @@ export async function handleMayorDecision(interaction, client) {
         embeds: [
           new EmbedBuilder()
             .setColor('#808080')
+            .setTitle('👑 Thị Trưởng Quyết Định')
             .setDescription(
-              'Thị Trưởng đã quyết định tha tất cả. Không ai bị treo cổ.'
+              `_"Thị Trưởng đưa tay ra..."_\n\n` +
+                `**Tất cả được tha!**\n\n` +
+                `Không ai bị treo cổ hôm nay.\n\n` +
+                `🌙 _Đêm sẽ lại đến..._`
             ),
         ],
       });
 
       await interaction.reply({
-        content: 'Bạn đã quyết định tha.',
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#00FF99')
+            .setDescription('✅ Bạn đã quyết định tha tất cả.'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
 
@@ -255,12 +270,22 @@ export async function handleMayorDecision(interaction, client) {
       embeds: [
         new EmbedBuilder()
           .setColor('#FF0000')
-          .setDescription(`Thị Trưởng đã quyết định treo cổ <@${target}>!`),
+          .setTitle('👑 Thị Trưởng Ra Lệnh')
+          .setDescription(
+            `_"Thị Trưởng chỉ tay..."_\n\n` +
+              `⚰️ **<@${target}> sẽ bị treo cổ!**\n\n` +
+              `Quyết định đã được đưa ra.\n\n` +
+              `☠️ _Dây thòng lọng đang chờ..._`
+          ),
       ],
     });
 
     await interaction.reply({
-      content: `✅ Bạn đã quyết định treo cổ <@${target}>.`,
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#FF0000')
+          .setDescription(`✅ Bạn đã quyết định treo cổ **<@${target}>**.`),
+      ],
       flags: [MessageFlags.Ephemeral],
     });
 

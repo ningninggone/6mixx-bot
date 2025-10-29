@@ -105,19 +105,23 @@ export async function createGameChannels(guild, game) {
       embeds: [
         new EmbedBuilder()
           .setColor('#8B0000')
-          .setTitle('Hang Sói')
+          .setTitle('🐺 HANG SÓI')
           .setDescription(
-            `**Các thành viên trong đàn sói:**\n\n` +
+            `_"Máu nóng sôi trong huyết quản, bản năng săn mồi thức tỉnh..."_\n\n` +
+              `**Đàn sói của chúng ta:**\n\n` +
               wolves
                 .map(
                   (p) =>
-                    `<@${p.userId}> - ${getRoleInfo(p.role)?.emoji} ${
+                    `${getRoleInfo(p.role)?.emoji} <@${p.userId}> - **${
                       getRoleInfo(p.role)?.name
-                    }`
+                    }**`
                 )
                 .join('\n') +
-              '\n\n**Nhiệm vụ:** Tiêu diệt tất cả dân làng!'
-          ),
+              `\n\n🎯 **Nhiệm vụ:** Tiêu diệt tất cả dân làng!\n` +
+              `🌙 **Chiến thuật:** Phối hợp chặt chẽ, ẩn mình khôn ngoan\n\n` +
+              `_Làng thuộc về chúng ta. Đêm là của chúng ta._`
+          )
+          .setFooter({ text: 'Hãy săn mồi thông minh!' }),
       ],
     });
 
@@ -154,14 +158,21 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#9B59B6')
-            .setTitle('Tiên Tri')
+            .setTitle('🔮 TIÊN TRI')
             .setDescription(
-              `**Vai trò của bạn:** Tiên Tri\n\n` +
-                `**Nhiệm vụ:** Mỗi đêm bạn có thể soi 1 người để biết họ có phải là Sói hay không.\n\n` +
-                `**Lưu ý:**\n` +
-                `• Bạn có thể soi lại người đã soi trước đó\n` +
-                `• Thông tin bạn nhận được rất quan trọng cho dân làng!`
-            ),
+              `_"Đôi mắt của bạn nhìn xuyên qua bóng tối..."_\n\n` +
+                `🎭 **Vai trò:** Tiên Tri - Người thấy được sự thật\n\n` +
+                `✨ **Năng lực đặc biệt:**\n` +
+                `• Mỗi đêm, soi **1 người** để biết họ có phải Sói không\n` +
+                `• Có thể soi lại người đã kiểm tra\n` +
+                `• Thông tin từ bạn có thể cứu cả làng!\n\n` +
+                `⚠️ **Lời khuyên:**\n` +
+                `• Giấu kín thân phận, Sói sẽ săn lùng bạn\n` +
+                `• Chia sẻ thông tin khéo léo để không bị lộ\n` +
+                `• Tin vào trực giác của mình\n\n` +
+                `_"Sự thật luôn ở trong tầm mắt bạn..."_`
+            )
+            .setFooter({ text: 'Hãy dùng năng lực khôn ngoan!' }),
         ],
       });
     }
@@ -195,14 +206,20 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#3498DB')
-            .setTitle('Bảo Vệ')
+            .setTitle('🛡️ BẢO VỆ')
             .setDescription(
-              `**Vai trò của bạn:** Bảo Vệ\n\n` +
-                `**Nhiệm vụ:** Mỗi đêm bạn có thể bảo vệ 1 người (kể cả chính mình) khỏi sói cắn.\n\n` +
-                `**Lưu ý:**\n` +
-                `• Không thể bảo vệ cùng 1 người 2 đêm liên tiếp\n` +
-                `• Chỉ bảo vệ được khỏi sói cắn, không bảo vệ được khỏi bình độc`
-            ),
+              `_"Lá chắn của bạn là hy vọng cuối cùng trong đêm tối..."_\n\n` +
+                `🎭 **Vai trò:** Bảo Vệ - Người giữ mạng sống\n\n` +
+                `✨ **Năng lực đặc biệt:**\n` +
+                `• Mỗi đêm, bảo vệ **1 người** (có thể là chính bạn)\n` +
+                `• Ngăn chặn hoàn toàn cú đánh của Sói\n` +
+                `• Người được bảo vệ sẽ sống sót qua đêm\n\n` +
+                `⚠️ **Hạn chế:**\n` +
+                `• Không bảo vệ cùng 1 người hai đêm liên tiếp\n` +
+                `• Chỉ chặn Sói, không ngăn được độc dược\n\n` +
+                `_"Hãy đứng canh gác và bảo vệ người vô tội..."_`
+            )
+            .setFooter({ text: 'Mỗi đêm là một quyết định quan trọng!' }),
         ],
       });
     }
@@ -236,16 +253,24 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#E91E63')
-            .setTitle('Phù Thủy')
+            .setTitle('🧪 PHÙ THỦY')
             .setDescription(
-              `**Vai trò của bạn:** Phù Thủy\n\n` +
-                `**Nhiệm vụ:** Bạn có 2 bình thuốc:\n` +
-                `• **Bình cứu:** Cứu người bị sói cắn (dùng 1 lần)\n` +
-                `• **Bình độc:** Giết 1 người (dùng 1 lần)\n\n` +
-                `**Lưu ý:**\n` +
-                `• Không thể cứu người bị sói nguyền\n` +
-                `• Có thể dùng cả 2 bình trong cùng 1 đêm`
-            ),
+              `_"Dược liệu kỳ diệu và độc tố chết người..."_\n\n` +
+                `🎭 **Vai trò:** Phù Thủy - Kẻ điều khiển sinh tử\n\n` +
+                `✨ **Năng lực đặc biệt:**\n` +
+                `💊 **Bình Cứu** (1 lần):\n` +
+                `  • Cứu người bị Sói cắn\n` +
+                `  • Họ sẽ không chết trong đêm đó\n\n` +
+                `☠️ **Bình Độc** (1 lần):\n` +
+                `  • Giết bất kỳ ai bạn chọn\n` +
+                `  • Không thể ngăn cản\n\n` +
+                `⚠️ **Lưu ý:**\n` +
+                `• Có thể dùng cả 2 bình trong cùng 1 đêm\n` +
+                `• Không cứu được người bị nguyền rủa\n` +
+                `• Mỗi bình CHỈ DÙNG 1 LẦN!\n\n` +
+                `_"Quyền lực lớn, trách nhiệm cũng lớn..."_`
+            )
+            .setFooter({ text: 'Hãy sử dụng thật khôn ngoan!' }),
         ],
       });
     }
@@ -279,14 +304,21 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#8B4513')
-            .setTitle('Thợ Săn')
+            .setTitle('🔫 THỢ SĂN')
             .setDescription(
-              `**Vai trò của bạn:** Thợ Săn\n\n` +
-                `**Nhiệm vụ:** Khi bạn chết (bị sói cắn hoặc treo cổ), bạn có thể bắn 1 người.\n\n` +
-                `**Lưu ý:**\n` +
-                `• Bạn có 20 giây để quyết định bắn ai\n` +
-                `• Có thể chọn không bắn ai`
-            ),
+              `_"Viên đạn cuối cùng luôn sẵn sàng..."_\n\n` +
+                `🎭 **Vai trò:** Thợ Săn - Người không chết đơn độc\n\n` +
+                `✨ **Năng lực đặc biệt:**\n` +
+                `• Khi bạn **chết** (bị cắn hoặc treo cổ)\n` +
+                `• Được **bắn 1 người** trước khi ra đi\n` +
+                `• Kéo họ xuống địa ngục cùng bạn!\n\n` +
+                `⚠️ **Lưu ý:**\n` +
+                `• Chỉ có **20 giây** để quyết định\n` +
+                `• Có thể chọn không bắn ai\n` +
+                `• Hãy bắn đúng người!\n\n` +
+                `_"Nếu tôi chết, tôi sẽ không chết một mình..."_`
+            )
+            .setFooter({ text: 'Hãy nhắm thật chuẩn khi thời khắc đến!' }),
         ],
       });
     }
@@ -320,14 +352,21 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#4B0082')
-            .setTitle('Sói Gây Mê')
+            .setTitle('😴 SÓI GÂY MÊ')
             .setDescription(
-              `**Vai trò của bạn:** Sói Gây Mê\n\n` +
-                `**Nhiệm vụ:** Mỗi đêm bạn có thể gây mê 1 người (kể cả chính mình). Người bị gây mê sẽ không nói được vào sáng hôm sau.\n\n` +
-                `**Lưu ý:**\n` +
-                `• Không thể gây mê cùng 1 người 2 đêm liên tiếp\n` +
-                `• Bạn vẫn là thành viên đàn sói và tham gia giết người`
-            ),
+              `_"Làn khói mê hoặc là vũ khí của bạn..."_\n\n` +
+                `🎭 **Vai trò:** Sói Gây Mê - Kẻ cắt tiếng nói\n\n` +
+                `✨ **Năng lực đặc biệt:**\n` +
+                `• Mỗi đêm, gây mê **1 người**\n` +
+                `• Họ sẽ **mất tiếng** vào buổi sáng\n` +
+                `• Không thể lên tiếng bênh vực mình\n` +
+                `• Vẫn tham gia săn mồi với đàn sói\n\n` +
+                `⚠️ **Hạn chế:**\n` +
+                `• Không gây mê cùng 1 người hai đêm liên tiếp\n` +
+                `• Có thể gây mê chính mình nếu cần\n\n` +
+                `_"Im lặng đôi khi chết người hơn..."_`
+            )
+            .setFooter({ text: 'Hãy khiến họ câm lặng!' }),
         ],
       });
     }
@@ -361,15 +400,24 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#1C1C1C')
-            .setTitle('Sói Nguyền')
+            .setTitle('🌑 SÓI NGUYỀN')
             .setDescription(
-              `**Vai trò của bạn:** Sói Nguyền\n\n` +
-                `**Nhiệm vụ:** Bạn có **1 lần nguyền duy nhất** để biến người bị sói cắn thành sói.\n\n` +
-                `**Lưu ý:**\n` +
-                `• Người bị nguyền sẽ mất hết chức năng của vai trò cũ\n` +
-                `• Người bị nguyền sẽ không chết\n` +
-                `• Hãy sử dụng khôn ngoan vì chỉ có 1 lần duy nhất!`
-            ),
+              `_"Lời nguyền cổ xưa chảy trong huyết quản bạn..."_\n\n` +
+                `🎭 **Vai trò:** Sói Nguyền - Kẻ biến người thành quái\n\n` +
+                `✨ **Năng lực đặc biệt:**\n` +
+                `• Có **1 LẦN NGUYỀN DUY NHẤT**\n` +
+                `• Biến người bị cắn thành Sói\n` +
+                `• Họ sẽ không chết, mà **gia nhập đàn sói**!\n` +
+                `• Mất hết năng lực vai trò cũ\n\n` +
+                `⚠️ **Lưu ý cực kỳ quan trọng:**\n` +
+                `• CHỈ DÙNG 1 LẦN TRONG TOÀN BỘ GAME!\n` +
+                `• Chọn đúng người, đúng thời điểm\n` +
+                `• Tăng sức mạnh đàn sói\n\n` +
+                `_"Hãy chọn kẻ xứng đáng... để trở thành đồng loại..."_`
+            )
+            .setFooter({
+              text: 'Sử dụng thật khôn ngoan - bạn chỉ có 1 cơ hội!',
+            }),
         ],
       });
     }

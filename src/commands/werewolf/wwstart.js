@@ -145,32 +145,35 @@ function createLobbyEmbed(host, game) {
 
   const embed = new EmbedBuilder()
     .setColor('#9B59B6')
-    .setTitle('Phòng chờ Ma Sói')
+    .setTitle('🌙 PHÒNG CHỜ MA SÓI')
     .setDescription(
-      `**Chủ phòng:** <@${host.id}>\n` +
-        `**Chế độ:** Cơ bản\n` +
-        `**Số người chơi:** ${playerCount}/20`
+      `Một đêm đen tối đang chờ đợi... Hãy tập hợp dân làng!\n\n` +
+        `👑 **Chủ phòng:** <@${host.id}>\n` +
+        `🎯 **Chế độ:** Cơ bản\n` +
+        `👥 **Người chơi:** ${playerCount}/20`
     )
     .addFields(
       {
-        name: '👥 Danh sách người chơi',
-        value: playerList,
+        name: '📋 Danh Sách Người Chơi',
+        value: playerList || '_(Chưa có ai tham gia)_',
         inline: false,
       },
       {
-        name: '🎭 Danh sách vai trò',
+        name: '🎭 Phân Bổ Vai Trò Dự Kiến',
         value: roleList,
         inline: false,
       },
       {
-        name: 'Cài đặt',
+        name: '⚙️ Cài Đặt Thời Gian',
         value:
-          `Thời gian thảo luận: **${game.settings.discussionTime}s**\n` +
-          `Thời gian bỏ phiếu: **${game.settings.votingTime}s**`,
+          `⏱️ Thảo luận ban ngày: **${game.settings.discussionTime}s**\n` +
+          `🗳️ Bỏ phiếu treo cổ: **${game.settings.votingTime}s**`,
         inline: false,
       }
     )
-    .setFooter({ text: 'Nhấn "Tham gia" để tham gia phòng' });
+    .setFooter({
+      text: '💡 Nhấn "Tham gia" để bước vào làng, "Bắt đầu" khi đủ người (5-20 người)',
+    });
 
   return embed;
 }
