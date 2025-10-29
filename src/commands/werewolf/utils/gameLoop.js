@@ -365,14 +365,33 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi sleep wolf vote xong
-  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.sleepWolfVoted || false;
-  });
+  // Đợi action time hoặc cho đến khi sleep wolf vote xong (với countdown)
+  await delayWithSkip(
+    game.settings.nightActionTime * 1000,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.sleepWolfVoted || false;
+    },
+    sleepWolfChannel
+  );
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
+
+  // Thông báo kết quả trong kênh sleep wolf
+  if (updatedGame.currentNightActions.sleepWolfMuted) {
+    await sleepWolfChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#4B0082')
+          .setTitle('😴 Kết Quả Gây Mê')
+          .setDescription(
+            `✅ **Đã gây mê:** <@${updatedGame.currentNightActions.sleepWolfMuted}>\n\n` +
+              `_Họ sẽ mất tiếng vào ngày mai..._`
+          ),
+      ],
+    });
+  }
 
   await discussionChannel.send({
     embeds: [
