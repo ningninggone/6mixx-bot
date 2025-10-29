@@ -74,17 +74,25 @@ const werewolfGameSchema = new mongoose.Schema(
     currentNightActions: {
       guardProtected: { type: String, default: null }, // userId
       guardLastProtected: { type: String, default: null }, // Không được bảo vệ 2 đêm liên tiếp
+      guardVoted: { type: Boolean, default: false }, // Guard đã vote
       seerChecked: { type: String, default: null }, // userId
+      seerVoted: { type: Boolean, default: false }, // Seer đã vote
       sleepWolfMuted: { type: String, default: null }, // userId
       sleepWolfLastMuted: { type: String, default: null }, // Không được mê 2 đêm liên tiếp
+      sleepWolfVoted: { type: Boolean, default: false }, // Sleep Wolf đã vote
       wolvesTarget: { type: String, default: null }, // userId bị sói cắn
+      wolvesVotes: { type: Map, of: String, default: {} }, // userId -> targetUserId
       curseWolfUsed: { type: Boolean, default: false }, // Đã dùng lượt nguyền
       curseWolfTarget: { type: String, default: null }, // userId bị nguyền
+      curseWolfVoted: { type: Boolean, default: false }, // Curse Wolf đã vote
       witchSaveUsed: { type: Boolean, default: false }, // Đã dùng bình cứu
       witchPoisonUsed: { type: Boolean, default: false }, // Đã dùng bình độc
       witchSaveTarget: { type: String, default: null }, // userId được cứu
       witchPoisonTarget: { type: String, default: null }, // userId bị độc
+      witchSaveVoted: { type: Boolean, default: false }, // Witch save đã vote
+      witchPoisonVoted: { type: Boolean, default: false }, // Witch poison đã vote
       hunterShot: { type: String, default: null }, // userId bị thợ săn bắn
+      hunterVoted: { type: Boolean, default: false }, // Hunter đã vote
     },
     // Lưu voting cho ngày
     currentDayVotes: {
@@ -92,12 +100,15 @@ const werewolfGameSchema = new mongoose.Schema(
       of: String, // userId -> targetUserId
       default: {},
     },
+    dayAllVoted: { type: Boolean, default: false }, // Tất cả đã vote treo cổ
     // Lưu voting cho mayor
     mayorVotes: {
       type: Map,
       of: String, // userId -> targetUserId
       default: {},
     },
+    mayorAllVoted: { type: Boolean, default: false }, // Tất cả đã vote thị trưởng
+    mayorDecisionMade: { type: Boolean, default: false }, // Thị trưởng đã quyết định
     lobbyMessageId: {
       type: String,
       default: null, // Message ID của embed phòng chờ
