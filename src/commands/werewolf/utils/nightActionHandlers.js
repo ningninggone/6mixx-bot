@@ -389,7 +389,7 @@ export async function handleCurseWolfAction(interaction) {
     } else {
       game.currentNightActions.curseWolfVoted = true; // Đánh dấu đã vote (chọn không dùng)
       await game.save();
-      
+
       await interaction.reply({
         embeds: [
           new EmbedBuilder()
@@ -471,6 +471,9 @@ export async function handleWitchAction(interaction) {
           flags: [MessageFlags.Ephemeral],
         });
       } else {
+        game.currentNightActions.witchSaveVoted = true; // Đánh dấu đã vote (chọn không cứu)
+        await game.save();
+
         await interaction.reply({
           embeds: [
             new EmbedBuilder()
@@ -484,6 +487,9 @@ export async function handleWitchAction(interaction) {
       await interaction.message.edit({ components: [] });
     } else if (action === 'poison') {
       if (target === 'none') {
+        game.currentNightActions.witchPoisonVoted = true; // Đánh dấu đã vote (chọn không độc)
+        await game.save();
+
         await interaction.reply({
           embeds: [
             new EmbedBuilder()
@@ -499,6 +505,7 @@ export async function handleWitchAction(interaction) {
 
       game.currentNightActions.witchPoisonTarget = target;
       game.currentNightActions.witchPoisonUsed = true;
+      game.currentNightActions.witchPoisonVoted = true; // Đánh dấu đã vote
 
       await game.save();
 
@@ -561,6 +568,7 @@ export async function handleHunterAction(interaction) {
 
     const targetUserId = target === 'none' ? null : target;
     game.currentNightActions.hunterShot = targetUserId;
+    game.currentNightActions.hunterVoted = true; // Đánh dấu đã vote
 
     await game.save();
 
