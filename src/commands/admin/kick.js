@@ -14,33 +14,33 @@ export default {
     try {
       // Kiểm tra quyền Moderate Members (bao gồm Kick Members)
       if (!isModerationManager(message)) {
-        return message.reply('❌ Bạn không có quyền sử dụng lệnh này!');
+        return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
       // Kiểm tra syntax
       if (args.length < 1) {
-        return message.reply('❌ Cách dùng: `m.kick @user [lý_do]`');
+        return message.reply('Cách dùng: `m.kick @user [lý_do]`');
       }
 
       // Parse user mention
       const targetUser = message.mentions.users.first();
       if (!targetUser) {
-        return message.reply('❌ Bạn cần tag người muốn đuổi!');
+        return message.reply('Bạn cần tag người muốn đuổi!');
       }
 
       const targetMember = message.guild.members.cache.get(targetUser.id);
       if (!targetMember) {
-        return message.reply('❌ Không tìm thấy thành viên này trong server!');
+        return message.reply('Không tìm thấy thành viên này trong server!');
       }
 
       // Không cho phép kick bot
       if (targetUser.bot) {
-        return message.reply('❌ Không thể kick bot!');
+        return message.reply('Không thể kick bot!');
       }
 
       // Không cho phép kick chính mình
       if (targetUser.id === message.author.id) {
-        return message.reply('❌ Bạn không thể kick chính mình!');
+        return message.reply('Bạn không thể kick chính mình!');
       }
 
       // Check role hierarchy
@@ -49,13 +49,13 @@ export default {
         message.member.roles.highest.position
       ) {
         return message.reply(
-          '❌ Bạn không thể kick người có vai trò cao hơn hoặc bằng bạn!'
+          'Bạn không thể kick người có vai trò cao hơn hoặc bằng bạn!'
         );
       }
 
       // Check bot permissions
       if (!message.guild.members.me.permissions.has('KickMembers')) {
-        return message.reply('❌ Bot không có quyền kick thành viên!');
+        return message.reply('Bot không có quyền kick thành viên!');
       }
 
       // Parse lý do (nếu có)
@@ -117,7 +117,7 @@ export default {
             // Kiểm tra lại quyền trước khi kick (trong trường hợp permissions thay đổi)
             if (!message.guild.members.me.permissions.has('KickMembers')) {
               return interaction.update({
-                content: '❌ Bot không còn quyền kick thành viên!',
+                content: 'Bot không còn quyền kick thành viên!',
                 embeds: [],
                 components: [],
               });
@@ -129,7 +129,7 @@ export default {
             );
             if (!currentMember) {
               return interaction.update({
-                content: '❌ Thành viên đã rời server!',
+                content: 'Thành viên đã rời server!',
                 embeds: [],
                 components: [],
               });
@@ -194,14 +194,14 @@ export default {
 
           if (error.code === 50013) {
             return interaction.update({
-              content: '❌ Bot không có quyền kick thành viên này!',
+              content: 'Bot không có quyền kick thành viên này!',
               embeds: [],
               components: [],
             });
           }
 
           await interaction.update({
-            content: '❌ Có lỗi xảy ra khi thực hiện kick!',
+            content: 'Có lỗi xảy ra khi thực hiện kick!',
             embeds: [],
             components: [],
           });
@@ -230,7 +230,7 @@ export default {
       });
     } catch (error) {
       console.error('[KickCommandError]:', error);
-      await message.reply('❌ Có lỗi xảy ra khi chuẩn bị kick thành viên!');
+      await message.reply('Có lỗi xảy ra khi chuẩn bị kick thành viên!');
     }
   },
 };
