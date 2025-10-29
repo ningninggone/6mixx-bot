@@ -298,7 +298,7 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  await delay(30000);
+  await delay(game.settings.nightActionTime * 1000);
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
@@ -446,7 +446,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     components: [new ActionRowBuilder().addComponents(buttons)],
   });
 
-  await delay(30000);
+  await delay(game.settings.nightActionTime * 1000);
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
