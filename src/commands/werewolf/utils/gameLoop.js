@@ -166,6 +166,10 @@ async function handleGuardPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
+  // Lưu lại người được bảo vệ cho đêm sau
+  game.currentNightActions.guardLastProtected = updatedGame.currentNightActions.guardProtected || null;
+  await game.save();
+
   // Thông báo kết quả trong kênh guard
   if (updatedGame.currentNightActions.guardProtected) {
     await guardChannel.send({
@@ -282,7 +286,9 @@ async function handleSeerPhase(client, game, discussionChannel) {
           .setTitle('🔮 Kết Quả Soi')
           .setDescription(
             `✅ **Đã soi:** <@${updatedGame.currentNightActions.seerChecked}>\n\n` +
-              `🔍 **Kết quả:** ${isWolf ? '🐺 **LÀ SÓI!**' : '✅ **KHÔNG PHẢI SÓI**'}`
+              `🔍 **Kết quả:** ${
+                isWolf ? '🐺 **LÀ SÓI!**' : '✅ **KHÔNG PHẢI SÓI**'
+              }`
           ),
       ],
     });
@@ -377,6 +383,10 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
+
+  // Lưu lại người bị gây mê cho đêm sau
+  game.currentNightActions.sleepWolfLastMuted = updatedGame.currentNightActions.sleepWolfMuted || null;
+  await game.save();
 
   // Thông báo kết quả trong kênh sleep wolf
   if (updatedGame.currentNightActions.sleepWolfMuted) {
@@ -1626,13 +1636,15 @@ async function delayWithSkip(ms, checkFunction, channel = null) {
 
     // Thông báo countdown tại 10s và 5s
     if (channel && (remainingSeconds === 10 || remainingSeconds === 5)) {
-      await channel.send({
-        embeds: [
-          new EmbedBuilder()
-            .setColor('#FFA500')
-            .setDescription(`⏱️ **Còn ${remainingSeconds} giây!**`),
-        ],
-      }).catch(() => {});
+      await channel
+        .send({
+          embeds: [
+            new EmbedBuilder()
+              .setColor('#FFA500')
+              .setDescription(`⏱️ **Còn ${remainingSeconds} giây!**`),
+          ],
+        })
+        .catch(() => {});
     }
 
     // Delay 1 giây (hoặc thời gian còn lại nếu < 1s)
@@ -1642,13 +1654,15 @@ async function delayWithSkip(ms, checkFunction, channel = null) {
 
   // Hết giờ - thông báo nếu có channel
   if (channel) {
-    await channel.send({
-      embeds: [
-        new EmbedBuilder()
-          .setColor('#FF0000')
-          .setDescription('⏰ **Hết giờ vote!**'),
-      ],
-    }).catch(() => {});
+    await channel
+      .send({
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FF0000')
+            .setDescription('⏰ **Hết giờ vote!**'),
+        ],
+      })
+      .catch(() => {});
   }
 
   return false; // Timeout - hết giờ
