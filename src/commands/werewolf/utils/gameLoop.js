@@ -1408,23 +1408,51 @@ function delay(ms) {
  * Delay với khả năng skip khi đã vote xong
  * @param {Number} ms - Thời gian tối đa (milliseconds)
  * @param {Function} checkFunction - Function trả về true nếu đã vote xong
+ * @param {Channel} channel - Channel để gửi countdown (optional)
  * @returns {Promise}
  */
-async function delayWithSkip(ms, checkFunction) {
+async function delayWithSkip(ms, checkFunction, channel = null) {
   const checkInterval = 1000; // Check mỗi 1 giây
   const maxIterations = Math.ceil(ms / checkInterval);
+  const totalSeconds = Math.floor(ms / 1000);
 
   for (let i = 0; i < maxIterations; i++) {
     // Check xem đã vote xong chưa
     const isDone = await checkFunction();
     if (isDone) {
-      return; // Skip ngay lập tức
+      return true; // Skip ngay lập tức - đã vote xong
+    }
+
+    const remainingSeconds = totalSeconds - i;
+
+    // Thông báo countdown tại 10s và 5s
+    if (channel && (remainingSeconds === 10 || remainingSeconds === 5)) {
+      await channel.send({
+        embeds: [
+          new EmbedBuilder()
+            .setColor('#FFA500')
+            .setDescription(`⏱️ **Còn ${remainingSeconds} giây!**`),
+        ],
+      }).catch(() => {});
     }
 
     // Delay 1 giây (hoặc thời gian còn lại nếu < 1s)
     const remainingTime = ms - i * checkInterval;
     await delay(Math.min(checkInterval, remainingTime));
   }
+
+  // Hết giờ - thông báo nếu có channel
+  if (channel) {
+    await channel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#FF0000')
+          .setDescription('⏰ **Hết giờ vote!**'),
+      ],
+    }).catch(() => {});
+  }
+
+  return false; // Timeout - hết giờ
 }
 
 /**
