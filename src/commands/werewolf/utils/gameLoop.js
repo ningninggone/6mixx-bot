@@ -146,11 +146,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
         .setTitle('🛡️ Bảo Vệ Hành Động')
         .setDescription(
           '_Bóng tối vây quanh, nguy hiểm rình rập..._\n\n' +
-            'Đêm nay bạn muốn dùng lá chắn của mình để **bảo vệ ai**?\n\n' +
-            '⚠️ **Lưu ý:**\n' +
-            '• Có thể bảo vệ chính mình\n' +
-            '• Không được bảo vệ cùng một người hai đêm liên tiếp\n' +
-            '• Chỉ ngăn được sói cắn, không ngăn được bình độc'
+            'Đêm nay bạn muốn dùng lá chắn của mình để **bảo vệ ai**?\n\n'
         ),
     ],
     components: rows,
@@ -296,8 +292,7 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
         .setDescription(
           '_Làn khói mê hoặc lan tỏa trong đêm..._\n\n' +
             'Đêm nay bạn muốn **gây mê** ai?\n' +
-            'Người đó sẽ **mất tiếng** vào buổi sáng, không thể lên tiếng bênh vực mình.\n\n' +
-            '⚠️ **Lưu ý:** Không được gây mê cùng một người hai đêm liên tiếp'
+            'Người đó sẽ **mất tiếng** vào buổi sáng, không thể lên tiếng bênh vực mình.\n\n'
         ),
     ],
     components: rows,
@@ -518,8 +513,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
             .setDescription(
               `_Mùi máu tanh tưởi lan tỏa trong không khí..._\n\n` +
                 `💀 **Mục tiêu của Sói:** <@${targetPlayer.userId}>\n\n` +
-                `Bạn có muốn dùng **bình cứu** để cứu người này khỏi nanh vuốt của Sói?\n\n` +
-                `⚠️ **Lưu ý:** Bạn chỉ có 1 bình cứu duy nhất!`
+                `Bạn có muốn dùng **bình cứu** để cứu người này khỏi nanh vuốt của Sói?\n\n`
             ),
         ],
         components: [new ActionRowBuilder().addComponents(buttons)],
@@ -563,7 +557,6 @@ async function handleWitchPhase(client, game, discussionChannel) {
             `_Dược liệu độc tố sôi sục trong lọ thuốc..._\n\n` +
               `Bạn có muốn dùng **bình độc** để giết một người?\n` +
               `Họ sẽ **chết ngay lập tức** không có cơ hội phản kháng.\n\n` +
-              `⚠️ **Lưu ý:** Bạn chỉ có 1 bình độc duy nhất!\n` +
               `💀 **Hãy chọn khôn ngoan...**`
           ),
       ],
