@@ -125,8 +125,8 @@ async function executeNightActions(client, game) {
  */
 async function handleGuardPhase(client, game, discussionChannel) {
   const guardPlayer = game.players.find((p) => p.role === 'guard' && p.isAlive);
-  if (!guardPlayer) return;
-
+  
+  // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
@@ -134,6 +134,19 @@ async function handleGuardPhase(client, game, discussionChannel) {
         .setDescription('_🛡️ Bảo vệ ơi, hãy tỉnh dậy..._'),
     ],
   });
+
+  if (!guardPlayer) {
+    // Nếu chết, delay và thông báo đi ngủ
+    await delay(game.settings.nightActionTime * 1000);
+    await discussionChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#3498DB')
+          .setDescription('_🛡️ Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._'),
+      ],
+    });
+    return;
+  }
 
   const guardChannel = await client.channels.fetch(game.createdChannels.guard);
 
@@ -224,18 +237,8 @@ async function handleGuardPhase(client, game, discussionChannel) {
  */
 async function handleSeerPhase(client, game, discussionChannel) {
   const seerPlayer = game.players.find((p) => p.role === 'seer' && p.isAlive);
-  if (!seerPlayer) {
-    await delay(10000);
-    await discussionChannel.send({
-      embeds: [
-        new EmbedBuilder()
-          .setColor('#9B59B6')
-          .setDescription('_🔮 Tiên tri đã ngủ say..._'),
-      ],
-    });
-    return;
-  }
-
+  
+  // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
@@ -243,6 +246,19 @@ async function handleSeerPhase(client, game, discussionChannel) {
         .setDescription('_🔮 Tiên tri ơi, hãy tỉnh dậy..._'),
     ],
   });
+
+  if (!seerPlayer) {
+    // Nếu chết, delay và thông báo đi ngủ
+    await delay(game.settings.nightActionTime * 1000);
+    await discussionChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#9B59B6')
+          .setDescription('_🔮 Tiên tri đã nhìn thấu sự thật, mời đi ngủ..._'),
+      ],
+    });
+    return;
+  }
 
   const seerChannel = await client.channels.fetch(game.createdChannels.seer);
   const alivePlayers = game.players.filter(
@@ -335,18 +351,8 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   const sleepWolfPlayer = game.players.find(
     (p) => p.role === 'sleep_wolf' && p.isAlive
   );
-  if (!sleepWolfPlayer) {
-    await delay(10000);
-    await discussionChannel.send({
-      embeds: [
-        new EmbedBuilder()
-          .setColor('#4B0082')
-          .setDescription('_😴 Sói gây mê đang yên giấc..._'),
-      ],
-    });
-    return;
-  }
-
+  
+  // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
@@ -354,6 +360,19 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
         .setDescription('_😴 Sói Gây Mê ơi, hãy tỉnh dậy..._'),
     ],
   });
+
+  if (!sleepWolfPlayer) {
+    // Nếu chết, delay và thông báo đi ngủ
+    await delay(game.settings.nightActionTime * 1000);
+    await discussionChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#4B0082')
+          .setDescription('_😴 Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'),
+      ],
+    });
+    return;
+  }
 
   const sleepWolfChannel = await client.channels.fetch(
     game.createdChannels.sleepWolf
@@ -625,18 +644,8 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
  */
 async function handleWitchPhase(client, game, discussionChannel) {
   const witchPlayer = game.players.find((p) => p.role === 'witch' && p.isAlive);
-  if (!witchPlayer) {
-    await delay(10000);
-    await discussionChannel.send({
-      embeds: [
-        new EmbedBuilder()
-          .setColor('#E91E63')
-          .setDescription('_🧪 Phù thủy đang mơ màng..._'),
-      ],
-    });
-    return;
-  }
-
+  
+  // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
@@ -644,6 +653,19 @@ async function handleWitchPhase(client, game, discussionChannel) {
         .setDescription('_🧪 Phù thủy ơi, hãy tỉnh dậy..._'),
     ],
   });
+
+  if (!witchPlayer) {
+    // Nếu chết, delay và thông báo đi ngủ
+    await delay(game.settings.nightActionTime * 1000);
+    await discussionChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#E91E63')
+          .setDescription('_🧪 Phù thủy đã hoàn thành nghi lễ, mời đi ngủ..._'),
+      ],
+    });
+    return;
+  }
 
   const witchChannel = await client.channels.fetch(game.createdChannels.witch);
   const target = game.currentNightActions.wolvesTarget;

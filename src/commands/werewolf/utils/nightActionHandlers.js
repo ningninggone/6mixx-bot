@@ -336,7 +336,9 @@ export async function handleWolvesAction(interaction) {
                 ? voteLines.join('\n')
                 : '_Chưa có vote nào_') +
               `\n\n` +
-              `🎯 **Mục tiêu sẽ bị cắn:** <@${targetUserId}> (${maxVotes} ${maxVotes === 1 ? 'vote' : 'votes'})`
+              `🎯 **Mục tiêu sẽ bị cắn:** <@${targetUserId}> (${maxVotes} ${
+                maxVotes === 1 ? 'vote' : 'votes'
+              })`
           )
           .setFooter({
             text: 'Người có nhiều vote nhất sẽ bị cắn (nếu hòa sẽ random)',
