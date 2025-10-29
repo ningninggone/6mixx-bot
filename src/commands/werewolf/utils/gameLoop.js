@@ -364,10 +364,12 @@ async function handleWolvesPhase(client, game, discussionChannel) {
   await delayWithSkip(game.settings.wolvesDiscussionTime * 1000, async () => {
     const g = await WerewolfGame.findById(game._id);
     // Check xem tất cả sói đã vote chưa
-    const totalWolves = g.players.filter((p) =>
-      ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(p.role) && p.isAlive
+    const totalWolves = g.players.filter(
+      (p) =>
+        ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(p.role) && p.isAlive
     ).length;
-    const voteCount = g.currentNightActions.wolvesVotes?.size || g.wolvesVotes?.size || 0;
+    const voteCount =
+      g.currentNightActions.wolvesVotes?.size || g.wolvesVotes?.size || 0;
     return voteCount >= totalWolves;
   });
 
@@ -531,7 +533,11 @@ async function handleWitchPhase(client, game, discussionChannel) {
         components: [new ActionRowBuilder().addComponents(buttons)],
       });
 
-      await delay(game.settings.nightActionTime * 1000);
+      // Đợi action time hoặc cho đến khi witch save vote xong
+      await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
+        const g = await WerewolfGame.findById(game._id);
+        return g?.currentNightActions?.witchSaveVoted || false;
+      });
 
       // Reload game
       const updatedGame = await WerewolfGame.findById(game._id);
@@ -575,7 +581,11 @@ async function handleWitchPhase(client, game, discussionChannel) {
       components: rows,
     });
 
-    await delay(game.settings.nightActionTime * 1000);
+    // Đợi action time hoặc cho đến khi witch poison vote xong
+    await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.witchPoisonVoted || false;
+    });
 
     const updatedGame2 = await WerewolfGame.findById(game._id);
     Object.assign(game, updatedGame2);
@@ -848,7 +858,11 @@ async function handleHunterDeath(client, game, deaths) {
     components: rows,
   });
 
-  await delay(game.settings.nightActionTime * 1000);
+  // Đợi action time hoặc cho đến khi hunter vote xong
+  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
+    const g = await WerewolfGame.findById(game._id);
+    return g?.currentNightActions?.hunterVoted || false;
+  });
 
   // Reload game để lấy hunter action
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -1067,7 +1081,11 @@ async function handleVoting(client, game) {
     components: rows,
   });
 
-  await delay(game.settings.votingTime * 1000);
+  // Đợi voting time hoặc cho đến khi tất cả đã vote
+  await delayWithSkip(game.settings.votingTime * 1000, async () => {
+    const g = await WerewolfGame.findById(game._id);
+    return g?.dayAllVoted || false;
+  });
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
