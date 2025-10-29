@@ -1,0 +1,126 @@
+import mongoose from 'mongoose';
+
+/**
+ * Schema cho người chơi trong game Ma Sói
+ */
+const playerSchema = new mongoose.Schema({
+  userId: { type: String, required: true },
+  username: { type: String, required: true },
+  role: { type: String, default: null }, // Role ID
+  isAlive: { type: Boolean, default: true },
+  isMuted: { type: Boolean, default: false }, // Bị sói gây mê
+  isMayor: { type: Boolean, default: false },
+  voteCount: { type: Number, default: 0 }, // Mayor có 2 votes
+});
+
+/**
+ * Schema cho game state Ma Sói
+ */
+const werewolfGameSchema = new mongoose.Schema(
+  {
+    guildId: {
+      type: String,
+      required: true,
+      index: true,
+    },
+    channelId: {
+      type: String,
+      required: true,
+      index: true,
+    },
+    categoryId: {
+      type: String,
+      default: null, // Category chứa các kênh được tạo
+    },
+    hostId: {
+      type: String,
+      required: true, // User ID của chủ phòng
+    },
+    status: {
+      type: String,
+      enum: ['waiting', 'starting', 'night', 'day', 'voting', 'ended'],
+      default: 'waiting',
+    },
+    phase: {
+      type: String,
+      default: 'lobby', // lobby, night-1, day-1, night-2, day-2, ...
+    },
+    dayNumber: {
+      type: Number,
+      default: 0,
+    },
+    players: [playerSchema],
+    settings: {
+      discussionTime: { type: Number, default: 120 }, // seconds
+      votingTime: { type: Number, default: 60 }, // seconds
+      nightActionTime: { type: Number, default: 30 }, // seconds
+    },
+    // Channels được tạo cho game này
+    createdChannels: {
+      discussionText: { type: String, default: null },
+      discussionVoice: { type: String, default: null },
+      graveyard: { type: String, default: null },
+      wolfDen: { type: String, default: null },
+      seer: { type: String, default: null },
+      guard: { type: String, default: null },
+      witch: { type: String, default: null },
+      hunter: { type: String, default: null },
+      sleepWolf: { type: String, default: null },
+      curseWolf: { type: String, default: null },
+    },
+    // Game state tracking
+    currentNightActions: {
+      guardProtected: { type: String, default: null }, // userId
+      guardLastProtected: { type: String, default: null }, // Không được bảo vệ 2 đêm liên tiếp
+      seerChecked: { type: String, default: null }, // userId
+      sleepWolfMuted: { type: String, default: null }, // userId
+      sleepWolfLastMuted: { type: String, default: null }, // Không được mê 2 đêm liên tiếp
+      wolvesTarget: { type: String, default: null }, // userId bị sói cắn
+      curseWolfUsed: { type: Boolean, default: false }, // Đã dùng lượt nguyền
+      curseWolfTarget: { type: String, default: null }, // userId bị nguyền
+      witchSaveUsed: { type: Boolean, default: false }, // Đã dùng bình cứu
+      witchPoisonUsed: { type: Boolean, default: false }, // Đã dùng bình độc
+      witchSaveTarget: { type: String, default: null }, // userId được cứu
+      witchPoisonTarget: { type: String, default: null }, // userId bị độc
+      hunterShot: { type: String, default: null }, // userId bị thợ săn bắn
+    },
+    // Lưu voting cho ngày
+    currentDayVotes: {
+      type: Map,
+      of: String, // userId -> targetUserId
+      default: {},
+    },
+    // Lưu voting cho mayor
+    mayorVotes: {
+      type: Map,
+      of: String, // userId -> targetUserId
+      default: {},
+    },
+    lobbyMessageId: {
+      type: String,
+      default: null, // Message ID của embed phòng chờ
+    },
+    startedAt: {
+      type: Date,
+      default: null,
+    },
+    endedAt: {
+      type: Date,
+      default: null,
+    },
+    winner: {
+      type: String,
+      enum: ['villagers', 'werewolves', null],
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// Index cho performance
+werewolfGameSchema.index({ guildId: 1, status: 1 });
+werewolfGameSchema.index({ channelId: 1, status: 1 });
+
+export const WerewolfGame = mongoose.model('WerewolfGame', werewolfGameSchema);

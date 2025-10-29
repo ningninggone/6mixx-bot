@@ -12,6 +12,9 @@ const guildSchema = new mongoose.Schema(
       playChannelId: { type: String, default: null },
       isPlaying: { type: Boolean, default: false },
     },
+    werewolfConfig: {
+      categoryId: { type: String, default: null }, // Category ID để tạo kênh werewolf
+    },
   },
   {
     timestamps: true,
