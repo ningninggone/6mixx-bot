@@ -652,9 +652,6 @@ async function handleWitchPhase(client, game, discussionChannel) {
   // Bình cứu (nếu chưa dùng trong cả game)
   if (!game.witchSaveUsed) {
     if (target) {
-      // Hiển thị thông tin người được guard bảo vệ (nếu có)
-      const guardProtected = game.currentNightActions.guardProtected;
-      const isProtected = target === guardProtected;
       const targetPlayer = game.players.find((p) => p.userId === target);
       const buttons = [
         new ButtonBuilder()
@@ -670,10 +667,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
       let description = `_Mùi máu tanh tưởi lan tỏa trong không khí..._\n\n`;
       description += `💀 **Mục tiêu của Sói:** <@${target}>\n\n`;
       
-      if (isProtected) {
-        description += `🛡️ **Người này đã được Bảo Vệ bảo vệ!**\n`;
-        description += `_(Nếu bạn cứu, bình cứu vẫn mất nhưng không có hiệu quả)_\n\n`;
-      }
+      // Không hiển thị người được guard bảo vệ - giữ bí mật
       
       if (target === cursedTarget) {
         description += `🌑 **Người này đã bị Sói Nguyền nguyền rủa!**\n`;
@@ -731,9 +725,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
                 .setTitle('🧪 Kết Quả Cứu')
                 .setDescription(
                   `✅ **Đã dùng bình cứu!**\n\n` +
-                    (isProtected
-                      ? `⚠️ _Người này đã được bảo vệ rồi, bình cứu bị lãng phí!_`
-                      : `_Người bị sói cắn sẽ sống sót..._`)
+                    `💊 Bình cứu của bạn đã hết.\n\n` +
+                    `_Người bị sói cắn sẽ sống sót... nếu họ không được bảo vệ sẵn._`
                 ),
             ],
           });
