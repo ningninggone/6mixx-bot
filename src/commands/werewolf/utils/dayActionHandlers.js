@@ -38,17 +38,17 @@ export async function handleDayVote(interaction) {
 
     const message =
       target === 'skip'
-        ? '🤷 Bạn đã **bỏ phiếu trắng**.\n\n_Không ai bị treo cổ từ phiếu của bạn..._'
-        : `⚖️ Bạn đã vote **<@${target}>**.\n\n_Liệu đây có phải quyết định đúng đắn?_`;
+        ? `🤷 **<@${interaction.user.id}>** đã **bỏ phiếu trắng**.\n\n_Không muốn treo cổ ai..._`
+        : `⚖️ **<@${interaction.user.id}>** đã vote **<@${target}>**.\n\n_Liệu đây có phải quyết định đúng đắn?_`;
 
+    // Reply công khai để mọi người thấy
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
           .setColor('#FFA500')
-          .setTitle('🗳️ Vote Thành Công')
+          .setTitle('🗳️ Vote Treo Cổ')
           .setDescription(message),
       ],
-      flags: [MessageFlags.Ephemeral],
     });
 
     // Update embed để show số vote hiện tại
