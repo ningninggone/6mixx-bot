@@ -14,7 +14,7 @@ export async function handleRestartButton(interaction, client) {
 
     if (!game || game.status !== 'ended') {
       await interaction.reply({
-        content: '❌ Game không hợp lệ!',
+        content: 'Game không hợp lệ!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -26,14 +26,14 @@ export async function handleRestartButton(interaction, client) {
 
     if (!isHost && !isAdmin) {
       await interaction.reply({
-        content: '❌ Chỉ chủ phòng hoặc admin mới có thể bắt đầu lại game!',
+        content: 'Chỉ chủ phòng hoặc admin mới có thể bắt đầu lại game!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
     }
 
     await interaction.reply({
-      content: '⏳ Đang xóa channels và chuẩn bị game mới...',
+      content: 'Đang xóa channels và chuẩn bị game mới...',
     });
 
     // Xóa tất cả channels
@@ -63,7 +63,7 @@ export async function handleRestartButton(interaction, client) {
     if (!interaction.replied) {
       await interaction
         .reply({
-          content: '❌ Có lỗi xảy ra khi xóa channels!',
+          content: 'Có lỗi xảy ra khi xóa channels!',
           flags: [MessageFlags.Ephemeral],
         })
         .catch(() => {});
@@ -83,7 +83,7 @@ export async function handleCleanupButton(interaction, client) {
 
     if (!game || game.status !== 'ended') {
       await interaction.reply({
-        content: '❌ Game không hợp lệ!',
+        content: 'Game không hợp lệ!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -95,14 +95,14 @@ export async function handleCleanupButton(interaction, client) {
 
     if (!isHost && !isAdmin) {
       await interaction.reply({
-        content: '❌ Chỉ chủ phòng hoặc admin mới có thể xóa channels!',
+        content: 'Chỉ chủ phòng hoặc admin mới có thể xóa channels!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
     }
 
     await interaction.reply({
-      content: '⏳ Đang xóa channels...',
+      content: 'Đang xóa channels...',
     });
 
     // Xóa tất cả channels
@@ -129,7 +129,7 @@ export async function handleCleanupButton(interaction, client) {
     if (!interaction.replied) {
       await interaction
         .reply({
-          content: '❌ Có lỗi xảy ra khi xóa channels!',
+          content: 'Có lỗi xảy ra khi xóa channels!',
           flags: [MessageFlags.Ephemeral],
         })
         .catch(() => {});

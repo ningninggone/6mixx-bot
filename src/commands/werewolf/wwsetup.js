@@ -18,7 +18,7 @@ export default {
         const errorEmbed = new EmbedBuilder()
           .setColor('#FF0000')
           .setDescription(
-            '❌ Bạn cần có quyền **Administrator** để dùng lệnh này!'
+            'Bạn cần có quyền **Administrator** để dùng lệnh này!'
           );
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -31,7 +31,7 @@ export default {
         const errorEmbed = new EmbedBuilder()
           .setColor('#FF0000')
           .setDescription(
-            '❌ Vui lòng cung cấp ID của category!\n\n' +
+            'Vui lòng cung cấp ID của category!\n\n' +
               '**Cách dùng:** `wwsetup <category_id>`\n' +
               '**Ví dụ:** `wwsetup 1234567890`\n\n' +
               '**Lưu ý:** Bật Developer Mode trong Discord để copy ID category'
@@ -54,7 +54,7 @@ export default {
         const errorEmbed = new EmbedBuilder()
           .setColor('#FF0000')
           .setDescription(
-            '❌ Không tìm thấy category với ID này!\n\n' +
+            'Không tìm thấy category với ID này!\n\n' +
               'Đảm bảo rằng:\n' +
               '• ID là ID của một **category** (không phải channel)\n' +
               '• Category tồn tại trong server này\n' +

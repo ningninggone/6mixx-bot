@@ -12,7 +12,7 @@ export async function handleGuardAction(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game || game.status !== 'night') {
       await interaction.reply({
-        content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
+        content: 'Game không hợp lệ hoặc không phải thời điểm đêm!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -25,7 +25,7 @@ export async function handleGuardAction(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: '❌ Bạn không có quyền thực hiện hành động này!',
+        content: 'Bạn không có quyền thực hiện hành động này!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -55,7 +55,7 @@ export async function handleGuardAction(interaction) {
     console.error('❌ Lỗi handleGuardAction:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -73,7 +73,7 @@ export async function handleSeerAction(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game || game.status !== 'night') {
       await interaction.reply({
-        content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
+        content: 'Game không hợp lệ hoặc không phải thời điểm đêm!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -85,7 +85,7 @@ export async function handleSeerAction(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: '❌ Bạn không có quyền thực hiện hành động này!',
+        content: 'Bạn không có quyền thực hiện hành động này!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -114,13 +114,13 @@ export async function handleSeerAction(interaction) {
     game.currentNightActions.seerChecked = target;
     await game.save();
 
-    const result = isWolf ? 'là **Sói**! 🐺' : 'không phải Sói (Dân làng) 👤';
+    const result = isWolf ? 'là **Sói**!' : 'không phải Sói (Dân làng)';
 
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
           .setColor(isWolf ? '#FF0000' : '#00FF00')
-          .setDescription(`🔮 <@${target}> ${result}`),
+          .setDescription(`<@${target}> ${result}`),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -130,7 +130,7 @@ export async function handleSeerAction(interaction) {
     console.error('❌ Lỗi handleSeerAction:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -148,7 +148,7 @@ export async function handleSleepWolfAction(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game || game.status !== 'night') {
       await interaction.reply({
-        content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
+        content: 'Game không hợp lệ hoặc không phải thời điểm đêm!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -161,7 +161,7 @@ export async function handleSleepWolfAction(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: '❌ Bạn không có quyền thực hiện hành động này!',
+        content: 'Bạn không có quyền thực hiện hành động này!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -189,7 +189,7 @@ export async function handleSleepWolfAction(interaction) {
     console.error('❌ Lỗi handleSleepWolfAction:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -207,7 +207,7 @@ export async function handleWolvesAction(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game || game.status !== 'night') {
       await interaction.reply({
-        content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
+        content: 'Game không hợp lệ hoặc không phải thời điểm đêm!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -222,7 +222,7 @@ export async function handleWolvesAction(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: '❌ Bạn không có quyền thực hiện hành động này!',
+        content: 'Bạn không có quyền thực hiện hành động này!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -292,7 +292,7 @@ export async function handleWolvesAction(interaction) {
     console.error('❌ Lỗi handleWolvesAction:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -310,7 +310,7 @@ export async function handleCurseWolfAction(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game || game.status !== 'night') {
       await interaction.reply({
-        content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
+        content: 'Game không hợp lệ hoặc không phải thời điểm đêm!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -323,7 +323,7 @@ export async function handleCurseWolfAction(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: '❌ Bạn không có quyền thực hiện hành động này!',
+        content: 'Bạn không có quyền thực hiện hành động này!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -362,7 +362,7 @@ export async function handleCurseWolfAction(interaction) {
     console.error('❌ Lỗi handleCurseWolfAction:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -384,7 +384,7 @@ export async function handleWitchAction(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game || game.status !== 'night') {
       await interaction.reply({
-        content: '❌ Game không hợp lệ hoặc không phải thời điểm đêm!',
+        content: 'Game không hợp lệ hoặc không phải thời điểm đêm!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -396,7 +396,7 @@ export async function handleWitchAction(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: '❌ Bạn không có quyền thực hiện hành động này!',
+        content: 'Bạn không có quyền thực hiện hành động này!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -467,7 +467,7 @@ export async function handleWitchAction(interaction) {
     console.error('❌ Lỗi handleWitchAction:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -485,7 +485,7 @@ export async function handleHunterAction(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game) {
       await interaction.reply({
-        content: '❌ Game không hợp lệ!',
+        content: 'Game không hợp lệ!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -497,7 +497,7 @@ export async function handleHunterAction(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: '❌ Bạn không có quyền thực hiện hành động này!',
+        content: 'Bạn không có quyền thực hiện hành động này!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -524,7 +524,7 @@ export async function handleHunterAction(interaction) {
     console.error('❌ Lỗi handleHunterAction:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});

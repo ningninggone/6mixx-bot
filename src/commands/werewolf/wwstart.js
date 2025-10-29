@@ -30,7 +30,7 @@ export default {
         const errorEmbed = new EmbedBuilder()
           .setColor('#FF0000')
           .setDescription(
-            '❌ **Chưa cài đặt category cho game Ma Sói!**\n\n' +
+            '**Chưa cài đặt category cho game Ma Sói!**\n\n' +
               'Admin vui lòng dùng lệnh `wwsetup <category_id>` để cài đặt trước.'
           );
 
@@ -48,7 +48,7 @@ export default {
         const errorEmbed = new EmbedBuilder()
           .setColor('#FF0000')
           .setDescription(
-            '❌ **Đã có game Ma Sói đang chạy!**\n\n' +
+            '**Đã có game Ma Sói đang chạy!**\n\n' +
               'Bot chỉ hỗ trợ 1 game cùng lúc. Vui lòng chờ game kết thúc.'
           );
 
@@ -94,7 +94,6 @@ export default {
           .setCustomId(`ww_cancel_${newGame._id}`)
           .setLabel('Hủy')
           .setStyle(ButtonStyle.Danger)
-          .setEmoji('🗑️')
       );
 
       const lobbyMessage = await message.channel.send({
@@ -146,7 +145,7 @@ function createLobbyEmbed(host, game) {
 
   const embed = new EmbedBuilder()
     .setColor('#9B59B6')
-    .setTitle('🐺 Phòng chờ Ma Sói')
+    .setTitle('Phòng chờ Ma Sói')
     .setDescription(
       `**Chủ phòng:** <@${host.id}>\n` +
         `**Chế độ:** Cơ bản\n` +
@@ -164,10 +163,10 @@ function createLobbyEmbed(host, game) {
         inline: false,
       },
       {
-        name: '⚙️ Cài đặt',
+        name: 'Cài đặt',
         value:
-          `⏱️ Thời gian thảo luận: **${game.settings.discussionTime}s**\n` +
-          `🗳️ Thời gian bỏ phiếu: **${game.settings.votingTime}s**`,
+          `Thời gian thảo luận: **${game.settings.discussionTime}s**\n` +
+          `Thời gian bỏ phiếu: **${game.settings.votingTime}s**`,
         inline: false,
       }
     )

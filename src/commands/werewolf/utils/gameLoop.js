@@ -23,7 +23,7 @@ export async function startNightPhase(client, game) {
       embeds: [
         new EmbedBuilder()
           .setColor('#000033')
-          .setTitle(`🌙 Đêm thứ ${game.dayNumber}`)
+          .setTitle(`Đêm thứ ${game.dayNumber}`)
           .setDescription(
             'Đêm buông xuống, cả ngôi làng chìm vào giấc ngủ. Mọi người cùng nhắm mắt lại…'
           ),
@@ -106,7 +106,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
   const guardPlayer = game.players.find((p) => p.role === 'guard' && p.isAlive);
   if (!guardPlayer) return;
 
-  await discussionChannel.send('🛡️ Bảo vệ ơi, hãy tỉnh dậy…');
+  await discussionChannel.send('Bảo vệ ơi, hãy tỉnh dậy…');
 
   const guardChannel = await client.channels.fetch(game.createdChannels.guard);
 
@@ -146,7 +146,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('🛡️ Bảo vệ đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send('Bảo vệ đã chọn xong, mời đi ngủ.');
 }
 
 /**
@@ -156,11 +156,11 @@ async function handleSeerPhase(client, game, discussionChannel) {
   const seerPlayer = game.players.find((p) => p.role === 'seer' && p.isAlive);
   if (!seerPlayer) {
     await delay(10000);
-    await discussionChannel.send('🔮 Tiên tri đã đi ngủ sâu…');
+    await discussionChannel.send('Tiên tri đã đi ngủ sâu…');
     return;
   }
 
-  await discussionChannel.send('🔮 Tiên tri ơi, hãy tỉnh dậy…');
+  await discussionChannel.send('Tiên tri ơi, hãy tỉnh dậy…');
 
   const seerChannel = await client.channels.fetch(game.createdChannels.seer);
   const alivePlayers = game.players.filter(
@@ -194,7 +194,7 @@ async function handleSeerPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('🔮 Tiên tri đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send('Tiên tri đã chọn xong, mời đi ngủ.');
 }
 
 /**
@@ -206,11 +206,11 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   );
   if (!sleepWolfPlayer) {
     await delay(10000);
-    await discussionChannel.send('😴 Sói gây mê đang ngủ say…');
+    await discussionChannel.send('Sói gây mê đang ngủ say…');
     return;
   }
 
-  await discussionChannel.send('😴 Sói Gây Mê ơi, hãy tỉnh dậy…');
+  await discussionChannel.send('Sói Gây Mê ơi, hãy tỉnh dậy…');
 
   const sleepWolfChannel = await client.channels.fetch(
     game.createdChannels.sleepWolf
@@ -247,7 +247,7 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('😴 Sói gây mê đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send('Sói gây mê đã chọn xong, mời đi ngủ.');
 }
 
 /**
@@ -261,7 +261,7 @@ async function handleWolvesPhase(client, game, discussionChannel) {
 
   if (wolves.length === 0) return;
 
-  await discussionChannel.send('🐺 Đàn sói ơi, hãy tỉnh dậy…');
+  await discussionChannel.send('Đàn sói ơi, hãy tỉnh dậy…');
 
   const wolfDen = await client.channels.fetch(game.createdChannels.wolfDen);
   const alivePlayers = game.players.filter((p) => p.isAlive);
@@ -287,7 +287,7 @@ async function handleWolvesPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('🐺 Đàn sói đã chọn xong con mồi, mời đi ngủ.');
+  await discussionChannel.send('Đàn sói đã chọn xong con mồi, mời đi ngủ.');
 }
 
 /**
@@ -299,11 +299,11 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   );
   if (!curseWolfPlayer || game.currentNightActions.curseWolfUsed) {
     await delay(10000);
-    await discussionChannel.send('🌙 Sói nguyền đang yên nghỉ…');
+    await discussionChannel.send('Sói nguyền đang yên nghỉ…');
     return;
   }
 
-  await discussionChannel.send('🌙 Sói Nguyền ơi, hãy tỉnh dậy…');
+  await discussionChannel.send('Sói Nguyền ơi, hãy tỉnh dậy…');
 
   const curseWolfChannel = await client.channels.fetch(
     game.createdChannels.curseWolf
@@ -319,7 +319,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
       ],
     });
     await delay(10000);
-    await discussionChannel.send('🌙 Sói nguyền đã chọn xong, mời đi ngủ.');
+    await discussionChannel.send('Sói nguyền đã chọn xong, mời đi ngủ.');
     return;
   }
 
@@ -353,7 +353,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  await discussionChannel.send('🌙 Sói nguyền đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send('Sói nguyền đã chọn xong, mời đi ngủ.');
 }
 
 /**
@@ -363,11 +363,11 @@ async function handleWitchPhase(client, game, discussionChannel) {
   const witchPlayer = game.players.find((p) => p.role === 'witch' && p.isAlive);
   if (!witchPlayer) {
     await delay(10000);
-    await discussionChannel.send('🧙 Phù thủy đang mơ màng…');
+    await discussionChannel.send('Phù thủy đang mơ màng…');
     return;
   }
 
-  await discussionChannel.send('🧙 Phù thủy ơi, hãy tỉnh dậy…');
+  await discussionChannel.send('Phù thủy ơi, hãy tỉnh dậy…');
 
   const witchChannel = await client.channels.fetch(game.createdChannels.witch);
   const target = game.currentNightActions.wolvesTarget;
@@ -446,7 +446,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
     Object.assign(game, updatedGame2);
   }
 
-  await discussionChannel.send('🧙 Phù thủy đã chọn xong, mời đi ngủ.');
+  await discussionChannel.send('Phù thủy đã chọn xong, mời đi ngủ.');
 }
 
 /**
@@ -633,7 +633,7 @@ async function handleHunterDeath(client, game, deaths) {
       new EmbedBuilder()
         .setColor('#8B4513')
         .setDescription(
-          '🏹 Thợ Săn đã bị chết! Hãy kéo theo một người đi xuống địa ngục cùng bạn.'
+          'Thợ Săn đã bị chết! Hãy kéo theo một người đi xuống địa ngục cùng bạn.'
         ),
     ],
   });
@@ -707,7 +707,7 @@ async function handleMayorElection(client, game) {
     embeds: [
       new EmbedBuilder()
         .setColor('#FFD700')
-        .setTitle('👑 Bầu Thị Trưởng')
+        .setTitle('Bầu Thị Trưởng')
         .setDescription(
           'Sáng nay, dân làng sẽ bầu ra Thị Trưởng – người có 2 phiếu biểu quyết.\n\nMọi người có 30 giây để bỏ phiếu.'
         ),
@@ -748,7 +748,7 @@ async function handleMayorElection(client, game) {
       embeds: [
         new EmbedBuilder()
           .setColor('#FFD700')
-          .setDescription(`👑 <@${mayorId}> đã trở thành Thị Trưởng!`),
+          .setDescription(`<@${mayorId}> đã trở thành Thị Trưởng!`),
       ],
     });
   }
@@ -771,7 +771,7 @@ async function handleDiscussion(client, game) {
     embeds: [
       new EmbedBuilder()
         .setColor('#00BFFF')
-        .setTitle('💬 Thời gian thảo luận')
+        .setTitle('Thời gian thảo luận')
         .setDescription(
           `Mọi người có **${discussionTime} giây** để thảo luận.`
         ),
@@ -1067,11 +1067,11 @@ async function endGame(client, game, winner) {
     embeds: [
       new EmbedBuilder()
         .setColor(color)
-        .setTitle('🎉 Game kết thúc!')
+        .setTitle('Game kết thúc!')
         .setDescription(
           `**${winnerTeam}** đã chiến thắng!\n\n` +
-            `🔄 **Bắt đầu lại:** Xóa channels và tạo game mới\n` +
-            `🗑️ **Hủy:** Xóa tất cả channels`
+            `**Bắt đầu lại:** Xóa channels và tạo game mới\n` +
+            `**Hủy:** Xóa tất cả channels`
         ),
     ],
     components: [endGameButtons],

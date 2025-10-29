@@ -14,7 +14,7 @@ export async function handleDayVote(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game || game.status !== 'day') {
       await interaction.reply({
-        content: '❌ Game không hợp lệ hoặc không phải thời điểm bỏ phiếu!',
+        content: 'Game không hợp lệ hoặc không phải thời điểm bỏ phiếu!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -26,7 +26,7 @@ export async function handleDayVote(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: '❌ Bạn không có quyền bỏ phiếu!',
+        content: 'Bạn không có quyền bỏ phiếu!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -71,7 +71,7 @@ export async function handleDayVote(interaction) {
       embeds: [
         new EmbedBuilder()
           .setColor('#FFA500')
-          .setTitle('🗳️ Bỏ phiếu treo cổ')
+          .setTitle('Bỏ phiếu treo cổ')
           .setDescription(
             `Mọi người muốn treo cổ ai? Bạn có **${game.settings.votingTime} giây** để quyết định.\n\n` +
               `**Kết quả hiện tại:**\n${voteDisplay}`
@@ -82,7 +82,7 @@ export async function handleDayVote(interaction) {
     console.error('❌ Lỗi handleDayVote:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -100,7 +100,7 @@ export async function handleMayorVote(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game) {
       await interaction.reply({
-        content: '❌ Game không hợp lệ!',
+        content: 'Game không hợp lệ!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -112,7 +112,7 @@ export async function handleMayorVote(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: '❌ Bạn không có quyền bỏ phiếu!',
+        content: 'Bạn không có quyền bỏ phiếu!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -149,7 +149,7 @@ export async function handleMayorVote(interaction) {
       embeds: [
         new EmbedBuilder()
           .setColor('#FFD700')
-          .setTitle('👑 Bầu Thị Trưởng')
+          .setTitle('Bầu Thị Trưởng')
           .setDescription(
             `Sáng nay, dân làng sẽ bầu ra Thị Trưởng – người có 2 phiếu biểu quyết.\n\nMọi người có 30 giây để bỏ phiếu.\n\n` +
               `**Kết quả hiện tại:**\n${voteDisplay}`
@@ -160,7 +160,7 @@ export async function handleMayorVote(interaction) {
     console.error('❌ Lỗi handleMayorVote:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -181,7 +181,7 @@ export async function handleMayorDecision(interaction, client) {
     const game = await WerewolfGame.findById(gameId);
     if (!game) {
       await interaction.reply({
-        content: '❌ Game không hợp lệ!',
+        content: 'Game không hợp lệ!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -193,7 +193,7 @@ export async function handleMayorDecision(interaction, client) {
 
     if (!mayor) {
       await interaction.reply({
-        content: '❌ Chỉ Thị Trưởng mới có quyền quyết định!',
+        content: 'Chỉ Thị Trưởng mới có quyền quyết định!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -211,13 +211,13 @@ export async function handleMayorDecision(interaction, client) {
           new EmbedBuilder()
             .setColor('#808080')
             .setDescription(
-              '👑 Thị Trưởng đã quyết định tha tất cả. Không ai bị treo cổ.'
+              'Thị Trưởng đã quyết định tha tất cả. Không ai bị treo cổ.'
             ),
         ],
       });
 
       await interaction.reply({
-        content: '✅ Bạn đã quyết định tha.',
+        content: 'Bạn đã quyết định tha.',
         flags: [MessageFlags.Ephemeral],
       });
 
@@ -236,7 +236,7 @@ export async function handleMayorDecision(interaction, client) {
     const targetPlayer = game.players.find((p) => p.userId === target);
     if (!targetPlayer) {
       await interaction.reply({
-        content: '❌ Không tìm thấy người chơi!',
+        content: 'Không tìm thấy người chơi!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -255,7 +255,7 @@ export async function handleMayorDecision(interaction, client) {
       embeds: [
         new EmbedBuilder()
           .setColor('#FF0000')
-          .setDescription(`👑 Thị Trưởng đã quyết định treo cổ <@${target}>!`),
+          .setDescription(`Thị Trưởng đã quyết định treo cổ <@${target}>!`),
       ],
     });
 
@@ -296,7 +296,7 @@ export async function handleMayorDecision(interaction, client) {
     console.error('❌ Lỗi handleMayorDecision:', error);
     await interaction
       .reply({
-        content: '❌ Có lỗi xảy ra!',
+        content: 'Có lỗi xảy ra!',
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
