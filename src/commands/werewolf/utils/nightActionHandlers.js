@@ -35,6 +35,7 @@ export async function handleGuardAction(interaction) {
     const targetUserId = target === 'none' ? null : target;
     game.currentNightActions.guardProtected = targetUserId;
     game.currentNightActions.guardLastProtected = targetUserId; // Lưu để không bảo vệ lại đêm sau
+    game.currentNightActions.guardVoted = true; // Đánh dấu đã vote
 
     await game.save();
 
@@ -117,6 +118,7 @@ export async function handleSeerAction(interaction) {
     );
 
     game.currentNightActions.seerChecked = target;
+    game.currentNightActions.seerVoted = true; // Đánh dấu đã vote
     await game.save();
 
     const result = isWolf
@@ -182,6 +184,7 @@ export async function handleSleepWolfAction(interaction) {
     const targetUserId = target === 'none' ? null : target;
     game.currentNightActions.sleepWolfMuted = targetUserId;
     game.currentNightActions.sleepWolfLastMuted = targetUserId;
+    game.currentNightActions.sleepWolfVoted = true; // Đánh dấu đã vote
 
     await game.save();
 
@@ -281,6 +284,17 @@ export async function handleWolvesAction(interaction) {
 
     game.currentNightActions.wolvesTarget = targetUserId;
 
+    // Check xem tất cả sói đã vote chưa
+    const totalWolves = game.players.filter(
+      (p) =>
+        ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(p.role) && p.isAlive
+    ).length;
+    const voteCount =
+      game.currentNightActions.wolvesVotes.size || game.wolvesVotes.size;
+    if (voteCount >= totalWolves) {
+      game.currentNightActions.wolvesAllVoted = true; // Tất cả đã vote
+    }
+
     await game.save();
 
     // Vote công khai trong hang sói để các sói thấy
@@ -353,6 +367,7 @@ export async function handleCurseWolfAction(interaction) {
       game.currentNightActions.curseWolfTarget =
         game.currentNightActions.wolvesTarget;
       game.currentNightActions.curseWolfUsed = true;
+      game.currentNightActions.curseWolfVoted = true; // Đánh dấu đã vote
 
       await game.save();
 
@@ -372,6 +387,9 @@ export async function handleCurseWolfAction(interaction) {
         flags: [MessageFlags.Ephemeral],
       });
     } else {
+      game.currentNightActions.curseWolfVoted = true; // Đánh dấu đã vote (chọn không dùng)
+      await game.save();
+      
       await interaction.reply({
         embeds: [
           new EmbedBuilder()
@@ -434,6 +452,7 @@ export async function handleWitchAction(interaction) {
         game.currentNightActions.witchSaveTarget =
           game.currentNightActions.wolvesTarget;
         game.currentNightActions.witchSaveUsed = true;
+        game.currentNightActions.witchSaveVoted = true; // Đánh dấu đã vote
 
         await game.save();
 
