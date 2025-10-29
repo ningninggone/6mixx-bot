@@ -17,3 +17,9 @@ export const isChannelsManager = (message) => {
     PermissionsBitField.Flags.ManageChannels
   );
 };
+
+export const isModerationManager = (message) => {
+  return message.member.permissions.has(
+    PermissionsBitField.Flags.ModerateMembers
+  );
+};
