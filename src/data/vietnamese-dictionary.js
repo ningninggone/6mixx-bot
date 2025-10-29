@@ -10785,7 +10785,6 @@ export const vietnameseDictionary = {
     'nhầy',
     'nhện',
     'tang',
-    'trinh',
     'xương',
     'ối',
   ],

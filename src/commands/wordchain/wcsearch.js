@@ -135,13 +135,6 @@ export default {
         wordList
       );
 
-      // Thêm lượt tìm kiếm còn lại
-      embed.addFields({
-        name: 'Lượt tìm kiếm còn lại',
-        value: `${remainingSearches}/${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME}`,
-        inline: true,
-      });
-
       // Thêm các từ còn lại (nếu có)
       if (results.length > WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY) {
         const remaining = results.slice(
@@ -152,6 +145,12 @@ export default {
           value: remaining.join(', '),
         });
       }
+      // Thêm lượt tìm kiếm còn lại
+      embed.addFields({
+        name: 'Lượt tìm kiếm còn lại',
+        value: `${remainingSearches}/${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME}`,
+        inline: true,
+      });
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
