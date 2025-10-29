@@ -46,17 +46,18 @@ export async function handleDayVote(interaction) {
 
     const message =
       target === 'skip'
-        ? `🤷 **<@${interaction.user.id}>** đã **bỏ phiếu trắng**.\n\n_Không muốn treo cổ ai..._`
-        : `⚖️ **<@${interaction.user.id}>** đã vote **<@${target}>**.\n\n_Liệu đây có phải quyết định đúng đắn?_`;
+        ? `🤷 Bạn đã **bỏ phiếu trắng**.\n\n_Không muốn treo cổ ai..._`
+        : `⚖️ Bạn đã vote **<@${target}>**.\n\n_Liệu đây có phải quyết định đúng đắn?_`;
 
-    // Reply công khai để mọi người thấy
+    // Reply riêng tư
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
           .setColor('#FFA500')
-          .setTitle('🗳️ Vote Treo Cổ')
+          .setTitle('🗳️ Vote Thành Công')
           .setDescription(message),
       ],
+      flags: [MessageFlags.Ephemeral],
     });
 
     // Update embed để show số vote hiện tại
@@ -141,17 +142,18 @@ export async function handleMayorVote(interaction) {
 
     await game.save();
 
-    // Reply công khai để mọi người thấy
+    // Reply riêng tư
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
           .setColor('#FFD700')
-          .setTitle('👑 Vote Thị Trưởng')
+          .setTitle('👑 Vote Thành Công')
           .setDescription(
-            `👤 **<@${interaction.user.id}>** đã vote **<@${target}>** làm Thị Trưởng.\n\n` +
+            `✅ Bạn đã vote **<@${target}>** làm Thị Trưởng.\n\n` +
               `_Hãy hy vọng quyền lực rơi vào tay người xứng đáng..._`
           ),
       ],
+      flags: [MessageFlags.Ephemeral],
     });
 
     // Update embed

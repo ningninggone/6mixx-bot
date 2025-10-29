@@ -297,18 +297,19 @@ export async function handleWolvesAction(interaction) {
 
     await game.save();
 
-    // Vote công khai trong hang sói để các sói thấy
+    // Reply riêng tư
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
           .setColor('#8B0000')
-          .setTitle('🐺 Vote Săn Mồi')
+          .setTitle('🐺 Vote Thành Công')
           .setDescription(
-            `🐺 **<@${interaction.user.id}>** đã vote săn **<@${target}>**\n\n` +
+            `✅ Bạn đã vote săn **<@${target}>**\n\n` +
               `🎯 **Mục tiêu hiện tại:** <@${targetUserId}> (${maxVotes} vote)\n\n` +
               `_Máu sẽ đổ đêm nay..._`
           ),
       ],
+      flags: [MessageFlags.Ephemeral],
     });
 
     // Update embed để show current leading
