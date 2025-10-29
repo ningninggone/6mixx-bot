@@ -36,9 +36,11 @@ export async function startNightPhase(client, game) {
     });
 
     // Reset night actions (giữ lại guardLastProtected và sleepWolfLastMuted từ đêm trước)
-    const previousGuardProtected = game.currentNightActions.guardLastProtected || null;
-    const previousSleepWolfMuted = game.currentNightActions.sleepWolfLastMuted || null;
-    
+    const previousGuardProtected =
+      game.currentNightActions.guardLastProtected || null;
+    const previousSleepWolfMuted =
+      game.currentNightActions.sleepWolfLastMuted || null;
+
     game.currentNightActions = {
       guardProtected: null,
       guardLastProtected: previousGuardProtected, // Người được bảo vệ đêm trước
@@ -181,7 +183,8 @@ async function handleGuardPhase(client, game, discussionChannel) {
   Object.assign(game, updatedGame);
 
   // Lưu lại người được bảo vệ cho đêm sau
-  game.currentNightActions.guardLastProtected = updatedGame.currentNightActions.guardProtected || null;
+  game.currentNightActions.guardLastProtected =
+    updatedGame.currentNightActions.guardProtected || null;
   await game.save();
 
   // Thông báo kết quả trong kênh guard
@@ -399,7 +402,8 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   Object.assign(game, updatedGame);
 
   // Lưu lại người bị gây mê cho đêm sau
-  game.currentNightActions.sleepWolfLastMuted = updatedGame.currentNightActions.sleepWolfMuted || null;
+  game.currentNightActions.sleepWolfLastMuted =
+    updatedGame.currentNightActions.sleepWolfMuted || null;
   await game.save();
 
   // Thông báo kết quả trong kênh sleep wolf
@@ -645,9 +649,12 @@ async function handleWitchPhase(client, game, discussionChannel) {
   const target = game.currentNightActions.wolvesTarget;
   const cursedTarget = game.currentNightActions.curseWolfTarget;
 
-  // Bình cứu (nếu chưa dùng)
-  if (!game.currentNightActions.witchSaveUsed) {
-    if (target && target !== cursedTarget) {
+  // Bình cứu (nếu chưa dùng trong cả game)
+  if (!game.witchSaveUsed) {
+    if (target) {
+      // Hiển thị thông tin người được guard bảo vệ (nếu có)
+      const guardProtected = game.currentNightActions.guardProtected;
+      const isProtected = target === guardProtected;
       const targetPlayer = game.players.find((p) => p.userId === target);
       const buttons = [
         new ButtonBuilder()
@@ -660,62 +667,91 @@ async function handleWitchPhase(client, game, discussionChannel) {
           .setStyle(ButtonStyle.Secondary),
       ];
 
-      await witchChannel.send({
-        content: `<@${witchPlayer.userId}>`,
-        embeds: [
-          new EmbedBuilder()
-            .setColor('#E91E63')
-            .setTitle('🧪 Phù Thủy - Bình Cứu')
-            .setDescription(
-              `_Mùi máu tanh tưởi lan tỏa trong không khí..._\n\n` +
-                `💀 **Mục tiêu của Sói:** <@${targetPlayer.userId}>\n\n` +
-                `Bạn có muốn dùng **bình cứu** để cứu người này khỏi nanh vuốt của Sói?\n\n`
-            ),
-        ],
-        components: [new ActionRowBuilder().addComponents(buttons)],
-      });
+      let description = `_Mùi máu tanh tưởi lan tỏa trong không khí..._\n\n`;
+      description += `💀 **Mục tiêu của Sói:** <@${target}>\n\n`;
+      
+      if (isProtected) {
+        description += `🛡️ **Người này đã được Bảo Vệ bảo vệ!**\n`;
+        description += `_(Nếu bạn cứu, bình cứu vẫn mất nhưng không có hiệu quả)_\n\n`;
+      }
+      
+      if (target === cursedTarget) {
+        description += `🌑 **Người này đã bị Sói Nguyền nguyền rủa!**\n`;
+        description += `_(Bạn KHÔNG THỂ cứu người bị nguyền)_\n\n`;
+      }
+      
+      description += `Bạn có muốn dùng **bình cứu** để cứu người này khỏi nanh vuốt của Sói?\n\n`;
 
-      // Đợi action time hoặc cho đến khi witch save vote xong (với countdown)
-      await delayWithSkip(
-        game.settings.nightActionTime * 1000,
-        async () => {
-          const g = await WerewolfGame.findById(game._id);
-          return g?.currentNightActions?.witchSaveVoted || false;
-        },
-        witchChannel
-      );
-
-      // Reload game
-      const updatedGame = await WerewolfGame.findById(game._id);
-      Object.assign(game, updatedGame);
-
-      // Thông báo kết quả trong kênh witch
-      if (updatedGame.currentNightActions.witchSaved === true) {
+      // Nếu người bị cắn cũng bị nguyền, không cho cứu
+      if (target === cursedTarget) {
         await witchChannel.send({
+          content: `<@${witchPlayer.userId}>`,
           embeds: [
             new EmbedBuilder()
-              .setColor('#00FF99')
-              .setTitle('🧪 Kết Quả Cứu')
-              .setDescription(
-                `✅ **Đã dùng bình cứu!**\n\n` +
-                  `_Người bị sói cắn sẽ sống sót..._`
-              ),
+              .setColor('#E91E63')
+              .setTitle('🧪 Phù Thủy - Bình Cứu')
+              .setDescription(description + `\n❌ **Không thể cứu người bị nguyền rủa.**`),
           ],
         });
+        // Auto skip - không cho vote
+        game.currentNightActions.witchSaveVoted = true;
+        await game.save();
       } else {
         await witchChannel.send({
+          content: `<@${witchPlayer.userId}>`,
           embeds: [
             new EmbedBuilder()
-              .setColor('#808080')
-              .setDescription('❌ **Không dùng bình cứu**'),
+              .setColor('#E91E63')
+              .setTitle('🧪 Phù Thủy - Bình Cứu')
+              .setDescription(description),
           ],
+          components: [new ActionRowBuilder().addComponents(buttons)],
         });
+
+        // Đợi action time hoặc cho đến khi witch save vote xong (với countdown)
+        await delayWithSkip(
+          game.settings.nightActionTime * 1000,
+          async () => {
+            const g = await WerewolfGame.findById(game._id);
+            return g?.currentNightActions?.witchSaveVoted || false;
+          },
+          witchChannel
+        );
+
+        // Reload game
+        const updatedGame = await WerewolfGame.findById(game._id);
+        Object.assign(game, updatedGame);
+
+        // Thông báo kết quả trong kênh witch
+        if (updatedGame.currentNightActions.witchSaved === true) {
+          await witchChannel.send({
+            embeds: [
+              new EmbedBuilder()
+                .setColor('#00FF99')
+                .setTitle('🧪 Kết Quả Cứu')
+                .setDescription(
+                  `✅ **Đã dùng bình cứu!**\n\n` +
+                    (isProtected
+                      ? `⚠️ _Người này đã được bảo vệ rồi, bình cứu bị lãng phí!_`
+                      : `_Người bị sói cắn sẽ sống sót..._`)
+                ),
+            ],
+          });
+        } else {
+          await witchChannel.send({
+            embeds: [
+              new EmbedBuilder()
+                .setColor('#808080')
+                .setDescription('❌ **Không dùng bình cứu**'),
+            ],
+          });
+        }
       }
     }
   }
 
-  // Bình độc (nếu chưa dùng)
-  if (!game.currentNightActions.witchPoisonUsed) {
+  // Bình độc (nếu chưa dùng trong cả game)
+  if (!game.witchPoisonUsed) {
     const alivePlayers = game.players.filter(
       (p) => p.isAlive && p.userId !== witchPlayer.userId
     );

@@ -85,15 +85,16 @@ const werewolfGameSchema = new mongoose.Schema(
       curseWolfUsed: { type: Boolean, default: false }, // Đã dùng lượt nguyền
       curseWolfTarget: { type: String, default: null }, // userId bị nguyền
       curseWolfVoted: { type: Boolean, default: false }, // Curse Wolf đã vote
-      witchSaveUsed: { type: Boolean, default: false }, // Đã dùng bình cứu
-      witchPoisonUsed: { type: Boolean, default: false }, // Đã dùng bình độc
-      witchSaveTarget: { type: String, default: null }, // userId được cứu
-      witchPoisonTarget: { type: String, default: null }, // userId bị độc
+      witchSaveTarget: { type: String, default: null }, // userId được cứu đêm nay
+      witchPoisonTarget: { type: String, default: null }, // userId bị độc đêm nay
       witchSaveVoted: { type: Boolean, default: false }, // Witch save đã vote
       witchPoisonVoted: { type: Boolean, default: false }, // Witch poison đã vote
       hunterShot: { type: String, default: null }, // userId bị thợ săn bắn
       hunterVoted: { type: Boolean, default: false }, // Hunter đã vote
     },
+    // Witch abilities - persist cho cả game (không reset mỗi đêm)
+    witchSaveUsed: { type: Boolean, default: false }, // Đã dùng bình cứu (cả game)
+    witchPoisonUsed: { type: Boolean, default: false }, // Đã dùng bình độc (cả game)
     // Lưu voting cho ngày
     currentDayVotes: {
       type: Map,
