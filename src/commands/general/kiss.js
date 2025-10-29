@@ -21,15 +21,15 @@ export default {
 
       // Tạo embed với tiêu đề và gif
       const embed = new EmbedBuilder()
-        .setColor('#FF69B4') // Màu hồng cho lệnh kiss
-        .setTitle(`${message.author.username} đã gửi một nụ hôn tới bạn`)
-        .setImage('https://c.tenor.com/zBgQnMObSZoAAAAd/tenor.gif')
-        .setFooter({
-          text: `Được yêu cầu bởi ${message.author.tag}`,
-          iconURL: message.author.displayAvatarURL({ dynamic: true }),
-        });
+        .setColor('#FF69B4')
+        .setTitle('Nụ hôn bay tới!')
+        .setDescription(
+          `<@${message.author.id}> đã gửi một nụ hôn ngọt ngào tới <@${targetUser.id}>`
+        )
+        .setImage('https://c.tenor.com/Np8Pqe5K_8QAAAAd/tenor.gif');
 
-      await message.reply({ embeds: [embed] });
+      await message.delete().catch(() => {});
+      await message.channel.send({ embeds: [embed] });
     } catch (error) {
       console.error('[KissCommandError]:', error);
       await message.reply('❌ Có lỗi xảy ra khi gửi nụ hôn!');
