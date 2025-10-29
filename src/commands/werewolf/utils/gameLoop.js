@@ -125,7 +125,7 @@ async function executeNightActions(client, game) {
  */
 async function handleGuardPhase(client, game, discussionChannel) {
   const guardPlayer = game.players.find((p) => p.role === 'guard' && p.isAlive);
-  
+
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
@@ -237,7 +237,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
  */
 async function handleSeerPhase(client, game, discussionChannel) {
   const seerPlayer = game.players.find((p) => p.role === 'seer' && p.isAlive);
-  
+
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
@@ -351,7 +351,7 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   const sleepWolfPlayer = game.players.find(
     (p) => p.role === 'sleep_wolf' && p.isAlive
   );
-  
+
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
@@ -368,7 +368,9 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
       embeds: [
         new EmbedBuilder()
           .setColor('#4B0082')
-          .setDescription('_😴 Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'),
+          .setDescription(
+            '_😴 Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'
+          ),
       ],
     });
     return;
@@ -526,18 +528,8 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   const curseWolfPlayer = game.players.find(
     (p) => p.role === 'curse_wolf' && p.isAlive
   );
-  if (!curseWolfPlayer || game.currentNightActions.curseWolfUsed) {
-    await delay(10000);
-    await discussionChannel.send({
-      embeds: [
-        new EmbedBuilder()
-          .setColor('#1C1C1C')
-          .setDescription('_🌑 Sói nguyền đang yên nghỉ..._'),
-      ],
-    });
-    return;
-  }
-
+  
+  // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
@@ -545,6 +537,19 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
         .setDescription('_🌑 Sói Nguyền ơi, hãy tỉnh dậy..._'),
     ],
   });
+
+  // Nếu chết hoặc đã dùng khả năng, delay và thông báo đi ngủ
+  if (!curseWolfPlayer || game.currentNightActions.curseWolfUsed) {
+    await delay(game.settings.nightActionTime * 1000);
+    await discussionChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#1C1C1C')
+          .setDescription('_🌑 Sói nguyền đã quyết định, mời đi ngủ..._'),
+      ],
+    });
+    return;
+  }
 
   const curseWolfChannel = await client.channels.fetch(
     game.createdChannels.curseWolf
@@ -644,7 +649,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
  */
 async function handleWitchPhase(client, game, discussionChannel) {
   const witchPlayer = game.players.find((p) => p.role === 'witch' && p.isAlive);
-  
+
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
