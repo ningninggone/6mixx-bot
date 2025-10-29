@@ -1030,15 +1030,42 @@ async function handleHunterDeath(client, game, deaths) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi hunter vote xong
-  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.hunterVoted || false;
-  });
+  // Đợi action time hoặc cho đến khi hunter vote xong (với countdown)
+  await delayWithSkip(
+    game.settings.nightActionTime * 1000,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.hunterVoted || false;
+    },
+    hunterChannel
+  );
 
   // Reload game để lấy hunter action
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
+
+  // Thông báo kết quả trong kênh hunter
+  if (updatedGame.currentNightActions.hunterShot) {
+    await hunterChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#FF4500')
+          .setTitle('🔫 Kết Quả Bắn')
+          .setDescription(
+            `✅ **Đã bắn:** <@${updatedGame.currentNightActions.hunterShot}>\n\n` +
+              `_Viên đạn cuối cùng đã lên nòng..._`
+          ),
+      ],
+    });
+  } else {
+    await hunterChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#808080')
+          .setDescription('❌ **Không bắn ai** (hết giờ)'),
+      ],
+    });
+  }
 
   if (game.currentNightActions.hunterShot) {
     const shotPlayer = game.players.find(
@@ -1098,11 +1125,15 @@ async function handleMayorElection(client, game) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi tất cả đã vote mayor
-  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.mayorAllVoted || false;
-  });
+  // Đợi action time hoặc cho đến khi tất cả đã vote mayor (với countdown)
+  await delayWithSkip(
+    game.settings.nightActionTime * 1000,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.mayorAllVoted || false;
+    },
+    discussionChannel
+  );
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -1257,11 +1288,15 @@ async function handleVoting(client, game) {
     components: rows,
   });
 
-  // Đợi voting time hoặc cho đến khi tất cả đã vote
-  await delayWithSkip(game.settings.votingTime * 1000, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.dayAllVoted || false;
-  });
+  // Đợi voting time hoặc cho đến khi tất cả đã vote (với countdown)
+  await delayWithSkip(
+    game.settings.votingTime * 1000,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.dayAllVoted || false;
+    },
+    discussionChannel
+  );
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -1402,11 +1437,15 @@ async function handleTieVote(client, game, candidates) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi mayor đã quyết định
-  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.mayorDecisionMade || false;
-  });
+  // Đợi action time hoặc cho đến khi mayor đã quyết định (với countdown)
+  await delayWithSkip(
+    game.settings.nightActionTime * 1000,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.mayorDecisionMade || false;
+    },
+    discussionChannel
+  );
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
