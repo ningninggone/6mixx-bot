@@ -938,7 +938,11 @@ async function handleMayorElection(client, game) {
     components: rows,
   });
 
-  await delay(game.settings.nightActionTime * 1000);
+  // Đợi action time hoặc cho đến khi tất cả đã vote mayor
+  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
+    const g = await WerewolfGame.findById(game._id);
+    return g?.mayorAllVoted || false;
+  });
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -1238,7 +1242,11 @@ async function handleTieVote(client, game, candidates) {
     components: rows,
   });
 
-  await delay(game.settings.nightActionTime * 1000);
+  // Đợi action time hoặc cho đến khi mayor đã quyết định
+  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
+    const g = await WerewolfGame.findById(game._id);
+    return g?.mayorDecisionMade || false;
+  });
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
