@@ -256,21 +256,15 @@ export async function handleWolvesAction(interaction) {
     // Lưu vote
     game.wolvesVotes.set(interaction.user.id, target);
 
-    // Nếu đã có vote trước đó, giữ nguyên mục tiêu cũ
-    // Nếu chưa có, set mục tiêu mới
-    if (!game.currentNightActions.wolvesTarget) {
-      game.currentNightActions.wolvesTarget = target;
-    }
-
-    // Đếm votes để hiển thị
+    // Đếm votes
     const voteCounts = {};
     for (const [, candidate] of game.wolvesVotes.entries()) {
       voteCounts[candidate] = (voteCounts[candidate] || 0) + 1;
     }
 
-    // Tìm người có nhiều vote nhất (để hiển thị)
+    // Tìm người có nhiều vote nhất
     let maxVotes = 0;
-    let targetUserId = game.currentNightActions.wolvesTarget;
+    let targetUserId = null;
     for (const [candidateId, count] of Object.entries(voteCounts)) {
       if (count > maxVotes) {
         maxVotes = count;
@@ -278,17 +272,19 @@ export async function handleWolvesAction(interaction) {
       }
     }
 
-    // Nếu hòa, random
+    // Nếu hòa, random trong số những người có cùng max votes
     const topCandidates = Object.entries(voteCounts)
       .filter(([, count]) => count === maxVotes)
       .map(([id]) => id);
 
     if (topCandidates.length > 1) {
+      // Nếu hòa, random 1 người trong số đó
       targetUserId =
         topCandidates[Math.floor(Math.random() * topCandidates.length)];
     }
 
-    // Update mục tiêu nếu có vote mới nhiều hơn
+    // Update mục tiêu = người có nhiều vote nhất (hoặc random nếu hòa)
+    // Kể cả chỉ có 1 sói vote, người đó cũng sẽ bị cắn
     game.currentNightActions.wolvesTarget = targetUserId;
 
     // Check xem tất cả sói đã vote chưa
@@ -319,12 +315,32 @@ export async function handleWolvesAction(interaction) {
       flags: [MessageFlags.Ephemeral],
     });
 
-    // Update embed để show current leading
+    // Tạo embed hiển thị tất cả votes (với số vote)
+    const voteLines = [];
+    Object.entries(voteCounts)
+      .sort(([, a], [, b]) => b - a) // Sort theo số vote giảm dần
+      .forEach(([userId, count]) => {
+        const voteText = count === 1 ? '1 vote' : `${count} votes`;
+        voteLines.push(`<@${userId}> - **${voteText}**`);
+      });
+
+    // Update embed để show current leading với số vote
     await interaction.message.edit({
       embeds: [
         new EmbedBuilder()
           .setColor('#8B0000')
+          .setTitle('🐺 Đàn Sói Bỏ Phiếu')
           .setDescription(
+            `**Kết quả vote hiện tại:**\n\n` +
+              (voteLines.length > 0
+                ? voteLines.join('\n')
+                : '_Chưa có vote nào_') +
+              `\n\n` +
+              `🎯 **Mục tiêu sẽ bị cắn:** <@${targetUserId}> (${maxVotes} ${maxVotes === 1 ? 'vote' : 'votes'})`
+          )
+          .setFooter({
+            text: 'Người có nhiều vote nhất sẽ bị cắn (nếu hòa sẽ random)',
+          }),
             `Đêm nay, các Sói muốn chọn ai để giết?\n\nMỗi sói vote 1 người, người có nhiều vote nhất sẽ bị chọn.\n\n` +
               `**Hiện tại:** <@${targetUserId}> (${maxVotes} vote)`
           ),
