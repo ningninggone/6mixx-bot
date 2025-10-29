@@ -18,7 +18,7 @@ export async function createGameChannels(guild, game) {
     // TẠO KÊNH THẢO LUẬN (Text + Voice)
     // ============================================
     const discussionText = await guild.channels.create({
-      name: 'thảo-luận',
+      name: '🗨️・thảo-luận',
       type: ChannelType.GuildText,
       parent: categoryId,
       permissionOverwrites: [
@@ -35,7 +35,7 @@ export async function createGameChannels(guild, game) {
     });
 
     const discussionVoice = await guild.channels.create({
-      name: '🔊・thảo-luận',
+      name: '🗨️・thảo-luận',
       type: ChannelType.GuildVoice,
       parent: categoryId,
       permissionOverwrites: [
@@ -80,7 +80,7 @@ export async function createGameChannels(guild, game) {
     );
 
     const wolfDen = await guild.channels.create({
-      name: 'hang-sói',
+      name: '🐺・hang-sói',
       type: ChannelType.GuildText,
       parent: categoryId,
       permissionOverwrites: [
@@ -133,7 +133,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('seer')) {
       const seerPlayer = game.players.find((p) => p.role === 'seer');
       const seerChannel = await guild.channels.create({
-        name: 'tiên-tri',
+        name: '🔮・tiên-tri',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -181,7 +181,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('guard')) {
       const guardPlayer = game.players.find((p) => p.role === 'guard');
       const guardChannel = await guild.channels.create({
-        name: 'bảo-vệ',
+        name: '🛡️・bảo-vệ',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -228,7 +228,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('witch')) {
       const witchPlayer = game.players.find((p) => p.role === 'witch');
       const witchChannel = await guild.channels.create({
-        name: 'phù-thủy',
+        name: '🧪・phù-thủy',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -279,7 +279,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('hunter')) {
       const hunterPlayer = game.players.find((p) => p.role === 'hunter');
       const hunterChannel = await guild.channels.create({
-        name: 'thợ-săn',
+        name: '🔫・thợ-săn',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -327,7 +327,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('sleep_wolf')) {
       const sleepWolfPlayer = game.players.find((p) => p.role === 'sleep_wolf');
       const sleepWolfChannel = await guild.channels.create({
-        name: 'sói-gây-mê',
+        name: '😴・sói-gây-mê',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -375,7 +375,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('curse_wolf')) {
       const curseWolfPlayer = game.players.find((p) => p.role === 'curse_wolf');
       const curseWolfChannel = await guild.channels.create({
-        name: 'sói-nguyền',
+        name: '🌑・sói-nguyền',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
