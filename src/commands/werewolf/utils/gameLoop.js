@@ -547,14 +547,41 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     components: [new ActionRowBuilder().addComponents(buttons)],
   });
 
-  // Đợi action time hoặc cho đến khi curse wolf vote xong
-  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.curseWolfVoted || false;
-  });
+  // Đợi action time hoặc cho đến khi curse wolf vote xong (với countdown)
+  await delayWithSkip(
+    game.settings.nightActionTime * 1000,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.curseWolfVoted || false;
+    },
+    curseWolfChannel
+  );
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
+
+  // Thông báo kết quả trong kênh curse wolf
+  if (updatedGame.currentNightActions.cursed) {
+    await curseWolfChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#800080')
+          .setTitle('🌑 Kết Quả Nguyền Rủa')
+          .setDescription(
+            `✅ **Đã nguyền:** <@${updatedGame.currentNightActions.cursed}>\n\n` +
+              `_Nếu họ chết đêm nay, sẽ kéo theo một người khác..._`
+          ),
+      ],
+    });
+  } else {
+    await curseWolfChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#808080')
+          .setDescription('❌ **Không nguyền ai đêm nay**'),
+      ],
+    });
+  }
 
   await discussionChannel.send({
     embeds: [
