@@ -35,16 +35,30 @@ export async function startNightPhase(client, game) {
       ],
     });
 
-    // Reset night actions
+    // Reset night actions (giữ lại guardLastProtected và sleepWolfLastMuted từ đêm trước)
+    const previousGuardProtected = game.currentNightActions.guardLastProtected || null;
+    const previousSleepWolfMuted = game.currentNightActions.sleepWolfLastMuted || null;
+    
     game.currentNightActions = {
       guardProtected: null,
+      guardLastProtected: previousGuardProtected, // Người được bảo vệ đêm trước
+      guardVoted: false,
       seerChecked: null,
+      seerVoted: false,
       sleepWolfMuted: null,
+      sleepWolfLastMuted: previousSleepWolfMuted, // Người bị gây mê đêm trước
+      sleepWolfVoted: false,
       wolvesTarget: null,
+      wolvesVotes: new Map(),
+      wolvesAllVoted: false,
       curseWolfTarget: null,
+      curseWolfVoted: false,
       witchSaveTarget: null,
+      witchSaveVoted: false,
       witchPoisonTarget: null,
+      witchPoisonVoted: false,
       hunterShot: null,
+      hunterVoted: false,
     };
 
     await game.save();
