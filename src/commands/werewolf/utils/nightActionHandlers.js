@@ -481,6 +481,8 @@ export async function handleWitchAction(interaction) {
           flags: [MessageFlags.Ephemeral],
         });
       } else {
+        // No save - không đánh dấu đã dùng bình
+        game.currentNightActions.witchSaved = false;
         game.currentNightActions.witchSaveVoted = true; // Đánh dấu đã vote (chọn không cứu)
         await game.save();
 
@@ -513,9 +515,11 @@ export async function handleWitchAction(interaction) {
         return;
       }
 
+      // Poison target và đánh dấu đã dùng bình (cả game)
+      game.currentNightActions.witchPoisoned = target;
       game.currentNightActions.witchPoisonTarget = target;
-      game.currentNightActions.witchPoisonUsed = true;
       game.currentNightActions.witchPoisonVoted = true; // Đánh dấu đã vote
+      game.witchPoisonUsed = true; // Đánh dấu đã dùng bình độc (cả game)
 
       await game.save();
 
