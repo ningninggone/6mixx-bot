@@ -152,15 +152,42 @@ async function handleGuardPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi guard vote xong
-  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.guardVoted || false;
-  });
+  // Đợi action time hoặc cho đến khi guard vote xong (với countdown trong kênh guard)
+  const guardDone = await delayWithSkip(
+    game.settings.nightActionTime * 1000,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.guardVoted || false;
+    },
+    guardChannel
+  );
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
+
+  // Thông báo kết quả trong kênh guard
+  if (updatedGame.currentNightActions.guardProtected) {
+    await guardChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#3498DB')
+          .setTitle('🛡️ Kết Quả Bảo Vệ')
+          .setDescription(
+            `✅ **Đã bảo vệ:** <@${updatedGame.currentNightActions.guardProtected}>\n\n` +
+              `_Người này sẽ an toàn khỏi nanh vuốt sói đêm nay..._`
+          ),
+      ],
+    });
+  } else {
+    await guardChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#808080')
+          .setDescription('❌ **Không bảo vệ ai đêm nay**'),
+      ],
+    });
+  }
 
   await discussionChannel.send({
     embeds: [
@@ -227,14 +254,47 @@ async function handleSeerPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi seer vote xong
-  await delayWithSkip(game.settings.nightActionTime * 1000, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.seerVoted || false;
-  });
+  // Đợi action time hoặc cho đến khi seer vote xong (với countdown trong kênh seer)
+  const seerDone = await delayWithSkip(
+    game.settings.nightActionTime * 1000,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.seerVoted || false;
+    },
+    seerChannel
+  );
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
+
+  // Thông báo kết quả trong kênh seer
+  if (updatedGame.currentNightActions.seerChecked) {
+    const targetPlayer = game.players.find(
+      (p) => p.userId === updatedGame.currentNightActions.seerChecked
+    );
+    const isWolf = ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(
+      targetPlayer?.role
+    );
+    await seerChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor(isWolf ? '#FF0000' : '#00FF99')
+          .setTitle('🔮 Kết Quả Soi')
+          .setDescription(
+            `✅ **Đã soi:** <@${updatedGame.currentNightActions.seerChecked}>\n\n` +
+              `🔍 **Kết quả:** ${isWolf ? '🐺 **LÀ SÓI!**' : '✅ **KHÔNG PHẢI SÓI**'}`
+          ),
+      ],
+    });
+  } else {
+    await seerChannel.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor('#808080')
+          .setDescription('❌ **Không soi ai đêm nay**'),
+      ],
+    });
+  }
 
   await discussionChannel.send({
     embeds: [
