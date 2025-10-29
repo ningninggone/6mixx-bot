@@ -457,10 +457,12 @@ export async function handleWitchAction(interaction) {
 
     if (action === 'save') {
       if (target === 'yes') {
+        // Save target và đánh dấu đã dùng bình (cả game)
+        game.currentNightActions.witchSaved = true;
         game.currentNightActions.witchSaveTarget =
           game.currentNightActions.wolvesTarget;
-        game.currentNightActions.witchSaveUsed = true;
         game.currentNightActions.witchSaveVoted = true; // Đánh dấu đã vote
+        game.witchSaveUsed = true; // Đánh dấu đã dùng bình cứu (cả game)
 
         await game.save();
 
