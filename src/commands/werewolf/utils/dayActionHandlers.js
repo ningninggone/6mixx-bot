@@ -229,6 +229,8 @@ export async function handleMayorDecision(interaction, client) {
         game.createdChannels.discussionText
       );
 
+      game.mayorDecisionMade = true; // Đánh dấu đã quyết định
+
       await discussionChannel.send({
         embeds: [
           new EmbedBuilder()
