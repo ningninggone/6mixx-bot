@@ -185,7 +185,7 @@ export const ROLE_DISTRIBUTION = {
     villager: 6,
   },
   14: {
-    werewolf: 2,
+    werewolf: 1,
     sleep_wolf: 1,
     curse_wolf: 1,
     seer: 1,
