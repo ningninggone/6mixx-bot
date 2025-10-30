@@ -85,7 +85,6 @@ export default {
         `Game Ma Sói đã được hủy thành công.\n\n` +
           `📊 **Thống kê:**\n` +
           `• Đã xóa **${deletedChannelsCount}** kênh\n` +
-          `• Game ID: \`${activeGame._id}\`\n` +
           `• Chủ phòng: <@${activeGame.hostId}>`,
         [
           {
