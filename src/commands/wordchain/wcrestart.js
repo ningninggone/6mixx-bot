@@ -8,7 +8,7 @@ import { updateGameStatus } from './utils/updateGameStatus.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-} from './utils/createGameEmbed.js';
+} from '../../utils/createEmbed.js';
 
 export default {
   name: 'wcrestart',
@@ -72,8 +72,12 @@ export default {
       // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('Lỗi lệnh wcrestart:', error);
-      await message.reply('Có lỗi xảy ra khi tiếp tục trò chơi!');
+      console.error('❌ Lỗi lệnh wcrestart:', error);
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+      await message.reply({ embeds: [errorEmbed] });
     }
   },
 };

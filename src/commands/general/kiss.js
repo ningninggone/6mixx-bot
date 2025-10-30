@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
+import { createErrorEmbed } from '../../utils/createEmbed.js';
 
 export default {
   name: 'kiss',
@@ -27,8 +28,12 @@ export default {
         allowedMentions: { parse: ['users'] },
       });
     } catch (error) {
-      console.error('[AirKissCommandError]:', error);
-      await message.reply('❌ Có lỗi xảy ra khi gửi nụ hôn gió!');
+      console.error('❌ Lỗi lệnh kiss:', error);
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+      await message.reply({ embeds: [errorEmbed] });
     }
   },
 };

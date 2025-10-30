@@ -240,22 +240,81 @@ const text = 'Hello world';
 ### **Error Handling**
 
 ```javascript
-// ✅ Try-catch cho async operations
+// ✅ Standard try-catch - Ưu tiên dùng utility functions
+import { createErrorEmbed, createSuccessEmbed } from '../utils/createEmbed.js';
+
 try {
   const result = await riskyOperation();
-  return result;
+
+  // Success response
+  const successEmbed = createSuccessEmbed('Thành công!', `Kết quả: ${result}`);
+  await message.reply({ embeds: [successEmbed] });
 } catch (error) {
-  console.error('Lỗi khi làm X:', error);
-  await message.reply('Có lỗi xảy ra!');
+  console.error('❌ Lỗi khi làm X:', error);
+
+  // Error response
+  const errorEmbed = createErrorEmbed(
+    'Có lỗi xảy ra!',
+    'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+  );
+  await message.reply({ embeds: [errorEmbed] });
 }
 
-// ✅ .catch() cho promises không await
+// ✅ .catch() cho fire-and-forget operations
 message.delete().catch(() => {});
 message.react(EMOJI).catch(() => {});
+deleteOldGames(channels).catch((err) =>
+  console.error('❌ Lỗi xóa games cũ:', err)
+);
 
-// ✅ Console.error với context rõ ràng
-console.error('Lỗi lệnh wcstart:', error);
-console.error('Lỗi khi save game state:', err);
+// ✅ Console logging với emoji
+console.error('❌ Lỗi lệnh wcstart:', error);
+console.error('⚠️ Warning: User input invalid:', input);
+console.info('📨 Message sent to user:', messageId);
+```
+
+#### **Error Embed Patterns - Sử dụng Utility Functions**
+
+```javascript
+import { createErrorEmbed, createWarningEmbed } from '../utils/createEmbed.js';
+
+// Validation errors (WARNING)
+const validationEmbed = createWarningEmbed(
+  'Thiếu thông tin!',
+  'Cách dùng: `m.command <value>`',
+  [{ name: 'Ví dụ', value: '`m.command hello`', inline: true }]
+);
+
+// Permission errors (ERROR)
+const permissionEmbed = createErrorEmbed(
+  'Không đủ quyền!',
+  'Chỉ Admin mới dùng được lệnh này.'
+);
+
+// Game state errors (WARNING)
+const gameStateEmbed = createWarningEmbed(
+  'Game chưa bắt đầu!',
+  'Dùng `m.wcstart` để bắt đầu game nối từ.'
+);
+```
+
+#### **Khi nào tạo EmbedBuilder trực tiếp**
+
+Chỉ dùng EmbedBuilder trực tiếp khi:
+
+- Cần features đặc biệt (custom footer, thumbnail, etc.)
+- Embed phức tạp với nhiều fields
+- Không có utility function phù hợp
+
+```javascript
+// Ví dụ: Embed phức tạp với footer và timestamp
+const embed = new EmbedBuilder()
+  .setColor(EMBED_COLORS.INFO)
+  .setTitle('📊 Thống kê game')
+  .setDescription('Chi tiết thống kê')
+  .addFields(fields)
+  .setFooter({ text: 'Cập nhật cuối: ' + new Date().toLocaleString('vi-VN') })
+  .setTimestamp();
 ```
 
 ### **Conditional Logic**

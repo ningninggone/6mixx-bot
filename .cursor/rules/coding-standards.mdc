@@ -53,16 +53,141 @@ if (!process.env.DISCORD_TOKEN) {
 
 ## Error Handling
 
-- Luôn log errors với context rõ ràng
-- Reply user khi command fail
-- Graceful degradation (fallback values)
+### Try-Catch Patterns
+
+- **Luôn wrap async operations trong try-catch**
+- **Sử dụng utility functions cho embeds** (`createErrorEmbed`, `createSuccessEmbed`, `createWarningEmbed`)
+- **Log errors với context rõ ràng và emoji**
+- **Graceful degradation với fallback values**
 
 ```javascript
-try {
-  // risky operation
-} catch (error) {
-  console.error('Lỗi khi làm X:', error);
-  await message.reply('❌ Có lỗi xảy ra!');
+// ✅ Command với error handling đầy đủ - Sử dụng utility functions
+import { createErrorEmbed, createSuccessEmbed } from '../utils/createEmbed.js';
+
+export default {
+  name: 'example',
+  description: 'Example command',
+
+  async execute(message, args, client) {
+    try {
+      // Command logic
+      const result = await riskyOperation(args[0]);
+
+      // Success response
+      const successEmbed = createSuccessEmbed(
+        'Thành công!',
+        `Kết quả: ${result}`
+      );
+
+      await message.reply({ embeds: [successEmbed] });
+    } catch (error) {
+      console.error('❌ Lỗi lệnh example:', error);
+
+      // Error response với utility function
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+
+      await message.reply({ embeds: [errorEmbed] });
+    }
+  },
+};
+```
+
+### Utility Functions
+
+**Sử dụng sẵn có utility functions** thay vì tạo EmbedBuilder mới:
+
+```javascript
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createWarningEmbed,
+} from '../utils/createEmbed.js';
+
+// Error embed
+const errorEmbed = createErrorEmbed('Lỗi!', 'Mô tả lỗi');
+
+// Success embed
+const successEmbed = createSuccessEmbed('OK!', 'Mô tả thành công');
+
+// Warning embed với fields
+const warningEmbed = createWarningEmbed('Cảnh báo!', 'Mô tả cảnh báo', [
+  { name: 'Tip', value: 'Hãy làm thế này', inline: true },
+]);
+```
+
+### Fire-and-Forget Operations
+
+```javascript
+// ✅ Database writes không cần chờ - dùng .catch()
+await Promise.all([
+  message.channel.send({ embeds: [embed] }),
+  updateGameStatus(guildId, true),
+  deleteOldGames(channels).catch((err) =>
+    console.error('Lỗi xóa games cũ:', err)
+  ),
+]);
+
+// ✅ Discord operations không quan trọng
+message.react(EMOJI).catch(() => {});
+message.delete().catch(() => {});
+```
+
+### Error Types & Embed Colors
+
+| Loại lỗi    | Color     | Khi nào dùng                  | Example                    |
+| ----------- | --------- | ----------------------------- | -------------------------- |
+| **ERROR**   | `#FF0000` | System errors, DB failures    | Database connection failed |
+| **WARNING** | `#FFD700` | User errors, validation fails | Invalid input format       |
+| **SUCCESS** | `#00FF99` | Successful operations         | Command executed           |
+| **INFO**    | `#00D9FF` | Information messages          | Help text, status          |
+
+### Validation Errors
+
+```javascript
+// ✅ Validation errors với embed warning
+if (!args[0]) {
+  const embed = new EmbedBuilder()
+    .setColor(EMBED_COLORS.WARNING)
+    .setTitle('Thiếu thông tin!')
+    .setDescription('Cách dùng: `m.command <value>`')
+    .addFields({
+      name: 'Ví dụ',
+      value: '`m.command hello world`',
+      inline: true,
+    });
+
+  return message.reply({ embeds: [embed] });
+}
+```
+
+### Permission Errors
+
+```javascript
+// ✅ Permission errors với embed error
+if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
+  const embed = new EmbedBuilder()
+    .setColor(EMBED_COLORS.ERROR)
+    .setTitle('Không đủ quyền!')
+    .setDescription('Chỉ Admin mới dùng được lệnh này.');
+
+  return message.reply({ embeds: [embed] });
+}
+```
+
+### Game-Specific Errors
+
+```javascript
+// ✅ Game state errors với embed warning
+if (!activeGames.has(channelId)) {
+  const embed = new EmbedBuilder()
+    .setColor(EMBED_COLORS.WARNING)
+    .setTitle('Không có game nào đang chạy!')
+    .setDescription('Dùng `m.wcstart` để bắt đầu game nối từ.');
+
+  return message.reply({ embeds: [embed] });
 }
 ```
 
@@ -133,7 +258,7 @@ Ready event không cần query DB cho activity - lấy từ `.env`.
 - Commands: `src/commands/category/commandname.js`
 - Events: `src/events/eventname.js`
 - Models: `src/database/models/ModelName.js`
-- Utils: `src/utils/utilname.js` (nếu cần)
+- Utils: `src/utils/utilname.js` (common utilities)
 
 ## Console Logging
 

@@ -23,3 +23,9 @@ export const isModerationManager = (message) => {
     PermissionsBitField.Flags.ModerateMembers
   );
 };
+
+export const isMembersManager = (message) => {
+  return message.member.permissions.has(
+    PermissionsBitField.Flags.ManageMembers
+  );
+};

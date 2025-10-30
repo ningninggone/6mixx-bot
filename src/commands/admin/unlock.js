@@ -1,5 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { isChannelsManager } from '../../utils/checkPermissions.js';
+import { createErrorEmbed } from '../../utils/createEmbed.js';
 
 export default {
   name: 'unlock',
@@ -9,7 +10,11 @@ export default {
     try {
       // Kiểm tra quyền Manage Channels
       if (!isChannelsManager(message)) {
-        return message.reply('Bạn không có quyền sử dụng lệnh này!');
+        const embed = createErrorEmbed(
+          'Không đủ quyền!',
+          'Bạn cần quyền **Quản lý kênh** để sử dụng lệnh này.'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       let targetChannel = message.channel;
@@ -54,8 +59,12 @@ export default {
       // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('Lỗi lệnh unlock:', error);
-      await message.reply('Có lỗi xảy ra khi mở khóa kênh!');
+      console.error('❌ Lỗi lệnh unlock:', error);
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+      await message.reply({ embeds: [errorEmbed] });
     }
   },
 };

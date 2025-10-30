@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
+import { createErrorEmbed } from '../../utils/createEmbed.js';
 
 export default {
   name: 'avatar',
@@ -29,8 +30,12 @@ export default {
 
       await message.reply({ embeds });
     } catch (error) {
-      console.error('[AvatarCommandError]:', error);
-      await message.reply('❌ Có lỗi xảy ra khi lấy avatar!');
+      console.error('❌ Lỗi lệnh avatar:', error);
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+      await message.reply({ embeds: [errorEmbed] });
     }
   },
 };

@@ -1,6 +1,10 @@
 import { EmbedBuilder } from 'discord.js';
 import { isModerationManager } from '../../utils/checkPermissions.js';
 import { parseDuration, formatDuration } from '../../utils/parseDuration.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+} from '../../utils/createEmbed.js';
 
 export default {
   name: 'timeout',
@@ -11,39 +15,65 @@ export default {
     try {
       // Kiểm tra quyền Moderate Members
       if (!isModerationManager(message)) {
-        return message.reply('Bạn không có quyền sử dụng lệnh này!');
+        const embed = createErrorEmbed(
+          'Không đủ quyền!',
+          'Bạn cần quyền **Quản lý thành viên** để sử dụng lệnh này.'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Kiểm tra syntax
       if (args.length < 2) {
-        return message.reply(
-          'Cách dùng: `m.timeout @user <thời_gian> [lý_do]`\n' +
-            'Ví dụ:\n' +
-            '• `m.timeout @user 12h12p2s` - 12 giờ 12 phút 2 giây\n' +
-            '• `m.timeout @user 30p` - 30 phút\n' +
-            '• `m.timeout @user 1h` - 1 giờ'
+        const embed = createWarningEmbed(
+          'Thiếu thông tin!',
+          'Cách dùng: `m.timeout @user <thời_gian> [lý_do]`',
+          [
+            {
+              name: 'Ví dụ:',
+              value:
+                '`m.timeout @user 12h12p2s` - 12 giờ 12 phút 2 giây\n`m.timeout @user 30p` - 30 phút\n`m.timeout @user 1h` - 1 giờ',
+              inline: false,
+            },
+          ]
         );
+        return message.reply({ embeds: [embed] });
       }
 
       // Parse user mention
       const targetUser = message.mentions.users.first();
       if (!targetUser) {
-        return message.reply('Bạn cần tag người muốn timeout!');
+        const embed = createWarningEmbed(
+          'Thiếu thông tin!',
+          'Bạn cần tag người muốn timeout!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       const targetMember = message.guild.members.cache.get(targetUser.id);
       if (!targetMember) {
-        return message.reply('Không tìm thấy thành viên này trong server!');
+        const embed = createWarningEmbed(
+          'Không tìm thấy thành viên!',
+          'Không tìm thấy thành viên này trong server!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Không cho phép timeout bot
       if (targetUser.bot) {
-        return message.reply('Không thể timeout bot!');
+        const embed = createWarningEmbed(
+          'Không thể timeout bot!',
+          'Không thể timeout bot!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Không cho phép mute chính mình
       if (targetUser.id === message.author.id) {
-        return message.reply('Bạn không thể timeout chính mình!');
+        const embed = createWarningEmbed(
+          'Không thể timeout chính mình!',
+          'Bạn không thể timeout chính mình!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Check role hierarchy
@@ -51,9 +81,11 @@ export default {
         targetMember.roles.highest.position >=
         message.member.roles.highest.position
       ) {
-        return message.reply(
+        const embed = createWarningEmbed(
+          'Không đủ quyền!',
           'Bạn không thể timeout người có vai trò cao hơn hoặc bằng bạn!'
         );
+        return message.reply({ embeds: [embed] });
       }
 
       // Parse thời gian
@@ -61,16 +93,29 @@ export default {
       const duration = parseDuration(durationStr);
 
       if (!duration) {
-        return message.reply(
-          'Thời gian không hợp lệ!\n' +
-            'Format: `12h12p2s` (12giờ 12phút 2giây), `30p` (30phút), `1h` (1giờ)'
+        const embed = createWarningEmbed(
+          'Thời gian không hợp lệ!',
+          'Format: `12h12p2s` (12giờ 12phút 2giây), `30p` (30phút), `1h` (1giờ)',
+          [
+            {
+              name: 'Ví dụ:',
+              value:
+                '`m.timeout @user 12h12p2s` - 12 giờ 12 phút 2 giây\n`m.timeout @user 30p` - 30 phút\n`m.timeout @user 1h` - 1 giờ',
+              inline: false,
+            },
+          ]
         );
+        return message.reply({ embeds: [embed] });
       }
 
       // Thời gian tối đa 28 ngày (Discord limit)
       const maxDuration = 28 * 24 * 60 * 60 * 1000; // 28 days
       if (duration > maxDuration) {
-        return message.reply('Thời gian timeout không được vượt quá 28 ngày!');
+        const embed = createWarningEmbed(
+          'Thời gian quá dài!',
+          'Thời gian timeout không được vượt quá 28 ngày!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Parse lý do (nếu có)
@@ -111,18 +156,29 @@ export default {
 
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('[TimeoutCommandError]:', error);
-
       // Handle specific errors
       if (error.code === 50013) {
-        return message.reply('Bot không có quyền mute thành viên này!');
+        const permissionEmbed = createErrorEmbed(
+          'Không đủ quyền!',
+          'Bot không có quyền mute thành viên này.'
+        );
+        return message.reply({ embeds: [permissionEmbed] });
       }
 
       if (error.code === 50035) {
-        return message.reply('Thời gian mute không hợp lệ!');
+        const validationEmbed = createErrorEmbed(
+          'Thời gian không hợp lệ!',
+          'Vui lòng nhập thời gian hợp lệ (ví dụ: 1h, 30m, 2d).'
+        );
+        return message.reply({ embeds: [validationEmbed] });
       }
 
-      await message.reply('Có lỗi xảy ra khi mute thành viên!');
+      console.error('❌ Lỗi lệnh timeout:', error);
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+      await message.reply({ embeds: [errorEmbed] });
     }
   },
 };

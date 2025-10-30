@@ -1,5 +1,9 @@
 import { EmbedBuilder } from 'discord.js';
 import { isAdministrator } from '../../utils/checkPermissions.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+} from '../../utils/createEmbed.js';
 
 export default {
   name: 'ping',
@@ -9,35 +13,52 @@ export default {
     try {
       // Kiểm tra quyền Administrator
       if (!isAdministrator(message)) {
-        return message.reply('Bạn không có quyền sử dụng lệnh này!');
+        const embed = createErrorEmbed(
+          'Không đủ quyền!',
+          'Bạn cần quyền Administrator để sử dụng lệnh này.'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
+      // Tạo embed ban đầu để hiển thị đang kiểm tra
+      const checkingEmbed = createWarningEmbed(
+        'Đang kiểm tra...',
+        'Vui lòng đợi trong giây lát.'
+      );
+
       // Gửi tin nhắn để tính latency
-      const sent = await message.reply('Đang kiểm tra...');
+      const sent = await message.reply({ embeds: [checkingEmbed] });
 
       // Tính độ trễ tin nhắn và API
       const messageLatency = sent.createdTimestamp - message.createdTimestamp;
       const apiLatency = Math.round(client.ws.ping);
 
       // Tạo embed kết quả
-      const embed = new EmbedBuilder().setColor('#00FF99').addFields(
-        {
-          name: 'Độ trễ tin nhắn',
-          value: `\`${messageLatency}ms\``,
-          inline: true,
-        },
-        {
-          name: 'Độ trễ API',
-          value: `\`${apiLatency}ms\``,
-          inline: true,
-        }
-      );
+      const resultEmbed = new EmbedBuilder()
+        .setColor('#00FF99')
+        .setTitle('Pong!')
+        .addFields(
+          {
+            name: 'Độ trễ tin nhắn',
+            value: `\`${messageLatency}ms\``,
+            inline: true,
+          },
+          {
+            name: 'Độ trễ API',
+            value: `\`${apiLatency}ms\``,
+            inline: true,
+          }
+        );
 
-      // Cập nhật tin nhắn với embed
-      await sent.edit({ content: null, embeds: [embed] });
+      // Cập nhật tin nhắn với embed kết quả
+      await sent.edit({ embeds: [resultEmbed] });
     } catch (error) {
-      console.error('Lỗi lệnh ping:', error);
-      await message.reply('Có lỗi xảy ra khi kiểm tra ping!');
+      console.error('❌ Lỗi lệnh ping:', error);
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+      await message.reply({ embeds: [errorEmbed] });
     }
   },
 };

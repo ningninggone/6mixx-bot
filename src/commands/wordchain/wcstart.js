@@ -6,7 +6,7 @@ import {
 import {
   createErrorEmbed,
   createSuccessEmbed,
-} from './utils/createGameEmbed.js';
+} from '../../utils/createEmbed.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
 import { updateGameStatus } from './utils/updateGameStatus.js';
@@ -105,8 +105,12 @@ export default {
       // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('Lỗi lệnh wcstart:', error);
-      await message.reply('Có lỗi xảy ra khi bắt đầu trò chơi!');
+      console.error('❌ Lỗi lệnh wcstart:', error);
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+      await message.reply({ embeds: [errorEmbed] });
     }
   },
 };

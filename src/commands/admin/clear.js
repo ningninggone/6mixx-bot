@@ -1,5 +1,10 @@
 import { isMessagesManager } from '../../utils/checkPermissions.js';
 import { ADMIN_CONFIG } from '../constants/config.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+  createSuccessEmbed,
+} from '../../utils/createEmbed.js';
 
 export default {
   name: 'clear',
@@ -9,13 +14,29 @@ export default {
     try {
       // Kiểm tra quyền Manage Messages
       if (!isMessagesManager(message)) {
-        return message.reply('Bạn không có quyền sử dụng lệnh này!');
+        const embed = createErrorEmbed(
+          'Không đủ quyền!',
+          'Bạn cần quyền **Quản lý tin nhắn** để sử dụng lệnh này.'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Validate số lượng tin nhắn
       const amount = parseInt(args[0]);
       if (isNaN(amount) || amount < 1 || amount > 300) {
-        return message.reply('Số lượng phải nằm trong khoảng 1-300.');
+        const embed = createWarningEmbed(
+          'Số lượng không hợp lệ!',
+          'Số lượng phải nằm trong khoảng 1-300.',
+          [
+            {
+              name: 'Ví dụ:',
+              value:
+                '`m.clear 50` - Xóa 50 tin nhắn\n`m.clear 100 @user` - Xóa 100 tin nhắn của user',
+              inline: false,
+            },
+          ]
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Xóa tin nhắn lệnh trước
@@ -92,24 +113,41 @@ export default {
         await new Promise((r) => setTimeout(r, delay));
       }
 
-      // Tạo message kết quả
-      let resultMessage = `Đã xóa ${deletedCount} tin nhắn`;
+      // Tạo embed kết quả
+      let description = `Đã xóa **${deletedCount}** tin nhắn`;
+      let fields = [];
+
       if (hasUserFilter) {
         const userTags = Array.from(users.values())
           .map((u) => u.tag)
           .join(', ');
-        resultMessage += ` từ ${userTags}`;
+        description += ` từ người dùng đã tag`;
+        fields.push({
+          name: 'Người dùng',
+          value: userTags,
+          inline: false,
+        });
       }
 
+      const resultEmbed = createSuccessEmbed(
+        '🗑️ Xóa tin nhắn thành công!',
+        description,
+        fields
+      );
+
       // Gửi và tự động xóa
-      const infoMessage = await message.channel.send(resultMessage);
+      const infoMessage = await message.channel.send({ embeds: [resultEmbed] });
       setTimeout(
         () => infoMessage.delete().catch(() => {}),
         ADMIN_CONFIG.CLEAR_INFO_MESSAGE_DELAY
       );
     } catch (error) {
-      console.error('Lỗi lệnh clear:', error);
-      await message.reply('Có lỗi xảy ra khi xóa tin nhắn!');
+      console.error('❌ Lỗi lệnh clear:', error);
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+      await message.reply({ embeds: [errorEmbed] });
     }
   },
 };

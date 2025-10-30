@@ -29,6 +29,11 @@ src/
 │   └── connection.js       # MongoDB connection
 ├── data/
 │   └── vietnamese-dictionary.js  # Từ điển tiếng Việt cho game nối từ
+├── utils/
+│   ├── cacheManager.js        # Cache management utilities
+│   ├── checkPermissions.js    # Permission checking utilities
+│   ├── createEmbed.js         # Embed creation utilities
+│   └── parseDuration.js       # Duration parsing utilities
 └── config/            # Config files (chưa dùng)
 ```
 

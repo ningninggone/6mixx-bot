@@ -5,6 +5,10 @@ import {
   ButtonStyle,
 } from 'discord.js';
 import { isModerationManager } from '../../utils/checkPermissions.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+} from '../../utils/createEmbed.js';
 
 export default {
   name: 'kick',
@@ -14,33 +18,57 @@ export default {
     try {
       // Kiểm tra quyền Moderate Members (bao gồm Kick Members)
       if (!isModerationManager(message)) {
-        return message.reply('Bạn không có quyền sử dụng lệnh này!');
+        const embed = createErrorEmbed(
+          'Không đủ quyền!',
+          'Bạn cần quyền **Quản lý thành viên** để sử dụng lệnh này.'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Kiểm tra syntax
       if (args.length < 1) {
-        return message.reply('Cách dùng: `m.kick @user [lý_do]`');
+        const embed = createWarningEmbed(
+          'Thiếu thông tin!',
+          'Cách dùng: `m.kick @user [lý_do]`'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Parse user mention
       const targetUser = message.mentions.users.first();
       if (!targetUser) {
-        return message.reply('Bạn cần tag người muốn đuổi!');
+        const embed = createWarningEmbed(
+          'Thiếu thông tin!',
+          'Bạn cần tag người muốn đuổi!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       const targetMember = message.guild.members.cache.get(targetUser.id);
       if (!targetMember) {
-        return message.reply('Không tìm thấy thành viên này trong server!');
+        const embed = createWarningEmbed(
+          'Không tìm thấy thành viên!',
+          'Không tìm thấy thành viên này trong server!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Không cho phép kick bot
       if (targetUser.bot) {
-        return message.reply('Không thể kick bot!');
+        const embed = createWarningEmbed(
+          'Không thể kick bot!',
+          'Không thể kick bot!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Không cho phép kick chính mình
       if (targetUser.id === message.author.id) {
-        return message.reply('Bạn không thể kick chính mình!');
+        const embed = createWarningEmbed(
+          'Không thể kick chính mình!',
+          'Bạn không thể kick chính mình!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Check role hierarchy
@@ -48,14 +76,20 @@ export default {
         targetMember.roles.highest.position >=
         message.member.roles.highest.position
       ) {
-        return message.reply(
+        const embed = createWarningEmbed(
+          'Không đủ quyền!',
           'Bạn không thể kick người có vai trò cao hơn hoặc bằng bạn!'
         );
+        return message.reply({ embeds: [embed] });
       }
 
       // Check bot permissions
       if (!message.guild.members.me.permissions.has('KickMembers')) {
-        return message.reply('Bot không có quyền kick thành viên!');
+        const embed = createErrorEmbed(
+          'Bot không đủ quyền!',
+          'Bot không có quyền kick thành viên!'
+        );
+        return message.reply({ embeds: [embed] });
       }
 
       // Parse lý do (nếu có)
@@ -116,9 +150,12 @@ export default {
           if (interaction.customId === 'kick_confirm') {
             // Kiểm tra lại quyền trước khi kick (trong trường hợp permissions thay đổi)
             if (!message.guild.members.me.permissions.has('KickMembers')) {
+              const embed = createErrorEmbed(
+                'Bot không đủ quyền!',
+                'Bot không còn quyền kick thành viên!'
+              );
               return interaction.update({
-                content: 'Bot không còn quyền kick thành viên!',
-                embeds: [],
+                embeds: [embed],
                 components: [],
               });
             }
@@ -128,9 +165,12 @@ export default {
               targetUser.id
             );
             if (!currentMember) {
+              const embed = createWarningEmbed(
+                'Thành viên đã rời server!',
+                'Thành viên đã rời server!'
+              );
               return interaction.update({
-                content: 'Thành viên đã rời server!',
-                embeds: [],
+                embeds: [embed],
                 components: [],
               });
             }
@@ -188,16 +228,22 @@ export default {
           console.error('[KickInteractionError]:', error);
 
           if (error.code === 50013) {
+            const embed = createErrorEmbed(
+              'Bot không đủ quyền!',
+              'Bot không có quyền kick thành viên này!'
+            );
             return interaction.update({
-              content: 'Bot không có quyền kick thành viên này!',
-              embeds: [],
+              embeds: [embed],
               components: [],
             });
           }
 
+          const embed = createErrorEmbed(
+            'Có lỗi xảy ra!',
+            'Có lỗi xảy ra khi thực hiện kick!'
+          );
           await interaction.update({
-            content: 'Có lỗi xảy ra khi thực hiện kick!',
-            embeds: [],
+            embeds: [embed],
             components: [],
           });
         }
@@ -224,8 +270,12 @@ export default {
         }
       });
     } catch (error) {
-      console.error('[KickCommandError]:', error);
-      await message.reply('Có lỗi xảy ra khi chuẩn bị kick thành viên!');
+      console.error('❌ Lỗi lệnh kick:', error);
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
+      await message.reply({ embeds: [errorEmbed] });
     }
   },
 };
