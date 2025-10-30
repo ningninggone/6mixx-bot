@@ -4,17 +4,18 @@ import {
   ButtonBuilder,
   ButtonStyle,
 } from 'discord.js';
+import { createErrorEmbed } from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { WerewolfGame } from '../../database/models/WerewolfGame.js';
 import { formatRoleList } from '../../data/werewolf.js';
 
 /**
  * Command: wwstart
- * Tạo phòng chờ game Ma Sói
+ * Tạo phòng chờ game Ma Sói (ai cũng có thể dùng)
  */
 export default {
   name: 'wwstart',
-  description: 'Tạo phòng chờ game Ma Sói',
+  description: 'Tạo phòng chờ game Ma Sói (ai cũng có thể dùng)',
   usage: 'wwstart',
 
   async execute(message) {
@@ -110,9 +111,10 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh wwstart:', error);
 
-      const errorEmbed = new EmbedBuilder()
-        .setColor('#FF0000')
-        .setDescription('❌ Có lỗi xảy ra khi tạo phòng chơi!');
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });
       setTimeout(() => errorMsg.delete().catch(() => {}), 5000);

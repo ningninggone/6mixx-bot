@@ -1,5 +1,7 @@
-import { EmbedBuilder, PermissionFlagsBits } from 'discord.js';
+import { EmbedBuilder } from 'discord.js';
 import { Guild } from '../../database/models/Guild.js';
+import { isAdministrator } from '../../utils/checkPermissions.js';
+import { createErrorEmbed } from '../../utils/createEmbed.js';
 
 /**
  * Command: wwsetup
@@ -14,12 +16,11 @@ export default {
   async execute(message, args) {
     try {
       // Validation 1: Kiểm tra quyền admin
-      if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
-        const errorEmbed = new EmbedBuilder()
-          .setColor('#FF0000')
-          .setDescription(
-            'Bạn cần có quyền **Administrator** để dùng lệnh này!'
-          );
+      if (!isAdministrator(message)) {
+        const errorEmbed = createErrorEmbed(
+          'Không đủ quyền!',
+          'Bạn cần quyền **Administrator** để sử dụng lệnh này.'
+        );
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
         setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
@@ -97,9 +98,10 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh wwsetup:', error);
 
-      const errorEmbed = new EmbedBuilder()
-        .setColor('#FF0000')
-        .setDescription('❌ Có lỗi xảy ra khi cài đặt category!');
+      const errorEmbed = createErrorEmbed(
+        'Có lỗi xảy ra!',
+        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      );
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });
       setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
