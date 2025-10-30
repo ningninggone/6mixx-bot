@@ -1,6 +1,10 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import Webhook from '../../database/models/Webhook.js';
 import { isModerationManager } from '../../utils/checkPermissions.js';
+import {
+  validateWebhookUrl,
+  getWebhookErrorMessage,
+} from '../../utils/webhookUtils.js';
 
 export default {
   data: new SlashCommandBuilder()
@@ -9,7 +13,7 @@ export default {
     .addStringOption((option) =>
       option
         .setName('webhook')
-        .setDescription('ID của webhook')
+        .setDescription('Webhook đang được lưu trữ')
         .setRequired(true)
         .setAutocomplete(true)
     )
@@ -36,6 +40,12 @@ export default {
         .setName('attachment3')
         .setDescription('File đính kèm 3')
         .setRequired(false)
+    )
+    .addAttachmentOption((option) =>
+      option
+        .setName('attachment4')
+        .setDescription('File đính kèm 4')
+        .setRequired(false)
     ),
 
   async autocomplete(interaction) {
@@ -49,7 +59,7 @@ export default {
         }).limit(25); // Limit để tránh quá nhiều choices
 
         const choices = webhooks.map((webhook) => ({
-          name: `${webhook.webhookId} - ${webhook.name}`,
+          name: webhook.name,
           value: webhook.webhookId,
         }));
 
@@ -87,7 +97,7 @@ export default {
 
       // Lấy attachments
       const attachments = [];
-      for (let i = 1; i <= 3; i++) {
+      for (let i = 1; i <= 4; i++) {
         const attachment = interaction.options.getAttachment(`attachment${i}`);
         if (attachment) {
           attachments.push({
@@ -130,6 +140,15 @@ export default {
         payload.content += '\n' + attachments.map((att) => att.url).join('\n');
       }
 
+      // Validate webhook URL trước khi gửi
+      const validation = await validateWebhookUrl(webhookData.webhookUrl);
+      if (!validation.isValid) {
+        return interaction.reply({
+          content: `❌ ${validation.error}!\nHãy kiểm tra webhook và thử lại.`,
+          ephemeral: true,
+        });
+      }
+
       try {
         // Gửi qua webhook
         const response = await fetch(webhookData.webhookUrl, {
@@ -141,7 +160,11 @@ export default {
         });
 
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          const errorMessage = getWebhookErrorMessage(response.status);
+          return interaction.reply({
+            content: `❌ ${errorMessage}!`,
+            ephemeral: true,
+          });
         }
 
         // Phản hồi thành công
@@ -184,7 +207,7 @@ export default {
       } catch (webhookError) {
         console.error('[WebhookSendError]:', webhookError);
         return interaction.reply({
-          content: 'Có lỗi xảy ra khi gửi tin nhắn qua webhook!',
+          content: `❌ Lỗi không mong muốn khi gửi tin nhắn: ${webhookError.message}`,
           ephemeral: true,
         });
       }
