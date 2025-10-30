@@ -1,6 +1,6 @@
 import { readdirSync } from 'fs';
 import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -25,7 +25,9 @@ async function loadSlashCommands(client) {
   // Load từng command
   for (const file of commandFiles) {
     try {
-      const command = await import(file);
+      // Convert absolute path to file:// URL for Windows compatibility
+      const fileUrl = pathToFileURL(file).href;
+      const command = await import(fileUrl);
       if (command.default?.data) {
         client.slashCommands.set(command.default.data.name, command.default);
         console.log(`✅ Loaded slash command: ${command.default.data.name}`);
