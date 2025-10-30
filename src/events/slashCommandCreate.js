@@ -59,11 +59,11 @@ async function registerSlashCommands(client) {
 }
 
 /**
- * Event: ready
+ * Event: clientReady
  * Register slash commands khi bot ready
  */
 export default {
-  name: 'ready',
+  name: 'clientReady',
 
   async execute(client) {
     try {
