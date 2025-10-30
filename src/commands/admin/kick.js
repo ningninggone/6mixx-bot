@@ -29,7 +29,7 @@ export default {
       if (args.length < 1) {
         const embed = createWarningEmbed(
           'Thiếu thông tin!',
-          'Cách dùng: `m.kick @user [lý_do]`'
+          'Cách dùng: `.kick @user [lý_do]`'
         );
         return message.reply({ embeds: [embed] });
       }

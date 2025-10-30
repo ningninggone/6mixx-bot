@@ -11,7 +11,7 @@ Game Ma Sói là một trò chơi xã hội giữa phe Dân làng và phe Sói. 
 Admin server cần thiết lập category trước khi bắt đầu:
 
 ```
-m.wwsetup <category_id>
+.wwsetup <category_id>
 ```
 
 **Lưu ý:** Bật Developer Mode trong Discord để copy ID của category.
@@ -21,7 +21,7 @@ m.wwsetup <category_id>
 Bất kỳ ai cũng có thể tạo phòng chơi:
 
 ```
-m.wwstart
+.wwstart
 ```
 
 Bot sẽ gửi embed phòng chờ với các nút:

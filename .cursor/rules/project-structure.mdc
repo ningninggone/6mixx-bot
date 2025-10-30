@@ -62,7 +62,7 @@ src/
 ```env
 DISCORD_TOKEN=...           # Discord bot token (required)
 MONGO_URI=...              # MongoDB connection URI (required)
-DEFAULT_PREFIX=m.          # Bot prefix (mặc định: m.)
+DEFAULT_PREFIX=.          # Bot prefix (mặc định: .)
 ACTIVITY_NAME=...          # Bot activity name
 ACTIVITY_TYPE=Listening    # Playing/Listening/Watching/Competing/Streaming
 ```

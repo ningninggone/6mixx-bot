@@ -26,7 +26,7 @@ export async function startNightPhase(client, game) {
           .setTitle(`🌙 ĐÊM THỨ ${game.dayNumber}`)
           .setDescription(
             `_"Đêm đã buông xuống làng mạc yên bình..._\n\n` +
-              `Những ánh đèn dần tắt lịm. Tiếng gió rít qua kẽ cửa.\n` +
+              `Những ánh đèn dần tắt lị. Tiếng gió rít qua kẽ cửa.\n` +
               `Dân làng đang chìm vào giấc ngủ, không hay biết rằng...\n\n` +
               `**Bóng tối đang cất giấu những bí mật đen tối.**\n\n` +
               `👁️ _Các vai trò đặc biệt, hãy tỉnh dậy và làm nhiệm vụ của mình..._"`
@@ -401,7 +401,7 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
         .setColor('#4B0082')
         .setTitle('😴 Sói Gây Mê Hành Động')
         .setDescription(
-          '_Làn khói mê hoặc lan tỏa trong đêm..._\n\n' +
+          '_Làn khói mê hoặc lan tỏa trong đê..._\n\n' +
             'Đêm nay bạn muốn **gây mê** ai?\n' +
             'Người đó sẽ **mất tiếng** vào buổi sáng, không thể lên tiếng bênh vực mình.\n\n'
         ),
@@ -486,7 +486,7 @@ async function handleWolvesPhase(client, game, discussionChannel) {
         .setColor('#8B0000')
         .setTitle('🐺 Đàn Sói Hành Động')
         .setDescription(
-          '_Tiếng hú rú vang lên trong bóng đêm..._\n\n' +
+          '_Tiếng hú rú vang lên trong bóng đê..._\n\n' +
             '**Đêm nay, đàn sói sẽ săn mồi ai?**\n\n' +
             'Mỗi sói chọn 1 mục tiêu.\n' +
             'Người có nhiều vote nhất sẽ là **con mồi đêm nay**.\n\n' +
@@ -981,7 +981,7 @@ export async function startDayPhase(client, game) {
             .setColor('#4B0082')
             .setTitle('😴 AI ĐÓ BỊ GÂY MÊ!')
             .setDescription(
-              `_"Làn khói mê hoặc đã lan tỏa trong đêm..."_\n\n` +
+              `_"Làn khói mê hoặc đã lan tỏa trong đê..."_\n\n` +
                 `💤 **<@${mutedPlayerInfo.userId}>** đã bị **gây mê**!\n\n` +
                 `Họ **không thể nói** trong phiên thảo luận hôm nay.\n` +
                 `Bất kể họ muốn nói gì... lời nói sẽ không thốt ra được.\n\n` +
@@ -1679,10 +1679,10 @@ async function endGame(client, game, winner) {
         `Hòa bình trở lại với làng mạc. Những dân làng sống sót\n` +
         `đã chứng minh được sự thông minh và đoàn kết của mình.\n\n` +
         `✨ _Làng lại được sống trong ánh sáng..._`
-      : `_"Tiếng hú của sói vang vọng trong đêm..."_\n\n` +
+      : `_"Tiếng hú của sói vang vọng trong đê..."_\n\n` +
         `🐺 Đàn **Sói** đã hoàn toàn chiếm lĩnh làng!\n\n` +
         `🏆 **MA SÓI CHIẾN THẮNG!**\n\n` +
-        `Bóng tối bao trùm. Dân làng không còn đủ sức chống trả.\n` +
+        `Bóng tối bao trù. Dân làng không còn đủ sức chống trả.\n` +
         `Những con sói đã thắng, và đêm sẽ trường tồn mãi mãi.\n\n` +
         `🌑 _Làng giờ thuộc về bóng tối..._`;
 
@@ -1690,7 +1690,7 @@ async function endGame(client, game, winner) {
     embeds: [
       new EmbedBuilder()
         .setColor(color)
-        .setTitle(`🏁 GAME KẾT THÚC - ${winnerTeam.toUpperCase()} THẮNG!`)
+        .setTitle(`🏁 GAME KẾT THÚC - ${winnerTea.toUpperCase()} THẮNG!`)
         .setDescription(winMessage)
         .addFields({
           name: '📊 Chế độ',

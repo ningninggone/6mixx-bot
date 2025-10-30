@@ -31,7 +31,7 @@ export default {
             {
               name: 'Ví dụ:',
               value:
-                '`m.clear 50` - Xóa 50 tin nhắn\n`m.clear 100 @user` - Xóa 100 tin nhắn của user',
+                '`.clear 50` - Xóa 50 tin nhắn\n`.clear 100 @user` - Xóa 100 tin nhắn của user',
               inline: false,
             },
           ]

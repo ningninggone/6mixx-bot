@@ -8,7 +8,7 @@ export default {
     if (message.author.bot || !message.guild) return;
 
     // Lấy prefix từ environment variables
-    const prefix = process.env.DEFAULT_PREFIX ?? 'm.';
+    const prefix = process.env.DEFAULT_PREFIX ?? '.';
 
     // Xử lý word chain game (nếu không phải command)
     if (!message.content.startsWith(prefix)) {

@@ -61,7 +61,7 @@ export async function handleRestartButton(interaction, client) {
           .setDescription(
             `Tất cả channels đã được xóa.\n\n` +
               `🎮 **Sẵn sàng cho game mới!**\n\n` +
-              `Dùng lệnh \`m.wwstart\` để tạo phòng chơi mới.`
+              `Dùng lệnh \`.wwstart\` để tạo phòng chơi mới.`
           )
           .setFooter({ text: 'Hẹn gặp lại trong trò chơi tiếp theo!' }),
       ],

@@ -19,17 +19,17 @@ export default {
           {
             name: 'QUẢN LÝ TRÒ CHƠI',
             value:
-              '`m.wcstart` (`wct`, `wcgo`) - Bắt đầu trò chơi nối từ\n' +
-              '`m.wcstop` (`wcx`, `wcend`) - Tạm dừng trò chơi\n' +
-              '`m.wcrestart` (`wcrs`) - Tiếp tục trò chơi đã dừng\n' +
-              '`m.wcreset` (`wcr`) - Reset và tạo trò chơi mới',
+              '`.wcstart` (`wct`, `wcgo`) - Bắt đầu trò chơi nối từ\n' +
+              '`.wcstop` (`wcx`, `wcend`) - Tạm dừng trò chơi\n' +
+              '`.wcrestart` (`wcrs`) - Tiếp tục trò chơi đã dừng\n' +
+              '`.wcreset` (`wcr`) - Reset và tạo trò chơi mới',
             inline: false,
           },
           {
             name: 'TRỢ GIÚP',
             value:
-              `\`m.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa ${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME} lần/game)\n` +
-              '`m.wchelp` (`wch`) - Hiển thị hướng dẫn này',
+              `\`.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa ${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME} lần/game)\n` +
+              '`.wchelp` (`wch`) - Hiển thị hướng dẫn này',
             inline: false,
           },
           {

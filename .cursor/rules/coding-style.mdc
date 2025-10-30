@@ -281,8 +281,8 @@ import { createErrorEmbed, createWarningEmbed } from '../utils/createEmbed.js';
 // Validation errors (WARNING)
 const validationEmbed = createWarningEmbed(
   'Thiếu thông tin!',
-  'Cách dùng: `m.command <value>`',
-  [{ name: 'Ví dụ', value: '`m.command hello`', inline: true }]
+  'Cách dùng: `.command <value>`',
+  [{ name: 'Ví dụ', value: '`.command hello`', inline: true }]
 );
 
 // Permission errors (ERROR)
@@ -294,7 +294,7 @@ const permissionEmbed = createErrorEmbed(
 // Game state errors (WARNING)
 const gameStateEmbed = createWarningEmbed(
   'Game chưa bắt đầu!',
-  'Dùng `m.wcstart` để bắt đầu game nối từ.'
+  'Dùng `.wcstart` để bắt đầu game nối từ.'
 );
 ```
 

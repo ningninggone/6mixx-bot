@@ -352,9 +352,9 @@ export async function handleCancelButton(interaction) {
       embeds: [
         new EmbedBuilder()
           .setColor('#808080')
-          .setTitle('🚫 Phòng Chơi Đã Hủy')
+          .setTitle('Phòng Chơi Đã Hủy')
           .setDescription(
-            'Chủ phòng đã quyết định hủy trò chơi.\n\n_Hãy tạo phòng mới bằng lệnh `m.wwstart`_'
+            'Chủ phòng đã quyết định hủy trò chơi.\n\n_Hãy tạo phòng mới bằng lệnh `.wwstart`_'
           ),
       ],
       components: [],

@@ -152,10 +152,10 @@ if (!args[0]) {
   const embed = new EmbedBuilder()
     .setColor(EMBED_COLORS.WARNING)
     .setTitle('Thiếu thông tin!')
-    .setDescription('Cách dùng: `m.command <value>`')
+    .setDescription('Cách dùng: `.command <value>`')
     .addFields({
       name: 'Ví dụ',
-      value: '`m.command hello world`',
+      value: '`.command hello world`',
       inline: true,
     });
 
@@ -185,7 +185,7 @@ if (!activeGames.has(channelId)) {
   const embed = new EmbedBuilder()
     .setColor(EMBED_COLORS.WARNING)
     .setTitle('Không có game nào đang chạy!')
-    .setDescription('Dùng `m.wcstart` để bắt đầu game nối từ.');
+    .setDescription('Dùng `.wcstart` để bắt đầu game nối từ.');
 
   return message.reply({ embeds: [embed] });
 }
@@ -242,7 +242,7 @@ const guild = await Guild.findOne({ guildId });
 const prefix = guild.prefix;
 
 // ✅ Good
-const prefix = process.env.DEFAULT_PREFIX || 'm.';
+const prefix = process.env.DEFAULT_PREFIX || '.';
 ```
 
 ### ❌ KHÔNG có setprefix command

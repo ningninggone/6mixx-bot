@@ -25,7 +25,7 @@ export default {
       if (args.length < 1) {
         const embed = createWarningEmbed(
           'Thiếu thông tin!',
-          'Cách dùng: `m.untimeout @user [lý_do]`'
+          'Cách dùng: `.untimeout @user [lý_do]`'
         );
         return message.reply({ embeds: [embed] });
       }

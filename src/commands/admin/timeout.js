@@ -26,12 +26,12 @@ export default {
       if (args.length < 2) {
         const embed = createWarningEmbed(
           'Thiếu thông tin!',
-          'Cách dùng: `m.timeout @user <thời_gian> [lý_do]`',
+          'Cách dùng: `.timeout @user <thời_gian> [lý_do]`',
           [
             {
               name: 'Ví dụ:',
               value:
-                '`m.timeout @user 12h12p2s` - 12 giờ 12 phút 2 giây\n`m.timeout @user 30p` - 30 phút\n`m.timeout @user 1h` - 1 giờ',
+                '`.timeout @user 12h12p2s` - 12 giờ 12 phút 2 giây\n`.timeout @user 30p` - 30 phút\n`.timeout @user 1h` - 1 giờ',
               inline: false,
             },
           ]
@@ -100,7 +100,7 @@ export default {
             {
               name: 'Ví dụ:',
               value:
-                '`m.timeout @user 12h12p2s` - 12 giờ 12 phút 2 giây\n`m.timeout @user 30p` - 30 phút\n`m.timeout @user 1h` - 1 giờ',
+                '`.timeout @user 12h12p2s` - 12 giờ 12 phút 2 giây\n`.timeout @user 30p` - 30 phút\n`.timeout @user 1h` - 1 giờ',
               inline: false,
             },
           ]
