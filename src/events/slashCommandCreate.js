@@ -1,5 +1,3 @@
-import { REST } from '@discordjs/rest';
-import { Routes } from 'discord-api-types/v9';
 import { readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -8,10 +6,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 /**
- * Load và register slash commands
+ * Load slash commands vào client collection
  */
 async function loadSlashCommands(client) {
-  const slashCommands = [];
   const commandFiles = [];
 
   // Scan tất cả files trong commands/interactions
@@ -31,26 +28,29 @@ async function loadSlashCommands(client) {
       const command = await import(file);
       if (command.default?.data) {
         client.slashCommands.set(command.default.data.name, command.default);
-        slashCommands.push(command.default.data.toJSON());
         console.log(`✅ Loaded slash command: ${command.default.data.name}`);
       }
     } catch (error) {
       console.error(`❌ Error loading slash command ${file}:`, error);
     }
   }
+}
 
-  // Register commands với Discord API
-  const rest = new REST({ version: '9' }).setToken(process.env.DISCORD_TOKEN);
-
+/**
+ * Register slash commands với Discord (Discord.js v14+)
+ */
+async function registerSlashCommands(client) {
   try {
-    console.log('🔄 Started refreshing application (/) commands.');
+    console.log('🔄 Started registering application (/) commands.');
 
-    // Register globally (có thể mất 1 giờ để update)
-    await rest.put(Routes.applicationCommands(process.env.CLIENT_ID), {
-      body: slashCommands,
-    });
+    // Lấy tất cả slash commands từ collection
+    const commands = client.slashCommands.map((cmd) => cmd.data);
 
-    console.log('✅ Successfully reloaded application (/) commands.');
+    // Register commands globally
+    await client.application.commands.set(commands);
+
+    console.log('✅ Successfully registered application (/) commands.');
+    console.log(`📝 Registered ${commands.length} slash command(s)`);
   } catch (error) {
     console.error('❌ Error registering slash commands:', error);
   }
@@ -65,8 +65,11 @@ export default {
 
   async execute(client) {
     try {
-      // Load và register slash commands
+      // Load slash commands vào collection
       await loadSlashCommands(client);
+
+      // Register commands với Discord
+      await registerSlashCommands(client);
     } catch (error) {
       console.error('❌ Error in slash command registration:', error);
     }

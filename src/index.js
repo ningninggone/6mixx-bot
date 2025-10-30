@@ -13,11 +13,6 @@ if (!process.env.DISCORD_TOKEN) {
   process.exit(1);
 }
 
-if (!process.env.CLIENT_ID) {
-  console.error('❌ Thiếu CLIENT_ID trong file .env');
-  process.exit(1);
-}
-
 if (!process.env.MONGO_URI) {
   console.error('❌ Thiếu MONGO_URI trong file .env');
   process.exit(1);
