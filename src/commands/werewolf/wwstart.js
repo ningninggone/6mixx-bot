@@ -79,18 +79,15 @@ export default {
         new ButtonBuilder()
           .setCustomId(`ww_join_${newGame._id}`)
           .setLabel('Tham gia')
-          .setStyle(ButtonStyle.Success)
-          .setEmoji('✅'),
+          .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId(`ww_leave_${newGame._id}`)
           .setLabel('Rời')
-          .setStyle(ButtonStyle.Secondary)
-          .setEmoji('❌'),
+          .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId(`ww_start_${newGame._id}`)
           .setLabel('Bắt đầu')
-          .setStyle(ButtonStyle.Primary)
-          .setEmoji('▶️'),
+          .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`ww_cancel_${newGame._id}`)
           .setLabel('Hủy')
@@ -147,34 +144,34 @@ function createLobbyEmbed(host, game) {
 
   const embed = new EmbedBuilder()
     .setColor('#9B59B6')
-    .setTitle('🌙 PHÒNG CHỜ MA SÓI')
+    .setTitle('PHÒNG CHỜ MA SÓI')
     .setDescription(
       `Một đêm đen tối đang chờ đợi... Hãy tập hợp dân làng!\n\n` +
-        `👑 **Chủ phòng:** <@${host.id}>\n` +
-        `🎯 **Chế độ:** Cơ bản\n` +
-        `👥 **Người chơi:** ${playerCount}/20`
+        `Chủ phòng: <@${host.id}>\n` +
+        `Chế độ: Cơ bản\n` +
+        `Người chơi: ${playerCount}/20`
     )
     .addFields(
       {
-        name: '📋 Danh Sách Người Chơi',
+        name: 'Danh Sách Người Chơi',
         value: playerList || '_(Chưa có ai tham gia)_',
         inline: false,
       },
       {
-        name: '🎭 Phân Bổ Vai Trò Dự Kiến',
+        name: 'Phân Bổ Vai Trò Dự Kiến',
         value: roleList,
         inline: false,
       },
       {
-        name: '⚙️ Cài Đặt Thời Gian',
+        name: 'Cài Đặt Thời Gian',
         value:
-          `⏱️ Thảo luận ban ngày: **${game.settings.discussionTime}s**\n` +
-          `🗳️ Bỏ phiếu treo cổ: **${game.settings.votingTime}s**`,
+          `Thảo luận ban ngày: **${game.settings.discussionTime}s**\n` +
+          `Bỏ phiếu treo cổ: **${game.settings.votingTime}s**`,
         inline: false,
       }
     )
     .setFooter({
-      text: '💡 Nhấn "Tham gia" để bước vào làng, "Bắt đầu" khi đủ người (5-20 người)',
+      text: 'Nhấn "Tham gia" để bước vào làng, "Bắt đầu" khi đủ người (5-20 người)',
     });
 
   return embed;
