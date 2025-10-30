@@ -13,6 +13,11 @@ if (!process.env.DISCORD_TOKEN) {
   process.exit(1);
 }
 
+if (!process.env.CLIENT_ID) {
+  console.error('❌ Thiếu CLIENT_ID trong file .env');
+  process.exit(1);
+}
+
 if (!process.env.MONGO_URI) {
   console.error('❌ Thiếu MONGO_URI trong file .env');
   process.exit(1);
@@ -30,6 +35,7 @@ const client = new Client({
 
 // Khởi tạo Collections
 client.commands = new Collection();
+client.slashCommands = new Collection();
 client.games = {
   wordchain: new Map(), // Lưu các game đang chạy
 };
