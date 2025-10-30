@@ -81,14 +81,14 @@ export default {
 
       // Tạo embed thông báo thành công
       const successEmbed = createSuccessEmbed(
-        '🎯 Game đã bị hủy!',
+        'Game đã bị hủy!',
         `Game Ma Sói đã được hủy thành công.\n\n` +
-          `📊 **Thống kê:**\n` +
+          `**Thống kê:**\n` +
           `• Đã xóa **${deletedChannelsCount}** kênh\n` +
           `• Chủ phòng: <@${activeGame.hostId}>`,
         [
           {
-            name: '💡 Để tạo game mới',
+            name: 'Để tạo game mới',
             value: 'Dùng lệnh `wwstart` để tạo phòng chờ mới.',
             inline: false,
           },

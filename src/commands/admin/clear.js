@@ -130,7 +130,7 @@ export default {
       }
 
       const resultEmbed = createSuccessEmbed(
-        '🗑️ Xóa tin nhắn thành công!',
+        'Xóa tin nhắn thành công!',
         description,
         fields
       );

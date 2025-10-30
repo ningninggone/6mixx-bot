@@ -45,10 +45,10 @@ export async function handleGuardAction(interaction) {
       embeds: [
         new EmbedBuilder()
           .setColor('#3498DB')
-          .setTitle('🛡️ Bảo Vệ Thành Công')
+          .setTitle('Bảo Vệ Thành Công')
           .setDescription(
             `_Bạn đứng canh gác trong bóng tối..._\n\n` +
-              `✅ Đã chọn bảo vệ: **${targetName}**\n\n` +
+              `Đã chọn bảo vệ: **${targetName}**\n\n` +
               `_Hãy cầu nguyền rằng lá chắn của bạn đủ mạnh..._`
           ),
       ],
@@ -102,7 +102,7 @@ export async function handleSeerAction(interaction) {
         embeds: [
           new EmbedBuilder()
             .setColor('#9B59B6')
-            .setDescription('✅ Bạn đã chọn không soi ai.'),
+            .setDescription('Bạn đã chọn không soi ai.'),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -123,17 +123,17 @@ export async function handleSeerAction(interaction) {
 
     const result = isWolf
       ? `_"Bạn nhìn thấy nanh vuốt sắc bén ẩn sau nụ cười..."_\n\n` +
-        `🐺 **<@${target}> LÀ SÓI!**\n\n` +
+        `**<@${target}> LÀ SÓI!**\n\n` +
         `_Tội ác đã được phát hiện..._`
       : `_"Đôi mắt trong sáng không che giấu điều gì..."_\n\n` +
-        `✅ **<@${target}> KHÔNG PHẢI SÓI**\n\n` +
+        `**<@${target}> KHÔNG PHẢI SÓI**\n\n` +
         `_Người này là dân làng trong sạch._`;
 
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
           .setColor(isWolf ? '#FF0000' : '#00FF99')
-          .setTitle('🔮 Tiên Tri Nhìn Thấy...')
+          .setTitle('Tiên Tri Nhìn Thấy...')
           .setDescription(result),
       ],
       flags: [MessageFlags.Ephemeral],
@@ -194,10 +194,10 @@ export async function handleSleepWolfAction(interaction) {
       embeds: [
         new EmbedBuilder()
           .setColor('#4B0082')
-          .setTitle('😴 Gây Mê Thành Công')
+          .setTitle('Gây Mê Thành Công')
           .setDescription(
             `_Làn khói mê hoặc lan tỏa..._\n\n` +
-              `✅ Đã gây mê: **${targetName}**\n\n` +
+              `Đã gây mê: **${targetName}**\n\n` +
               `_Họ sẽ không thể lên tiếng khi bình minh đến..._`
           ),
       ],
@@ -305,10 +305,10 @@ export async function handleWolvesAction(interaction) {
       embeds: [
         new EmbedBuilder()
           .setColor('#8B0000')
-          .setTitle('🐺 Vote Thành Công')
+          .setTitle('Vote Thành Công')
           .setDescription(
-            `✅ Bạn đã vote săn **<@${target}>**\n\n` +
-              `🎯 **Mục tiêu hiện tại:** <@${targetUserId}> (${maxVotes} vote)\n\n` +
+            `Bạn đã vote săn **<@${target}>**\n\n` +
+              `**Mục tiêu hiện tại:** <@${targetUserId}> (${maxVotes} vote)\n\n` +
               `_Máu sẽ đổ đêm nay..._`
           ),
       ],
@@ -329,14 +329,14 @@ export async function handleWolvesAction(interaction) {
       embeds: [
         new EmbedBuilder()
           .setColor('#8B0000')
-          .setTitle('🐺 Đàn Sói Bỏ Phiếu')
+          .setTitle('Đàn Sói Bỏ Phiếu')
           .setDescription(
             `**Kết quả vote hiện tại:**\n\n` +
               (voteLines.length > 0
                 ? voteLines.join('\n')
                 : '_Chưa có vote nào_') +
               `\n\n` +
-              `🎯 **Mục tiêu sẽ bị cắn:** <@${targetUserId}> (${maxVotes} ${
+              `**Mục tiêu sẽ bị cắn:** <@${targetUserId}> (${maxVotes} ${
                 maxVotes === 1 ? 'vote' : 'votes'
               })`
           )
@@ -398,13 +398,13 @@ export async function handleCurseWolfAction(interaction) {
         embeds: [
           new EmbedBuilder()
             .setColor('#1C1C1C')
-            .setTitle('🌑 Lời Nguyền Được Thả Ra!')
+            .setTitle('Lời Nguyền Được Thả Ra!')
             .setDescription(
               `_"Lời nguyền cổ xưa đã được kích hoạt..."_\n\n` +
-                `✅ **<@${game.currentNightActions.wolvesTarget}>** đã bị nguyền!\n\n` +
-                `🐺 Họ sẽ **trở thành Sói** thay vì chết.\n` +
+                `**<@${game.currentNightActions.wolvesTarget}>** đã bị nguyền!\n\n` +
+                `Họ sẽ **trở thành Sói** thay vì chết.\n` +
                 `Sức mạnh của bạn đã được sử dụng!\n\n` +
-                `⚠️ _Bạn không còn khả năng nguyền rủa nữa..._`
+                `_Bạn không còn khả năng nguyền rủa nữa..._`
             ),
         ],
         flags: [MessageFlags.Ephemeral],
@@ -418,7 +418,7 @@ export async function handleCurseWolfAction(interaction) {
           new EmbedBuilder()
             .setColor('#808080')
             .setDescription(
-              '✅ Bạn đã quyết định giữ lời nguyền.\n\n_Có lẽ cơ hội tốt hơn sẽ đến..._'
+              'Bạn đã quyết định giữ lời nguyền.\n\n_Có lẽ cơ hội tốt hơn sẽ đến..._'
             ),
         ],
         flags: [MessageFlags.Ephemeral],
@@ -483,13 +483,13 @@ export async function handleWitchAction(interaction) {
 
         await interaction.reply({
           embeds: [
-            new EmbedBuilder()
-              .setColor('#00FF99')
-              .setTitle('🧪 Bình Cứu Được Sử Dụng!')
+          new EmbedBuilder()
+            .setColor('#00FF99')
+            .setTitle('Bình Cứu Được Sử Dụng!')
               .setDescription(
                 `_"Dược liệu kỳ diệu chảy vào tĩnh mạch..."_\n\n` +
-                  `✅ **<@${game.currentNightActions.wolvesTarget}>** đã được cứu!\n\n` +
-                  `💊 Bình cứu của bạn đã hết.\n\n` +
+                `**<@${game.currentNightActions.wolvesTarget}>** đã được cứu!\n\n` +
+                `Bình cứu của bạn đã hết.\n\n` +
                   `_Họ sẽ sống sót qua đêm nay..._`
               ),
           ],
@@ -503,9 +503,9 @@ export async function handleWitchAction(interaction) {
 
         await interaction.reply({
           embeds: [
-            new EmbedBuilder()
-              .setColor('#808080')
-              .setDescription('✅ Bạn đã chọn không cứu.'),
+          new EmbedBuilder()
+            .setColor('#808080')
+            .setDescription('Bạn đã chọn không cứu.'),
           ],
           flags: [MessageFlags.Ephemeral],
         });
@@ -519,9 +519,9 @@ export async function handleWitchAction(interaction) {
 
         await interaction.reply({
           embeds: [
-            new EmbedBuilder()
-              .setColor('#808080')
-              .setDescription('✅ Bạn đã chọn không độc ai.'),
+          new EmbedBuilder()
+            .setColor('#808080')
+            .setDescription('Bạn đã chọn không độc ai.'),
           ],
           flags: [MessageFlags.Ephemeral],
         });
@@ -540,13 +540,13 @@ export async function handleWitchAction(interaction) {
 
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor('#8B008B')
-            .setTitle('🧪 Bình Độc Được Sử Dụng!')
+        new EmbedBuilder()
+          .setColor('#8B008B')
+          .setTitle('Bình Độc Được Sử Dụng!')
             .setDescription(
               `_"Chất độc rỉ vào bóng tối..."_\n\n` +
-                `💀 **<@${target}>** đã bị đầu độc!\n\n` +
-                `☠️ Bình độc của bạn đã hết.\n\n` +
+              `**<@${target}>** đã bị đầu độc!\n\n` +
+              `Bình độc của bạn đã hết.\n\n` +
                 `_Họ sẽ chết khi bình minh đến..._`
             ),
         ],

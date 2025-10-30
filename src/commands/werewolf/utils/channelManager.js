@@ -18,7 +18,7 @@ export async function createGameChannels(guild, game) {
     // TẠO KÊNH THẢO LUẬN (Text + Voice)
     // ============================================
     const discussionText = await guild.channels.create({
-      name: '🗨️・thảo-luận',
+      name: 'thảo-luận',
       type: ChannelType.GuildText,
       parent: categoryId,
       permissionOverwrites: [
@@ -35,7 +35,7 @@ export async function createGameChannels(guild, game) {
     });
 
     const discussionVoice = await guild.channels.create({
-      name: '🗨️・thảo-luận',
+      name: 'thảo-luận',
       type: ChannelType.GuildVoice,
       parent: categoryId,
       permissionOverwrites: [
@@ -58,7 +58,7 @@ export async function createGameChannels(guild, game) {
     // TẠO KÊNH NGHĨA ĐỊA
     // ============================================
     const graveyard = await guild.channels.create({
-      name: '⚰️・nghĩa-địa',
+      name: 'nghĩa-địa',
       type: ChannelType.GuildText,
       parent: categoryId,
       permissionOverwrites: [
@@ -80,7 +80,7 @@ export async function createGameChannels(guild, game) {
     );
 
     const wolfDen = await guild.channels.create({
-      name: '🐺・hang-sói',
+      name: 'hang-sói',
       type: ChannelType.GuildText,
       parent: categoryId,
       permissionOverwrites: [
@@ -105,20 +105,18 @@ export async function createGameChannels(guild, game) {
       embeds: [
         new EmbedBuilder()
           .setColor('#8B0000')
-          .setTitle('🐺 HANG SÓI')
+          .setTitle('HANG SÓI')
           .setDescription(
             `_"Máu nóng sôi trong huyết quản, bản năng săn mồi thức tỉnh..."_\n\n` +
               `**Đàn sói của chúng ta:**\n\n` +
               wolves
                 .map(
                   (p) =>
-                    `${getRoleInfo(p.role)?.emoji} <@${p.userId}> - **${
-                      getRoleInfo(p.role)?.name
-                    }**`
+                    `<@${p.userId}> - **${getRoleInfo(p.role)?.name}**`
                 )
                 .join('\n') +
-              `\n\n🎯 **Nhiệm vụ:** Tiêu diệt tất cả dân làng!\n` +
-              `🌙 **Chiến thuật:** Phối hợp chặt chẽ, ẩn mình khôn ngoan\n\n` +
+              `\n\n**Nhiệm vụ:** Tiêu diệt tất cả dân làng!\n` +
+              `**Chiến thuật:** Phối hợp chặt chẽ, ẩn mình khôn ngoan\n\n` +
               `_Làng thuộc về chúng ta. Đêm là của chúng ta._`
           )
           .setFooter({ text: 'Hãy săn mồi thông minh!' }),
@@ -133,7 +131,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('seer')) {
       const seerPlayer = game.players.find((p) => p.role === 'seer');
       const seerChannel = await guild.channels.create({
-        name: '🔮・tiên-tri',
+        name: 'tiên-tri',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -158,7 +156,7 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#9B59B6')
-            .setTitle('🔮 TIÊN TRI')
+            .setTitle('TIÊN TRI')
             .setDescription(
               `_"Đôi mắt của bạn nhìn xuyên qua bóng tối..."_\n\n` +
                 `🎭 **Vai trò:** Tiên Tri - Người thấy được sự thật\n\n` +
@@ -181,7 +179,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('guard')) {
       const guardPlayer = game.players.find((p) => p.role === 'guard');
       const guardChannel = await guild.channels.create({
-        name: '🛡️・bảo-vệ',
+        name: 'bảo-vệ',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -206,7 +204,7 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#3498DB')
-            .setTitle('🛡️ BẢO VỆ')
+            .setTitle('BẢO VỆ')
             .setDescription(
               `_"Lá chắn của bạn là hy vọng cuối cùng trong đêm tối..."_\n\n` +
                 `🎭 **Vai trò:** Bảo Vệ - Người giữ mạng sống\n\n` +
@@ -228,7 +226,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('witch')) {
       const witchPlayer = game.players.find((p) => p.role === 'witch');
       const witchChannel = await guild.channels.create({
-        name: '🧪・phù-thủy',
+        name: 'phù-thủy',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -253,7 +251,7 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#E91E63')
-            .setTitle('🧪 PHÙ THỦY')
+            .setTitle('PHÙ THỦY')
             .setDescription(
               `_"Dược liệu kỳ diệu và độc tố chết người..."_\n\n` +
                 `🎭 **Vai trò:** Phù Thủy - Kẻ điều khiển sinh tử\n\n` +
@@ -279,7 +277,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('hunter')) {
       const hunterPlayer = game.players.find((p) => p.role === 'hunter');
       const hunterChannel = await guild.channels.create({
-        name: '🔫・thợ-săn',
+        name: 'thợ-săn',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -304,7 +302,7 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#8B4513')
-            .setTitle('🔫 THỢ SĂN')
+            .setTitle('THỢ SĂN')
             .setDescription(
               `_"Viên đạn cuối cùng luôn sẵn sàng..."_\n\n` +
                 `🎭 **Vai trò:** Thợ Săn - Người không chết đơn độc\n\n` +
@@ -327,7 +325,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('sleep_wolf')) {
       const sleepWolfPlayer = game.players.find((p) => p.role === 'sleep_wolf');
       const sleepWolfChannel = await guild.channels.create({
-        name: '😴・sói-gây-mê',
+        name: 'sói-gây-mê',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -352,7 +350,7 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#4B0082')
-            .setTitle('😴 SÓI GÂY MÊ')
+            .setTitle('SÓI GÂY MÊ')
             .setDescription(
               `_"Làn khói mê hoặc là vũ khí của bạn..."_\n\n` +
                 `🎭 **Vai trò:** Sói Gây Mê - Kẻ cắt tiếng nói\n\n` +
@@ -375,7 +373,7 @@ export async function createGameChannels(guild, game) {
     if (rolesInGame.includes('curse_wolf')) {
       const curseWolfPlayer = game.players.find((p) => p.role === 'curse_wolf');
       const curseWolfChannel = await guild.channels.create({
-        name: '🌑・sói-nguyền',
+        name: 'sói-nguyền',
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -400,7 +398,7 @@ export async function createGameChannels(guild, game) {
         embeds: [
           new EmbedBuilder()
             .setColor('#1C1C1C')
-            .setTitle('🌑 SÓI NGUYỀN')
+            .setTitle('SÓI NGUYỀN')
             .setDescription(
               `_"Lời nguyền cổ xưa chảy trong huyết quản bạn..."_\n\n` +
                 `🎭 **Vai trò:** Sói Nguyền - Kẻ biến người thành quái\n\n` +

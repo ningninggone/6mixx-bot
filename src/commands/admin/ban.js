@@ -28,7 +28,7 @@ export default {
       if (args.length < 1) {
         const embed = createWarningEmbed(
           'Thiếu thông tin!',
-          'Cách dùng: `m.ban @user [lý_do]`'
+          'Cách dùng: `.ban @user [lý_do]`'
         );
         return message.reply({ embeds: [embed] });
       }

@@ -84,9 +84,9 @@ export default {
       const successEmbed = new EmbedBuilder()
         .setColor('#00FF99')
         .setDescription(
-          `✅ **Đã cài đặt category cho game Ma Sói!**\n\n` +
-            `📁 **Category:** ${category.name}\n` +
-            `🆔 **ID:** \`${categoryId}\`\n\n` +
+          `**Đã cài đặt category cho game Ma Sói!**\n\n` +
+            `**Category:** ${category.name}\n` +
+            `**ID:** \`${categoryId}\`\n\n` +
             `Các kênh game Ma Sói sẽ được tạo trong category này khi bắt đầu trò chơi.`
         )
         .setFooter({ text: 'Dùng lệnh wwstart để tạo phòng chơi mới' });
