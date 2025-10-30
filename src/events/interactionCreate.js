@@ -33,56 +33,6 @@ export default {
 
   async execute(interaction, client) {
     try {
-      // ============================================
-      // SLASH COMMAND HANDLING
-      // ============================================
-      if (interaction.isChatInputCommand()) {
-        const command = client.slashCommands.get(interaction.commandName);
-
-        if (!command) {
-          console.error(
-            `No slash command matching ${interaction.commandName} was found.`
-          );
-          return;
-        }
-
-        try {
-          await command.execute(interaction);
-        } catch (error) {
-          console.error(
-            `Error executing slash command ${interaction.commandName}:`,
-            error
-          );
-
-          if (!interaction.replied && !interaction.deferred) {
-            await interaction.reply({
-              content: 'There was an error while executing this command!',
-              ephemeral: true,
-            });
-          }
-        }
-        return;
-      }
-
-      // ============================================
-      // AUTOCOMPLETE HANDLING
-      // ============================================
-      if (interaction.isAutocomplete()) {
-        const command = client.slashCommands.get(interaction.commandName);
-
-        if (!command || !command.autocomplete) return;
-
-        try {
-          await command.autocomplete(interaction);
-        } catch (error) {
-          console.error(
-            `Error handling autocomplete for ${interaction.commandName}:`,
-            error
-          );
-        }
-        return;
-      }
-
       // Chỉ xử lý button interactions
       if (!interaction.isButton()) return;
 
