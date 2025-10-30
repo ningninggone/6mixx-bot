@@ -19,10 +19,13 @@ import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
 import {
   WORDCHAIN_CONFIG,
+  EMOJIS,
   EMBED_COLORS,
 } from '../../constants/config.js';
 
-// Icon usage removed globally (except console logs)
+// Custom emoji IDs (từ config)
+const BLUE_TICK = EMOJIS.BLUE_TICK;
+const RED_TICK = EMOJIS.RED_TICK;
 
 /**
  * Xử lý tin nhắn trong game nối từ
@@ -66,6 +69,8 @@ export async function handleWordChainMessage(message) {
   try {
     // Validation 1: Kiểm tra người chơi gửi 2 lần liên tiếp
     if (lastPlayerId && message.author.id === lastPlayerId) {
+      await message.react(RED_TICK).catch(() => {});
+
       const errorMsg = await message.reply('Chưa đến lượt của bạn!');
       setTimeout(
         () => errorMsg.delete().catch(() => {}),
@@ -76,6 +81,8 @@ export async function handleWordChainMessage(message) {
 
     // Validation 2: Kiểm tra từ đầu khớp với từ cuối của từ trước
     if (firstChar !== lastChar) {
+      await message.react(RED_TICK).catch(() => {});
+
       const errorMsg = await message.reply(
         `Từ bắt đầu phải là \`${lastChar}\``
       );
@@ -88,6 +95,8 @@ export async function handleWordChainMessage(message) {
 
     // Validation 3: Kiểm tra từ có trong từ điển
     if (!isWordInDictionary(userWord, userWordParts)) {
+      await message.react(RED_TICK).catch(() => {});
+
       const errorMsg = await message.reply('Từ này không có trong từ điển!');
       setTimeout(
         () => errorMsg.delete().catch(() => {}),
@@ -99,6 +108,8 @@ export async function handleWordChainMessage(message) {
     // Validation 4: Kiểm tra từ đã được sử dụng (dùng Set cho O(1) lookup)
     const usedWordsSet = new Set(game.usedWords);
     if (usedWordsSet.has(userWord)) {
+      await message.react(RED_TICK).catch(() => {});
+
       const errorMsg = await message.reply('Từ này đã được sử dụng rồi!');
       setTimeout(
         () => errorMsg.delete().catch(() => {}),
@@ -106,6 +117,9 @@ export async function handleWordChainMessage(message) {
       );
       return;
     }
+
+    // Từ hợp lệ - React với blue tick
+    await message.react(BLUE_TICK).catch(() => {});
 
     // Cập nhật game state trong cache và DB (async)
     await addWordToGame(message.channel.id, userWord, message.author);
@@ -206,5 +220,6 @@ export async function handleWordChainMessage(message) {
     }
   } catch (error) {
     console.error('Lỗi khi xử lý word chain message:', error);
+    await message.react(RED_TICK).catch(() => {});
   }
 }
