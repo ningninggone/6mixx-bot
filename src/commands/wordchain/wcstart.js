@@ -22,24 +22,29 @@ export default {
     try {
       // Kiểm tra quyền Administrator
       if (!hasAdministratorPermission(message.member)) {
-        return message.reply('Bạn không có quyền sử dụng lệnh này!');
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'THIẾU QUYỀN',
+              'Bạn cần có quyền **Quản trị viên** để thực hiện lệnh này.'
+            ),
+          ],
+        });
       }
 
       // Lấy config game từ cache
       const config = await getCachedGuildConfig(message.guild.id);
-      const { playChannelId, isPlaying } = config || {};
+      const { playChannelId } = config || {};
       const currentChannelId = message.channel.id;
 
       // Kiểm tra: Game đã tồn tại ở kênh hiện tại
       if (playChannelId === currentChannelId) {
         const embed = createErrorEmbed(
-          'Không thể bắt đầu',
-          'Trò chơi nối từ đang diễn ra ở kênh này.',
-          { name: 'Trạng thái', value: isPlaying ? 'Đang chơi' : 'Đang dừng' }
+          'KHÔNG THỂ BẮT ĐẦU',
+          'Trò chơi nối từ đang diễn ra ở kênh này.'
         );
-        return message.channel.send({ embeds: [embed] });
+        return message.reply({ embeds: [embed] });
       }
-
 
       // Xóa cache của channels cũ
       if (playChannelId) {
@@ -91,18 +96,18 @@ export default {
         }
       }
 
-      // Thực thi tất cả tác vụ song song
       await Promise.all(tasks);
-
-      // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('❌ Lỗi lệnh wcstart:', error);
-      const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
-      );
-      await message.reply({ embeds: [errorEmbed] });
+      console.error('[WCSTART] Command error:', error);
+      await message.reply({
+        embeds: [
+          createErrorEmbed(
+            'LỖI HỆ THỐNG',
+            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+          ),
+        ],
+      });
     }
   },
 };

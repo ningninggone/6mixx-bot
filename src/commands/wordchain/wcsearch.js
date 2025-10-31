@@ -17,7 +17,11 @@ export default {
     try {
       // Validate input
       if (!args || args.length === 0) {
-        return message.reply('Vui lòng nhập từ cần tìm kiếm!');
+        return message.reply({
+          embeds: [
+            createErrorEmbed('LỖI TÌM KIẾM', 'Vui lòng nhập từ cần tìm kiếm!'),
+          ],
+        });
       }
 
       // Lấy config game từ cache
@@ -27,8 +31,8 @@ export default {
       // Kiểm tra: Phải ở kênh game
       if (!playChannelId || playChannelId !== message.channel.id) {
         const embed = createErrorEmbed(
-          'Không thể tìm kiếm',
-          'Lệnh này chỉ dùng được ở kênh chơi game nối từ.'
+          'KHÔNG THỂ TÌM KIẾM',
+          'Lệnh này chỉ dùng được ở kênh chơi nối từ.'
         );
         return message.reply({ embeds: [embed] });
       }
@@ -36,7 +40,14 @@ export default {
       // Lấy game từ cache
       const game = await getOrLoadGame(message.channel.id);
       if (!game) {
-        return message.reply('Không có game nào đang diễn ra!');
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'KHÔNG CÓ GAME',
+              'Không có game nào đang diễn ra ở kênh này.'
+            ),
+          ],
+        });
       }
 
       // Kiểm tra số lần search của người dùng
@@ -48,7 +59,7 @@ export default {
         player.searchCount >= WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
       ) {
         const embed = createErrorEmbed(
-          'Đã hết lượt tìm kiếm',
+          'ĐÃ HẾT LƯỢT TÌM KIẾM',
           `Bạn đã sử dụng hết ${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME} lượt tìm kiếm trong lần chơi này.`
         );
         return message.reply({ embeds: [embed] });
@@ -61,7 +72,7 @@ export default {
       // Không tìm thấy
       if (!results || results.length === 0) {
         const embed = createErrorEmbed(
-          'Không tìm thấy',
+          'KHÔNG TÌM THẤY',
           `Không có từ nào bắt đầu bằng "${searchWord}".`
         );
         return message.reply({ embeds: [embed] });
@@ -154,8 +165,15 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('Lỗi lệnh wcsearch:', error);
-      await message.reply('Có lỗi xảy ra khi tìm kiếm!');
+      console.error('[WCSEARCH] Command error:', error);
+      await message.reply({
+        embeds: [
+          createErrorEmbed(
+            'LỖI HỆ THỐNG',
+            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+          ),
+        ],
+      });
     }
   },
 };

@@ -19,7 +19,14 @@ export default {
     try {
       // Kiểm tra quyền Administrator
       if (!hasAdministratorPermission(message.member)) {
-        return message.reply('Bạn không có quyền sử dụng lệnh này!');
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'THIẾU QUYỀN',
+              'Bạn cần có quyền **Quản trị viên** để thực hiện lệnh này.'
+            ),
+          ],
+        });
       }
 
       // Lấy config game từ cache
@@ -30,10 +37,10 @@ export default {
       // Kiểm tra: Phải là kênh game
       if (!playChannelId || playChannelId !== currentChannelId) {
         const embed = createErrorEmbed(
-          'Không thể reset',
+          'KHÔNG THỂ RESET',
           'Trò chơi nối từ không được thiết lập ở kênh này.'
         );
-        return message.channel.send({ embeds: [embed] });
+        return message.reply({ embeds: [embed] });
       }
 
       // Xóa cache và game cũ
@@ -50,11 +57,11 @@ export default {
 
       // Thực thi song song: gửi message, update status
       await Promise.all([
-        message.channel.send({
+        message.reply({
           embeds: [
             createSuccessEmbed(
-              'Trò chơi đã được làm mới',
-              'Trò chơi nối từ đã được làm mới.',
+              'TRÒ CHƠI ĐÃ ĐƯỢC LÀM MỚI',
+              'Trò chơi nối từ đã được làm mới ở kênh này.',
               {
                 name: 'Từ bắt đầu mới',
                 value: `\`\`\`fix\n${startWord}\n\`\`\``,
@@ -68,8 +75,15 @@ export default {
       // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('Lỗi lệnh wcreset:', error);
-      await message.reply('Có lỗi xảy ra khi reset trò chơi!');
+      console.error('[WCRESET] Command error:', error);
+      await message.reply({
+        embeds: [
+          createErrorEmbed(
+            'LỖI HỆ THỐNG',
+            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+          ),
+        ],
+      });
     }
   },
 };
