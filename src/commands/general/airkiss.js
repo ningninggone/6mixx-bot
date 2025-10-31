@@ -1,5 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { createErrorEmbed } from '../../utils/createEmbed.js';
+import { GENERAL_MESSAGES } from './messages.js';
 
 export default {
   name: 'airkiss',
@@ -13,8 +14,8 @@ export default {
       const isSelf = !targetUser || targetUser.id === author.id;
 
       const text = isSelf
-        ? `<@${author.id}> đã gửi một nụ hôn gió cho chính mình!`
-        : `<@${author.id}> đã gửi một nụ hôn gió nhẹ nhàng tới <@${targetUser.id}>!`;
+        ? GENERAL_MESSAGES.AIRKISS.TEXT.SELF(author.id)
+        : GENERAL_MESSAGES.AIRKISS.TEXT.TARGET(author.id, targetUser.id);
 
       const imageUrl = 'https://c.tenor.com/0cQXWfpW-lUAAAAd/tenor.gif';
 
@@ -30,8 +31,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh airkiss:', error);
       const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
+        GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
+        GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
       );
       await message.reply({ embeds: [errorEmbed] });
     }

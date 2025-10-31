@@ -1,5 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { createErrorEmbed } from '../../utils/createEmbed.js';
+import { GENERAL_MESSAGES } from './messages.js';
 
 export default {
   name: 'avatar',
@@ -22,7 +23,7 @@ export default {
 
         const embed = new EmbedBuilder()
           .setColor('#00ADEF')
-          .setTitle(`Avatar của ${user.tag}`)
+          .setTitle(GENERAL_MESSAGES.AVATAR.TITLE(user.tag))
           .setImage(avatarURL);
 
         embeds.push(embed);
@@ -32,8 +33,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh avatar:', error);
       const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
+        GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
+        GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
       );
       await message.reply({ embeds: [errorEmbed] });
     }

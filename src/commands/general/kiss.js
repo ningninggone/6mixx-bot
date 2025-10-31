@@ -1,5 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { createErrorEmbed } from '../../utils/createEmbed.js';
+import { GENERAL_MESSAGES } from './messages.js';
 
 export default {
   name: 'kiss',
@@ -13,8 +14,8 @@ export default {
       const isSelf = !targetUser || targetUser.id === author.id;
 
       const text = isSelf
-        ? `<@${author.id}> đã tự trao cho chính mình một nụ hôn!`
-        : `<@${author.id}> đã trao một nụ hôn nồng cháy cho <@${targetUser.id}>!`;
+        ? GENERAL_MESSAGES.KISS.TEXT.SELF(author.id)
+        : GENERAL_MESSAGES.KISS.TEXT.TARGET(author.id, targetUser.id);
 
       const imageUrl = 'https://c.tenor.com/Np8Pqe5K_8QAAAAd/tenor.gif';
 
@@ -30,8 +31,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh kiss:', error);
       const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
+        GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
+        GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
       );
       await message.reply({ embeds: [errorEmbed] });
     }
