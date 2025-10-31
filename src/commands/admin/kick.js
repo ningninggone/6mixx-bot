@@ -12,7 +12,7 @@ const CONFIRMATION_TIMEOUT = 30_000;
 
 export default {
   name: 'kick',
-  aliases: ['đá', 'đuổi'],
+  aliases: ['da', 'duoi'],
 
   async execute(message, args) {
     try {
@@ -22,7 +22,7 @@ export default {
           embeds: [
             createErrorEmbed(
               'THIẾU QUYỀN',
-              'Bạn cần có quyền **Quản lý thành viên** hoặc **Kick thành viên** để thực hiện lệnh này.'
+              'Bạn cần có quyền **Quản lý thành viên** để thực hiện lệnh này.'
             ),
           ],
         });
