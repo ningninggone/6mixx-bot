@@ -1,5 +1,6 @@
 import { WORDCHAIN_CONFIG } from '../constants/config.js';
 import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
+import { WORDCHAIN_MESSAGES } from './messages.js';
 
 export default {
   name: 'wchelp',
@@ -9,31 +10,24 @@ export default {
   async execute(message) {
     try {
       const embed = createInfoEmbed(
-        'HƯỚNG DẪN TRÒ CHƠI NỐI TỪ TIẾNG VIỆT',
-        'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.',
+        WORDCHAIN_MESSAGES.HELP.MAIN_TITLE,
+        WORDCHAIN_MESSAGES.HELP.MAIN_DESCRIPTION,
         [
           {
-            name: 'QUẢN LÝ TRÒ CHƠI',
-            value:
-              '`.wcstart` (`wct`, `wcgo`) - Bắt đầu trò chơi nối từ\n' +
-              '`.wcreset` (`wcr`) - Reset và tạo trò chơi mới',
+            name: WORDCHAIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
+            value: WORDCHAIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
             inline: false,
           },
           {
-            name: 'TRỢ GIÚP',
-            value:
-              `\`.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa ${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME} lần/game)\n` +
-              '`.wchelp` (`wch`) - Hiển thị hướng dẫn này',
+            name: WORDCHAIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
+            value: WORDCHAIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(
+              WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
+            ),
             inline: false,
           },
           {
-            name: 'LUẬT CHƠI',
-            value:
-              '- Mỗi lượt nhắn **đúng 2 từ** (VD: "áo dài")\n' +
-              '- Từ sau bắt đầu bằng **từ cuối** của từ trước (VD: "áo dài" → "dài tay")\n' +
-              '- Từ phải có trong **từ điển tiếng Việt**\n' +
-              '- **Không được** dùng từ đã sử dụng\n' +
-              '- **Không được** chơi 2 lượt liên tiếp\n',
+            name: WORDCHAIN_MESSAGES.HELP.SECTIONS.RULES.NAME,
+            value: WORDCHAIN_MESSAGES.HELP.SECTIONS.RULES.VALUE,
             inline: false,
           },
         ]
@@ -50,8 +44,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
           ),
         ],
       });

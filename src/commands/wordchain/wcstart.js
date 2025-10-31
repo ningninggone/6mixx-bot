@@ -12,6 +12,7 @@ import { createAutoGame } from './utils/createNewGame.js';
 import { updateGameStatus } from './utils/updateGameStatus.js';
 import { getRandomWord } from './utils/getRandomWord.js';
 import { setGameCache, removeGameCache } from './utils/gameStateManager.js';
+import { WORDCHAIN_MESSAGES } from './messages.js';
 
 export default {
   name: 'wcstart',
@@ -25,8 +26,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bạn cần có quyền **Quản trị viên** để thực hiện lệnh này.'
+              WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
+              WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
             ),
           ],
         });
@@ -40,8 +41,8 @@ export default {
       // Kiểm tra: Game đã tồn tại ở kênh hiện tại
       if (playChannelId === currentChannelId) {
         const embed = createErrorEmbed(
-          'KHÔNG THỂ BẮT ĐẦU',
-          'Trò chơi nối từ đang diễn ra ở kênh này.'
+          WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.TITLE,
+          WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.DESCRIPTION
         );
         return message.reply({ embeds: [embed] });
       }
@@ -74,9 +75,12 @@ export default {
         message.channel.send({
           embeds: [
             createSuccessEmbed(
-              'Bắt đầu trò chơi',
-              'Trò chơi nối từ đã bắt đầu ở kênh này.',
-              { name: 'Từ bắt đầu', value: `\`\`\`fix\n${startWord}\n\`\`\`` }
+              WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.TITLE,
+              WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.DESCRIPTION,
+              {
+                name: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.START_WORD_FIELD,
+                value: `\`\`\`fix\n${startWord}\n\`\`\``,
+              }
             ),
           ],
         }),
@@ -88,8 +92,10 @@ export default {
         const oldChannel = message.guild.channels.cache.get(playChannelId);
         if (oldChannel) {
           const cancelEmbed = createErrorEmbed(
-            'Trò chơi đã bị hủy',
-            `Game nối từ đã chuyển sang kênh <#${currentChannelId}>.`
+            WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.TITLE,
+            WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.DESCRIPTION(
+              currentChannelId
+            )
           ).setColor('#FF6B6B');
 
           tasks.push(oldChannel.send({ embeds: [cancelEmbed] }));
@@ -103,8 +109,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
           ),
         ],
       });

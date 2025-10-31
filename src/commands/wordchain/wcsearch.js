@@ -7,6 +7,7 @@ import {
 import { vietnameseDictionary } from '../../data/vietnamese-dictionary.js';
 import { WordChainGame } from '../../database/models/WordChainGame.js';
 import { WORDCHAIN_CONFIG } from '../constants/config.js';
+import { WORDCHAIN_MESSAGES } from './messages.js';
 
 export default {
   name: 'wcsearch',
@@ -19,7 +20,10 @@ export default {
       if (!args || args.length === 0) {
         return message.reply({
           embeds: [
-            createErrorEmbed('LỖI TÌM KIẾM', 'Vui lòng nhập từ cần tìm kiếm!'),
+            createErrorEmbed(
+              WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.TITLE,
+              WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.DESCRIPTION
+            ),
           ],
         });
       }
@@ -31,8 +35,8 @@ export default {
       // Kiểm tra: Phải ở kênh game
       if (!playChannelId || playChannelId !== message.channel.id) {
         const embed = createErrorEmbed(
-          'KHÔNG THỂ TÌM KIẾM',
-          'Lệnh này chỉ dùng được ở kênh chơi nối từ.'
+          WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.TITLE,
+          WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.DESCRIPTION
         );
         return message.reply({ embeds: [embed] });
       }
@@ -43,8 +47,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'KHÔNG CÓ GAME',
-              'Không có game nào đang diễn ra ở kênh này.'
+              WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.TITLE,
+              WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.DESCRIPTION
             ),
           ],
         });
@@ -59,8 +63,10 @@ export default {
         player.searchCount >= WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
       ) {
         const embed = createErrorEmbed(
-          'ĐÃ HẾT LƯỢT TÌM KIẾM',
-          `Bạn đã sử dụng hết ${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME} lượt tìm kiếm trong lần chơi này.`
+          WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.TITLE,
+          WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(
+            WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
+          )
         );
         return message.reply({ embeds: [embed] });
       }
@@ -72,8 +78,8 @@ export default {
       // Không tìm thấy
       if (!results || results.length === 0) {
         const embed = createErrorEmbed(
-          'KHÔNG TÌM THẤY',
-          `Không có từ nào bắt đầu bằng "${searchWord}".`
+          WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.TITLE,
+          WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.DESCRIPTION(searchWord)
         );
         return message.reply({ embeds: [embed] });
       }
@@ -142,7 +148,7 @@ export default {
         .join('\n');
 
       const embed = createSuccessEmbed(
-        `Kết quả tìm kiếm: "${searchWord}"`,
+        WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.TITLE(searchWord),
         wordList
       );
 
@@ -152,13 +158,15 @@ export default {
           WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY
         );
         embed.addFields({
-          name: `Và ${remaining.length} từ khác...`,
+          name: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.ADDITIONAL_RESULTS(
+            remaining.length
+          ),
           value: remaining.join(', '),
         });
       }
       // Thêm lượt tìm kiếm còn lại
       embed.addFields({
-        name: 'Lượt tìm kiếm còn lại',
+        name: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.REMAINING_SEARCHES,
         value: `${remainingSearches}/${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME}`,
         inline: true,
       });
@@ -169,8 +177,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
           ),
         ],
       });

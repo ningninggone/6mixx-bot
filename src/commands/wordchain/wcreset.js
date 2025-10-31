@@ -9,6 +9,7 @@ import {
   createErrorEmbed,
   createSuccessEmbed,
 } from './utils/createGameEmbed.js';
+import { WORDCHAIN_MESSAGES } from './messages.js';
 
 export default {
   name: 'wcreset',
@@ -22,8 +23,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bạn cần có quyền **Quản trị viên** để thực hiện lệnh này.'
+              WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
+              WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
             ),
           ],
         });
@@ -37,8 +38,8 @@ export default {
       // Kiểm tra: Phải là kênh game
       if (!playChannelId || playChannelId !== currentChannelId) {
         const embed = createErrorEmbed(
-          'KHÔNG THỂ RESET',
-          'Trò chơi nối từ không được thiết lập ở kênh này.'
+          WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.TITLE,
+          WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.DESCRIPTION
         );
         return message.reply({ embeds: [embed] });
       }
@@ -60,10 +61,10 @@ export default {
         message.reply({
           embeds: [
             createSuccessEmbed(
-              'TRÒ CHƠI ĐÃ ĐƯỢC LÀM MỚI',
-              'Trò chơi nối từ đã được làm mới ở kênh này.',
+              WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.TITLE,
+              WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.DESCRIPTION,
               {
-                name: 'Từ bắt đầu mới',
+                name: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.START_WORD_FIELD,
                 value: `\`\`\`fix\n${startWord}\n\`\`\``,
               }
             ),
@@ -79,8 +80,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
           ),
         ],
       });
