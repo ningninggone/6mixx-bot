@@ -8,6 +8,7 @@ import {
 
 export default {
   name: 'clear',
+  aliases: ['xoa', 'xoatinnhan'],
   description: 'Xóa tin nhắn trong kênh hiện tại',
 
   async execute(message, args) {
@@ -15,8 +16,8 @@ export default {
       // Kiểm tra quyền Manage Messages
       if (!hasManageMessagesPermission(message.member)) {
         const embed = createErrorEmbed(
-          'Thiếu quyền',
-          'Bạn cần quyền Quản lý tin nhắn để sử dụng lệnh này.'
+          'THIẾU QUYỀN',
+          'Bạn cần quyền **Quản lý tin nhắn** để sử dụng lệnh này.'
         );
         return message.reply({ embeds: [embed] });
       }
@@ -24,19 +25,11 @@ export default {
       // Validate số lượng tin nhắn
       const amount = parseInt(args[0]);
       if (isNaN(amount) || amount < 1 || amount > 300) {
-        const embed = createWarningEmbed(
-          'Số lượng không hợp lệ',
-          'Số lượng tin nhắn cần xóa phải nằm trong khoảng 1-300.',
-          [
-            {
-              name: 'Ví dụ',
-              value:
-                '`.clear 50` - Xóa 50 tin nhắn\n`.clear 100 @user` - Xóa 100 tin nhắn của người dùng được tag',
-              inline: false,
-            },
-          ]
+        const warningEmbed = createWarningEmbed(
+          'SỐ LƯỢNG KHÔNG HỢP LỆ',
+          'Số lượng tin nhắn cần xóa phải nằm trong khoảng 1-300.'
         );
-        return message.reply({ embeds: [embed] });
+        return message.reply({ embeds: [warningEmbed] });
       }
 
       // Xóa tin nhắn lệnh trước
@@ -116,7 +109,7 @@ export default {
       }
 
       const resultEmbed = createSuccessEmbed(
-        'Xóa tin nhắn thành công',
+        'XÓA TIN NHẮN THÀNH CÔNG',
         baseDescription,
         fields
       );
@@ -128,11 +121,14 @@ export default {
       );
     } catch (error) {
       console.error('Lỗi lệnh clear:', error);
-      const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra',
-        'Không thể thực hiện lệnh. Vui lòng thử lại hoặc liên hệ quản trị viên.'
-      );
-      await message.reply({ embeds: [errorEmbed] });
+      await message.reply({
+        embeds: [
+          createErrorEmbed(
+            'LỖI HỆ THỐNG',
+            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+          ),
+        ],
+      });
     }
   },
 };
