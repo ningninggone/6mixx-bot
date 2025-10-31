@@ -25,10 +25,10 @@ export default {
       if (!hasAdministratorPermission(message.member)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
-              WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
+              description: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
+            }),
           ],
         });
       }
@@ -40,10 +40,10 @@ export default {
 
       // Kiểm tra: Game đã tồn tại ở kênh hiện tại
       if (playChannelId === currentChannelId) {
-        const embed = createErrorEmbed(
-          WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.TITLE,
-          WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.DESCRIPTION
-        );
+        const embed = createErrorEmbed({
+          title: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.TITLE,
+          description: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -74,14 +74,14 @@ export default {
       const tasks = [
         message.channel.send({
           embeds: [
-            createSuccessEmbed(
-              WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.TITLE,
-              WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.DESCRIPTION,
-              {
+            createSuccessEmbed({
+              title: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.TITLE,
+              description: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.DESCRIPTION,
+              fields: [{
                 name: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.START_WORD_FIELD,
                 value: `\`\`\`fix\n${startWord}\n\`\`\``,
-              }
-            ),
+              }]
+            }),
           ],
         }),
         updateGameStatus(message.guild.id, currentChannelId),
@@ -91,12 +91,13 @@ export default {
       if (playChannelId && playChannelId !== currentChannelId) {
         const oldChannel = message.guild.channels.cache.get(playChannelId);
         if (oldChannel) {
-          const cancelEmbed = createErrorEmbed(
-            WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.TITLE,
-            WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.DESCRIPTION(
+          const cancelEmbed = createErrorEmbed({
+            title: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.TITLE,
+            description: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.DESCRIPTION(
               currentChannelId
-            )
-          ).setColor('#FF6B6B');
+            ),
+            color: '#FF6B6B'
+          });
 
           tasks.push(oldChannel.send({ embeds: [cancelEmbed] }));
         }
@@ -108,10 +109,10 @@ export default {
       console.error('[WCSTART] Command error:', error);
       await message.reply({
         embeds: [
-          createErrorEmbed(
-            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+          }),
         ],
       });
     }

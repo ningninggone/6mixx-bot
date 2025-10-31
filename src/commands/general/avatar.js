@@ -32,10 +32,10 @@ export default {
       await message.reply({ embeds });
     } catch (error) {
       console.error('❌ Lỗi lệnh avatar:', error);
-      const errorEmbed = createErrorEmbed(
-        GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
-        GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-      );
+      const errorEmbed = createErrorEmbed({
+        title: GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
+        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   },

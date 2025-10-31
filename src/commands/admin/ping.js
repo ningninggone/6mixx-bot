@@ -14,18 +14,18 @@ export default {
     try {
       // Kiểm tra quyền Quản trị viên
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
-          ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
-        );
+        const embed = createErrorEmbed({
+          title: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
+          description: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
       // Tạo embed ban đầu để hiển thị đang kiểm tra
-      const checkingEmbed = createWarningEmbed(
-        ADMIN_MESSAGES.PING.CHECKING.TITLE,
-        ADMIN_MESSAGES.PING.CHECKING.DESCRIPTION
-      );
+      const checkingEmbed = createWarningEmbed({
+        title: ADMIN_MESSAGES.PING.CHECKING.TITLE,
+        description: ADMIN_MESSAGES.PING.CHECKING.DESCRIPTION
+      });
 
       // Gửi tin nhắn để tính latency
       const sent = await message.reply({ embeds: [checkingEmbed] });
@@ -35,10 +35,10 @@ export default {
       const apiLatency = Math.round(client.ws.ping);
 
       // Tạo embed kết quả với createSuccessEmbed
-      const resultEmbed = createSuccessEmbed(
-        ADMIN_MESSAGES.PING.RESULT.TITLE,
-        ADMIN_MESSAGES.PING.RESULT.DESCRIPTION,
-        [
+      const resultEmbed = createSuccessEmbed({
+        title: ADMIN_MESSAGES.PING.RESULT.TITLE,
+        description: ADMIN_MESSAGES.PING.RESULT.DESCRIPTION,
+        fields: [
           {
             name: ADMIN_MESSAGES.PING.RESULT.MESSAGE_LATENCY,
             value: `\`${messageLatency}ms\``,
@@ -50,7 +50,7 @@ export default {
             inline: true,
           },
         ]
-      );
+      });
 
       // Cập nhật tin nhắn với embed kết quả
       await sent.edit({ embeds: [resultEmbed] });

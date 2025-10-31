@@ -1,6 +1,7 @@
 import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { deleteGameChannels } from './channelManager.js';
+import { WEREWOLF_CONFIG } from '../config.js';
 
 /**
  * Xử lý nút "Bắt đầu lại" - Xóa kênh và đặt lại trò chơi
@@ -14,7 +15,12 @@ export async function handleRestartButton(interaction, client) {
 
     if (!game || game.status !== 'ended') {
       await interaction.reply({
-        content: 'Trò chơi không hợp lệ!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('TRÒ CHƠI KHÔNG HỢP LỆ')
+            .setDescription('Trò chơi không hợp lệ!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -26,7 +32,14 @@ export async function handleRestartButton(interaction, client) {
 
     if (!isHost && !isAdmin) {
       await interaction.reply({
-        content: 'Chỉ chủ phòng hoặc admin mới có thể bắt đầu lại game!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('KHÔNG ĐỦ QUYỀN')
+            .setDescription(
+              'Chỉ chủ phòng hoặc admin mới có thể bắt đầu lại game!'
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -35,7 +48,8 @@ export async function handleRestartButton(interaction, client) {
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FFD700')
+          .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
+          .setTitle('ĐANG KHỞI ĐỘNG LẠI')
           .setDescription(
             '**Đang xóa channels và chuẩn bị game mới...**\n\n_Vui lòng đợi..._'
           ),
@@ -56,7 +70,7 @@ export async function handleRestartButton(interaction, client) {
     await channel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#00FF99')
+          .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
           .setTitle('Đã Dọn Dẹp Xong!')
           .setDescription(
             `Tất cả kênh đã được xóa.\n\n` +
@@ -72,7 +86,12 @@ export async function handleRestartButton(interaction, client) {
     if (!interaction.replied) {
       await interaction
         .reply({
-          content: 'Có lỗi xảy ra khi xóa kênh!',
+          embeds: [
+            new EmbedBuilder()
+              .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+              .setTitle('LỖI')
+              .setDescription('Có lỗi xảy ra khi xóa kênh!'),
+          ],
           flags: [MessageFlags.Ephemeral],
         })
         .catch(() => {});
@@ -92,7 +111,12 @@ export async function handleCleanupButton(interaction, client) {
 
     if (!game || game.status !== 'ended') {
       await interaction.reply({
-        content: 'Trò chơi không hợp lệ!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('TRÒ CHƠI KHÔNG HỢP LỆ')
+            .setDescription('Trò chơi không hợp lệ!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -104,7 +128,14 @@ export async function handleCleanupButton(interaction, client) {
 
     if (!isHost && !isAdmin) {
       await interaction.reply({
-        content: 'Chỉ chủ phòng hoặc admin mới có thể xóa channels!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('KHÔNG ĐỦ QUYỀN')
+            .setDescription(
+              'Chỉ chủ phòng hoặc admin mới có thể xóa channels!'
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -113,7 +144,8 @@ export async function handleCleanupButton(interaction, client) {
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FFD700')
+          .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
+          .setTitle('ĐANG DỌN DẸP')
           .setDescription('**Đang xóa channels...**\n\n_Vui lòng đợi..._'),
       ],
     });
@@ -132,7 +164,7 @@ export async function handleCleanupButton(interaction, client) {
     await channel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#00FF99')
+          .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
           .setTitle('Đã Dọn Dẹp Xong!')
           .setDescription(
             `Tất cả kênh đã được xóa.\n\n` +
@@ -148,7 +180,12 @@ export async function handleCleanupButton(interaction, client) {
     if (!interaction.replied) {
       await interaction
         .reply({
-          content: 'Có lỗi xảy ra khi xóa kênh!',
+          embeds: [
+            new EmbedBuilder()
+              .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+              .setTitle('LỖI')
+              .setDescription('Có lỗi xảy ra khi xóa kênh!'),
+          ],
           flags: [MessageFlags.Ephemeral],
         })
         .catch(() => {});

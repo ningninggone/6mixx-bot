@@ -16,20 +16,20 @@ export default {
     try {
       // Kiểm tra quyền Manage Messages
       if (!hasManageMessagesPermission(message.member)) {
-        const embed = createErrorEmbed(
-          ADMIN_MESSAGES.PERMISSIONS.MANAGE_MESSAGES.TITLE,
-          ADMIN_MESSAGES.PERMISSIONS.MANAGE_MESSAGES.DESCRIPTION
-        );
+        const embed = createErrorEmbed({
+          title: ADMIN_MESSAGES.PERMISSIONS.MANAGE_MESSAGES.TITLE,
+          description: ADMIN_MESSAGES.PERMISSIONS.MANAGE_MESSAGES.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
       // Validate số lượng tin nhắn
       const amount = parseInt(args[0]);
       if (isNaN(amount) || amount < 1 || amount > 300) {
-        const warningEmbed = createWarningEmbed(
-          ADMIN_MESSAGES.VALIDATION.INVALID_AMOUNT.TITLE,
-          ADMIN_MESSAGES.VALIDATION.INVALID_AMOUNT.DESCRIPTION
-        );
+        const warningEmbed = createWarningEmbed({
+          title: ADMIN_MESSAGES.VALIDATION.INVALID_AMOUNT.TITLE,
+          description: ADMIN_MESSAGES.VALIDATION.INVALID_AMOUNT.DESCRIPTION
+        });
         return message.reply({ embeds: [warningEmbed] });
       }
 
@@ -110,11 +110,11 @@ export default {
         });
       }
 
-      const resultEmbed = createSuccessEmbed(
-        ADMIN_MESSAGES.CLEAR.SUCCESS.TITLE,
-        baseDescription,
-        fields
-      );
+      const resultEmbed = createSuccessEmbed({
+        title: ADMIN_MESSAGES.CLEAR.SUCCESS.TITLE,
+        description: baseDescription,
+        fields: fields
+      });
 
       const infoMessage = await message.channel.send({ embeds: [resultEmbed] });
       setTimeout(
@@ -125,10 +125,10 @@ export default {
       console.error('Lỗi lệnh clear:', error);
       await message.reply({
         embeds: [
-          createErrorEmbed(
-            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          }),
         ],
       });
     }

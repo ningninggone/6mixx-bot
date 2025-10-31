@@ -6,6 +6,7 @@ import {
 } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { checkWinCondition } from './winConditionChecker.js';
+import { WEREWOLF_CONFIG } from '../config.js';
 
 /**
  * Bắt đầu chu kỳ đêm
@@ -22,7 +23,7 @@ export async function startNightPhase(client, game) {
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#000033')
+          .setColor(WEREWOLF_CONFIG.COLORS.DARK)
           .setTitle(`ĐÊM THỨ ${game.dayNumber}`)
           .setDescription(
             `_"Đêm đã buông xuống làng mạc yên bình..._\n\n` +
@@ -82,38 +83,38 @@ async function executeNightActions(client, game) {
     game.createdChannels.discussionText
   );
 
-  // Action 1: Bảo vệ (30s)
-  if (hasRole(game, 'guard')) {
+  // Action 1: Bảo vệ (nightActionTime)
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.GUARD)) {
     await handleGuardPhase(client, game, discussionChannel);
-    await delay(1000);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
-  // Action 2: Tiên tri (30s)
-  if (hasRole(game, 'seer')) {
+  // Action 2: Tiên tri (nightActionTime)
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.SEER)) {
     await handleSeerPhase(client, game, discussionChannel);
-    await delay(1000);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
-  // Action 3: Sói gây mê (30s)
-  if (hasRole(game, 'sleep_wolf')) {
+  // Action 3: Sói gây mê (nightActionTime)
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.SLEEP_WOLF)) {
     await handleSleepWolfPhase(client, game, discussionChannel);
-    await delay(1000);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
-  // Action 4: Đàn sói (60s)
+  // Action 4: Đàn sói (wolvesDiscussionTime)
   await handleWolvesPhase(client, game, discussionChannel);
-  await delay(1000);
+  await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
 
-  // Action 5: Sói nguyền (30s)
-  if (hasRole(game, 'curse_wolf')) {
+  // Action 5: Sói nguyền (nightActionTime)
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.CURSE_WOLF)) {
     await handleCurseWolfPhase(client, game, discussionChannel);
-    await delay(1000);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
-  // Action 6: Phù thủy (30s)
-  if (hasRole(game, 'witch')) {
+  // Action 6: Phù thủy (nightActionTime)
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.WITCH)) {
     await handleWitchPhase(client, game, discussionChannel);
-    await delay(1000);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
   // Kết thúc đêm, chuyển sang ngày
@@ -124,24 +125,26 @@ async function executeNightActions(client, game) {
  * Xử lý phase Bảo vệ
  */
 async function handleGuardPhase(client, game, discussionChannel) {
-  const guardPlayer = game.players.find((p) => p.role === 'guard' && p.isAlive);
+  const guardPlayer = game.players.find(
+    (p) => p.role === WEREWOLF_CONFIG.ROLES.GUARD && p.isAlive
+  );
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#3498DB')
+        .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
         .setDescription('_Bảo vệ ơi, hãy tỉnh dậy..._'),
     ],
   });
 
   if (!guardPlayer) {
-    // Nếu chết, delay 10s để giả lập role vẫn còn sống
-    await delay(10000);
+    // Nếu chết, delay để giả lập role vẫn còn sống
+    await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#3498DB')
+          .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
           .setDescription('_Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._'),
       ],
     });
@@ -171,7 +174,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
     content: `<@${guardPlayer.userId}>`,
     embeds: [
       new EmbedBuilder()
-        .setColor('#3498DB')
+        .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
         .setTitle('Bảo Vệ Hành Động')
         .setDescription(
           '_Bóng tối vây quanh, nguy hiểm rình rập..._\n\n' +
@@ -183,7 +186,8 @@ async function handleGuardPhase(client, game, discussionChannel) {
 
   // Đợi action time hoặc cho đến khi guard vote xong (với countdown trong kênh guard)
   await delayWithSkip(
-    game.settings.nightActionTime * 1000,
+    game.settings.nightActionTime *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.guardVoted || false;
@@ -205,7 +209,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
     await guardChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#3498DB')
+          .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
           .setTitle('Kết Quả Bảo Vệ')
           .setDescription(
             `**Đã bảo vệ:** <@${updatedGame.currentNightActions.guardProtected}>\n\n` +
@@ -217,7 +221,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
     await guardChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#808080')
+          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
           .setDescription('**Không bảo vệ ai đêm nay**'),
       ],
     });
@@ -226,7 +230,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#3498DB')
+        .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
         .setDescription('_Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._'),
     ],
   });
@@ -236,24 +240,26 @@ async function handleGuardPhase(client, game, discussionChannel) {
  * Xử lý phase Tiên tri
  */
 async function handleSeerPhase(client, game, discussionChannel) {
-  const seerPlayer = game.players.find((p) => p.role === 'seer' && p.isAlive);
+  const seerPlayer = game.players.find(
+    (p) => p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive
+  );
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#9B59B6')
+        .setColor(WEREWOLF_CONFIG.COLORS.SEER)
         .setDescription('_Tiên tri ơi, hãy tỉnh dậy..._'),
     ],
   });
 
   if (!seerPlayer) {
-    // Nếu chết, delay 10s để giả lập role vẫn còn sống
-    await delay(10000);
+    // Nếu chết, delay để giả lập role vẫn còn sống
+    await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#9B59B6')
+          .setColor(WEREWOLF_CONFIG.COLORS.SEER)
           .setDescription('_Tiên tri đã nhìn thấu sự thật, mời đi ngủ..._'),
       ],
     });
@@ -279,7 +285,7 @@ async function handleSeerPhase(client, game, discussionChannel) {
     content: `<@${seerPlayer.userId}>`,
     embeds: [
       new EmbedBuilder()
-        .setColor('#9B59B6')
+        .setColor(WEREWOLF_CONFIG.COLORS.SEER)
         .setTitle('Tiên Tri Hành Động')
         .setDescription(
           '_Ánh trăng sáng rọi, mắt thần hiển linh..._\n\n' +
@@ -293,7 +299,8 @@ async function handleSeerPhase(client, game, discussionChannel) {
 
   // Đợi action time hoặc cho đến khi seer vote xong (với countdown trong kênh seer)
   await delayWithSkip(
-    game.settings.nightActionTime * 1000,
+    game.settings.nightActionTime *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.seerVoted || false;
@@ -309,13 +316,19 @@ async function handleSeerPhase(client, game, discussionChannel) {
     const targetPlayer = game.players.find(
       (p) => p.userId === updatedGame.currentNightActions.seerChecked
     );
-    const isWolf = ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(
-      targetPlayer?.role
-    );
+    const isWolf = [
+      WEREWOLF_CONFIG.ROLES.WEREWOLF,
+      WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+      WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+    ].includes(targetPlayer?.role);
     await seerChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor(isWolf ? '#FF0000' : '#00FF99')
+          .setColor(
+            isWolf
+              ? WEREWOLF_CONFIG.COLORS.ERROR
+              : WEREWOLF_CONFIG.COLORS.SUCCESS
+          )
           .setTitle('Kết Quả Soi')
           .setDescription(
             `**Đã soi:** <@${updatedGame.currentNightActions.seerChecked}>\n\n` +
@@ -327,7 +340,7 @@ async function handleSeerPhase(client, game, discussionChannel) {
     await seerChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#808080')
+          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
           .setDescription('**Không soi ai đêm nay**'),
       ],
     });
@@ -336,7 +349,7 @@ async function handleSeerPhase(client, game, discussionChannel) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#9B59B6')
+        .setColor(WEREWOLF_CONFIG.COLORS.SEER)
         .setDescription('_Tiên tri đã nhìn thấu sự thật, mời đi ngủ..._'),
     ],
   });
@@ -347,25 +360,25 @@ async function handleSeerPhase(client, game, discussionChannel) {
  */
 async function handleSleepWolfPhase(client, game, discussionChannel) {
   const sleepWolfPlayer = game.players.find(
-    (p) => p.role === 'sleep_wolf' && p.isAlive
+    (p) => p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF && p.isAlive
   );
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#4B0082')
+        .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
         .setDescription('_Sói Gây Mê ơi, hãy tỉnh dậy..._'),
     ],
   });
 
   if (!sleepWolfPlayer) {
-    // Nếu chết, delay 10s để giả lập role vẫn còn sống
-    await delay(10000);
+    // Nếu chết, delay để giả lập role vẫn còn sống
+    await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#4B0082')
+          .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
           .setDescription(
             '_Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'
           ),
@@ -396,7 +409,7 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     content: `<@${sleepWolfPlayer.userId}>`,
     embeds: [
       new EmbedBuilder()
-        .setColor('#4B0082')
+        .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
         .setTitle('Sói Gây Mê Hành Động')
         .setDescription(
           '_Làn khói mê hoặc lan tỏa trong đê..._\n\n' +
@@ -409,7 +422,8 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
 
   // Đợi action time hoặc cho đến khi sleep wolf vote xong (với countdown)
   await delayWithSkip(
-    game.settings.nightActionTime * 1000,
+    game.settings.nightActionTime *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.sleepWolfVoted || false;
@@ -430,7 +444,7 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     await sleepWolfChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#4B0082')
+          .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
           .setTitle('Kết Quả Gây Mê')
           .setDescription(
             `✅ **Đã gây mê:** <@${updatedGame.currentNightActions.sleepWolfMuted}>\n\n` +
@@ -443,10 +457,8 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#4B0082')
-        .setDescription(
-          '_Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'
-        ),
+        .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
+        .setDescription('_Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'),
     ],
   });
 }
@@ -457,7 +469,11 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
 async function handleWolvesPhase(client, game, discussionChannel) {
   const wolves = game.players.filter(
     (p) =>
-      ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(p.role) && p.isAlive
+      [
+        WEREWOLF_CONFIG.ROLES.WEREWOLF,
+        WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+        WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+      ].includes(p.role) && p.isAlive
   );
 
   if (wolves.length === 0) return;
@@ -465,7 +481,7 @@ async function handleWolvesPhase(client, game, discussionChannel) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#8B0000')
+        .setColor(WEREWOLF_CONFIG.COLORS.WOLF)
         .setDescription('_Đàn sói ơi, hãy tỉnh dậy..._'),
     ],
   });
@@ -481,7 +497,7 @@ async function handleWolvesPhase(client, game, discussionChannel) {
     content: wolves.map((w) => `<@${w.userId}>`).join(' '),
     embeds: [
       new EmbedBuilder()
-        .setColor('#8B0000')
+        .setColor(WEREWOLF_CONFIG.COLORS.WOLF)
         .setTitle('Đàn Sói Hành Động')
         .setDescription(
           '_Tiếng hú rú vang lên trong bóng đê..._\n\n' +
@@ -495,17 +511,25 @@ async function handleWolvesPhase(client, game, discussionChannel) {
   });
 
   // Đợi discussion time hoặc cho đến khi tất cả sói vote xong
-  await delayWithSkip(game.settings.wolvesDiscussionTime * 1000, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    // Check xem tất cả sói đã vote chưa
-    const totalWolves = g.players.filter(
-      (p) =>
-        ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(p.role) && p.isAlive
-    ).length;
-    const voteCount =
-      g.currentNightActions.wolvesVotes?.size || g.wolvesVotes?.size || 0;
-    return voteCount >= totalWolves;
-  });
+  await delayWithSkip(
+    game.settings.wolvesDiscussionTime *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      // Check xem tất cả sói đã vote chưa
+      const totalWolves = g.players.filter(
+        (p) =>
+          [
+            WEREWOLF_CONFIG.ROLES.WEREWOLF,
+            WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+            WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+          ].includes(p.role) && p.isAlive
+      ).length;
+      const voteCount =
+        g.currentNightActions.wolvesVotes?.size || g.wolvesVotes?.size || 0;
+      return voteCount >= totalWolves;
+    }
+  );
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
@@ -513,7 +537,7 @@ async function handleWolvesPhase(client, game, discussionChannel) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#8B0000')
+        .setColor(WEREWOLF_CONFIG.COLORS.WOLF)
         .setDescription('_Đàn sói đã chọn xong con mồi, mời đi ngủ..._'),
     ],
   });
@@ -524,14 +548,14 @@ async function handleWolvesPhase(client, game, discussionChannel) {
  */
 async function handleCurseWolfPhase(client, game, discussionChannel) {
   const curseWolfPlayer = game.players.find(
-    (p) => p.role === 'curse_wolf' && p.isAlive
+    (p) => p.role === WEREWOLF_CONFIG.ROLES.CURSE_WOLF && p.isAlive
   );
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#1C1C1C')
+        .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
         .setDescription('_Sói Nguyền ơi, hãy tỉnh dậy..._'),
     ],
   });
@@ -542,7 +566,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#1C1C1C')
+          .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
           .setDescription('_Sói nguyền đã quyết định, mời đi ngủ..._'),
       ],
     });
@@ -558,7 +582,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     await curseWolfChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#808080')
+          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
           .setDescription('_Không có mục tiêu đêm nay..._'),
       ],
     });
@@ -584,7 +608,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     content: `<@${curseWolfPlayer.userId}>`,
     embeds: [
       new EmbedBuilder()
-        .setColor('#1C1C1C')
+        .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
         .setTitle('Sói Nguyền Hành Động')
         .setDescription(
           `_Lời nguyền cổ xưa đang chực chờ được thả ra..._\n\n` +
@@ -599,7 +623,8 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
 
   // Đợi action time hoặc cho đến khi curse wolf vote xong (với countdown)
   await delayWithSkip(
-    game.settings.nightActionTime * 1000,
+    game.settings.nightActionTime *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.curseWolfVoted || false;
@@ -615,7 +640,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     await curseWolfChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#800080')
+          .setColor(WEREWOLF_CONFIG.COLORS.PURPLE_DARK)
           .setTitle('Kết Quả Nguyền Rủa')
           .setDescription(
             `**Đã nguyền:** <@${updatedGame.currentNightActions.cursed}>\n\n` +
@@ -627,7 +652,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     await curseWolfChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#808080')
+          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
           .setDescription('**Không nguyền ai đêm nay**'),
       ],
     });
@@ -636,7 +661,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#1C1C1C')
+        .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
         .setDescription('_Sói nguyền đã quyết định, mời đi ngủ..._'),
     ],
   });
@@ -646,24 +671,26 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
  * Xử lý phase Phù thủy
  */
 async function handleWitchPhase(client, game, discussionChannel) {
-  const witchPlayer = game.players.find((p) => p.role === 'witch' && p.isAlive);
+  const witchPlayer = game.players.find(
+    (p) => p.role === WEREWOLF_CONFIG.ROLES.WITCH && p.isAlive
+  );
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#E91E63')
+        .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
         .setDescription('_Phù thủy ơi, hãy tỉnh dậy..._'),
     ],
   });
 
   if (!witchPlayer) {
-    // Nếu chết, delay 10s để giả lập role vẫn còn sống
-    await delay(10000);
+    // Nếu chết, delay để giả lập role vẫn còn sống
+    await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#E91E63')
+          .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
           .setDescription('_Phù thủy đã hoàn thành nghi lễ, mời đi ngủ..._'),
       ],
     });
@@ -706,7 +733,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
           content: `<@${witchPlayer.userId}>`,
           embeds: [
             new EmbedBuilder()
-              .setColor('#E91E63')
+              .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
               .setTitle('Phù Thủy - Bình Cứu')
               .setDescription(
                 description + `\n**Không thể cứu người bị nguyền rủa.**`
@@ -721,7 +748,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
           content: `<@${witchPlayer.userId}>`,
           embeds: [
             new EmbedBuilder()
-              .setColor('#E91E63')
+              .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
               .setTitle('Phù Thủy - Bình Cứu')
               .setDescription(description),
           ],
@@ -730,7 +757,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
 
         // Đợi action time hoặc cho đến khi witch save vote xong (với countdown)
         await delayWithSkip(
-          game.settings.nightActionTime * 1000,
+          game.settings.nightActionTime *
+            WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
           async () => {
             const g = await WerewolfGame.findById(game._id);
             return g?.currentNightActions?.witchSaveVoted || false;
@@ -747,7 +775,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
           await witchChannel.send({
             embeds: [
               new EmbedBuilder()
-                .setColor('#00FF99')
+                .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
                 .setTitle('Kết Quả Cứu')
                 .setDescription(
                   `**Đã dùng bình cứu!**\n\n` +
@@ -760,7 +788,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
           await witchChannel.send({
             embeds: [
               new EmbedBuilder()
-                .setColor('#808080')
+                .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
                 .setDescription('**Không dùng bình cứu**'),
             ],
           });
@@ -793,7 +821,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
       content: `<@${witchPlayer.userId}>`,
       embeds: [
         new EmbedBuilder()
-          .setColor('#E91E63')
+          .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
           .setTitle('Phù Thủy - Bình Độc')
           .setDescription(
             `_Dược liệu độc tố sôi sục trong lọ thuốc..._\n\n` +
@@ -807,7 +835,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
 
     // Đợi action time hoặc cho đến khi witch poison vote xong (với countdown)
     await delayWithSkip(
-      game.settings.nightActionTime * 1000,
+      game.settings.nightActionTime *
+        WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
       async () => {
         const g = await WerewolfGame.findById(game._id);
         return g?.currentNightActions?.witchPoisonVoted || false;
@@ -823,7 +852,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
       await witchChannel.send({
         embeds: [
           new EmbedBuilder()
-            .setColor('#FF0000')
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
             .setTitle('Kết Quả Độc')
             .setDescription(
               `**Đã dùng bình độc:** <@${updatedGame2.currentNightActions.witchPoisoned}>\n\n` +
@@ -835,7 +864,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
       await witchChannel.send({
         embeds: [
           new EmbedBuilder()
-            .setColor('#808080')
+            .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
             .setDescription('**Không dùng bình độc**'),
         ],
       });
@@ -845,7 +874,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#E91E63')
+        .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
         .setDescription('_Phù thủy đã hoàn thành nghi lễ, mời đi ngủ..._'),
     ],
   });
@@ -891,7 +920,13 @@ export async function startDayPhase(client, game) {
         });
 
         // Nếu là sói thì mute khỏi kênh hang-sói
-        if (['werewolf', 'sleep_wolf', 'curse_wolf'].includes(player.role)) {
+        if (
+          [
+            WEREWOLF_CONFIG.ROLES.WEREWOLF,
+            WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+            WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+          ].includes(player.role)
+        ) {
           const wolfDen = await client.channels.fetch(
             game.createdChannels.wolfDen
           );
@@ -940,7 +975,7 @@ export async function startDayPhase(client, game) {
       await discussionChannel.send({
         embeds: [
           new EmbedBuilder()
-            .setColor('#FF0000')
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
             .setTitle(`BÌNH MINH NGÀY THỨ ${game.dayNumber}`)
             .setDescription(
               `_"Ánh bình minh rọi xuống ngôi làng..._\n\n` +
@@ -958,7 +993,7 @@ export async function startDayPhase(client, game) {
       await discussionChannel.send({
         embeds: [
           new EmbedBuilder()
-            .setColor('#00FF99')
+            .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
             .setTitle(`BÌNH MINH NGÀY THỨ ${game.dayNumber}`)
             .setDescription(
               `_"Mặt trời ló dạng, ánh sáng xua tan bóng tối..._\n\n` +
@@ -976,7 +1011,7 @@ export async function startDayPhase(client, game) {
       await discussionChannel.send({
         embeds: [
           new EmbedBuilder()
-            .setColor('#4B0082')
+            .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
             .setTitle('AI ĐÓ BỊ GÂY MÊ!')
             .setDescription(
               `_"Làn khói mê hoặc đã lan tỏa trong đê..."_\n\n` +
@@ -1042,7 +1077,7 @@ function calculateDeaths(game) {
       // Biến thành sói, cập nhật role
       const player = game.players.find((p) => p.userId === wolvesTarget);
       if (player) {
-        player.role = 'werewolf'; // Mất chức năng, thành sói thường
+        player.role = WEREWOLF_CONFIG.ROLES.WEREWOLF; // Mất chức năng, thành sói thường
       }
     } else if (wolvesTarget !== guardProtected && wolvesTarget !== witchSaved) {
       deaths.add(wolvesTarget);
@@ -1063,7 +1098,7 @@ function calculateDeaths(game) {
  */
 async function handleHunterDeath(client, game, deaths) {
   const hunterPlayer = game.players.find(
-    (p) => p.role === 'hunter' && deaths.includes(p.userId)
+    (p) => p.role === WEREWOLF_CONFIG.ROLES.HUNTER && deaths.includes(p.userId)
   );
 
   if (!hunterPlayer) return;
@@ -1078,7 +1113,7 @@ async function handleHunterDeath(client, game, deaths) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#8B4513')
+        .setColor(WEREWOLF_CONFIG.COLORS.HUNTER)
         .setTitle('THỢ SĂN KÍCH HOẠT')
         .setDescription(
           `_"Từ vùng tối đêm, tiếng súng vang lên..._\n\n` +
@@ -1106,7 +1141,7 @@ async function handleHunterDeath(client, game, deaths) {
     content: `<@${hunterPlayer.userId}>`,
     embeds: [
       new EmbedBuilder()
-        .setColor('#8B4513')
+        .setColor(WEREWOLF_CONFIG.COLORS.HUNTER)
         .setTitle('Thợ Săn Hành Động')
         .setDescription(
           `_Máu chảy đỏ, nhưng tay vẫn nắm chặt súng..._\n\n` +
@@ -1122,7 +1157,8 @@ async function handleHunterDeath(client, game, deaths) {
 
   // Đợi action time hoặc cho đến khi hunter vote xong (với countdown)
   await delayWithSkip(
-    game.settings.nightActionTime * 1000,
+    game.settings.nightActionTime *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.hunterVoted || false;
@@ -1139,7 +1175,7 @@ async function handleHunterDeath(client, game, deaths) {
     await hunterChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FF4500')
+          .setColor(WEREWOLF_CONFIG.COLORS.FIRE)
           .setTitle('Kết Quả Bắn')
           .setDescription(
             `✅ **Đã bắn:** <@${updatedGame.currentNightActions.hunterShot}>\n\n` +
@@ -1151,7 +1187,7 @@ async function handleHunterDeath(client, game, deaths) {
     await hunterChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#808080')
+          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
           .setDescription('❌ **Không bắn ai** (hết giờ)'),
       ],
     });
@@ -1165,7 +1201,13 @@ async function handleHunterDeath(client, game, deaths) {
       shotPlayer.isAlive = false;
 
       // Nếu là sói thì mute khỏi kênh hang-sói
-      if (['werewolf', 'sleep_wolf', 'curse_wolf'].includes(shotPlayer.role)) {
+      if (
+        [
+          WEREWOLF_CONFIG.ROLES.WEREWOLF,
+          WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+          WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+        ].includes(shotPlayer.role)
+      ) {
         const wolfDen = await client.channels.fetch(
           game.createdChannels.wolfDen
         );
@@ -1178,7 +1220,7 @@ async function handleHunterDeath(client, game, deaths) {
       await discussionChannel.send({
         embeds: [
           new EmbedBuilder()
-            .setColor('#FF0000')
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
             .setTitle('TIẾNG SÚNG VANG LÊN!')
             .setDescription(
               `_BANG!_\n\n` +
@@ -1212,7 +1254,7 @@ async function handleMayorElection(client, game) {
   const mayorMessage = await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#FFD700')
+        .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
         .setTitle('BẦU THỊ TRƯỞNG')
         .setDescription(
           `_"Làng cần một người lãnh đạo trong thời kỳ đen tối này..."_\n\n` +
@@ -1229,7 +1271,8 @@ async function handleMayorElection(client, game) {
 
   // Đợi action time hoặc cho đến khi tất cả đã vote mayor (với countdown)
   await delayWithSkip(
-    game.settings.nightActionTime * 1000,
+    game.settings.nightActionTime *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.mayorAllVoted || false;
@@ -1267,7 +1310,7 @@ async function handleMayorElection(client, game) {
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FFD700')
+          .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
           .setTitle('THỊ TRƯỞNG MỚI')
           .setDescription(
             `_"Dân làng đã quyết định..."_\n\n` +
@@ -1296,7 +1339,7 @@ async function handleDiscussion(client, game) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#00BFFF')
+        .setColor(WEREWOLF_CONFIG.COLORS.INFO)
         .setTitle('THỜI GIAN THẢO LUẬN')
         .setDescription(
           `_"Hãy lên tiếng trước khi quá muộn..."_\n\n` +
@@ -1312,29 +1355,39 @@ async function handleDiscussion(client, game) {
   });
 
   // Countdown
-  await delay((discussionTime - 30) * 1000);
+  await delay(
+    (discussionTime - WEREWOLF_CONFIG.TIMING.DISCUSSION_WARNING_30S) *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL
+  );
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#FFA500')
-        .setDescription('**Còn 30 giây!** Hãy nhanh lên!'),
+        .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
+        .setDescription(
+          `**Còn ${WEREWOLF_CONFIG.TIMING.DISCUSSION_WARNING_30S} giây!** Hãy nhanh lên!`
+        ),
     ],
   });
 
-  await delay(20000);
+  await delay(20 * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL);
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#FF0000')
-        .setDescription('**Còn 10 giây!** Đưa ra lập luận cuối cùng!'),
+        .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+        .setDescription(
+          `**Còn ${WEREWOLF_CONFIG.TIMING.DISCUSSION_WARNING_10S} giây!** Đưa ra lập luận cuối cùng!`
+        ),
     ],
   });
 
-  await delay(10000);
+  await delay(
+    WEREWOLF_CONFIG.TIMING.DISCUSSION_WARNING_10S *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL
+  );
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#808080')
+        .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
         .setDescription(
           '**Hết thời gian thảo luận!**\n\n_Im lặng bao trùm làng mạc..._'
         ),
@@ -1375,7 +1428,7 @@ async function handleVoting(client, game) {
   const voteMessage = await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#FFA500')
+        .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
         .setTitle('BỎ PHIẾU TREO CỔ')
         .setDescription(
           `_"Ai là kẻ phản bội? Ai xứng đáng phải chết?"_\n\n` +
@@ -1392,7 +1445,7 @@ async function handleVoting(client, game) {
 
   // Đợi voting time hoặc cho đến khi tất cả đã vote (với countdown)
   await delayWithSkip(
-    game.settings.votingTime * 1000,
+    game.settings.votingTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.dayAllVoted || false;
@@ -1437,7 +1490,7 @@ async function handleVoting(client, game) {
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#808080')
+          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
           .setTitle('KẾT QUẢ BỎ PHIẾU')
           .setDescription(
             `_"Dân làng không thể đi đến quyết định..."_\n\n` +
@@ -1478,7 +1531,7 @@ async function handleTieVote(client, game, candidates) {
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#808080')
+          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
           .setTitle('HÒA PHIẾU')
           .setDescription(
             `_"Tiếng tranh cãi vang lên..."_\n\n` +
@@ -1503,7 +1556,7 @@ async function handleTieVote(client, game, candidates) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#FFD700')
+        .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
         .setTitle('THỊ TRƯỞNG QUYẾT ĐỊNH')
         .setDescription(
           `_"Hòa phiếu! Quyền lực thuộc về Thị Trưởng..."_\n\n` +
@@ -1541,7 +1594,8 @@ async function handleTieVote(client, game, candidates) {
 
   // Đợi action time hoặc cho đến khi mayor đã quyết định (với countdown)
   await delayWithSkip(
-    game.settings.nightActionTime * 1000,
+    game.settings.nightActionTime *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.mayorDecisionMade || false;
@@ -1563,7 +1617,7 @@ async function handleTieVote(client, game, candidates) {
 
   setTimeout(() => {
     startNightPhase(client, game);
-  }, 3000);
+  }, WEREWOLF_CONFIG.TIMING.PHASE_TRANSITION_DELAY);
 }
 
 /**
@@ -1582,7 +1636,7 @@ async function executeHanging(client, game, userId) {
   await discussionChannel.send({
     embeds: [
       new EmbedBuilder()
-        .setColor('#FF0000')
+        .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
         .setTitle('HÀNH QUYẾT CÔNG KHAI')
         .setDescription(
           `_"Dây thòng lọng được giật lên..."_\n\n` +
@@ -1595,7 +1649,13 @@ async function executeHanging(client, game, userId) {
   });
 
   // Nếu là sói thì mute khỏi kênh hang-sói
-  if (['werewolf', 'sleep_wolf', 'curse_wolf'].includes(player.role)) {
+  if (
+    [
+      WEREWOLF_CONFIG.ROLES.WEREWOLF,
+      WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+      WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+    ].includes(player.role)
+  ) {
     const wolfDen = await client.channels.fetch(game.createdChannels.wolfDen);
     await wolfDen.permissionOverwrites.edit(userId, {
       ViewChannel: true, // Vẫn thấy kênh
@@ -1615,7 +1675,7 @@ async function executeHanging(client, game, userId) {
   await game.save();
 
   // Nếu là thợ săn
-  if (player.role === 'hunter') {
+  if (player.role === WEREWOLF_CONFIG.ROLES.HUNTER) {
     await handleHunterDeath(client, game, [userId]);
 
     const updatedGame = await WerewolfGame.findById(game._id);
@@ -1636,7 +1696,7 @@ async function executeHanging(client, game, userId) {
 
   setTimeout(() => {
     startNightPhase(client, game);
-  }, 3000);
+  }, WEREWOLF_CONFIG.TIMING.PHASE_TRANSITION_DELAY);
 }
 
 /**
@@ -1652,8 +1712,12 @@ async function endGame(client, game, winner) {
   game.endedAt = new Date();
   await game.save();
 
-  const winnerTeam = winner === 'villagers' ? 'Dân Làng' : 'Sói';
-  const color = winner === 'villagers' ? '#00FF00' : '#8B0000';
+  const winnerTeam =
+    winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS ? 'Dân Làng' : 'Sói';
+  const color =
+    winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS
+      ? WEREWOLF_CONFIG.COLORS.SUCCESS
+      : WEREWOLF_CONFIG.COLORS.WOLF;
 
   // Tạo buttons cho game kết thúc
   const endGameButtons = new ActionRowBuilder().addComponents(
@@ -1668,7 +1732,7 @@ async function endGame(client, game, winner) {
   );
 
   const winMessage =
-    winner === 'villagers'
+    winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS
       ? `_"Ánh bình minh cuối cùng đã đến..."_\n\n` +
         `🎉 Tất cả những con **Sói** đã bị tiêu diệt!\n\n` +
         `🏆 **DÂN LÀNG CHIẾN THẮNG!**\n\n` +
@@ -1686,7 +1750,7 @@ async function endGame(client, game, winner) {
     embeds: [
       new EmbedBuilder()
         .setColor(color)
-        .setTitle(`GAME KẾT THÚC - ${winnerTea.toUpperCase()} THẮNG!`)
+        .setTitle(`GAME KẾT THÚC - ${winnerTeam.toUpperCase()} THẮNG!`)
         .setDescription(winMessage)
         .addFields({
           name: 'Chế độ',
@@ -1739,7 +1803,7 @@ async function delayWithSkip(ms, checkFunction, channel = null) {
         .send({
           embeds: [
             new EmbedBuilder()
-              .setColor('#FFA500')
+              .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
               .setDescription(`⏱️ **Còn ${remainingSeconds} giây!**`),
           ],
         })
@@ -1757,7 +1821,7 @@ async function delayWithSkip(ms, checkFunction, channel = null) {
       .send({
         embeds: [
           new EmbedBuilder()
-            .setColor('#FF0000')
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
             .setDescription('⏰ **Hết giờ bỏ phiếu!**'),
         ],
       })

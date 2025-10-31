@@ -1,3 +1,5 @@
+import { WEREWOLF_CONFIG } from '../config.js';
+
 /**
  * Kiểm tra điều kiện thắng của game Ma Sói
  * @param {WerewolfGame} game - Game object
@@ -8,11 +10,20 @@ export function checkWinCondition(game) {
 
   // Đếm số sói và dân làng còn sống
   const aliveWolves = alivePlayers.filter((p) =>
-    ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(p.role)
+    [
+      WEREWOLF_CONFIG.ROLES.WEREWOLF,
+      WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+      WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+    ].includes(p.role)
   );
 
   const aliveVillagers = alivePlayers.filter(
-    (p) => !['werewolf', 'sleep_wolf', 'curse_wolf'].includes(p.role)
+    (p) =>
+      ![
+        WEREWOLF_CONFIG.ROLES.WEREWOLF,
+        WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+        WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+      ].includes(p.role)
   );
 
   const wolfCount = aliveWolves.length;
@@ -20,12 +31,12 @@ export function checkWinCondition(game) {
 
   // Điều kiện thắng của Sói: Số sói >= số dân làng
   if (wolfCount >= villagerCount && wolfCount > 0) {
-    return 'werewolves';
+    return WEREWOLF_CONFIG.WIN_CONDITIONS.WOLVES;
   }
 
   // Điều kiện thắng của Dân làng: Tất cả sói chết
   if (wolfCount === 0) {
-    return 'villagers';
+    return WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS;
   }
 
   // Chưa có ai thắng

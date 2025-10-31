@@ -14,10 +14,10 @@ export default {
     try {
       // Kiểm tra quyền Manage Channels
       if (!hasManageChannelsPermission(message.member)) {
-        const embed = createErrorEmbed(
-          'THIẾU QUYỀN',
-          'Bạn cần quyền **Quản lý kênh** để sử dụng lệnh này.'
-        );
+        const embed = createErrorEmbed({
+          title: 'THIẾU QUYỀN',
+          description: 'Bạn cần quyền **Quản lý kênh** để sử dụng lệnh này.'
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -41,16 +41,16 @@ export default {
       );
 
       // Tạo embed thông báo
-      const successEmbed = createSuccessEmbed(
-        ADMIN_MESSAGES.UNLOCK.SUCCESS.TITLE,
-        ADMIN_MESSAGES.UNLOCK.SUCCESS.DESCRIPTION(targetChannel.name),
-        [
+      const successEmbed = createSuccessEmbed({
+        title: ADMIN_MESSAGES.UNLOCK.SUCCESS.TITLE,
+        description: ADMIN_MESSAGES.UNLOCK.SUCCESS.DESCRIPTION(targetChannel.name),
+        fields: [
           {
             name: ADMIN_MESSAGES.UNLOCK.SUCCESS.REASON_FIELD,
             value: reason || 'Không có lý do',
           },
         ]
-      );
+      });
 
       // Gửi thông báo ở kênh được mở khóa
       await targetChannel.send({ embeds: [successEmbed] });
@@ -64,10 +64,10 @@ export default {
       await message.delete().catch(() => {});
     } catch (error) {
       console.error('Lỗi lệnh unlock:', error);
-      const errorEmbed = createErrorEmbed(
-        ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-        ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-      );
+      const errorEmbed = createErrorEmbed({
+        title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+        description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   },

@@ -2,6 +2,8 @@ import { EmbedBuilder } from 'discord.js';
 import { Guild } from '../../database/models/Guild.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import { createErrorEmbed } from '../../utils/createEmbed.js';
+import { WEREWOLF_MESSAGES } from './messages.js';
+import { WEREWOLF_CONFIG } from './config.js';
 
 /**
  * Command: wwsetup
@@ -17,10 +19,10 @@ export default {
     try {
       // Validation 1: Kiểm tra quyền admin
       if (!hasAdministratorPermission(message.member)) {
-        const errorEmbed = createErrorEmbed(
-          'Không đủ quyền!',
-          'Bạn cần quyền **Quản trị viên** để sử dụng lệnh này.'
-        );
+        const errorEmbed = createErrorEmbed({
+          title: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
+          description: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION,
+        });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
         setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
@@ -30,13 +32,9 @@ export default {
       // Validation 2: Kiểm tra arguments
       if (!args[0]) {
         const errorEmbed = new EmbedBuilder()
-          .setColor('#FF0000')
-          .setDescription(
-            'Vui lòng cung cấp ID của category!\n\n' +
-              '**Cách dùng:** `wwsetup <category_id>`\n' +
-              '**Ví dụ:** `wwsetup 1234567890`\n\n' +
-              '**Lưu ý:** Bật Developer Mode trong Discord để copy ID category'
-          );
+          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+          .setTitle('SAI CÚ PHÁP')
+          .setDescription(WEREWOLF_MESSAGES.WWSETUP.MISSING_ARGS.DESCRIPTION);
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
         setTimeout(() => errorMsg.delete().catch(() => {}), 10000);
@@ -53,13 +51,10 @@ export default {
       if (!category || category.type !== 4) {
         // Type 4 = GUILD_CATEGORY
         const errorEmbed = new EmbedBuilder()
-          .setColor('#FF0000')
+          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+          .setTitle('KHÔNG TÌM THẤY CATEGORY')
           .setDescription(
-            'Không tìm thấy category với ID này!\n\n' +
-              'Đảm bảo rằng:\n' +
-              '• ID là ID của một **kênh danh mục** (không phải kênh)\n' +
-              '• Kênh danh mục tồn tại trong máy chủ này\n' +
-              '• Bot có quyền xem category'
+            WEREWOLF_MESSAGES.WWSETUP.CATEGORY_NOT_FOUND.DESCRIPTION
           );
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -82,14 +77,14 @@ export default {
 
       // Thông báo thành công
       const successEmbed = new EmbedBuilder()
-        .setColor('#00FF99')
+        .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
         .setDescription(
-          `**Đã cài đặt category cho game Ma Sói!**\n\n` +
-            `**Category:** ${category.name}\n` +
-            `**ID:** \`${categoryId}\`\n\n` +
-            `Các kênh game Ma Sói sẽ được tạo trong category này khi bắt đầu trò chơi.`
+          WEREWOLF_MESSAGES.WWSETUP.SUCCESS.DESCRIPTION(
+            category.name,
+            categoryId
+          )
         )
-        .setFooter({ text: 'Dùng lệnh wwstart để tạo phòng chơi mới' });
+        .setFooter({ text: WEREWOLF_MESSAGES.WWSETUP.SUCCESS.FOOTER });
 
       await message.reply({ embeds: [successEmbed] });
 
@@ -98,10 +93,10 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh wwsetup:', error);
 
-      const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
-      );
+      const errorEmbed = createErrorEmbed({
+        title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+      });
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });
       setTimeout(() => errorMsg.delete().catch(() => {}), 5000);

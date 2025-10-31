@@ -30,10 +30,10 @@ export default {
       });
     } catch (error) {
       console.error('❌ Lỗi lệnh airkiss:', error);
-      const errorEmbed = createErrorEmbed(
-        GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
-        GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-      );
+      const errorEmbed = createErrorEmbed({
+        title: GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
+        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   },

@@ -2,6 +2,7 @@ import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { startNightPhase } from './gameLoop.js';
 import { checkWinCondition } from './winConditionChecker.js';
+import { WEREWOLF_CONFIG } from '../config.js';
 
 /**
  * Xử lý day vote (treo cổ)
@@ -14,7 +15,14 @@ export async function handleDayVote(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game || game.status !== 'day') {
       await interaction.reply({
-        content: 'Trò chơi không hợp lệ hoặc không phải thời điểm bỏ phiếu!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('THỜI ĐIỂM KHÔNG PHÙ HỢP')
+            .setDescription(
+              'Trò chơi không hợp lệ hoặc không phải thời điểm bỏ phiếu!'
+            ),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -26,7 +34,12 @@ export async function handleDayVote(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: 'Bạn không có quyền bỏ phiếu!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('KHÔNG ĐỦ QUYỀN')
+            .setDescription('Bạn không có quyền bỏ phiếu!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -53,7 +66,7 @@ export async function handleDayVote(interaction) {
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FFA500')
+          .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
           .setTitle('Bỏ phiếu thành công')
           .setDescription(message),
       ],
@@ -82,7 +95,7 @@ export async function handleDayVote(interaction) {
     await interaction.message.edit({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FFA500')
+          .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
           .setTitle('Bỏ phiếu treo cổ')
           .setDescription(
             `Mọi người muốn treo cổ ai? Bạn có **${game.settings.votingTime} giây** để quyết định.\n\n` +
@@ -94,7 +107,12 @@ export async function handleDayVote(interaction) {
     console.error('❌ Lỗi handleDayVote:', error);
     await interaction
       .reply({
-        content: 'Có lỗi xảy ra!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('LỖI')
+            .setDescription('Có lỗi xảy ra!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -112,7 +130,12 @@ export async function handleMayorVote(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game) {
       await interaction.reply({
-        content: 'Trò chơi không hợp lệ!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('TRÒ CHƠI KHÔNG HỢP LỆ')
+            .setDescription('Trò chơi không hợp lệ!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -124,7 +147,12 @@ export async function handleMayorVote(interaction) {
 
     if (!player) {
       await interaction.reply({
-        content: 'Bạn không có quyền bỏ phiếu!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('KHÔNG ĐỦ QUYỀN')
+            .setDescription('Bạn không có quyền bỏ phiếu!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -146,7 +174,7 @@ export async function handleMayorVote(interaction) {
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FFD700')
+          .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
           .setTitle('Bỏ phiếu thành công')
           .setDescription(
             `Bạn đã bỏ phiếu **<@${target}>** làm Thị Trưởng.\n\n` +
@@ -173,7 +201,7 @@ export async function handleMayorVote(interaction) {
     await interaction.message.edit({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FFD700')
+          .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
           .setTitle('Bầu Thị Trưởng')
           .setDescription(
             `Sáng nay, dân làng sẽ bầu ra Thị Trưởng – người có 2 phiếu biểu quyết.\n\nMọi người có 30 giây để bỏ phiếu.\n\n` +
@@ -185,7 +213,12 @@ export async function handleMayorVote(interaction) {
     console.error('❌ Lỗi handleMayorVote:', error);
     await interaction
       .reply({
-        content: 'Có lỗi xảy ra!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('LỖI')
+            .setDescription('Có lỗi xảy ra!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});
@@ -206,7 +239,12 @@ export async function handleMayorDecision(interaction, client) {
     const game = await WerewolfGame.findById(gameId);
     if (!game) {
       await interaction.reply({
-        content: 'Trò chơi không hợp lệ!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('TRÒ CHƠI KHÔNG HỢP LỆ')
+            .setDescription('Trò chơi không hợp lệ!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -218,7 +256,12 @@ export async function handleMayorDecision(interaction, client) {
 
     if (!mayor) {
       await interaction.reply({
-        content: 'Chỉ Thị Trưởng mới có quyền quyết định!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('KHÔNG ĐỦ QUYỀN')
+            .setDescription('Chỉ Thị Trưởng mới có quyền quyết định!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -236,8 +279,8 @@ export async function handleMayorDecision(interaction, client) {
       await discussionChannel.send({
         embeds: [
           new EmbedBuilder()
-            .setColor('#808080')
-          .setTitle('Thị Trưởng Quyết Định')
+            .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
+            .setTitle('Thị Trưởng Quyết Định')
             .setDescription(
               `_"Thị Trưởng đưa tay ra..."_\n\n` +
                 `**Tất cả được tha!**\n\n` +
@@ -250,7 +293,7 @@ export async function handleMayorDecision(interaction, client) {
       await interaction.reply({
         embeds: [
           new EmbedBuilder()
-            .setColor('#00FF99')
+            .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
             .setDescription('Bạn đã quyết định tha tất cả.'),
         ],
         flags: [MessageFlags.Ephemeral],
@@ -271,7 +314,12 @@ export async function handleMayorDecision(interaction, client) {
     const targetPlayer = game.players.find((p) => p.userId === target);
     if (!targetPlayer) {
       await interaction.reply({
-        content: 'Không tìm thấy người chơi!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('KHÔNG TÌM THẤY')
+            .setDescription('Không tìm thấy người chơi!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -289,7 +337,7 @@ export async function handleMayorDecision(interaction, client) {
     await discussionChannel.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FF0000')
+          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
           .setTitle('Thị Trưởng Ra Lệnh')
           .setDescription(
             `_"Thị Trưởng chỉ tay..."_\n\n` +
@@ -303,7 +351,7 @@ export async function handleMayorDecision(interaction, client) {
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
-          .setColor('#FF0000')
+          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
           .setDescription(`Bạn đã quyết định treo cổ **<@${target}>**.`),
       ],
       flags: [MessageFlags.Ephemeral],
@@ -318,7 +366,7 @@ export async function handleMayorDecision(interaction, client) {
     await game.save();
 
     // Nếu là thợ săn
-    if (targetPlayer.role === 'hunter') {
+    if (targetPlayer.role === WEREWOLF_CONFIG.ROLES.HUNTER) {
       // TODO: Handle hunter death
     }
 
@@ -341,7 +389,12 @@ export async function handleMayorDecision(interaction, client) {
     console.error('❌ Lỗi handleMayorDecision:', error);
     await interaction
       .reply({
-        content: 'Có lỗi xảy ra!',
+        embeds: [
+          new EmbedBuilder()
+            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+            .setTitle('LỖI')
+            .setDescription('Có lỗi xảy ra!'),
+        ],
         flags: [MessageFlags.Ephemeral],
       })
       .catch(() => {});

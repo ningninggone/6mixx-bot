@@ -1,5 +1,6 @@
 import { ChannelType, PermissionFlagsBits, EmbedBuilder } from 'discord.js';
 import { getRoleInfo } from '../../../data/werewolf.js';
+import { WEREWOLF_CONFIG } from '../config.js';
 
 /**
  * Tạo tất cả channels cho game Ma Sói
@@ -18,7 +19,7 @@ export async function createGameChannels(guild, game) {
     // TẠO KÊNH THẢO LUẬN (Text + Voice)
     // ============================================
     const discussionText = await guild.channels.create({
-      name: 'thảo-luận',
+      name: WEREWOLF_CONFIG.CHANNEL_NAMES.DISCUSSION_TEXT,
       type: ChannelType.GuildText,
       parent: categoryId,
       permissionOverwrites: [
@@ -35,7 +36,7 @@ export async function createGameChannels(guild, game) {
     });
 
     const discussionVoice = await guild.channels.create({
-      name: 'thảo-luận',
+      name: WEREWOLF_CONFIG.CHANNEL_NAMES.DISCUSSION_TEXT,
       type: ChannelType.GuildVoice,
       parent: categoryId,
       permissionOverwrites: [
@@ -76,11 +77,15 @@ export async function createGameChannels(guild, game) {
     // TẠO KÊNH HANG SÓI
     // ============================================
     const wolves = game.players.filter((p) =>
-      ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(p.role)
+      [
+        WEREWOLF_CONFIG.ROLES.WEREWOLF,
+        WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+        WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+      ].includes(p.role)
     );
 
     const wolfDen = await guild.channels.create({
-      name: 'hang-sói',
+      name: WEREWOLF_CONFIG.CHANNEL_NAMES.WOLF_DEN,
       type: ChannelType.GuildText,
       parent: categoryId,
       permissionOverwrites: [
@@ -104,16 +109,13 @@ export async function createGameChannels(guild, game) {
     await wolfDen.send({
       embeds: [
         new EmbedBuilder()
-          .setColor('#8B0000')
+          .setColor(WEREWOLF_CONFIG.COLORS.WOLF)
           .setTitle('HANG SÓI')
           .setDescription(
             `_"Máu nóng sôi trong huyết quản, bản năng săn mồi thức tỉnh..."_\n\n` +
               `**Đàn sói của chúng ta:**\n\n` +
               wolves
-                .map(
-                  (p) =>
-                    `<@${p.userId}> - **${getRoleInfo(p.role)?.name}**`
-                )
+                .map((p) => `<@${p.userId}> - **${getRoleInfo(p.role)?.name}**`)
                 .join('\n') +
               `\n\n**Nhiệm vụ:** Tiêu diệt tất cả dân làng!\n` +
               `**Chiến thuật:** Phối hợp chặt chẽ, ẩn mình khôn ngoan\n\n` +
@@ -128,10 +130,12 @@ export async function createGameChannels(guild, game) {
     // ============================================
 
     // Kênh Tiên Tri
-    if (rolesInGame.includes('seer')) {
-      const seerPlayer = game.players.find((p) => p.role === 'seer');
+    if (rolesInGame.includes(WEREWOLF_CONFIG.ROLES.SEER)) {
+      const seerPlayer = game.players.find(
+        (p) => p.role === WEREWOLF_CONFIG.ROLES.SEER
+      );
       const seerChannel = await guild.channels.create({
-        name: 'tiên-tri',
+        name: WEREWOLF_CONFIG.CHANNEL_NAMES.SEER,
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -155,7 +159,7 @@ export async function createGameChannels(guild, game) {
         content: `<@${seerPlayer.userId}>`,
         embeds: [
           new EmbedBuilder()
-            .setColor('#9B59B6')
+            .setColor(WEREWOLF_CONFIG.COLORS.SEER)
             .setTitle('TIÊN TRI')
             .setDescription(
               `_"Đôi mắt của bạn nhìn xuyên qua bóng tối..."_\n\n` +
@@ -176,10 +180,12 @@ export async function createGameChannels(guild, game) {
     }
 
     // Kênh Bảo Vệ
-    if (rolesInGame.includes('guard')) {
-      const guardPlayer = game.players.find((p) => p.role === 'guard');
+    if (rolesInGame.includes(WEREWOLF_CONFIG.ROLES.GUARD)) {
+      const guardPlayer = game.players.find(
+        (p) => p.role === WEREWOLF_CONFIG.ROLES.GUARD
+      );
       const guardChannel = await guild.channels.create({
-        name: 'bảo-vệ',
+        name: WEREWOLF_CONFIG.CHANNEL_NAMES.GUARD,
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -203,7 +209,7 @@ export async function createGameChannels(guild, game) {
         content: `<@${guardPlayer.userId}>`,
         embeds: [
           new EmbedBuilder()
-            .setColor('#3498DB')
+            .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
             .setTitle('BẢO VỆ')
             .setDescription(
               `_"Lá chắn của bạn là hy vọng cuối cùng trong đêm tối..."_\n\n` +
@@ -223,10 +229,12 @@ export async function createGameChannels(guild, game) {
     }
 
     // Kênh Phù Thủy
-    if (rolesInGame.includes('witch')) {
-      const witchPlayer = game.players.find((p) => p.role === 'witch');
+    if (rolesInGame.includes(WEREWOLF_CONFIG.ROLES.WITCH)) {
+      const witchPlayer = game.players.find(
+        (p) => p.role === WEREWOLF_CONFIG.ROLES.WITCH
+      );
       const witchChannel = await guild.channels.create({
-        name: 'phù-thủy',
+        name: WEREWOLF_CONFIG.CHANNEL_NAMES.WITCH,
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -250,7 +258,7 @@ export async function createGameChannels(guild, game) {
         content: `<@${witchPlayer.userId}>`,
         embeds: [
           new EmbedBuilder()
-            .setColor('#E91E63')
+            .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
             .setTitle('PHÙ THỦY')
             .setDescription(
               `_"Dược liệu kỳ diệu và độc tố chết người..."_\n\n` +
@@ -274,10 +282,12 @@ export async function createGameChannels(guild, game) {
     }
 
     // Kênh Thợ Săn
-    if (rolesInGame.includes('hunter')) {
-      const hunterPlayer = game.players.find((p) => p.role === 'hunter');
+    if (rolesInGame.includes(WEREWOLF_CONFIG.ROLES.HUNTER)) {
+      const hunterPlayer = game.players.find(
+        (p) => p.role === WEREWOLF_CONFIG.ROLES.HUNTER
+      );
       const hunterChannel = await guild.channels.create({
-        name: 'thợ-săn',
+        name: WEREWOLF_CONFIG.CHANNEL_NAMES.HUNTER,
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -301,7 +311,7 @@ export async function createGameChannels(guild, game) {
         content: `<@${hunterPlayer.userId}>`,
         embeds: [
           new EmbedBuilder()
-            .setColor('#8B4513')
+            .setColor(WEREWOLF_CONFIG.COLORS.HUNTER)
             .setTitle('THỢ SĂN')
             .setDescription(
               `_"Viên đạn cuối cùng luôn sẵn sàng..."_\n\n` +
@@ -322,10 +332,12 @@ export async function createGameChannels(guild, game) {
     }
 
     // Kênh Sói Gây Mê
-    if (rolesInGame.includes('sleep_wolf')) {
-      const sleepWolfPlayer = game.players.find((p) => p.role === 'sleep_wolf');
+    if (rolesInGame.includes(WEREWOLF_CONFIG.ROLES.SLEEP_WOLF)) {
+      const sleepWolfPlayer = game.players.find(
+        (p) => p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF
+      );
       const sleepWolfChannel = await guild.channels.create({
-        name: 'sói-gây-mê',
+        name: WEREWOLF_CONFIG.CHANNEL_NAMES.SLEEP_WOLF,
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -349,7 +361,7 @@ export async function createGameChannels(guild, game) {
         content: `<@${sleepWolfPlayer.userId}>`,
         embeds: [
           new EmbedBuilder()
-            .setColor('#4B0082')
+            .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
             .setTitle('SÓI GÂY MÊ')
             .setDescription(
               `_"Làn khói mê hoặc là vũ khí của bạn..."_\n\n` +
@@ -370,10 +382,12 @@ export async function createGameChannels(guild, game) {
     }
 
     // Kênh Sói Nguyền
-    if (rolesInGame.includes('curse_wolf')) {
-      const curseWolfPlayer = game.players.find((p) => p.role === 'curse_wolf');
+    if (rolesInGame.includes(WEREWOLF_CONFIG.ROLES.CURSE_WOLF)) {
+      const curseWolfPlayer = game.players.find(
+        (p) => p.role === WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+      );
       const curseWolfChannel = await guild.channels.create({
-        name: 'sói-nguyền',
+        name: WEREWOLF_CONFIG.CHANNEL_NAMES.CURSE_WOLF,
         type: ChannelType.GuildText,
         parent: categoryId,
         permissionOverwrites: [
@@ -397,7 +411,7 @@ export async function createGameChannels(guild, game) {
         content: `<@${curseWolfPlayer.userId}>`,
         embeds: [
           new EmbedBuilder()
-            .setColor('#1C1C1C')
+            .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
             .setTitle('SÓI NGUYỀN')
             .setDescription(
               `_"Lời nguyền cổ xưa chảy trong huyết quản bạn..."_\n\n` +

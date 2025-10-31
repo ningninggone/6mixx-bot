@@ -9,10 +9,10 @@ export default {
 
   async execute(message) {
     try {
-      const embed = createInfoEmbed(
-        WORDCHAIN_MESSAGES.HELP.MAIN_TITLE,
-        WORDCHAIN_MESSAGES.HELP.MAIN_DESCRIPTION,
-        [
+      const embed = createInfoEmbed({
+        title: WORDCHAIN_MESSAGES.HELP.MAIN_TITLE,
+        description: WORDCHAIN_MESSAGES.HELP.MAIN_DESCRIPTION,
+        fields: [
           {
             name: WORDCHAIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
             value: WORDCHAIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
@@ -31,7 +31,7 @@ export default {
             inline: false,
           },
         ]
-      );
+      });
 
       await message.reply({ embeds: [embed] });
 
@@ -43,10 +43,10 @@ export default {
       console.error('[WHELP] Command error:', err);
       await message.reply({
         embeds: [
-          createErrorEmbed(
-            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+          }),
         ],
       });
     }

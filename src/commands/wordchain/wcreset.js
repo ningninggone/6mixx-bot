@@ -21,10 +21,10 @@ export default {
       if (!hasAdministratorPermission(message.member)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
-              WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
+              description: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
+            }),
           ],
         });
       }
@@ -36,10 +36,10 @@ export default {
 
       // Kiểm tra: Phải là kênh game
       if (!playChannelId || playChannelId !== currentChannelId) {
-        const embed = createErrorEmbed(
-          WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.TITLE,
-          WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.DESCRIPTION
-        );
+        const embed = createErrorEmbed({
+          title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.TITLE,
+          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -58,14 +58,14 @@ export default {
       // Gửi message thành công
       await message.reply({
         embeds: [
-          createSuccessEmbed(
-            WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.TITLE,
-            WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.DESCRIPTION,
-            {
+          createSuccessEmbed({
+            title: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.TITLE,
+            description: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.DESCRIPTION,
+            fields: [{
               name: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.START_WORD_FIELD,
               value: `\`\`\`fix\n${startWord}\n\`\`\``,
-            }
-          ),
+            }]
+          }),
         ],
       });
 
@@ -75,10 +75,10 @@ export default {
       console.error('[WCRESET] Command error:', error);
       await message.reply({
         embeds: [
-          createErrorEmbed(
-            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+          }),
         ],
       });
     }

@@ -14,10 +14,10 @@ export default {
     try {
       // Kiểm tra quyền Manage Channels
       if (!hasManageChannelsPermission(message.member)) {
-        const embed = createErrorEmbed(
-          'THIẾU QUYỀN',
-          'Bạn cần quyền **Quản lý kênh** để sử dụng lệnh này.'
-        );
+        const embed = createErrorEmbed({
+          title: 'THIẾU QUYỀN',
+          description: 'Bạn cần quyền **Quản lý kênh** để sử dụng lệnh này.'
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -40,16 +40,16 @@ export default {
         }
       );
 
-      const successEmbed = createSuccessEmbed(
-        ADMIN_MESSAGES.LOCK.SUCCESS.TITLE,
-        ADMIN_MESSAGES.LOCK.SUCCESS.DESCRIPTION(targetChannel.name),
-        [
+      const successEmbed = createSuccessEmbed({
+        title: ADMIN_MESSAGES.LOCK.SUCCESS.TITLE,
+        description: ADMIN_MESSAGES.LOCK.SUCCESS.DESCRIPTION(targetChannel.name),
+        fields: [
           {
             name: ADMIN_MESSAGES.LOCK.SUCCESS.REASON_FIELD,
             value: reason || 'Không có lý do',
           },
         ]
-      );
+      });
       await targetChannel.send({
         embeds: [successEmbed],
       });
@@ -65,10 +65,10 @@ export default {
       console.error('Lỗi lệnh lock:', error);
       await message.reply({
         embeds: [
-          createErrorEmbed(
-            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          }),
         ],
       });
     }

@@ -5,6 +5,7 @@ import {
   createSuccessEmbed,
   createWarningEmbed,
 } from '../../utils/createEmbed.js';
+import { WEREWOLF_MESSAGES } from './messages.js';
 
 /**
  * Command: wwcancel
@@ -20,10 +21,10 @@ export default {
     try {
       // Validation 1: Kiểm tra quyền admin
       if (!hasAdministratorPermission(message.member)) {
-        const errorEmbed = createErrorEmbed(
-          'Không đủ quyền!',
-          'Bạn cần quyền **Quản trị viên** để sử dụng lệnh này.'
-        );
+        const errorEmbed = createErrorEmbed({
+          title: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
+          description: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
+        });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
         setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
@@ -39,10 +40,10 @@ export default {
       });
 
       if (!activeGame) {
-        const embed = createWarningEmbed(
-          'Không có game nào đang diễn ra!',
-          'Hiện tại không có game Ma Sói nào đang hoạt động trong server này.'
-        );
+        const embed = createWarningEmbed({
+          title: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.TITLE,
+          description: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.DESCRIPTION
+        });
 
         const errorMsg = await message.reply({ embeds: [embed] });
         setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
@@ -80,20 +81,20 @@ export default {
       console.log(`🗑️ Đã xóa game Ma Sói khỏi database`);
 
       // Tạo embed thông báo thành công
-      const successEmbed = createSuccessEmbed(
-        'Trò chơi đã bị hủy!',
-        `Trò chơi Ma Sói đã được hủy thành công.\n\n` +
-          `**Thống kê:**\n` +
-          `• Đã xóa **${deletedChannelsCount}** kênh\n` +
-          `• Chủ phòng: <@${activeGame.hostId}>`,
-        [
+      const successEmbed = createSuccessEmbed({
+        title: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.TITLE,
+        description: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.DESCRIPTION(
+          deletedChannelsCount,
+          activeGame.hostId
+        ),
+        fields: [
           {
-            name: 'Để tạo game mới',
-            value: 'Dùng lệnh `wwstart` để tạo phòng chờ mới.',
+            name: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.NAME,
+            value: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.VALUE,
             inline: false,
           },
         ]
-      );
+      });
 
       await message.reply({ embeds: [successEmbed] });
 
@@ -102,10 +103,10 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh wwcancel:', error);
 
-      const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
-      );
+      const errorEmbed = createErrorEmbed({
+        title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+      });
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });
       setTimeout(() => errorMsg.delete().catch(() => {}), 5000);

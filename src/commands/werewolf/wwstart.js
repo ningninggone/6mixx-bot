@@ -8,6 +8,8 @@ import { createErrorEmbed } from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { WerewolfGame } from '../../database/models/WerewolfGame.js';
 import { formatRoleList } from '../../data/werewolf.js';
+import { WEREWOLF_MESSAGES } from './messages.js';
+import { WEREWOLF_CONFIG } from './config.js';
 
 /**
  * Command: wwstart
@@ -29,10 +31,10 @@ export default {
 
       if (!guildData || !guildData.werewolfConfig?.categoryId) {
         const errorEmbed = new EmbedBuilder()
-          .setColor('#FF0000')
+          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+          .setTitle('CHƯA CÀI ĐẶT CATEGORY')
           .setDescription(
-            '**Chưa cài đặt category cho game Ma Sói!**\n\n' +
-              'Admin vui lòng dùng lệnh `wwsetup <category_id>` để cài đặt trước.'
+            WEREWOLF_MESSAGES.WWSTART.NO_CATEGORY_SETUP.DESCRIPTION
           );
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -47,10 +49,10 @@ export default {
 
       if (existingGame) {
         const errorEmbed = new EmbedBuilder()
-          .setColor('#FF0000')
+          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
+          .setTitle('GAME ĐANG CHẠY')
           .setDescription(
-            '**Đã có game Ma Sói đang chạy!**\n\n' +
-              'Bot chỉ hỗ trợ 1 game cùng lúc. Vui lòng chờ game kết thúc.'
+            WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION
           );
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -78,19 +80,19 @@ export default {
       const buttons = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`ww_join_${newGame._id}`)
-          .setLabel('Tham gia')
+          .setLabel(WEREWOLF_MESSAGES.WWSTART.BUTTONS.JOIN)
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId(`ww_leave_${newGame._id}`)
-          .setLabel('Rời')
+          .setLabel(WEREWOLF_MESSAGES.WWSTART.BUTTONS.LEAVE)
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId(`ww_start_${newGame._id}`)
-          .setLabel('Bắt đầu')
+          .setLabel(WEREWOLF_MESSAGES.WWSTART.BUTTONS.START)
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`ww_cancel_${newGame._id}`)
-          .setLabel('Hủy')
+          .setLabel(WEREWOLF_MESSAGES.WWSTART.BUTTONS.CANCEL)
           .setStyle(ButtonStyle.Danger)
       );
 
@@ -108,10 +110,10 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh wwstart:', error);
 
-      const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
-      );
+      const errorEmbed = createErrorEmbed({
+        title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+      });
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });
       setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
@@ -129,49 +131,52 @@ function createLobbyEmbed(host, game) {
   const playerCount = game.players.length;
 
   // Danh sách người chơi
-  let playerList = '(Chưa có người chơi)';
+  let playerList = WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NO_PLAYERS;
   if (playerCount > 0) {
     playerList = game.players.map((p) => `<@${p.userId}>`).join('\n');
   }
 
   // Danh sách vai trò (tự động hiện theo số người)
-  let roleList = 'Chưa đủ người chơi (tối thiểu 5 người)';
-  if (playerCount >= 5 && playerCount <= 20) {
+  let roleList = `Chưa đủ người chơi (tối thiểu ${WEREWOLF_CONFIG.MIN_PLAYERS} người)`;
+  if (
+    playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS &&
+    playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS
+  ) {
     roleList = formatRoleList(playerCount);
-  } else if (playerCount > 20) {
-    roleList = 'Quá nhiều người chơi (tối đa 20 người)';
+  } else if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
+    roleList = `Quá nhiều người chơi (tối đa ${WEREWOLF_CONFIG.MAX_PLAYERS} người)`;
   }
 
   const embed = new EmbedBuilder()
-    .setColor('#9B59B6')
-    .setTitle('PHÒNG CHỜ MA SÓI')
+    .setColor(WEREWOLF_CONFIG.COLORS.PRIMARY)
+    .setTitle(WEREWOLF_MESSAGES.WWSTART.LOBBY.TITLE)
     .setDescription(
-      `Một đêm đen tối đang chờ đợi... Hãy tập hợp dân làng!\n\n` +
-        `Chủ phòng: <@${host.id}>\n` +
-        `Chế độ: Cơ bản\n` +
-        `Người chơi: ${playerCount}/20`
+      WEREWOLF_MESSAGES.WWSTART.LOBBY.DESCRIPTION(host.id, playerCount)
     )
     .addFields(
       {
-        name: 'Danh Sách Người Chơi',
-        value: playerList || '_(Chưa có ai tham gia)_',
+        name: WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NAME,
+        value:
+          playerList ||
+          WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.EMPTY_VALUE,
         inline: false,
       },
       {
-        name: 'Phân Bổ Vai Trò Dự Kiến',
+        name: WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NAME,
         value: roleList,
         inline: false,
       },
       {
-        name: 'Cài Đặt Thời Gian',
-        value:
-          `Thảo luận ban ngày: **${game.settings.discussionTime}s**\n` +
-          `Bỏ phiếu treo cổ: **${game.settings.votingTime}s**`,
+        name: WEREWOLF_MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.NAME,
+        value: WEREWOLF_MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.VALUE(
+          game.settings.discussionTime,
+          game.settings.votingTime
+        ),
         inline: false,
       }
     )
     .setFooter({
-      text: 'Nhấn "Tham gia" để bước vào làng, "Bắt đầu" khi đủ người (5-20 người)',
+      text: WEREWOLF_MESSAGES.WWSTART.LOBBY.FOOTER,
     });
 
   return embed;

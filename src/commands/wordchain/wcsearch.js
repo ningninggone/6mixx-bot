@@ -20,10 +20,10 @@ export default {
       if (!args || args.length === 0) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.TITLE,
-              WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.TITLE,
+              description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.DESCRIPTION
+            }),
           ],
         });
       }
@@ -34,10 +34,10 @@ export default {
 
       // Kiểm tra: Phải ở kênh game
       if (!playChannelId || playChannelId !== message.channel.id) {
-        const embed = createErrorEmbed(
-          WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.TITLE,
-          WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.DESCRIPTION
-        );
+        const embed = createErrorEmbed({
+          title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.TITLE,
+          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -46,10 +46,10 @@ export default {
       if (!game) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.TITLE,
-              WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.TITLE,
+              description: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.DESCRIPTION
+            }),
           ],
         });
       }
@@ -62,12 +62,12 @@ export default {
         player &&
         player.searchCount >= WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
       ) {
-        const embed = createErrorEmbed(
-          WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.TITLE,
-          WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(
+        const embed = createErrorEmbed({
+          title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.TITLE,
+          description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(
             WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
           )
-        );
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -77,10 +77,10 @@ export default {
 
       // Không tìm thấy
       if (!results || results.length === 0) {
-        const embed = createErrorEmbed(
-          WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.TITLE,
-          WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.DESCRIPTION(searchWord)
-        );
+        const embed = createErrorEmbed({
+          title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.TITLE,
+          description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.DESCRIPTION(searchWord)
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -147,28 +147,32 @@ export default {
         .map((word) => `${searchWord} ${word}`)
         .join('\n');
 
-      const embed = createSuccessEmbed(
-        WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.TITLE(searchWord),
-        wordList
-      );
+      const fields = [];
 
       // Thêm các từ còn lại (nếu có)
       if (results.length > WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY) {
         const remaining = results.slice(
           WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY
         );
-        embed.addFields({
+        fields.push({
           name: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.ADDITIONAL_RESULTS(
             remaining.length
           ),
           value: remaining.join(', '),
         });
       }
+
       // Thêm lượt tìm kiếm còn lại
-      embed.addFields({
+      fields.push({
         name: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.REMAINING_SEARCHES,
         value: `${remainingSearches}/${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME}`,
         inline: true,
+      });
+
+      const embed = createSuccessEmbed({
+        title: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.TITLE(searchWord),
+        description: wordList,
+        fields: fields
       });
 
       await message.reply({ embeds: [embed] });
@@ -176,10 +180,10 @@ export default {
       console.error('[WCSEARCH] Command error:', error);
       await message.reply({
         embeds: [
-          createErrorEmbed(
-            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+          }),
         ],
       });
     }
