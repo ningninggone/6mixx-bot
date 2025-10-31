@@ -31,7 +31,7 @@ export default {
       console.error('❌ Lỗi lệnh airkiss:', error);
       const errorEmbed = createErrorEmbed(
         'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
       );
       await message.reply({ embeds: [errorEmbed] });
     }

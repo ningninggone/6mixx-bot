@@ -41,7 +41,7 @@ export default {
         .setColor('#FF0000')
         .setTitle('Kênh đã bị khóa')
         .setDescription(
-          `Kênh ${targetChannel} đã bị khóa bởi ${message.author}`
+          `Kênh ${targetChannel} đã bị khóa bởi ${message.author}.`
         )
         .addFields({
           name: 'Lý do',
@@ -51,7 +51,7 @@ export default {
       // Gửi thông báo ở kênh bị khóa
       await targetChannel.send({ embeds: [embed] });
 
-      // Gửi thông báo ở kênh lệnh (nếu khác kênh bị khóa)
+      // Gửi thông báo ở kênh lệnh nếu khác kênh bị khóa
       if (message.channel.id !== targetChannel.id) {
         await message.channel.send({ embeds: [embed] });
       }
@@ -59,10 +59,10 @@ export default {
       // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('❌ Lỗi lệnh lock:', error);
+      console.error('Lỗi lệnh lock:', error);
       const errorEmbed = createErrorEmbed(
         'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+        'Vui lòng thử lại hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
       );
       await message.reply({ embeds: [errorEmbed] });
     }

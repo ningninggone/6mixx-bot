@@ -41,7 +41,7 @@ export default {
         .setColor('#00FF00')
         .setTitle('Kênh đã được mở khóa')
         .setDescription(
-          `Kênh ${targetChannel} đã được mở khóa bởi ${message.author}`
+          `Kênh ${targetChannel} đã được mở khóa bởi ${message.author}.`
         )
         .addFields({
           name: 'Lý do',
@@ -51,7 +51,7 @@ export default {
       // Gửi thông báo ở kênh được mở khóa
       await targetChannel.send({ embeds: [embed] });
 
-      // Gửi thông báo ở kênh lệnh (nếu khác kênh được mở khóa)
+      // Gửi thông báo ở kênh lệnh nếu khác kênh được mở khóa
       if (message.channel.id !== targetChannel.id) {
         await message.channel.send({ embeds: [embed] });
       }
@@ -59,10 +59,10 @@ export default {
       // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('❌ Lỗi lệnh unlock:', error);
+      console.error('Lỗi lệnh unlock:', error);
       const errorEmbed = createErrorEmbed(
         'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
       );
       await message.reply({ embeds: [errorEmbed] });
     }

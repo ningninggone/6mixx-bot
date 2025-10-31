@@ -19,7 +19,7 @@ export default {
       if (!isAdministrator(message)) {
         const errorEmbed = createErrorEmbed(
           'Không đủ quyền!',
-          'Bạn cần quyền **Administrator** để sử dụng lệnh này.'
+          'Bạn cần quyền **Quản trị viên** để sử dụng lệnh này.'
         );
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -57,8 +57,8 @@ export default {
           .setDescription(
             'Không tìm thấy category với ID này!\n\n' +
               'Đảm bảo rằng:\n' +
-              '• ID là ID của một **category** (không phải channel)\n' +
-              '• Category tồn tại trong server này\n' +
+              '• ID là ID của một **kênh danh mục** (không phải kênh)\n' +
+              '• Kênh danh mục tồn tại trong máy chủ này\n' +
               '• Bot có quyền xem category'
           );
 
@@ -100,7 +100,7 @@ export default {
 
       const errorEmbed = createErrorEmbed(
         'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
       );
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });

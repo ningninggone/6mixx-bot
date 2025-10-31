@@ -9,7 +9,7 @@ const __dirname = dirname(__filename);
  * Load tất cả events
  */
 export async function loadEvents(client) {
-  console.log('📦 Đang load events...');
+  console.log('📦 Đang tải sự kiện...');
 
   let eventCount = 0;
 
@@ -28,12 +28,12 @@ export async function loadEvents(client) {
         );
 
         eventCount++;
-        console.log(`  ✅ Loaded event: ${event.default.name}`);
+        console.log(`  ✅ Đã tải sự kiện: ${event.default.name}`);
       }
     } catch (error) {
-      console.error(`  ❌ Lỗi khi load event ${file}:`, error.message);
+      console.error(`  ❌ Lỗi khi tải sự kiện ${file}:`, error.message);
     }
   }
 
-  console.log(`✅ Đã load ${eventCount} events!`);
+  console.log(`✅ Đã tải ${eventCount} sự kiện!`);
 }

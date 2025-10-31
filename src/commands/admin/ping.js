@@ -11,11 +11,11 @@ export default {
 
   async execute(message, args, client) {
     try {
-      // Kiểm tra quyền Administrator
+      // Kiểm tra quyền Quản trị viên
       if (!isAdministrator(message)) {
         const embed = createErrorEmbed(
           'Không đủ quyền!',
-          'Bạn cần quyền Administrator để sử dụng lệnh này.'
+          'Bạn cần quyền Quản trị viên để sử dụng lệnh này.'
         );
         return message.reply({ embeds: [embed] });
       }
@@ -36,8 +36,9 @@ export default {
       // Tạo embed kết quả
       const resultEmbed = new EmbedBuilder()
         .setColor('#00FF99')
-        .setTitle('Pong!')
-        .addFields(
+        .setTitle('Kết quả kiểm tra')
+        .setDescription('Kết quả kiểm tra độ trễ của bot.')
+        .addFields([
           {
             name: 'Độ trễ tin nhắn',
             value: `\`${messageLatency}ms\``,
@@ -47,16 +48,16 @@ export default {
             name: 'Độ trễ API',
             value: `\`${apiLatency}ms\``,
             inline: true,
-          }
-        );
+          },
+        ]);
 
       // Cập nhật tin nhắn với embed kết quả
       await sent.edit({ embeds: [resultEmbed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh ping:', error);
+      console.error('Lỗi lệnh ping:', error);
       const errorEmbed = createErrorEmbed(
         'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+        'Vui lòng thử lại hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
       );
       await message.reply({ embeds: [errorEmbed] });
     }

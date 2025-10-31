@@ -18,8 +18,8 @@ export async function connectDatabase() {
 
     isConnected = true;
     console.log('✅ Kết nối MongoDB thành công!');
-    console.log(`📦 Database: ${mongoose.connection.name}`);
-    console.log(`🔗 Host: ${mongoose.connection.host}`);
+    console.log(`📦 Cơ sở dữ liệu: ${mongoose.connection.name}`);
+    console.log(`🔗 Máy chủ: ${mongoose.connection.host}`);
   } catch (error) {
     console.error('❌ Lỗi kết nối MongoDB:', error.message);
     process.exit(1); // Thoát nếu không kết nối được
@@ -45,15 +45,15 @@ export async function disconnectDatabase() {
 
 // Event listeners
 mongoose.connection.on('connected', () => {
-  console.log('🔗 Mongoose connected to MongoDB');
+  console.log('🔗 Đã kết nối Mongoose tới MongoDB');
 });
 
 mongoose.connection.on('error', (error) => {
-  console.error('❌ Mongoose connection error:', error);
+  console.error('❌ Lỗi kết nối Mongoose:', error);
 });
 
 mongoose.connection.on('disconnected', () => {
-  console.log('⚠️ Mongoose disconnected');
+  console.log('⚠️ Mongoose đã ngắt kết nối');
   isConnected = false;
 });
 

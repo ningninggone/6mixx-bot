@@ -22,7 +22,7 @@ export default {
       if (!isAdministrator(message)) {
         const errorEmbed = createErrorEmbed(
           'Không đủ quyền!',
-          'Bạn cần quyền **Administrator** để sử dụng lệnh này.'
+          'Bạn cần quyền **Quản trị viên** để sử dụng lệnh này.'
         );
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -66,7 +66,7 @@ export default {
         try {
           const channel = await message.guild.channels.fetch(channelId);
           if (channel) {
-            await channel.delete('Game bị hủy bởi admin');
+            await channel.delete('Trò chơi bị hủy bởi quản trị viên');
             deletedChannelsCount++;
             console.log(`🗑️ Đã xóa kênh ${channel.name} (${channelId})`);
           }
@@ -81,8 +81,8 @@ export default {
 
       // Tạo embed thông báo thành công
       const successEmbed = createSuccessEmbed(
-        'Game đã bị hủy!',
-        `Game Ma Sói đã được hủy thành công.\n\n` +
+        'Trò chơi đã bị hủy!',
+        `Trò chơi Ma Sói đã được hủy thành công.\n\n` +
           `**Thống kê:**\n` +
           `• Đã xóa **${deletedChannelsCount}** kênh\n` +
           `• Chủ phòng: <@${activeGame.hostId}>`,
@@ -104,7 +104,7 @@ export default {
 
       const errorEmbed = createErrorEmbed(
         'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+        'Vui lòng thử lại hoặc liên hệ Quản Trị Viên nếu lỗi vẫn tiếp tục.'
       );
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });

@@ -9,7 +9,7 @@ const __dirname = dirname(__filename);
  * Load tất cả commands từ thư mục commands
  */
 export async function loadCommands(client) {
-  console.log('📦 Đang load commands...');
+  console.log('📦 Đang tải lệnh...');
 
   let commandCount = 0;
 
@@ -46,23 +46,23 @@ export async function loadCommands(client) {
               client.commands.set(alias, command.default);
             }
             console.log(
-              `  ✅ Loaded: ${
+              `  ✅ Đã tải: ${
                 command.default.name
-              } (aliases: ${command.default.aliases.join(
+              } (bí danh: ${command.default.aliases.join(
                 ', '
               )}) (${folder}/${file})`
             );
           } else {
             console.log(
-              `  ✅ Loaded: ${command.default.name} (${folder}/${file})`
+              `  ✅ Đã tải: ${command.default.name} (${folder}/${file})`
             );
           }
         }
       } catch (error) {
-        console.error(`  ❌ Lỗi khi load ${folder}/${file}:`, error.message);
+        console.error(`  ❌ Lỗi khi tải ${folder}/${file}:`, error.message);
       }
     }
   }
 
-  console.log(`✅ Đã load ${commandCount} commands!`);
+  console.log(`✅ Đã tải ${commandCount} lệnh!`);
 }

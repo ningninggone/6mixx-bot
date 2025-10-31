@@ -3,7 +3,7 @@ import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { deleteGameChannels } from './channelManager.js';
 
 /**
- * Xử lý nút "Bắt đầu lại" - Xóa channels và reset game
+ * Xử lý nút "Bắt đầu lại" - Xóa kênh và đặt lại trò chơi
  * @param {ButtonInteraction} interaction
  * @param {Client} client
  */
@@ -14,7 +14,7 @@ export async function handleRestartButton(interaction, client) {
 
     if (!game || game.status !== 'ended') {
       await interaction.reply({
-        content: 'Game không hợp lệ!',
+        content: 'Trò chơi không hợp lệ!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -22,7 +22,7 @@ export async function handleRestartButton(interaction, client) {
 
     // Validation: Chỉ host hoặc admin mới có quyền restart
     const isHost = game.hostId === interaction.user.id;
-    const isAdmin = interaction.member.permissions.has('Administrator');
+    const isAdmin = interaction.member.permissions.has('Administrator'); // Quyền Quản trị viên
 
     if (!isHost && !isAdmin) {
       await interaction.reply({
@@ -42,7 +42,7 @@ export async function handleRestartButton(interaction, client) {
       ],
     });
 
-    // Xóa tất cả channels
+    // Xóa tất cả kênh
     await deleteGameChannels(interaction.guild, game.createdChannels);
 
     // Xóa game khỏi database
@@ -59,7 +59,7 @@ export async function handleRestartButton(interaction, client) {
           .setColor('#00FF99')
           .setTitle('Đã Dọn Dẹp Xong!')
           .setDescription(
-            `Tất cả channels đã được xóa.\n\n` +
+            `Tất cả kênh đã được xóa.\n\n` +
               `**Sẵn sàng cho game mới!**\n\n` +
               `Dùng lệnh \`.wwstart\` để tạo phòng chơi mới.`
           )
@@ -72,7 +72,7 @@ export async function handleRestartButton(interaction, client) {
     if (!interaction.replied) {
       await interaction
         .reply({
-          content: 'Có lỗi xảy ra khi xóa channels!',
+          content: 'Có lỗi xảy ra khi xóa kênh!',
           flags: [MessageFlags.Ephemeral],
         })
         .catch(() => {});
@@ -81,7 +81,7 @@ export async function handleRestartButton(interaction, client) {
 }
 
 /**
- * Xử lý nút "Hủy" - Xóa channels
+ * Xử lý nút "Hủy" - Xóa kênh
  * @param {ButtonInteraction} interaction
  * @param {Client} client
  */
@@ -92,7 +92,7 @@ export async function handleCleanupButton(interaction, client) {
 
     if (!game || game.status !== 'ended') {
       await interaction.reply({
-        content: 'Game không hợp lệ!',
+        content: 'Trò chơi không hợp lệ!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -100,7 +100,7 @@ export async function handleCleanupButton(interaction, client) {
 
     // Validation: Chỉ host hoặc admin mới có quyền cleanup
     const isHost = game.hostId === interaction.user.id;
-    const isAdmin = interaction.member.permissions.has('Administrator');
+    const isAdmin = interaction.member.permissions.has('Administrator'); // Quyền Quản trị viên
 
     if (!isHost && !isAdmin) {
       await interaction.reply({
@@ -118,7 +118,7 @@ export async function handleCleanupButton(interaction, client) {
       ],
     });
 
-    // Xóa tất cả channels
+    // Xóa tất cả kênh
     await deleteGameChannels(interaction.guild, game.createdChannels);
 
     // Xóa game khỏi database
@@ -135,7 +135,7 @@ export async function handleCleanupButton(interaction, client) {
           .setColor('#00FF99')
           .setTitle('Đã Dọn Dẹp Xong!')
           .setDescription(
-            `Tất cả channels đã được xóa.\n\n` +
+            `Tất cả kênh đã được xóa.\n\n` +
               `Cảm ơn các bạn đã chơi!\n\n` +
               `_Cho đến khi đêm lại buông..._`
           )
@@ -148,7 +148,7 @@ export async function handleCleanupButton(interaction, client) {
     if (!interaction.replied) {
       await interaction
         .reply({
-          content: 'Có lỗi xảy ra khi xóa channels!',
+          content: 'Có lỗi xảy ra khi xóa kênh!',
           flags: [MessageFlags.Ephemeral],
         })
         .catch(() => {});

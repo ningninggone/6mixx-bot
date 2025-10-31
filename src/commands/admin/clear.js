@@ -15,8 +15,8 @@ export default {
       // Kiểm tra quyền Manage Messages
       if (!isMessagesManager(message)) {
         const embed = createErrorEmbed(
-          'Không đủ quyền!',
-          'Bạn cần quyền **Quản lý tin nhắn** để sử dụng lệnh này.'
+          'Thiếu quyền',
+          'Bạn cần quyền Quản lý tin nhắn để sử dụng lệnh này.'
         );
         return message.reply({ embeds: [embed] });
       }
@@ -25,13 +25,13 @@ export default {
       const amount = parseInt(args[0]);
       if (isNaN(amount) || amount < 1 || amount > 300) {
         const embed = createWarningEmbed(
-          'Số lượng không hợp lệ!',
-          'Số lượng phải nằm trong khoảng 1-300.',
+          'Số lượng không hợp lệ',
+          'Số lượng tin nhắn cần xóa phải nằm trong khoảng 1-300.',
           [
             {
-              name: 'Ví dụ:',
+              name: 'Ví dụ',
               value:
-                '`.clear 50` - Xóa 50 tin nhắn\n`.clear 100 @user` - Xóa 100 tin nhắn của user',
+                '`.clear 50` - Xóa 50 tin nhắn\n`.clear 100 @user` - Xóa 100 tin nhắn của người dùng được tag',
               inline: false,
             },
           ]
@@ -46,7 +46,7 @@ export default {
       const users = message.mentions.users;
       const hasUserFilter = users?.size > 0;
 
-      // Cache user IDs trong Set cho O(1) lookup
+      // Cache user IDs trong Set
       const targetUserIds = hasUserFilter ? new Set(users.keys()) : null;
 
       let deletedCount = 0;
@@ -55,7 +55,6 @@ export default {
 
       // Loop để fetch và xóa messages
       while (deletedCount < amount) {
-        // Tối ưu fetchLimit: tăng khi có filter
         const fetchLimit = hasUserFilter
           ? Math.min(100, Math.max(10, (amount - deletedCount) * 3))
           : Math.min(100, amount - deletedCount);
@@ -63,11 +62,9 @@ export default {
         const options = { limit: fetchLimit };
         if (lastId) options.before = lastId;
 
-        // Fetch messages
         const fetched = await message.channel.messages.fetch(options);
         if (fetched.size === 0) break;
 
-        // Filter messages theo user (nếu có)
         let filtered;
         if (hasUserFilter) {
           filtered = [];
@@ -84,44 +81,33 @@ export default {
           );
         }
 
-        // Nếu không tìm thấy messages phù hợp
         if (filtered.length === 0) {
           lastId = fetched.last().id;
           emptyFetchCount++;
-
-          // Dừng sau 3 lần fetch rỗng
           if (emptyFetchCount >= 3) break;
-
           await new Promise((r) => setTimeout(r, 500));
           continue;
         }
 
-        // Reset counter khi tìm thấy
         emptyFetchCount = 0;
 
-        // Bulk delete messages
         const deleted = await message.channel.bulkDelete(filtered, true);
         deletedCount += deleted.size;
-
         lastId = fetched.last().id;
-
-        // Dừng nếu không xóa được (messages quá cũ)
         if (deleted.size === 0) break;
 
-        // Dynamic delay dựa trên số messages đã xóa
         const delay = deleted.size >= 10 ? 500 : 1000;
         await new Promise((r) => setTimeout(r, delay));
       }
 
       // Tạo embed kết quả
-      let description = `Đã xóa **${deletedCount}** tin nhắn`;
-      let fields = [];
+      const baseDescription = `Đã xóa **${deletedCount}** tin nhắn.`;
+      const fields = [];
 
       if (hasUserFilter) {
         const userTags = Array.from(users.values())
           .map((u) => u.tag)
           .join(', ');
-        description += ` từ người dùng đã tag`;
         fields.push({
           name: 'Người dùng',
           value: userTags,
@@ -130,22 +116,21 @@ export default {
       }
 
       const resultEmbed = createSuccessEmbed(
-        'Xóa tin nhắn thành công!',
-        description,
+        'Xóa tin nhắn thành công',
+        baseDescription,
         fields
       );
 
-      // Gửi và tự động xóa
       const infoMessage = await message.channel.send({ embeds: [resultEmbed] });
       setTimeout(
         () => infoMessage.delete().catch(() => {}),
         ADMIN_CONFIG.CLEAR_INFO_MESSAGE_DELAY
       );
     } catch (error) {
-      console.error('❌ Lỗi lệnh clear:', error);
+      console.error('Lỗi lệnh clear:', error);
       const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+        'Có lỗi xảy ra',
+        'Không thể thực hiện lệnh. Vui lòng thử lại hoặc liên hệ quản trị viên.'
       );
       await message.reply({ embeds: [errorEmbed] });
     }

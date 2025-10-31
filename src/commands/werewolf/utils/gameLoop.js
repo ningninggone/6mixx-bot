@@ -1758,7 +1758,7 @@ async function delayWithSkip(ms, checkFunction, channel = null) {
         embeds: [
           new EmbedBuilder()
             .setColor('#FF0000')
-            .setDescription('⏰ **Hết giờ vote!**'),
+            .setDescription('⏰ **Hết giờ bỏ phiếu!**'),
         ],
       })
       .catch(() => {});

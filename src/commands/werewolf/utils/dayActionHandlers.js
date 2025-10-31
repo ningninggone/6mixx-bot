@@ -14,7 +14,7 @@ export async function handleDayVote(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game || game.status !== 'day') {
       await interaction.reply({
-        content: 'Game không hợp lệ hoặc không phải thời điểm bỏ phiếu!',
+        content: 'Trò chơi không hợp lệ hoặc không phải thời điểm bỏ phiếu!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -35,11 +35,11 @@ export async function handleDayVote(interaction) {
     // Lưu vote
     game.currentDayVotes.set(interaction.user.id, target);
 
-    // Check xem tất cả người còn sống đã vote chưa
+    // Kiểm tra tất cả người còn sống đã bỏ phiếu chưa
     const alivePlayers = game.players.filter((p) => p.isAlive);
     const voteCount = game.currentDayVotes.size;
     if (voteCount >= alivePlayers.length) {
-      game.dayAllVoted = true; // Tất cả đã vote
+      game.dayAllVoted = true; // Tất cả đã bỏ phiếu
     }
 
     await game.save();
@@ -47,20 +47,20 @@ export async function handleDayVote(interaction) {
     const message =
       target === 'skip'
         ? `Bạn đã **bỏ phiếu trắng**.\n\n_Không muốn treo cổ ai..._`
-        : `Bạn đã vote **<@${target}>**.\n\n_Liệu đây có phải quyết định đúng đắn?_`;
+        : `Bạn đã bỏ phiếu **<@${target}>**.\n\n_Liệu đây có phải quyết định đúng đắn?_`;
 
     // Reply riêng tư
     await interaction.reply({
       embeds: [
         new EmbedBuilder()
           .setColor('#FFA500')
-          .setTitle('Vote Thành Công')
+          .setTitle('Bỏ phiếu thành công')
           .setDescription(message),
       ],
       flags: [MessageFlags.Ephemeral],
     });
 
-    // Update embed để show số vote hiện tại
+    // Cập nhật hiển thị số phiếu hiện tại
     const voteCounts = {};
     for (const [voter, candidate] of game.currentDayVotes.entries()) {
       if (candidate === 'skip') continue;
@@ -71,7 +71,7 @@ export async function handleDayVote(interaction) {
       voteCounts[candidate] = (voteCounts[candidate] || 0) + voteWeight;
     }
 
-    let voteDisplay = 'Chưa có ai bị vote.';
+    let voteDisplay = 'Chưa có ai bị bỏ phiếu.';
     if (Object.keys(voteCounts).length > 0) {
       voteDisplay = Object.entries(voteCounts)
         .sort((a, b) => b[1] - a[1])
@@ -112,7 +112,7 @@ export async function handleMayorVote(interaction) {
     const game = await WerewolfGame.findById(gameId);
     if (!game) {
       await interaction.reply({
-        content: 'Game không hợp lệ!',
+        content: 'Trò chơi không hợp lệ!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
@@ -133,11 +133,11 @@ export async function handleMayorVote(interaction) {
     // Lưu vote
     game.mayorVotes.set(interaction.user.id, target);
 
-    // Check xem tất cả người còn sống đã vote chưa
+    // Kiểm tra tất cả người còn sống đã bỏ phiếu chưa
     const alivePlayers = game.players.filter((p) => p.isAlive);
     const voteCount = game.mayorVotes.size;
     if (voteCount >= alivePlayers.length) {
-      game.mayorAllVoted = true; // Tất cả đã vote
+      game.mayorAllVoted = true; // Tất cả đã bỏ phiếu
     }
 
     await game.save();
@@ -147,9 +147,9 @@ export async function handleMayorVote(interaction) {
       embeds: [
         new EmbedBuilder()
           .setColor('#FFD700')
-          .setTitle('Vote Thành Công')
+          .setTitle('Bỏ phiếu thành công')
           .setDescription(
-            `Bạn đã vote **<@${target}>** làm Thị Trưởng.\n\n` +
+            `Bạn đã bỏ phiếu **<@${target}>** làm Thị Trưởng.\n\n` +
               `_Hãy hy vọng quyền lực rơi vào tay người xứng đáng..._`
           ),
       ],
@@ -162,7 +162,7 @@ export async function handleMayorVote(interaction) {
       voteCounts[candidate] = (voteCounts[candidate] || 0) + 1;
     }
 
-    let voteDisplay = 'Chưa có ai bị vote.';
+    let voteDisplay = 'Chưa có ai bị bỏ phiếu.';
     if (Object.keys(voteCounts).length > 0) {
       voteDisplay = Object.entries(voteCounts)
         .sort((a, b) => b[1] - a[1])
@@ -206,7 +206,7 @@ export async function handleMayorDecision(interaction, client) {
     const game = await WerewolfGame.findById(gameId);
     if (!game) {
       await interaction.reply({
-        content: 'Game không hợp lệ!',
+        content: 'Trò chơi không hợp lệ!',
         flags: [MessageFlags.Ephemeral],
       });
       return;
