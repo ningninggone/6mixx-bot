@@ -40,14 +40,6 @@ export default {
         return message.channel.send({ embeds: [embed] });
       }
 
-      // Kiểm tra: Game đang chơi ở kênh khác
-      if (isPlaying && playChannelId && playChannelId !== currentChannelId) {
-        const embed = createErrorEmbed(
-          'Không thể bắt đầu',
-          `Trò chơi nối từ đang diễn ra ở kênh <#${playChannelId}>.\nDừng game ở đó trước khi bắt đầu ở đây.`
-        );
-        return message.channel.send({ embeds: [embed] });
-      }
 
       // Xóa cache của channels cũ
       if (playChannelId) {

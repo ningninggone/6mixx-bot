@@ -20,8 +20,6 @@ export default {
             name: 'QUẢN LÝ TRÒ CHƠI',
             value:
               '`.wcstart` (`wct`, `wcgo`) - Bắt đầu trò chơi nối từ\n' +
-              '`.wcstop` (`wcx`, `wcend`) - Tạm dừng trò chơi\n' +
-              '`.wcrestart` (`wcrs`) - Tiếp tục trò chơi đã dừng\n' +
               '`.wcreset` (`wcr`) - Reset và tạo trò chơi mới',
             inline: false,
           },
