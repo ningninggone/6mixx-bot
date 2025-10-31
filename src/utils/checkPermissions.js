@@ -1,29 +1,5 @@
 import { PermissionsBitField } from 'discord.js';
 
-export const isMessagesManager = (message) => {
-  return message.member.permissions.has(
-    PermissionsBitField.Flags.ManageMessages
-  );
-};
-
-export const isChannelsManager = (message) => {
-  return message.member.permissions.has(
-    PermissionsBitField.Flags.ManageChannels
-  );
-};
-
-export const isModerationManager = (message) => {
-  return message.member.permissions.has(
-    PermissionsBitField.Flags.ModerateMembers
-  );
-};
-
-export const isMembersManager = (message) => {
-  return message.member.permissions.has(
-    PermissionsBitField.Flags.ManageMembers
-  );
-};
-
 // Kick thành viên
 export const hasKickMembersPermission = (member) => {
   return member.permissions.has(PermissionsBitField.Flags.KickMembers);
@@ -134,4 +110,8 @@ export const hasManageThreadsPermission = (member) => {
 // Quản trị viên
 export const hasAdministratorPermission = (member) => {
   return member.permissions.has(PermissionsBitField.Flags.Administrator);
+};
+
+export const hasManageChannelsPermission = (member) => {
+  return member.permissions.has(PermissionsBitField.Flags.ManageChannels);
 };

@@ -1,4 +1,4 @@
-import { isMessagesManager } from '../../utils/checkPermissions.js';
+import { hasManageMessagesPermission } from '../../utils/checkPermissions.js';
 import { ADMIN_CONFIG } from '../constants/config.js';
 import {
   createErrorEmbed,
@@ -13,7 +13,7 @@ export default {
   async execute(message, args) {
     try {
       // Kiểm tra quyền Manage Messages
-      if (!isMessagesManager(message)) {
+      if (!hasManageMessagesPermission(message.member)) {
         const embed = createErrorEmbed(
           'Thiếu quyền',
           'Bạn cần quyền Quản lý tin nhắn để sử dụng lệnh này.'

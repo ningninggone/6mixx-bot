@@ -1,5 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
-import { isChannelsManager } from '../../utils/checkPermissions.js';
+import { hasManageChannelsPermission } from '../../utils/checkPermissions.js';
 import { createErrorEmbed } from '../../utils/createEmbed.js';
 
 export default {
@@ -9,7 +9,7 @@ export default {
   async execute(message, args) {
     try {
       // Kiểm tra quyền Manage Channels
-      if (!isChannelsManager(message)) {
+      if (!hasManageChannelsPermission(message.member)) {
         const embed = createErrorEmbed(
           'Không đủ quyền!',
           'Bạn cần quyền **Quản lý kênh** để sử dụng lệnh này.'
