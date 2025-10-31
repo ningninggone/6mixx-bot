@@ -1,132 +1,330 @@
-import { EmbedBuilder } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { isModerationManager } from '../../utils/checkPermissions.js';
+import { getMemberById } from '../../utils/findMember.js';
 import {
   createErrorEmbed,
+  createSuccessEmbed,
   createWarningEmbed,
 } from '../../utils/createEmbed.js';
+import { DEFAULT_PREFIX } from '../constants/config.js';
+
+const CONFIRMATION_TIMEOUT = 30_000;
+
+/**
+ * Format thời gian còn lại của timeout
+ * @param {number} timestamp - Timestamp kết thúc timeout
+ * @returns {string} - Chuỗi đã format
+ */
+const formatRemainingTime = (timestamp) => {
+  const now = Date.now();
+  const remaining = timestamp - now;
+
+  if (remaining <= 0) return 'Đã hết hạn';
+
+  const seconds = Math.floor(remaining / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+
+  const parts = [];
+
+  if (days > 0) parts.push(`${days} ngày`);
+  if (hours % 24 > 0) parts.push(`${hours % 24} giờ`);
+  if (minutes % 60 > 0) parts.push(`${minutes % 60} phút`);
+  if (seconds % 60 > 0 && parts.length === 0)
+    parts.push(`${seconds % 60} giây`);
+
+  return parts.join(' ') || '0 giây';
+};
 
 export default {
   name: 'untimeout',
-  aliases: ['uto, utout'],
-  description: 'Gỡ mute (timeout) của một thành viên',
+  aliases: ['unmute', 'gohanche', 'removetimeout'],
 
   async execute(message, args) {
     try {
-      // Kiểm tra quyền Moderate Members
+      // Early permission validation
       if (!isModerationManager(message)) {
-        const embed = createErrorEmbed(
-          'Không đủ quyền!',
-          'Bạn cần quyền **Quản lý thành viên** để sử dụng lệnh này.'
-        );
-        return message.reply({ embeds: [embed] });
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'THIẾU QUYỀN',
+              'Bạn cần có quyền **Quản lý thành viên** để thực hiện lệnh này.'
+            ),
+          ],
+        });
       }
 
-      // Kiểm tra syntax
-      if (args.length < 1) {
-        const embed = createWarningEmbed(
-          'Thiếu thông tin!',
-          'Cách dùng: `.untimeout @user [lý_do]`'
-        );
-        return message.reply({ embeds: [embed] });
+      const bot = message.guild.members.me;
+      if (!bot.permissions.has('ModerateMembers')) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'THIẾU QUYỀN',
+              'Bot cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
+            ),
+          ],
+        });
       }
 
-      // Parse user mention
+      // Parse and validate target
       const targetUser = message.mentions.users.first();
       if (!targetUser) {
-        const embed = createWarningEmbed(
-          'Thiếu thông tin!',
-          'Bạn cần tag người muốn gỡ timeout!'
-        );
-        return message.reply({ embeds: [embed] });
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'SAI CÚ PHÁP',
+              `**Cách dùng:** \`${DEFAULT_PREFIX}untimeout @user [lý_do]\`\n\n` +
+                `**Ví dụ:** \`${DEFAULT_PREFIX}untimeout @user Đã nhận lỗi\``
+            ),
+          ],
+        });
       }
 
-      const targetMember = message.guild.members.cache.get(targetUser.id);
-      if (!targetMember) {
-        const embed = createWarningEmbed(
-          'Không tìm thấy thành viên!',
-          'Không tìm thấy thành viên này trong server!'
-        );
-        return message.reply({ embeds: [embed] });
-      }
-
-      // Không cho phép untimeout bot
       if (targetUser.bot) {
-        const embed = createWarningEmbed(
-          'Không thể untimeout bot!',
-          'Không thể untimeout bot!'
-        );
-        return message.reply({ embeds: [embed] });
+        return message.reply({
+          embeds: [
+            createErrorEmbed('KHÔNG HỢP LỆ', 'Bot không thể bị hạn chế.'),
+          ],
+        });
       }
 
-      // Check role hierarchy
+      if (targetUser.id === message.author.id) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'KHÔNG HỢP LỆ',
+              'Không thể gỡ hạn chế chính mình.'
+            ),
+          ],
+        });
+      }
+
+      const targetMember = getMemberById(targetUser.id, message);
+      if (!targetMember) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'KHÔNG TÌM THẤY',
+              'Thành viên không tồn tại trong máy chủ.'
+            ),
+          ],
+        });
+      }
+
+      // Check if member is actually timed out
+      if (
+        !targetMember.communicationDisabledUntilTimestamp ||
+        targetMember.communicationDisabledUntilTimestamp <= Date.now()
+      ) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'KHÔNG HỢP LỆ',
+              'Thành viên này không bị hạn chế.'
+            ),
+          ],
+        });
+      }
+
+      // Role hierarchy validation
       if (
         targetMember.roles.highest.position >=
         message.member.roles.highest.position
       ) {
-        const embed = createWarningEmbed(
-          'Không đủ quyền!',
-          'Bạn không thể untimeout người có vai trò cao hơn hoặc bằng bạn!'
-        );
-        return message.reply({ embeds: [embed] });
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'THIẾU QUYỀN',
+              'Không thể gỡ hạn chế thành viên có vai trò cao hơn hoặc bằng bạn.'
+            ),
+          ],
+        });
       }
 
-      // Kiểm tra xem user có đang bị mute không
-      if (!targetMember.isCommunicationDisabled()) {
-        const embed = createWarningEmbed(
-          'Thành viên không bị timeout!',
-          'Thành viên này không đang bị timeout!'
-        );
-        return message.reply({ embeds: [embed] });
+      if (!targetMember.moderatable) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'THIẾU QUYỀN',
+              'Bot không thể gỡ hạn chế thành viên này.'
+            ),
+          ],
+        });
       }
 
-      // Parse lý do (nếu có)
+      // Prepare untimeout data
       const reason = args.slice(1).join(' ') || 'Không có lý do';
-
-      // Untimeout user bằng cách set timeout về null
-      await targetMember.timeout(null, reason);
-
-      // Tạo embed thông báo
-      const embed = new EmbedBuilder()
-        .setColor('#00FF00')
-        .setTitle('THÀNH VIÊN ĐÃ ĐƯỢC GỠ TIMEOUT')
-        .setThumbnail(targetUser.displayAvatarURL({ dynamic: true }))
-        .addFields(
-          {
-            name: 'Thành viên',
-            value: `<@${targetUser.id}>`,
-            inline: true,
-          },
-          {
-            name: 'Lý do',
-            value: reason,
-            inline: false,
-          }
-        )
-        .setFooter({
-          text: `Yêu cầu bởi ${message.author.username}`,
-          iconURL: message.author.displayAvatarURL({ dynamic: true }),
-        })
-        .setTimestamp();
-
-      await message.channel.send({ embeds: [embed] });
-
-      await message.delete().catch(() => {});
-    } catch (error) {
-      // Handle specific errors
-      if (error.code === 50013) {
-        const permissionEmbed = createErrorEmbed(
-          'Không đủ quyền!',
-          'Bot không có quyền untimeout thành viên này.'
-        );
-        return message.reply({ embeds: [permissionEmbed] });
-      }
-
-      console.error('❌ Lỗi lệnh untimeout:', error);
-      const errorEmbed = createErrorEmbed(
-        'Có lỗi xảy ra!',
-        'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.'
+      const displayName =
+        targetMember.nickname || targetUser.displayName || targetUser.username;
+      const userTag = `${displayName} (${targetUser.tag})`;
+      const remainingTime = formatRemainingTime(
+        targetMember.communicationDisabledUntilTimestamp
       );
-      await message.reply({ embeds: [errorEmbed] });
+      const expiresAt = Math.floor(
+        targetMember.communicationDisabledUntilTimestamp / 1000
+      );
+
+      // Send confirmation
+      const confirmMsg = await message.reply({
+        embeds: [
+          createWarningEmbed(
+            'XÁC NHẬN GỠ HẠN CHẾ',
+            `**${displayName}** sẽ được gỡ hạn chế và có thể gửi tin nhắn, phản ứng và tham gia kênh thoại trở lại.`,
+            [
+              { name: 'Thành viên', value: userTag, inline: true },
+              {
+                name: 'Thời gian còn lại',
+                value: `${remainingTime} (<t:${expiresAt}:R>)`,
+                inline: true,
+              },
+              { name: 'Lý do gỡ', value: reason, inline: false },
+            ],
+            {
+              text: `Yêu cầu bởi ${message.author.tag}`,
+              iconURL: message.author.displayAvatarURL(),
+            },
+            true,
+            targetUser.displayAvatarURL()
+          ),
+        ],
+        components: [
+          new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+              .setCustomId('untimeout_confirm')
+              .setLabel('Xác nhận')
+              .setStyle(ButtonStyle.Success),
+            new ButtonBuilder()
+              .setCustomId('untimeout_cancel')
+              .setLabel('Hủy')
+              .setStyle(ButtonStyle.Secondary)
+          ),
+        ],
+      });
+
+      // Handle user interaction
+      const collector = confirmMsg.createMessageComponentCollector({
+        filter: (i) => i.user.id === message.author.id,
+        time: CONFIRMATION_TIMEOUT,
+        max: 1,
+      });
+
+      collector.on('collect', async (interaction) => {
+        if (interaction.customId === 'untimeout_cancel') {
+          return interaction.update({
+            embeds: [
+              createWarningEmbed(
+                'ĐÃ HỦY',
+                `Đã hủy lệnh gỡ hạn chế **${displayName}**.`
+              ),
+            ],
+            components: [],
+          });
+        }
+
+        // Execute untimeout
+        try {
+          const freshMember = getMemberById(targetUser.id, message);
+          if (!freshMember) {
+            return interaction.update({
+              embeds: [
+                createErrorEmbed(
+                  'KHÔNG TÌM THẤY',
+                  'Thành viên không tồn tại trong máy chủ.'
+                ),
+              ],
+              components: [],
+            });
+          }
+
+          // Check if still timed out
+          if (
+            !freshMember.communicationDisabledUntilTimestamp ||
+            freshMember.communicationDisabledUntilTimestamp <= Date.now()
+          ) {
+            return interaction.update({
+              embeds: [
+                createErrorEmbed(
+                  'KHÔNG HỢP LỆ',
+                  'Thành viên này không còn bị hạn chế.'
+                ),
+              ],
+              components: [],
+            });
+          }
+
+          // Remove timeout by setting it to null
+          await freshMember.timeout(
+            null,
+            `${reason} | Bởi: ${message.author.tag}`
+          );
+
+          await interaction.update({
+            embeds: [
+              createSuccessEmbed(
+                'ĐÃ GỠ HẠN CHẾ',
+                `**${displayName}** đã được gỡ hạn chế thành công.`,
+                [
+                  { name: 'Thành viên', value: userTag, inline: true },
+                  {
+                    name: 'Thời gian đã hạn chế',
+                    value: remainingTime,
+                    inline: true,
+                  },
+                  { name: 'Lý do gỡ', value: reason, inline: false },
+                ],
+                {
+                  text: `Bởi ${message.author.tag}`,
+                  iconURL: message.author.displayAvatarURL(),
+                },
+                true,
+                targetUser.displayAvatarURL()
+              ),
+            ],
+            components: [],
+          });
+        } catch (err) {
+          console.error('[UNTIMEOUT] Execution error:', err);
+          await interaction.update({
+            embeds: [
+              createErrorEmbed(
+                'LỖI',
+                `Không thể gỡ hạn chế **${displayName}**. Vui lòng thử lại sau.`
+              ),
+            ],
+            components: [],
+          });
+        }
+      });
+
+      collector.on('end', async (_, endReason) => {
+        if (endReason === 'time') {
+          await confirmMsg
+            .edit({
+              embeds: [
+                createWarningEmbed(
+                  'HẾT THỜI GIAN',
+                  'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.'
+                ),
+              ],
+              components: [],
+            })
+            .catch(() => {});
+        }
+      });
+    } catch (err) {
+      console.error('[UNTIMEOUT] Command error:', err);
+
+      const replyMethod =
+        message.replied || message.deferred ? 'followUp' : 'reply';
+      await message[replyMethod]({
+        embeds: [
+          createErrorEmbed(
+            'LỖI HỆ THỐNG',
+            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ *Quản trị viên* để được hỗ trợ.'
+          ),
+        ],
+      }).catch(() => {});
     }
   },
 };
