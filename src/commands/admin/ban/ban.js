@@ -7,6 +7,7 @@ import {
   createWarningEmbed,
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../constants/config.js';
+import { ADMIN_MESSAGES } from '../messages.js';
 
 const CONFIRMATION_TIMEOUT = 30_000;
 
@@ -21,8 +22,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bạn cần có quyền **Cấm thành viên** để thực hiện lệnh này.'
+              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
+              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
             ),
           ],
         });
@@ -33,8 +34,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bot cần có quyền **Cấm thành viên** để thực hiện lệnh này.'
+              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
+              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
             ),
           ],
         });
@@ -46,9 +47,11 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'SAI CÚ PHÁP',
-              `**Cách dùng:** \`${DEFAULT_PREFIX}ban @user [lý_do]\`\n\n` +
-                `**Ví dụ:** \`${DEFAULT_PREFIX}ban @user Vi phạm nghiêm trọng\``
+              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+                `\`${DEFAULT_PREFIX}ban @user [lý_do]\``,
+                `\`${DEFAULT_PREFIX}ban @user Vi phạm nghiêm trọng\``
+              )
             ),
           ],
         });
@@ -56,14 +59,26 @@ export default {
 
       if (targetUser.bot) {
         return message.reply({
-          embeds: [createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể cấm bot.')],
+          embeds: [
+            createErrorEmbed(
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+                'Không thể cấm bot.'
+              )
+            ),
+          ],
         });
       }
 
       if (targetUser.id === message.author.id) {
         return message.reply({
           embeds: [
-            createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể cấm chính mình.'),
+            createErrorEmbed(
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+                'Không thể cấm chính mình.'
+              )
+            ),
           ],
         });
       }
@@ -72,8 +87,10 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'KHÔNG HỢP LỆ',
-              'Không thể cấm chủ sở hữu máy chủ.'
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+                'Không thể cấm chủ sở hữu máy chủ.'
+              )
             ),
           ],
         });
@@ -86,8 +103,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed(
-                'KHÔNG HỢP LỆ',
-                'Thành viên này đã bị cấm vĩnh viễn trước đó.'
+                ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
+                ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.DESCRIPTION
               ),
             ],
           });
@@ -108,8 +125,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed(
-                'THIẾU QUYỀN',
-                'Không thể cấm thành viên có vai trò cao hơn hoặc bằng bạn.'
+                ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
+                ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('cấm')
               ),
             ],
           });
@@ -122,8 +139,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed(
-                'THIẾU QUYỀN',
-                'Bot không thể cấm thành viên có vai trò cao hơn hoặc bằng bot.'
+                ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
+                ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION('cấm')
               ),
             ],
           });
@@ -133,8 +150,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed(
-                'THIẾU QUYỀN',
-                'Bot không thể cấm thành viên này.'
+                ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
+                ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('cấm')
               ),
             ],
           });
@@ -169,20 +186,40 @@ export default {
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed(
-            'XÁC NHẬN CẤM VĨNH VIỄN',
-            `**${displayName}** sẽ bị cấm vĩnh viễn khỏi máy chủ và không thể tham gia lại.`,
+            ADMIN_MESSAGES.BAN.CONFIRMATION.TITLE,
+            ADMIN_MESSAGES.BAN.CONFIRMATION.DESCRIPTION(displayName),
             [
-              { name: 'Thành viên', value: userTag, inline: true },
-              { name: 'Trạng thái', value: memberStatus, inline: true },
-              { name: 'ID', value: targetUser.id, inline: true },
-              { name: 'Tham gia', value: memberSince, inline: true },
-              { name: 'Vai trò cao nhất', value: topRole, inline: true },
               {
-                name: 'Số vai trò',
+                name: ADMIN_MESSAGES.BAN.CONFIRMATION.MEMBER_FIELD,
+                value: userTag,
+                inline: true,
+              },
+              { name: 'Trạng thái', value: memberStatus, inline: true },
+              {
+                name: ADMIN_MESSAGES.BAN.CONFIRMATION.ID_FIELD,
+                value: targetUser.id,
+                inline: true,
+              },
+              {
+                name: ADMIN_MESSAGES.BAN.CONFIRMATION.JOINED_FIELD,
+                value: memberSince,
+                inline: true,
+              },
+              {
+                name: ADMIN_MESSAGES.BAN.CONFIRMATION.TOP_ROLE_FIELD,
+                value: topRole,
+                inline: true,
+              },
+              {
+                name: ADMIN_MESSAGES.BAN.CONFIRMATION.ROLE_COUNT_FIELD,
                 value: `${roleCount} vai trò`,
                 inline: true,
               },
-              { name: 'Lý do', value: reason, inline: false },
+              {
+                name: ADMIN_MESSAGES.BAN.CONFIRMATION.REASON_FIELD,
+                value: reason,
+                inline: false,
+              },
             ],
             {
               text: `Yêu cầu bởi ${message.author.tag}`,
@@ -196,11 +233,11 @@ export default {
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId('ban_confirm')
-              .setLabel('Đồng ý')
+              .setLabel(ADMIN_MESSAGES.BUTTONS.CONFIRM)
               .setStyle(ButtonStyle.Danger),
             new ButtonBuilder()
               .setCustomId('ban_cancel')
-              .setLabel('Hủy')
+              .setLabel(ADMIN_MESSAGES.BUTTONS.CANCEL)
               .setStyle(ButtonStyle.Secondary)
           ),
         ],
@@ -218,8 +255,8 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed(
-                'ĐÃ HỦY',
-                `Đã hủy lệnh ban **${displayName}**.`
+                ADMIN_MESSAGES.BAN.CANCELLED.TITLE,
+                ADMIN_MESSAGES.BAN.CANCELLED.DESCRIPTION(displayName)
               ),
             ],
             components: [],
@@ -234,7 +271,7 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed(
-                  'KHÔNG HỢP LỆ',
+                  ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
                   'Thành viên này đã bị cấm bởi người khác.'
                 ),
               ],
@@ -247,19 +284,22 @@ export default {
             await targetUser.send({
               embeds: [
                 createErrorEmbed(
-                  `BẠN ĐÃ BỊ BAN KHỎI ${message.guild.name.toUpperCase()}`,
-                  `Bạn đã bị ban vĩnh viễn khỏi **${message.guild.name}** bởi Quản trị viên.`,
+                  ADMIN_MESSAGES.BAN.DM_MESSAGE.TITLE(message.guild.name),
+                  ADMIN_MESSAGES.BAN.DM_MESSAGE.DESCRIPTION(message.guild.name),
                   [
                     {
-                      name: 'Máy chủ',
+                      name: ADMIN_MESSAGES.BAN.DM_MESSAGE.GUILD_FIELD,
                       value: message.guild.name,
                       inline: true,
                     },
-                    { name: 'Lý do', value: reason, inline: false },
                     {
-                      name: '⚠️ Lưu ý',
-                      value:
-                        'Đây là lệnh ban **vĩnh viễn**. Bạn không thể tham gia lại máy chủ này kể cả có link mời. Liên hệ email @vnmixx.discord@gmail.com nếu bạn cho rằng đây là nhầm lẫn.',
+                      name: ADMIN_MESSAGES.BAN.DM_MESSAGE.REASON_FIELD,
+                      value: reason,
+                      inline: false,
+                    },
+                    {
+                      name: ADMIN_MESSAGES.BAN.DM_MESSAGE.APPEAL_FIELD,
+                      value: ADMIN_MESSAGES.BAN.DM_MESSAGE.APPEAL_VALUE,
                       inline: false,
                     },
                   ]
@@ -280,13 +320,29 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed(
-                'ĐÃ BAN',
-                `**${displayName}** đã bị ban vĩnh viễn khỏi máy chủ.`,
+                ADMIN_MESSAGES.BAN.SUCCESS.TITLE,
+                ADMIN_MESSAGES.BAN.SUCCESS.DESCRIPTION(displayName),
                 [
-                  { name: 'Thành viên', value: userTag, inline: true },
-                  { name: 'ID', value: targetUser.id, inline: true },
-                  { name: 'Đã tham gia', value: memberSince, inline: true },
-                  { name: 'Lý do', value: reason, inline: false },
+                  {
+                    name: ADMIN_MESSAGES.BAN.SUCCESS.MEMBER_FIELD,
+                    value: userTag,
+                    inline: true,
+                  },
+                  {
+                    name: ADMIN_MESSAGES.BAN.SUCCESS.ID_FIELD,
+                    value: targetUser.id,
+                    inline: true,
+                  },
+                  {
+                    name: ADMIN_MESSAGES.BAN.SUCCESS.JOINED_FIELD,
+                    value: memberSince,
+                    inline: true,
+                  },
+                  {
+                    name: ADMIN_MESSAGES.BAN.SUCCESS.REASON_FIELD,
+                    value: reason,
+                    inline: false,
+                  },
                 ],
                 {
                   text: `Bởi ${message.author.tag}`,
@@ -303,9 +359,8 @@ export default {
           await interaction.update({
             embeds: [
               createErrorEmbed(
-                'LỖI',
-                `Không thể ban **${displayName}**. Vui lòng thử lại sau.\n\n` +
-                  `**Chi tiết lỗi:** ${err.message}`
+                ADMIN_MESSAGES.BAN.EXECUTION_ERROR.TITLE,
+                ADMIN_MESSAGES.BAN.EXECUTION_ERROR.DESCRIPTION(displayName)
               ),
             ],
             components: [],
@@ -319,8 +374,8 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed(
-                  'HẾT THỜI GIAN',
-                  'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.'
+                  ADMIN_MESSAGES.BAN.TIMEOUT.TITLE,
+                  ADMIN_MESSAGES.BAN.TIMEOUT.DESCRIPTION
                 ),
               ],
               components: [],
@@ -336,8 +391,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
           ),
         ],
       }).catch(() => {});

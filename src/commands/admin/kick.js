@@ -7,6 +7,7 @@ import {
   createWarningEmbed,
 } from '../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../constants/config.js';
+import { ADMIN_MESSAGES } from './messages.js';
 
 const CONFIRMATION_TIMEOUT = 30_000;
 
@@ -21,8 +22,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bạn cần có quyền **Quản lý thành viên** để thực hiện lệnh này.'
+              ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.TITLE,
+              ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION
             ),
           ],
         });
@@ -33,8 +34,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bot cần có quyền **Kick thành viên** để thực hiện lệnh này.'
+              ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
+              ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION
             ),
           ],
         });
@@ -46,9 +47,11 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'SAI CÚ PHÁP',
-              `**Cách dùng:** \`${DEFAULT_PREFIX}kick @user [lý_do]\`\n\n` +
-                `**Ví dụ:** \`${DEFAULT_PREFIX}kick @user Vi phạm nội quy\``
+              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+                `\`${DEFAULT_PREFIX}kick @user [lý_do]\``,
+                `\`${DEFAULT_PREFIX}kick @user Vi phạm nội quy\``
+              )
             ),
           ],
         });
@@ -56,14 +59,26 @@ export default {
 
       if (targetUser.bot) {
         return message.reply({
-          embeds: [createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể kick bot.')],
+          embeds: [
+            createErrorEmbed(
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+                'Không thể kick bot.'
+              )
+            ),
+          ],
         });
       }
 
       if (targetUser.id === message.author.id) {
         return message.reply({
           embeds: [
-            createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể kick chính mình.'),
+            createErrorEmbed(
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+                'Không thể kick chính mình.'
+              )
+            ),
           ],
         });
       }
@@ -72,8 +87,10 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'KHÔNG HỢP LỆ',
-              'Không thể kick chủ sở hữu máy chủ.'
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+                'Không thể kick chủ sở hữu máy chủ.'
+              )
             ),
           ],
         });
@@ -84,8 +101,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'KHÔNG TÌM THẤY',
-              'Thành viên không tồn tại trong máy chủ.'
+              ADMIN_MESSAGES.VALIDATION.NOT_FOUND.TITLE,
+              ADMIN_MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION
             ),
           ],
         });
@@ -99,8 +116,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Không thể kick thành viên có vai trò cao hơn hoặc bằng bạn.'
+              ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
+              ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('kick')
             ),
           ],
         });
@@ -113,8 +130,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bot không thể kick thành viên có vai trò cao hơn hoặc bằng bot.'
+              ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
+              ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION('kick')
             ),
           ],
         });
@@ -124,8 +141,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bot không thể kick thành viên này.'
+              ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
+              ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('kick')
             ),
           ],
         });
@@ -152,19 +169,39 @@ export default {
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed(
-            'XÁC NHẬN KICK',
-            `**${displayName}** sẽ bị kick khỏi máy chủ và có thể tham gia lại bằng link mời.`,
+            ADMIN_MESSAGES.KICK.CONFIRMATION.TITLE,
+            ADMIN_MESSAGES.KICK.CONFIRMATION.DESCRIPTION(displayName),
             [
-              { name: 'Thành viên', value: userTag, inline: true },
-              { name: 'Tham gia', value: memberSince, inline: true },
-              { name: 'Vai trò cao nhất', value: topRole, inline: true },
               {
-                name: 'Số vai trò',
+                name: ADMIN_MESSAGES.KICK.CONFIRMATION.MEMBER_FIELD,
+                value: userTag,
+                inline: true,
+              },
+              {
+                name: ADMIN_MESSAGES.KICK.CONFIRMATION.JOINED_FIELD,
+                value: memberSince,
+                inline: true,
+              },
+              {
+                name: ADMIN_MESSAGES.KICK.CONFIRMATION.TOP_ROLE_FIELD,
+                value: topRole,
+                inline: true,
+              },
+              {
+                name: ADMIN_MESSAGES.KICK.CONFIRMATION.ROLE_COUNT_FIELD,
                 value: `${roleCount} vai trò`,
                 inline: true,
               },
-              { name: 'ID', value: targetUser.id, inline: true },
-              { name: 'Lý do', value: reason, inline: false },
+              {
+                name: ADMIN_MESSAGES.KICK.CONFIRMATION.ID_FIELD,
+                value: targetUser.id,
+                inline: true,
+              },
+              {
+                name: ADMIN_MESSAGES.KICK.CONFIRMATION.REASON_FIELD,
+                value: reason,
+                inline: false,
+              },
             ],
             {
               text: `Yêu cầu bởi ${message.author.tag}`,
@@ -178,11 +215,11 @@ export default {
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId('kick_confirm')
-              .setLabel('Xác nhận')
+              .setLabel(ADMIN_MESSAGES.BUTTONS.CONFIRM)
               .setStyle(ButtonStyle.Danger),
             new ButtonBuilder()
               .setCustomId('kick_cancel')
-              .setLabel('Hủy')
+              .setLabel(ADMIN_MESSAGES.BUTTONS.CANCEL)
               .setStyle(ButtonStyle.Secondary)
           ),
         ],
@@ -200,8 +237,8 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed(
-                'ĐÃ HỦY',
-                `Đã hủy lệnh kick **${displayName}**.`
+                ADMIN_MESSAGES.KICK.CANCELLED.TITLE,
+                ADMIN_MESSAGES.KICK.CANCELLED.DESCRIPTION(displayName)
               ),
             ],
             components: [],
@@ -215,8 +252,8 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed(
-                  'KHÔNG TÌM THẤY',
-                  'Thành viên không tồn tại trong máy chủ.'
+                  ADMIN_MESSAGES.VALIDATION.NOT_FOUND.TITLE,
+                  ADMIN_MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION
                 ),
               ],
               components: [],
@@ -228,23 +265,29 @@ export default {
             await targetUser.send({
               embeds: [
                 createWarningEmbed(
-                  `BẠN ĐÃ BỊ KICK KHỎI ${message.guild.name.toUpperCase()}`,
-                  `Bạn đã bị kick khỏi **${message.guild.name}** bởi moderator.`,
+                  ADMIN_MESSAGES.KICK.DM_MESSAGE.TITLE(message.guild.name),
+                  ADMIN_MESSAGES.KICK.DM_MESSAGE.DESCRIPTION(
+                    message.guild.name
+                  ),
                   [
                     {
-                      name: 'Máy chủ',
+                      name: ADMIN_MESSAGES.KICK.DM_MESSAGE.GUILD_FIELD,
                       value: message.guild.name,
                       inline: true,
                     },
                     {
-                      name: 'Moderator',
+                      name: ADMIN_MESSAGES.KICK.DM_MESSAGE.MODERATOR_FIELD,
                       value: message.author.tag,
                       inline: true,
                     },
-                    { name: 'Lý do', value: reason, inline: false },
                     {
-                      name: 'Tham gia lại',
-                      value: 'Bạn có thể tham gia lại máy chủ nếu có link mời.',
+                      name: ADMIN_MESSAGES.KICK.DM_MESSAGE.REASON_FIELD,
+                      value: reason,
+                      inline: false,
+                    },
+                    {
+                      name: ADMIN_MESSAGES.KICK.DM_MESSAGE.REJOIN_FIELD,
+                      value: ADMIN_MESSAGES.KICK.DM_MESSAGE.REJOIN_VALUE,
                       inline: false,
                     },
                   ],
@@ -265,13 +308,29 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed(
-                'ĐÃ KICK',
-                `**${displayName}** đã bị kick khỏi máy chủ thành công.`,
+                ADMIN_MESSAGES.KICK.SUCCESS.TITLE,
+                ADMIN_MESSAGES.KICK.SUCCESS.DESCRIPTION(displayName),
                 [
-                  { name: 'Thành viên', value: userTag, inline: true },
-                  { name: 'ID', value: targetUser.id, inline: true },
-                  { name: 'Đã tham gia', value: memberSince, inline: true },
-                  { name: 'Lý do', value: reason, inline: false },
+                  {
+                    name: ADMIN_MESSAGES.KICK.SUCCESS.MEMBER_FIELD,
+                    value: userTag,
+                    inline: true,
+                  },
+                  {
+                    name: ADMIN_MESSAGES.KICK.SUCCESS.ID_FIELD,
+                    value: targetUser.id,
+                    inline: true,
+                  },
+                  {
+                    name: ADMIN_MESSAGES.KICK.SUCCESS.JOINED_FIELD,
+                    value: memberSince,
+                    inline: true,
+                  },
+                  {
+                    name: ADMIN_MESSAGES.KICK.SUCCESS.REASON_FIELD,
+                    value: reason,
+                    inline: false,
+                  },
                 ],
                 {
                   text: `Bởi ${message.author.tag}`,
@@ -288,8 +347,8 @@ export default {
           await interaction.update({
             embeds: [
               createErrorEmbed(
-                'LỖI',
-                `Không thể kick **${displayName}**. Vui lòng thử lại sau.`
+                ADMIN_MESSAGES.KICK.EXECUTION_ERROR.TITLE,
+                ADMIN_MESSAGES.KICK.EXECUTION_ERROR.DESCRIPTION(displayName)
               ),
             ],
             components: [],
@@ -303,8 +362,8 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed(
-                  'HẾT THỜI GIAN',
-                  'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.'
+                  ADMIN_MESSAGES.KICK.TIMEOUT.TITLE,
+                  ADMIN_MESSAGES.KICK.TIMEOUT.DESCRIPTION
                 ),
               ],
               components: [],
@@ -320,8 +379,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ Admin để được hỗ trợ.'
+            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
           ),
         ],
       }).catch(() => {});

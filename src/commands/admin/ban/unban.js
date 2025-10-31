@@ -6,6 +6,7 @@ import {
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../constants/config.js';
 import { hasBanMembersPermission } from '../../../utils/checkPermissions.js';
+import { ADMIN_MESSAGES } from '../messages.js';
 
 const CONFIRMATION_TIMEOUT = 30_000;
 
@@ -39,8 +40,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bạn cần có quyền **Cấm thành viên** để thực hiện lệnh này.'
+              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
+              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
             ),
           ],
         });
@@ -51,8 +52,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bot cần có quyền **Cấm thành viên** để thực hiện lệnh này.'
+              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
+              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
             ),
           ],
         });
@@ -63,7 +64,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'SAI CÚ PHÁP',
+              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
               `**Cách dùng:** \`${DEFAULT_PREFIX}unban <user_id|@user> [lý_do]\`\n\n` +
                 `**Ví dụ:**\n` +
                 `• \`${DEFAULT_PREFIX}unban 123456789012345678\`\n` +
@@ -242,11 +243,11 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed(
-                'ĐÃ GỠ BAN',
-                `**${displayName}** đã được gỡ ban thành công.`,
+                ADMIN_MESSAGES.UNBAN.SUCCESS.TITLE,
+                ADMIN_MESSAGES.UNBAN.SUCCESS.DESCRIPTION(displayName),
                 [
-                  { name: 'Thành viên', value: userTag, inline: true },
-                  { name: 'ID', value: bannedUser.id, inline: true },
+                  { name: ADMIN_MESSAGES.UNBAN.SUCCESS.USER_FIELD, value: userTag, inline: true },
+                  { name: ADMIN_MESSAGES.UNBAN.SUCCESS.ID_FIELD, value: bannedUser.id, inline: true },
                   {
                     name: 'Lý do ban trước đó',
                     value: previousReason,
@@ -308,8 +309,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
           ),
         ],
       }).catch(() => {});

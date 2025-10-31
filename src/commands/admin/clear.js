@@ -5,6 +5,7 @@ import {
   createWarningEmbed,
   createSuccessEmbed,
 } from '../../utils/createEmbed.js';
+import { ADMIN_MESSAGES } from './messages.js';
 
 export default {
   name: 'clear',
@@ -16,8 +17,8 @@ export default {
       // Kiểm tra quyền Manage Messages
       if (!hasManageMessagesPermission(message.member)) {
         const embed = createErrorEmbed(
-          'THIẾU QUYỀN',
-          'Bạn cần quyền **Quản lý tin nhắn** để sử dụng lệnh này.'
+          ADMIN_MESSAGES.PERMISSIONS.MANAGE_MESSAGES.TITLE,
+          ADMIN_MESSAGES.PERMISSIONS.MANAGE_MESSAGES.DESCRIPTION
         );
         return message.reply({ embeds: [embed] });
       }
@@ -26,8 +27,8 @@ export default {
       const amount = parseInt(args[0]);
       if (isNaN(amount) || amount < 1 || amount > 300) {
         const warningEmbed = createWarningEmbed(
-          'SỐ LƯỢNG KHÔNG HỢP LỆ',
-          'Số lượng tin nhắn cần xóa phải nằm trong khoảng 1-300.'
+          ADMIN_MESSAGES.VALIDATION.INVALID_AMOUNT.TITLE,
+          ADMIN_MESSAGES.VALIDATION.INVALID_AMOUNT.DESCRIPTION
         );
         return message.reply({ embeds: [warningEmbed] });
       }
@@ -94,7 +95,8 @@ export default {
       }
 
       // Tạo embed kết quả
-      const baseDescription = `Đã xóa **${deletedCount}** tin nhắn.`;
+      const baseDescription =
+        ADMIN_MESSAGES.CLEAR.SUCCESS.DESCRIPTION(deletedCount);
       const fields = [];
 
       if (hasUserFilter) {
@@ -102,14 +104,14 @@ export default {
           .map((u) => u.tag)
           .join(', ');
         fields.push({
-          name: 'Người dùng',
+          name: ADMIN_MESSAGES.CLEAR.SUCCESS.USER_FIELD,
           value: userTags,
           inline: false,
         });
       }
 
       const resultEmbed = createSuccessEmbed(
-        'XÓA TIN NHẮN THÀNH CÔNG',
+        ADMIN_MESSAGES.CLEAR.SUCCESS.TITLE,
         baseDescription,
         fields
       );
@@ -124,8 +126,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
           ),
         ],
       });

@@ -3,6 +3,7 @@ import {
   createErrorEmbed,
   createSuccessEmbed,
 } from '../../../utils/createEmbed.js';
+import { ADMIN_MESSAGES } from '../messages.js';
 
 export default {
   name: 'lock',
@@ -40,11 +41,11 @@ export default {
       );
 
       const successEmbed = createSuccessEmbed(
-        'KÊNH ĐÃ BỊ KHÓA',
-        `Kênh ${targetChannel} đã bị khóa bởi ${message.author}.`,
+        ADMIN_MESSAGES.LOCK.SUCCESS.TITLE,
+        ADMIN_MESSAGES.LOCK.SUCCESS.DESCRIPTION(targetChannel.name),
         [
           {
-            name: 'Lý do',
+            name: ADMIN_MESSAGES.LOCK.SUCCESS.REASON_FIELD,
             value: reason || 'Không có lý do',
           },
         ]
@@ -65,8 +66,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
           ),
         ],
       });

@@ -10,6 +10,7 @@ import {
   createSuccessEmbed,
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../constants/config.js';
+import { ADMIN_MESSAGES } from '../messages.js';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -58,11 +59,11 @@ const createBanListEmbed = (banArray, page, guild, author) => {
 
   const embed = new EmbedBuilder()
     .setColor('#C0152F') // Error color for ban list
-    .setTitle(`DANH SÁCH BAN - ${guild.name}`)
+    .setTitle(`${ADMIN_MESSAGES.BANLIST.LIST.TITLE} - ${guild.name}`)
     .setDescription(description)
     .addFields(
       {
-        name: 'Tổng số ban',
+        name: ADMIN_MESSAGES.BANLIST.LIST.USER_FIELD,
         value: `${banArray.length} thành viên`,
         inline: true,
       },
@@ -128,8 +129,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bạn cần có quyền  **Cấm thành viên** để thực hiện lệnh này.'
+              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
+              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
             ),
           ],
         });
@@ -140,8 +141,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bot cần có quyền **Cấm thành viên** để thực hiện lệnh này.'
+              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
+              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
             ),
           ],
         });
@@ -168,7 +169,7 @@ export default {
         return message.reply({
           embeds: [
             createSuccessEmbed(
-              'DANH SÁCH BAN TRỐNG',
+              ADMIN_MESSAGES.BANLIST.EMPTY.TITLE,
               `**${message.guild.name}** hiện không có ai bị ban.`,
               [
                 {
@@ -304,8 +305,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ Admin để được hỗ trợ.'
+            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
           ),
         ],
       }).catch(() => {});

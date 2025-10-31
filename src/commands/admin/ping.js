@@ -4,6 +4,7 @@ import {
   createSuccessEmbed,
   createWarningEmbed,
 } from '../../utils/createEmbed.js';
+import { ADMIN_MESSAGES } from './messages.js';
 
 export default {
   name: 'ping',
@@ -14,16 +15,16 @@ export default {
       // Kiểm tra quyền Quản trị viên
       if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed(
-          'THIẾU QUYỀN',
-          'Bạn cần quyền **Quản trị viên** để sử dụng lệnh này.'
+          ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
+          ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
         );
         return message.reply({ embeds: [embed] });
       }
 
       // Tạo embed ban đầu để hiển thị đang kiểm tra
       const checkingEmbed = createWarningEmbed(
-        'ĐANG KIỂM TRA...',
-        'Vui lòng đợi trong giây lát.'
+        ADMIN_MESSAGES.PING.CHECKING.TITLE,
+        ADMIN_MESSAGES.PING.CHECKING.DESCRIPTION
       );
 
       // Gửi tin nhắn để tính latency
@@ -35,16 +36,16 @@ export default {
 
       // Tạo embed kết quả với createSuccessEmbed
       const resultEmbed = createSuccessEmbed(
-        'KẾT QUẢ KIỂM TRA',
-        'Kết quả kiểm tra độ trễ của bot.',
+        ADMIN_MESSAGES.PING.RESULT.TITLE,
+        ADMIN_MESSAGES.PING.RESULT.DESCRIPTION,
         [
           {
-            name: 'Độ trễ tin nhắn',
+            name: ADMIN_MESSAGES.PING.RESULT.MESSAGE_LATENCY,
             value: `\`${messageLatency}ms\``,
             inline: true,
           },
           {
-            name: 'Độ trễ API',
+            name: ADMIN_MESSAGES.PING.RESULT.API_LATENCY,
             value: `\`${apiLatency}ms\``,
             inline: true,
           },
@@ -56,8 +57,8 @@ export default {
     } catch (error) {
       console.error('Lỗi lệnh ping:', error);
       const errorEmbed = createErrorEmbed(
-        'LỖI HỆ THỐNG',
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+        ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+        ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
       );
       await message.reply({ embeds: [errorEmbed] });
     }
