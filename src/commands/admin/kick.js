@@ -21,10 +21,10 @@ export default {
       if (!hasKickMembersPermission(message.member)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.TITLE,
-              ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.TITLE,
+              description: ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -33,10 +33,11 @@ export default {
       if (!bot.permissions.has('KickMembers')) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
-              ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
+              description:
+                ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -46,13 +47,13 @@ export default {
       if (!targetUser) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
-              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              description: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
                 `\`${DEFAULT_PREFIX}kick @user [lý_do]\``,
                 `\`${DEFAULT_PREFIX}kick @user Vi phạm nội quy\``
-              )
-            ),
+              ),
+            }),
           ],
         });
       }
@@ -60,12 +61,12 @@ export default {
       if (targetUser.bot) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
                 'Không thể kick bot.'
-              )
-            ),
+              ),
+            }),
           ],
         });
       }
@@ -73,12 +74,12 @@ export default {
       if (targetUser.id === message.author.id) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
                 'Không thể kick chính mình.'
-              )
-            ),
+              ),
+            }),
           ],
         });
       }
@@ -86,12 +87,12 @@ export default {
       if (targetUser.id === message.guild.ownerId) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
                 'Không thể kick chủ sở hữu máy chủ.'
-              )
-            ),
+              ),
+            }),
           ],
         });
       }
@@ -100,10 +101,10 @@ export default {
       if (!targetMember) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.NOT_FOUND.TITLE,
-              ADMIN_MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.NOT_FOUND.TITLE,
+              description: ADMIN_MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -115,10 +116,11 @@ export default {
       ) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
-              ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('kick')
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
+              description:
+                ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('kick'),
+            }),
           ],
         });
       }
@@ -129,10 +131,13 @@ export default {
       ) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
-              ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION('kick')
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
+              description:
+                ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION(
+                  'kick'
+                ),
+            }),
           ],
         });
       }
@@ -140,10 +145,11 @@ export default {
       if (!targetMember.kickable) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
-              ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('kick')
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
+              description:
+                ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('kick'),
+            }),
           ],
         });
       }
@@ -168,10 +174,10 @@ export default {
       // Send confirmation
       const confirmMsg = await message.reply({
         embeds: [
-          createWarningEmbed(
-            ADMIN_MESSAGES.KICK.CONFIRMATION.TITLE,
-            ADMIN_MESSAGES.KICK.CONFIRMATION.DESCRIPTION(displayName),
-            [
+          createWarningEmbed({
+            title: ADMIN_MESSAGES.KICK.CONFIRMATION.TITLE,
+            description: ADMIN_MESSAGES.KICK.CONFIRMATION.DESCRIPTION(displayName),
+            fields: [
               {
                 name: ADMIN_MESSAGES.KICK.CONFIRMATION.MEMBER_FIELD,
                 value: userTag,
@@ -203,13 +209,13 @@ export default {
                 inline: false,
               },
             ],
-            {
+            footer: {
               text: `Yêu cầu bởi ${message.author.tag}`,
               iconURL: message.author.displayAvatarURL(),
             },
-            true,
-            targetUser.displayAvatarURL()
-          ),
+            hasTimestamp: true,
+            thumbnail: targetUser.displayAvatarURL(),
+          }),
         ],
         components: [
           new ActionRowBuilder().addComponents(
@@ -236,10 +242,10 @@ export default {
         if (interaction.customId === 'kick_cancel') {
           return interaction.update({
             embeds: [
-              createWarningEmbed(
-                ADMIN_MESSAGES.KICK.CANCELLED.TITLE,
-                ADMIN_MESSAGES.KICK.CANCELLED.DESCRIPTION(displayName)
-              ),
+              createWarningEmbed({
+                title: ADMIN_MESSAGES.KICK.CANCELLED.TITLE,
+                description: ADMIN_MESSAGES.KICK.CANCELLED.DESCRIPTION(displayName),
+              }),
             ],
             components: [],
           });
@@ -251,10 +257,10 @@ export default {
           if (!freshMember) {
             return interaction.update({
               embeds: [
-                createErrorEmbed(
-                  ADMIN_MESSAGES.VALIDATION.NOT_FOUND.TITLE,
-                  ADMIN_MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION
-                ),
+                createErrorEmbed({
+                  title: ADMIN_MESSAGES.VALIDATION.NOT_FOUND.TITLE,
+                  description: ADMIN_MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION,
+                }),
               ],
               components: [],
             });
@@ -264,12 +270,12 @@ export default {
           try {
             await targetUser.send({
               embeds: [
-                createWarningEmbed(
-                  ADMIN_MESSAGES.KICK.DM_MESSAGE.TITLE(message.guild.name),
-                  ADMIN_MESSAGES.KICK.DM_MESSAGE.DESCRIPTION(
+                createWarningEmbed({
+                  title: ADMIN_MESSAGES.KICK.DM_MESSAGE.TITLE(message.guild.name),
+                  description: ADMIN_MESSAGES.KICK.DM_MESSAGE.DESCRIPTION(
                     message.guild.name
                   ),
-                  [
+                  fields: [
                     {
                       name: ADMIN_MESSAGES.KICK.DM_MESSAGE.GUILD_FIELD,
                       value: message.guild.name,
@@ -291,10 +297,8 @@ export default {
                       inline: false,
                     },
                   ],
-                  null,
-                  false,
-                  message.guild.iconURL()
-                ),
+                  thumbnail: message.guild.iconURL(),
+                }),
               ],
             });
           } catch (dmError) {
@@ -307,10 +311,10 @@ export default {
 
           await interaction.update({
             embeds: [
-              createSuccessEmbed(
-                ADMIN_MESSAGES.KICK.SUCCESS.TITLE,
-                ADMIN_MESSAGES.KICK.SUCCESS.DESCRIPTION(displayName),
-                [
+              createSuccessEmbed({
+                title: ADMIN_MESSAGES.KICK.SUCCESS.TITLE,
+                description: ADMIN_MESSAGES.KICK.SUCCESS.DESCRIPTION(displayName),
+                fields: [
                   {
                     name: ADMIN_MESSAGES.KICK.SUCCESS.MEMBER_FIELD,
                     value: userTag,
@@ -332,13 +336,13 @@ export default {
                     inline: false,
                   },
                 ],
-                {
+                footer: {
                   text: `Bởi ${message.author.tag}`,
                   iconURL: message.author.displayAvatarURL(),
                 },
-                true,
-                targetUser.displayAvatarURL()
-              ),
+                hasTimestamp: true,
+                thumbnail: targetUser.displayAvatarURL(),
+              }),
             ],
             components: [],
           });
@@ -346,10 +350,11 @@ export default {
           console.error('[KICK] Execution error:', err);
           await interaction.update({
             embeds: [
-              createErrorEmbed(
-                ADMIN_MESSAGES.KICK.EXECUTION_ERROR.TITLE,
-                ADMIN_MESSAGES.KICK.EXECUTION_ERROR.DESCRIPTION(displayName)
-              ),
+              createErrorEmbed({
+                title: ADMIN_MESSAGES.KICK.EXECUTION_ERROR.TITLE,
+                description:
+                  ADMIN_MESSAGES.KICK.EXECUTION_ERROR.DESCRIPTION(displayName),
+              }),
             ],
             components: [],
           });
@@ -361,10 +366,10 @@ export default {
           await confirmMsg
             .edit({
               embeds: [
-                createWarningEmbed(
-                  ADMIN_MESSAGES.KICK.TIMEOUT.TITLE,
-                  ADMIN_MESSAGES.KICK.TIMEOUT.DESCRIPTION
-                ),
+                createWarningEmbed({
+                  title: ADMIN_MESSAGES.KICK.TIMEOUT.TITLE,
+                  description: ADMIN_MESSAGES.KICK.TIMEOUT.DESCRIPTION,
+                }),
               ],
               components: [],
             })
@@ -378,10 +383,10 @@ export default {
         message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({
         embeds: [
-          createErrorEmbed(
-            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
       }).catch(() => {});
     }

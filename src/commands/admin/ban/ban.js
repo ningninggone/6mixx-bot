@@ -21,10 +21,10 @@ export default {
       if (!hasBanMembersPermission(message.member)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
-              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
+              description: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -33,10 +33,11 @@ export default {
       if (!hasBanMembersPermission(bot)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
+              description:
+                ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -46,13 +47,13 @@ export default {
       if (!targetUser) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
-              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              description: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
                 `\`${DEFAULT_PREFIX}ban @user [lý_do]\``,
                 `\`${DEFAULT_PREFIX}ban @user Vi phạm nghiêm trọng\``
-              )
-            ),
+              ),
+            }),
           ],
         });
       }
@@ -60,12 +61,13 @@ export default {
       if (targetUser.bot) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
-                'Không thể cấm bot.'
-              )
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description:
+                ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+                  'Không thể cấm bot.'
+                ),
+            }),
           ],
         });
       }
@@ -73,12 +75,12 @@ export default {
       if (targetUser.id === message.author.id) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
                 'Không thể cấm chính mình.'
-              )
-            ),
+              ),
+            }),
           ],
         });
       }
@@ -86,12 +88,12 @@ export default {
       if (targetUser.id === message.guild.ownerId) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
                 'Không thể cấm chủ sở hữu máy chủ.'
-              )
-            ),
+              ),
+            }),
           ],
         });
       }
@@ -102,10 +104,11 @@ export default {
         if (banList.has(targetUser.id)) {
           return message.reply({
             embeds: [
-              createErrorEmbed(
-                ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
-                ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.DESCRIPTION
-              ),
+              createErrorEmbed({
+                title: ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
+                description:
+                  ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.DESCRIPTION,
+              }),
             ],
           });
         }
@@ -124,10 +127,11 @@ export default {
         ) {
           return message.reply({
             embeds: [
-              createErrorEmbed(
-                ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
-                ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('cấm')
-              ),
+              createErrorEmbed({
+                title: ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
+                description:
+                  ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('cấm'),
+              }),
             ],
           });
         }
@@ -138,10 +142,13 @@ export default {
         ) {
           return message.reply({
             embeds: [
-              createErrorEmbed(
-                ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
-                ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION('cấm')
-              ),
+              createErrorEmbed({
+                title: ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
+                description:
+                  ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION(
+                    'cấm'
+                  ),
+              }),
             ],
           });
         }
@@ -149,10 +156,13 @@ export default {
         if (!targetMember.bannable) {
           return message.reply({
             embeds: [
-              createErrorEmbed(
-                ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
-                ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('cấm')
-              ),
+              createErrorEmbed({
+                title: ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
+                description:
+                  ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION(
+                    'cấm'
+                  ),
+              }),
             ],
           });
         }
@@ -185,10 +195,11 @@ export default {
       // Send confirmation
       const confirmMsg = await message.reply({
         embeds: [
-          createWarningEmbed(
-            ADMIN_MESSAGES.BAN.CONFIRMATION.TITLE,
-            ADMIN_MESSAGES.BAN.CONFIRMATION.DESCRIPTION(displayName),
-            [
+          createWarningEmbed({
+            title: ADMIN_MESSAGES.BAN.CONFIRMATION.TITLE,
+            description:
+              ADMIN_MESSAGES.BAN.CONFIRMATION.DESCRIPTION(displayName),
+            fields: [
               {
                 name: ADMIN_MESSAGES.BAN.CONFIRMATION.MEMBER_FIELD,
                 value: userTag,
@@ -221,13 +232,13 @@ export default {
                 inline: false,
               },
             ],
-            {
+            footer: {
               text: `Yêu cầu bởi ${message.author.tag}`,
               iconURL: message.author.displayAvatarURL(),
             },
-            true,
-            targetUser.displayAvatarURL()
-          ),
+            hasTimestamp: true,
+            avatar: targetUser.displayAvatarURL(),
+          }),
         ],
         components: [
           new ActionRowBuilder().addComponents(
@@ -254,10 +265,11 @@ export default {
         if (interaction.customId === 'ban_cancel') {
           return interaction.update({
             embeds: [
-              createWarningEmbed(
-                ADMIN_MESSAGES.BAN.CANCELLED.TITLE,
-                ADMIN_MESSAGES.BAN.CANCELLED.DESCRIPTION(displayName)
-              ),
+              createWarningEmbed({
+                title: ADMIN_MESSAGES.BAN.CANCELLED.TITLE,
+                description:
+                  ADMIN_MESSAGES.BAN.CANCELLED.DESCRIPTION(displayName),
+              }),
             ],
             components: [],
           });
@@ -270,10 +282,10 @@ export default {
           if (currentBans.has(targetUser.id)) {
             return interaction.update({
               embeds: [
-                createErrorEmbed(
-                  ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
-                  'Thành viên này đã bị cấm bởi người khác.'
-                ),
+                createErrorEmbed({
+                  title: ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
+                  description: 'Thành viên này đã bị cấm bởi người khác.',
+                }),
               ],
               components: [],
             });
@@ -283,10 +295,14 @@ export default {
           try {
             await targetUser.send({
               embeds: [
-                createErrorEmbed(
-                  ADMIN_MESSAGES.BAN.DM_MESSAGE.TITLE(message.guild.name),
-                  ADMIN_MESSAGES.BAN.DM_MESSAGE.DESCRIPTION(message.guild.name),
-                  [
+                createErrorEmbed({
+                  title: ADMIN_MESSAGES.BAN.DM_MESSAGE.TITLE(
+                    message.guild.name
+                  ),
+                  description: ADMIN_MESSAGES.BAN.DM_MESSAGE.DESCRIPTION(
+                    message.guild.name
+                  ),
+                  fields: [
                     {
                       name: ADMIN_MESSAGES.BAN.DM_MESSAGE.GUILD_FIELD,
                       value: message.guild.name,
@@ -302,8 +318,8 @@ export default {
                       value: ADMIN_MESSAGES.BAN.DM_MESSAGE.APPEAL_VALUE,
                       inline: false,
                     },
-                  ]
-                ),
+                  ],
+                }),
               ],
             });
           } catch (dmError) {
@@ -319,10 +335,11 @@ export default {
 
           await interaction.update({
             embeds: [
-              createSuccessEmbed(
-                ADMIN_MESSAGES.BAN.SUCCESS.TITLE,
-                ADMIN_MESSAGES.BAN.SUCCESS.DESCRIPTION(displayName),
-                [
+              createSuccessEmbed({
+                title: ADMIN_MESSAGES.BAN.SUCCESS.TITLE,
+                description:
+                  ADMIN_MESSAGES.BAN.SUCCESS.DESCRIPTION(displayName),
+                fields: [
                   {
                     name: ADMIN_MESSAGES.BAN.SUCCESS.MEMBER_FIELD,
                     value: userTag,
@@ -344,13 +361,13 @@ export default {
                     inline: false,
                   },
                 ],
-                {
+                footer: {
                   text: `Bởi ${message.author.tag}`,
                   iconURL: message.author.displayAvatarURL(),
                 },
-                true,
-                targetUser.displayAvatarURL()
-              ),
+                hasTimestamp: true,
+                thumbnail: targetUser.displayAvatarURL(),
+              }),
             ],
             components: [],
           });
@@ -358,10 +375,11 @@ export default {
           console.error('[BAN] Execution error:', err);
           await interaction.update({
             embeds: [
-              createErrorEmbed(
-                ADMIN_MESSAGES.BAN.EXECUTION_ERROR.TITLE,
-                ADMIN_MESSAGES.BAN.EXECUTION_ERROR.DESCRIPTION(displayName)
-              ),
+              createErrorEmbed({
+                title: ADMIN_MESSAGES.BAN.EXECUTION_ERROR.TITLE,
+                description:
+                  ADMIN_MESSAGES.BAN.EXECUTION_ERROR.DESCRIPTION(displayName),
+              }),
             ],
             components: [],
           });
@@ -373,10 +391,10 @@ export default {
           await confirmMsg
             .edit({
               embeds: [
-                createWarningEmbed(
-                  ADMIN_MESSAGES.BAN.TIMEOUT.TITLE,
-                  ADMIN_MESSAGES.BAN.TIMEOUT.DESCRIPTION
-                ),
+                createWarningEmbed({
+                  title: ADMIN_MESSAGES.BAN.TIMEOUT.TITLE,
+                  description: ADMIN_MESSAGES.BAN.TIMEOUT.DESCRIPTION,
+                }),
               ],
               components: [],
             })
@@ -390,10 +408,10 @@ export default {
         message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({
         embeds: [
-          createErrorEmbed(
-            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
       }).catch(() => {});
     }

@@ -128,10 +128,10 @@ export default {
       if (!hasBanMembersPermission) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
-              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
+              description: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -140,10 +140,11 @@ export default {
       if (!hasBanMembersPermission(bot)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
+              description:
+                ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -156,10 +157,10 @@ export default {
         console.error('[BANLIST] Error fetching ban list:', err);
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              'LỖI',
-              'Không thể tải danh sách ban. Vui lòng thử lại sau.'
-            ),
+            createErrorEmbed({
+              title: 'LỖI',
+              description: 'Không thể tải danh sách ban. Vui lòng thử lại sau.',
+            }),
           ],
         });
       }
@@ -168,23 +169,22 @@ export default {
       if (banList.size === 0) {
         return message.reply({
           embeds: [
-            createSuccessEmbed(
-              ADMIN_MESSAGES.BANLIST.EMPTY.TITLE,
-              `**${message.guild.name}** hiện không có ai bị ban.`,
-              [
+            createSuccessEmbed({
+              title: ADMIN_MESSAGES.BANLIST.EMPTY.TITLE,
+              description: `**${message.guild.name}** hiện không có ai bị ban.`,
+              fields: [
                 {
                   name: '✅ Máy chủ sạch',
                   value: 'Không có thành viên nào trong danh sách ban.',
                   inline: false,
                 },
               ],
-              {
+              footer: {
                 text: `Yêu cầu bởi ${message.author.tag}`,
                 iconURL: message.author.displayAvatarURL(),
               },
-              false,
-              message.guild.iconURL()
-            ),
+              thumbnail: message.guild.iconURL(),
+            }),
           ],
         });
       }
@@ -304,10 +304,10 @@ export default {
         message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({
         embeds: [
-          createErrorEmbed(
-            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
       }).catch(() => {});
     }

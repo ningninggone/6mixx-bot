@@ -23,7 +23,8 @@ export default {
           embeds: [
             createErrorEmbed({
               title: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
+              description:
+                WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION,
             }),
           ],
         });
@@ -38,7 +39,7 @@ export default {
       if (!playChannelId || playChannelId !== currentChannelId) {
         const embed = createErrorEmbed({
           title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.DESCRIPTION
+          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.DESCRIPTION,
         });
         return message.reply({ embeds: [embed] });
       }
@@ -61,10 +62,12 @@ export default {
           createSuccessEmbed({
             title: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.TITLE,
             description: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.DESCRIPTION,
-            fields: [{
-              name: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.START_WORD_FIELD,
-              value: `\`\`\`fix\n${startWord}\n\`\`\``,
-            }]
+            fields: [
+              {
+                name: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.START_WORD_FIELD,
+                value: `\`\`\`fix\n${startWord}\n\`\`\``,
+              },
+            ],
           }),
         ],
       });
@@ -77,7 +80,7 @@ export default {
         embeds: [
           createErrorEmbed({
             title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION,
           }),
         ],
       });

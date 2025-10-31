@@ -22,7 +22,8 @@ export default {
           embeds: [
             createErrorEmbed({
               title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.DESCRIPTION
+              description:
+                WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.DESCRIPTION,
             }),
           ],
         });
@@ -36,7 +37,7 @@ export default {
       if (!playChannelId || playChannelId !== message.channel.id) {
         const embed = createErrorEmbed({
           title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.DESCRIPTION
+          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.DESCRIPTION,
         });
         return message.reply({ embeds: [embed] });
       }
@@ -48,7 +49,8 @@ export default {
           embeds: [
             createErrorEmbed({
               title: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.DESCRIPTION
+              description:
+                WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.DESCRIPTION,
             }),
           ],
         });
@@ -64,9 +66,10 @@ export default {
       ) {
         const embed = createErrorEmbed({
           title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(
-            WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
-          )
+          description:
+            WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(
+              WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
+            ),
         });
         return message.reply({ embeds: [embed] });
       }
@@ -79,7 +82,8 @@ export default {
       if (!results || results.length === 0) {
         const embed = createErrorEmbed({
           title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.DESCRIPTION(searchWord)
+          description:
+            WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.DESCRIPTION(searchWord),
         });
         return message.reply({ embeds: [embed] });
       }
@@ -172,7 +176,7 @@ export default {
       const embed = createSuccessEmbed({
         title: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.TITLE(searchWord),
         description: wordList,
-        fields: fields
+        fields: fields,
       });
 
       await message.reply({ embeds: [embed] });
@@ -182,7 +186,7 @@ export default {
         embeds: [
           createErrorEmbed({
             title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION,
           }),
         ],
       });

@@ -39,10 +39,10 @@ export default {
       if (!hasBanMembersPermission(message)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
-              ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
+              description: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -51,10 +51,11 @@ export default {
       if (!hasBanMembersPermission(bot)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
+              description:
+                ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -63,15 +64,16 @@ export default {
       if (args.length === 0) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
-              `**Cách dùng:** \`${DEFAULT_PREFIX}unban <user_id|@user> [lý_do]\`\n\n` +
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              description:
+                `**Cách dùng:** \`${DEFAULT_PREFIX}unban <user_id|@user> [lý_do]\`\n\n` +
                 `**Ví dụ:**\n` +
                 `• \`${DEFAULT_PREFIX}unban 123456789012345678\`\n` +
                 `• \`${DEFAULT_PREFIX}unban @user Đã xin lỗi\`\n` +
                 `• \`${DEFAULT_PREFIX}unban 123456789012345678 Đã hết thời gian cấm\`\n\n` +
-                `**Lưu ý:** Có thể dùng ID hoặc @mention thành viên.`
-            ),
+                `**Lưu ý:** Có thể dùng ID hoặc @mention thành viên.`,
+            }),
           ],
         });
       }
@@ -80,13 +82,14 @@ export default {
       if (!targetUserId) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              'KHÔNG HỢP LỆ',
-              `Không thể xác định ID từ **${args[0]}**.\n\n` +
+            createErrorEmbed({
+              title: 'KHÔNG HỢP LỆ',
+              description:
+                `Không thể xác định ID từ **${args[0]}**.\n\n` +
                 `**Định dạng hợp lệ:**\n` +
                 `• ID: \`123456789012345678\`\n` +
-                `• Mention: \`@user\``
-            ),
+                `• Mention: \`@user\``,
+            }),
           ],
         });
       }
@@ -99,10 +102,11 @@ export default {
         console.error('[UNBAN] Error fetching ban list:', err);
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              'LỖI',
-              'Không thể tải danh sách thành viên bị cấm. Vui lòng thử lại sau.'
-            ),
+            createErrorEmbed({
+              title: 'LỖI',
+              description:
+                'Không thể tải danh sách thành viên bị cấm. Vui lòng thử lại sau.',
+            }),
           ],
         });
       }
@@ -112,11 +116,12 @@ export default {
       if (!banEntry) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              'KHÔNG HỢP LỆ',
-              `ID **${targetUserId}** không có trong danh sách thành viên bị cấm.\n\n` +
-                `Sử dụng \`${DEFAULT_PREFIX}banlist\` để xem danh sách thành viên bị cấm.`
-            ),
+            createErrorEmbed({
+              title: 'KHÔNG HỢP LỆ',
+              description:
+                `ID **${targetUserId}** không có trong danh sách thành viên bị cấm.\n\n` +
+                `Sử dụng \`${DEFAULT_PREFIX}banlist\` để xem danh sách thành viên bị cấm.`,
+            }),
           ],
         });
       }
@@ -132,10 +137,10 @@ export default {
       // Send confirmation
       const confirmMsg = await message.reply({
         embeds: [
-          createWarningEmbed(
-            'XÁC NHẬN GỠ BAN',
-            `**${displayName}** sẽ được gỡ ban và có thể tham gia lại máy chủ bằng link mời.`,
-            [
+          createWarningEmbed({
+            title: 'XÁC NHẬN GỠ BAN',
+            description: `**${displayName}** sẽ được gỡ ban và có thể tham gia lại máy chủ bằng link mời.`,
+            fields: [
               { name: 'Thành viên', value: userTag, inline: true },
               { name: 'ID', value: bannedUser.id, inline: true },
               {
@@ -145,13 +150,13 @@ export default {
               },
               { name: 'Lý do gỡ ban', value: reason, inline: false },
             ],
-            {
+            footer: {
               text: `Yêu cầu bởi ${message.author.tag}`,
               iconURL: message.author.displayAvatarURL(),
             },
-            true,
-            bannedUser.displayAvatarURL()
-          ),
+            hasTimestamp: true,
+            thumbnail: bannedUser.displayAvatarURL(),
+          }),
         ],
         components: [
           new ActionRowBuilder().addComponents(
@@ -178,10 +183,10 @@ export default {
         if (interaction.customId === 'unban_cancel') {
           return interaction.update({
             embeds: [
-              createWarningEmbed(
-                'ĐÃ HỦY',
-                `Đã hủy lệnh gỡ ban **${displayName}**.`
-              ),
+              createWarningEmbed({
+                title: 'ĐÃ HỦY',
+                description: `Đã hủy lệnh gỡ ban **${displayName}**.`,
+              }),
             ],
             components: [],
           });
@@ -194,10 +199,10 @@ export default {
           if (!currentBans.has(targetUserId)) {
             return interaction.update({
               embeds: [
-                createErrorEmbed(
-                  'KHÔNG HỢP LỆ',
-                  'User này đã được gỡ ban bởi người khác.'
-                ),
+                createErrorEmbed({
+                  title: 'KHÔNG HỢP LỆ',
+                  description: 'User này đã được gỡ ban bởi người khác.',
+                }),
               ],
               components: [],
             });
@@ -213,10 +218,10 @@ export default {
           try {
             await bannedUser.send({
               embeds: [
-                createSuccessEmbed(
-                  `BẠN ĐÃ ĐƯỢC GỠ BAN KHỎI ${message.guild.name.toUpperCase()}`,
-                  `Bạn đã được gỡ ban khỏi **${message.guild.name}**.`,
-                  [
+                createSuccessEmbed({
+                  title: `BẠN ĐÃ ĐƯỢC GỠ BAN KHỎI ${message.guild.name.toUpperCase()}`,
+                  description: `Bạn đã được gỡ ban khỏi **${message.guild.name}**.`,
+                  fields: [
                     {
                       name: 'Máy chủ',
                       value: message.guild.name,
@@ -229,10 +234,8 @@ export default {
                       inline: false,
                     },
                   ],
-                  null,
-                  false,
-                  message.guild.iconURL()
-                ),
+                  thumbnail: message.guild.iconURL(),
+                }),
               ],
             });
           } catch (dmError) {
@@ -242,12 +245,21 @@ export default {
 
           await interaction.update({
             embeds: [
-              createSuccessEmbed(
-                ADMIN_MESSAGES.UNBAN.SUCCESS.TITLE,
-                ADMIN_MESSAGES.UNBAN.SUCCESS.DESCRIPTION(displayName),
-                [
-                  { name: ADMIN_MESSAGES.UNBAN.SUCCESS.USER_FIELD, value: userTag, inline: true },
-                  { name: ADMIN_MESSAGES.UNBAN.SUCCESS.ID_FIELD, value: bannedUser.id, inline: true },
+              createSuccessEmbed({
+                title: ADMIN_MESSAGES.UNBAN.SUCCESS.TITLE,
+                description:
+                  ADMIN_MESSAGES.UNBAN.SUCCESS.DESCRIPTION(displayName),
+                fields: [
+                  {
+                    name: ADMIN_MESSAGES.UNBAN.SUCCESS.USER_FIELD,
+                    value: userTag,
+                    inline: true,
+                  },
+                  {
+                    name: ADMIN_MESSAGES.UNBAN.SUCCESS.ID_FIELD,
+                    value: bannedUser.id,
+                    inline: true,
+                  },
                   {
                     name: 'Lý do ban trước đó',
                     value: previousReason,
@@ -261,13 +273,13 @@ export default {
                     inline: false,
                   },
                 ],
-                {
+                footer: {
                   text: `Bởi ${message.author.tag}`,
                   iconURL: message.author.displayAvatarURL(),
                 },
-                true,
-                bannedUser.displayAvatarURL()
-              ),
+                hasTimestamp: true,
+                thumbnail: bannedUser.displayAvatarURL(),
+              }),
             ],
             components: [],
           });
@@ -275,11 +287,12 @@ export default {
           console.error('[UNBAN] Execution error:', err);
           await interaction.update({
             embeds: [
-              createErrorEmbed(
-                'LỖI',
-                `Không thể gỡ ban **${displayName}**. Vui lòng thử lại sau.\n\n` +
-                  `**Chi tiết lỗi:** ${err.message}`
-              ),
+              createErrorEmbed({
+                title: 'LỖI',
+                description:
+                  `Không thể gỡ ban **${displayName}**. Vui lòng thử lại sau.\n\n` +
+                  `**Chi tiết lỗi:** ${err.message}`,
+              }),
             ],
             components: [],
           });
@@ -291,10 +304,11 @@ export default {
           await confirmMsg
             .edit({
               embeds: [
-                createWarningEmbed(
-                  'HẾT THỜI GIAN',
-                  'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.'
-                ),
+                createWarningEmbed({
+                  title: 'HẾT THỜI GIAN',
+                  description:
+                    'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.',
+                }),
               ],
               components: [],
             })
@@ -308,10 +322,10 @@ export default {
         message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({
         embeds: [
-          createErrorEmbed(
-            ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-          ),
+          createErrorEmbed({
+            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
       }).catch(() => {});
     }
