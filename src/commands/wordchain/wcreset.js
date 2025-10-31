@@ -2,7 +2,6 @@ import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import { getCachedGuildConfig } from '../../utils/cacheManager.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
-import { updateGameStatus } from './utils/updateGameStatus.js';
 import { getRandomWord } from './utils/getRandomWord.js';
 import { setGameCache, removeGameCache } from './utils/gameStateManager.js';
 import {
@@ -56,22 +55,19 @@ export default {
       const savedGame = await newGame.save();
       setGameCache(currentChannelId, savedGame.toObject());
 
-      // Thực thi song song: gửi message, update status
-      await Promise.all([
-        message.reply({
-          embeds: [
-            createSuccessEmbed(
-              WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.TITLE,
-              WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.DESCRIPTION,
-              {
-                name: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.START_WORD_FIELD,
-                value: `\`\`\`fix\n${startWord}\n\`\`\``,
-              }
-            ),
-          ],
-        }),
-        updateGameStatus(message.guild.id, true),
-      ]);
+      // Gửi message thành công
+      await message.reply({
+        embeds: [
+          createSuccessEmbed(
+            WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.TITLE,
+            WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.DESCRIPTION,
+            {
+              name: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.START_WORD_FIELD,
+              value: `\`\`\`fix\n${startWord}\n\`\`\``,
+            }
+          ),
+        ],
+      });
 
       // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});

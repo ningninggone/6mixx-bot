@@ -14,7 +14,6 @@ import {
   hasNextWord,
 } from './validateWord.js';
 import { endGame } from './updateGameState.js';
-import { updateGameStatus } from './updateGameStatus.js';
 import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
 import {
@@ -37,10 +36,10 @@ export async function handleWordChainMessage(message) {
 
   // Lấy config game từ cache (không query DB)
   const config = await getCachedGuildConfig(message.guild.id);
-  const { playChannelId, isPlaying } = config || {};
+  const { playChannelId } = config || {};
 
-  // Bỏ qua nếu không phải kênh game hoặc game không đang chơi
-  if (!playChannelId || playChannelId !== message.channel.id || !isPlaying) {
+  // Bỏ qua nếu không phải kênh game
+  if (!playChannelId || playChannelId !== message.channel.id) {
     return;
   }
 
@@ -145,8 +144,7 @@ export async function handleWordChainMessage(message) {
       // Xóa game khỏi cache
       removeGameCache(message.channel.id);
 
-      // Cập nhật trạng thái game trong Guild
-      await updateGameStatus(message.guild.id, false);
+      // Cập nhật trạng thái game trong Guild (không còn isPlaying field)
 
       // Tính thời gian chơi
       const duration = Math.floor(stats.duration / 1000); // tổng số giây
@@ -211,11 +209,10 @@ export async function handleWordChainMessage(message) {
       // Cache game mới
       setGameCache(message.channel.id, savedGame.toObject());
 
-      // Gửi embeds và update status (song song)
+      // Gửi embeds (song song)
       await Promise.all([
         message.channel.send({ embeds: [statsEmbed] }),
         message.channel.send({ embeds: [newGameEmbed] }),
-        updateGameStatus(message.guild.id, true),
       ]);
     }
   } catch (error) {

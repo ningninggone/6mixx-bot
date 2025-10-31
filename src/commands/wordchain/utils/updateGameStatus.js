@@ -1,17 +1,16 @@
 import { Guild } from '../../../database/models/Guild.js';
 
 /**
- * Cập nhật trạng thái game trong database
+ * Cập nhật kênh chơi game trong database
  * @param {string} guildId - Discord guild ID
- * @param {boolean} isPlaying - Trạng thái chơi
- * @param {string} [channelId] - Channel ID (optional)
+ * @param {string} [channelId] - Channel ID để set (optional)
  */
-export async function updateGameStatus(guildId, isPlaying, channelId = null) {
-  const updateData = { 'wordChainConfig.isPlaying': isPlaying };
-
-  if (channelId) {
-    updateData['wordChainConfig.playChannelId'] = channelId;
+export async function updateGameStatus(guildId, channelId = null) {
+  if (!channelId) {
+    // Không có channelId để update - không làm gì
+    return;
   }
 
+  const updateData = { 'wordChainConfig.playChannelId': channelId };
   return Guild.updateOne({ guildId }, { $set: updateData }, { upsert: true });
 }

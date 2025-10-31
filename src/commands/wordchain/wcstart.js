@@ -84,7 +84,7 @@ export default {
             ),
           ],
         }),
-        updateGameStatus(message.guild.id, true, currentChannelId),
+        updateGameStatus(message.guild.id, currentChannelId),
       ];
 
       // Thông báo hủy game cũ (nếu có)
