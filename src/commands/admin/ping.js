@@ -1,5 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
-import { isAdministrator } from '../../utils/checkPermissions.js';
+import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createWarningEmbed,
@@ -12,7 +12,7 @@ export default {
   async execute(message, args, client) {
     try {
       // Kiểm tra quyền Quản trị viên
-      if (!isAdministrator(message)) {
+      if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed(
           'Không đủ quyền!',
           'Bạn cần quyền Quản trị viên để sử dụng lệnh này.'

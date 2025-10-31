@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { Guild } from '../../database/models/Guild.js';
-import { isAdministrator } from '../../utils/checkPermissions.js';
+import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import { createErrorEmbed } from '../../utils/createEmbed.js';
 
 /**
@@ -16,7 +16,7 @@ export default {
   async execute(message, args) {
     try {
       // Validation 1: Kiểm tra quyền admin
-      if (!isAdministrator(message)) {
+      if (!hasAdministratorPermission(message.member)) {
         const errorEmbed = createErrorEmbed(
           'Không đủ quyền!',
           'Bạn cần quyền **Quản trị viên** để sử dụng lệnh này.'

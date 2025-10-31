@@ -1,5 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { isModerationManager } from '../../utils/checkPermissions.js';
+import { hasModerateMembersPermission } from '../../utils/checkPermissions.js';
 import { getMemberById } from '../../utils/findMember.js';
 import {
   createErrorEmbed,
@@ -44,7 +44,7 @@ export default {
   async execute(message, args) {
     try {
       // Early permission validation
-      if (!isModerationManager(message)) {
+      if (!hasModerateMembersPermission(message.member)) {
         return message.reply({
           embeds: [
             createErrorEmbed(

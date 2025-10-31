@@ -1,4 +1,4 @@
-import { isAdministrator } from '../../utils/checkPermissions.js';
+import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   getCachedGuildConfig,
   invalidateGuildCache,
@@ -21,7 +21,7 @@ export default {
   async execute(message) {
     try {
       // Kiểm tra quyền Administrator
-      if (!isAdministrator(message)) {
+      if (!hasAdministratorPermission(message.member)) {
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 

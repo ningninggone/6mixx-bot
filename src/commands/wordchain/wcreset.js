@@ -1,4 +1,4 @@
-import { isAdministrator } from '../../utils/checkPermissions.js';
+import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import { getCachedGuildConfig } from '../../utils/cacheManager.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
@@ -18,7 +18,7 @@ export default {
   async execute(message) {
     try {
       // Kiểm tra quyền Administrator
-      if (!isAdministrator(message)) {
+      if (!hasAdministratorPermission(message.member)) {
         return message.reply('Bạn không có quyền sử dụng lệnh này!');
       }
 
