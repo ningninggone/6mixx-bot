@@ -95,14 +95,14 @@ export default {
           embeds: [
             createErrorEmbed(
               'THIẾU QUYỀN',
-              'Bạn cần có quyền **Quản lý thành viên** để thực hiện lệnh này.'
+              'Bạn cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
             ),
           ],
         });
       }
 
       const bot = message.guild.members.me;
-      if (!bot.permissions.has('ModerateMembers')) {
+      if (!hasModerateMembersPermission(bot)) {
         return message.reply({
           embeds: [
             createErrorEmbed(
@@ -127,7 +127,7 @@ export default {
                 `• \`30m\` - 30 phút\n` +
                 `• \`45s\` - 45 giây\n` +
                 `• \`1d12h\` - 1 ngày 12 giờ\n` +
-                `• \`1d12h30m45s\` - Full format\n\n` +
+                `• \`1d12h30m45s\` - 1 ngày 12 giờ 30 phút 45 giây\n\n` +
                 `**Ví dụ:** \`${DEFAULT_PREFIX}timeout @user 2h30m Spam tin nhắn\``
             ),
           ],
@@ -241,7 +241,7 @@ export default {
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId('timeout_confirm')
-              .setLabel('Xác nhận')
+              .setLabel('Đồng ý')
               .setStyle(ButtonStyle.Danger),
             new ButtonBuilder()
               .setCustomId('timeout_cancel')
@@ -368,7 +368,7 @@ export default {
         embeds: [
           createErrorEmbed(
             'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ Admin để được hỗ trợ.'
+            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
           ),
         ],
       }).catch(() => {});

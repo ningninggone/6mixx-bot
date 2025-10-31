@@ -22,19 +22,19 @@ export default {
           embeds: [
             createErrorEmbed(
               'THIẾU QUYỀN',
-              'Bạn cần có quyền **Quản lý thành viên** hoặc **Ban thành viên** để thực hiện lệnh này.'
+              'Bạn cần có quyền **Cấm thành viên** để thực hiện lệnh này.'
             ),
           ],
         });
       }
 
       const bot = message.guild.members.me;
-      if (!bot.permissions.has('BanMembers')) {
+      if (!hasBanMembersPermission(bot)) {
         return message.reply({
           embeds: [
             createErrorEmbed(
               'THIẾU QUYỀN',
-              'Bot cần có quyền **Ban thành viên** để thực hiện lệnh này.'
+              'Bot cần có quyền **Cấm thành viên** để thực hiện lệnh này.'
             ),
           ],
         });
@@ -56,14 +56,14 @@ export default {
 
       if (targetUser.bot) {
         return message.reply({
-          embeds: [createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể ban bot.')],
+          embeds: [createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể cấm bot.')],
         });
       }
 
       if (targetUser.id === message.author.id) {
         return message.reply({
           embeds: [
-            createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể ban chính mình.'),
+            createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể cấm chính mình.'),
           ],
         });
       }
@@ -73,7 +73,7 @@ export default {
           embeds: [
             createErrorEmbed(
               'KHÔNG HỢP LỆ',
-              'Không thể ban chủ sở hữu máy chủ.'
+              'Không thể cấm chủ sở hữu máy chủ.'
             ),
           ],
         });
@@ -87,7 +87,7 @@ export default {
             embeds: [
               createErrorEmbed(
                 'KHÔNG HỢP LỆ',
-                'Thành viên này đã bị ban trước đó.'
+                'Thành viên này đã bị cấm vĩnh viễn trước đó.'
               ),
             ],
           });
@@ -109,7 +109,7 @@ export default {
             embeds: [
               createErrorEmbed(
                 'THIẾU QUYỀN',
-                'Không thể ban thành viên có vai trò cao hơn hoặc bằng bạn.'
+                'Không thể cấm thành viên có vai trò cao hơn hoặc bằng bạn.'
               ),
             ],
           });
@@ -123,7 +123,7 @@ export default {
             embeds: [
               createErrorEmbed(
                 'THIẾU QUYỀN',
-                'Bot không thể ban thành viên có vai trò cao hơn hoặc bằng bot.'
+                'Bot không thể cấm thành viên có vai trò cao hơn hoặc bằng bot.'
               ),
             ],
           });
@@ -134,7 +134,7 @@ export default {
             embeds: [
               createErrorEmbed(
                 'THIẾU QUYỀN',
-                'Bot không thể ban thành viên này.'
+                'Bot không thể cấm thành viên này.'
               ),
             ],
           });
@@ -162,15 +162,15 @@ export default {
         : 'Không có';
 
       const memberStatus = targetMember
-        ? '✅ Đang trong máy chủ'
-        : '⚠️ Không trong máy chủ';
+        ? 'Đang trong máy chủ'
+        : 'Không trong máy chủ';
 
       // Send confirmation
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed(
-            'XÁC NHẬN BAN',
-            `**${displayName}** sẽ bị ban vĩnh viễn khỏi máy chủ và KHÔNG thể tham gia lại kể cả có link mời.`,
+            'XÁC NHẬN CẤM VĨNH VIỄN',
+            `**${displayName}** sẽ bị cấm vĩnh viễn khỏi máy chủ và không thể tham gia lại.`,
             [
               { name: 'Thành viên', value: userTag, inline: true },
               { name: 'Trạng thái', value: memberStatus, inline: true },
@@ -183,11 +183,6 @@ export default {
                 inline: true,
               },
               { name: 'Lý do', value: reason, inline: false },
-              {
-                name: '⚠️ CẢNH BÁO',
-                value: 'Hành động này là **VĨNh VIỄN**. Cần unban để gỡ.',
-                inline: false,
-              },
             ],
             {
               text: `Yêu cầu bởi ${message.author.tag}`,
@@ -201,7 +196,7 @@ export default {
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId('ban_confirm')
-              .setLabel('Xác nhận Ban')
+              .setLabel('Đồng ý')
               .setStyle(ButtonStyle.Danger),
             new ButtonBuilder()
               .setCustomId('ban_cancel')
@@ -240,7 +235,7 @@ export default {
               embeds: [
                 createErrorEmbed(
                   'KHÔNG HỢP LỆ',
-                  'Thành viên này đã bị ban bởi người khác.'
+                  'Thành viên này đã bị cấm bởi người khác.'
                 ),
               ],
               components: [],
@@ -253,23 +248,18 @@ export default {
               embeds: [
                 createErrorEmbed(
                   `BẠN ĐÃ BỊ BAN KHỎI ${message.guild.name.toUpperCase()}`,
-                  `Bạn đã bị ban vĩnh viễn khỏi **${message.guild.name}** bởi moderator.`,
+                  `Bạn đã bị ban vĩnh viễn khỏi **${message.guild.name}** bởi Quản trị viên.`,
                   [
                     {
                       name: 'Máy chủ',
                       value: message.guild.name,
                       inline: true,
                     },
-                    {
-                      name: 'Moderator',
-                      value: message.author.tag,
-                      inline: true,
-                    },
                     { name: 'Lý do', value: reason, inline: false },
                     {
                       name: '⚠️ Lưu ý',
                       value:
-                        'Đây là lệnh ban **vĩnh viễn**. Bạn không thể tham gia lại máy chủ này kể cả có link mời. Liên hệ ban quản trị nếu bạn cho rằng đây là nhầm lẫn.',
+                        'Đây là lệnh ban **vĩnh viễn**. Bạn không thể tham gia lại máy chủ này kể cả có link mời. Liên hệ email @vnmixx.discord@gmail.com nếu bạn cho rằng đây là nhầm lẫn.',
                       inline: false,
                     },
                   ]
@@ -283,7 +273,7 @@ export default {
 
           // Perform the ban
           await message.guild.members.ban(targetUser.id, {
-            reason: `${reason} | Bởi: ${message.author.tag}`,
+            reason: reason,
             deleteMessageSeconds: 0, // Don't delete any messages by default
           });
 
@@ -297,11 +287,6 @@ export default {
                   { name: 'ID', value: targetUser.id, inline: true },
                   { name: 'Đã tham gia', value: memberSince, inline: true },
                   { name: 'Lý do', value: reason, inline: false },
-                  {
-                    name: 'Gỡ ban',
-                    value: `Sử dụng \`${DEFAULT_PREFIX}unban ${targetUser.id}\` để gỡ ban.`,
-                    inline: false,
-                  },
                 ],
                 {
                   text: `Bởi ${message.author.tag}`,
@@ -352,7 +337,7 @@ export default {
         embeds: [
           createErrorEmbed(
             'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ Admin để được hỗ trợ.'
+            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
           ),
         ],
       }).catch(() => {});

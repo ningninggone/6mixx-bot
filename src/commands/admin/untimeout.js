@@ -49,14 +49,14 @@ export default {
           embeds: [
             createErrorEmbed(
               'THIẾU QUYỀN',
-              'Bạn cần có quyền **Quản lý thành viên** để thực hiện lệnh này.'
+              'Bạn cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
             ),
           ],
         });
       }
 
       const bot = message.guild.members.me;
-      if (!bot.permissions.has('ModerateMembers')) {
+      if (!hasModerateMembersPermission(bot)) {
         return message.reply({
           embeds: [
             createErrorEmbed(
