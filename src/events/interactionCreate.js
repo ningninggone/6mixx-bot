@@ -1,4 +1,4 @@
-import { EmbedBuilder } from 'discord.js';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
 import {
   handleJoinButton,
   handleLeaveButton,
@@ -23,6 +23,19 @@ import {
   handleRestartButton,
   handleCleanupButton,
 } from '../commands/werewolf/utils/endGameHandlers.js';
+import {
+  handleSubmitButtons,
+  handleConfessionModal,
+} from '../commands/confession/utils/handleSubmitButtons.js';
+import {
+  handleApproveButton,
+  handleRejectButton,
+} from '../commands/confession/utils/handleApprovalButtons.js';
+import { handleListInteractions } from '../commands/confession/utils/handleListInteractions.js';
+import {
+  handleCommentButton,
+  handleCommentModal,
+} from '../commands/confession/utils/handleCommentButton.js';
 
 /**
  * Event: interactionCreate
@@ -33,7 +46,30 @@ export default {
 
   async execute(interaction, client) {
     try {
-      // Chỉ xử lý button interactions
+      // ============================================
+      // MODAL SUBMISSIONS
+      // ============================================
+      if (interaction.isModalSubmit()) {
+        const customId = interaction.customId;
+
+        // Confession modal submissions
+        if (customId.startsWith('cfs_modal_')) {
+          await handleConfessionModal(interaction);
+          return;
+        }
+
+        // Comment modal submissions
+        if (customId.startsWith('cfs_comment_modal_')) {
+          await handleCommentModal(interaction);
+          return;
+        }
+
+        return; // Ignore other modals
+      }
+
+      // ============================================
+      // BUTTON INTERACTIONS
+      // ============================================
       if (!interaction.isButton()) return;
 
       const customId = interaction.customId;
@@ -129,6 +165,38 @@ export default {
         await handleCleanupButton(interaction, client);
         return;
       }
+
+      // ============================================
+      // CONFESSION BUTTONS
+      // ============================================
+      // Submit buttons (show modal)
+      if (customId.startsWith('cfs_submit_')) {
+        await handleSubmitButtons(interaction);
+        return;
+      }
+
+      // Approval buttons
+      if (customId.startsWith('cfs_approve_')) {
+        await handleApproveButton(interaction, client);
+        return;
+      }
+
+      if (customId.startsWith('cfs_reject_')) {
+        await handleRejectButton(interaction, client);
+        return;
+      }
+
+      // List pagination/filter buttons
+      if (customId.startsWith('cfs_list_') || customId.startsWith('cfs_filter_')) {
+        await handleListInteractions(interaction);
+        return;
+      }
+
+      // Comment button (show modal)
+      if (customId.startsWith('cfs_comment_anonymous_')) {
+        await handleCommentButton(interaction);
+        return;
+      }
     } catch (error) {
       console.error('❌ Lỗi interactionCreate event:', error);
 
@@ -141,7 +209,7 @@ export default {
         await interaction
           .reply({
             embeds: [errorEmbed],
-            ephemeral: true,
+            flags: MessageFlags.Ephemeral,
           })
           .catch(() => {});
       }
