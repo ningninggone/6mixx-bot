@@ -1,5 +1,5 @@
-import { EmbedBuilder } from 'discord.js';
 import { WORDCHAIN_CONFIG } from '../constants/config.js';
+import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
 
 export default {
   name: 'wchelp',
@@ -8,14 +8,10 @@ export default {
 
   async execute(message) {
     try {
-      // Tạo embed với danh sách commands
-      const embed = new EmbedBuilder()
-        .setColor('#00D9FF')
-        .setTitle('HƯỚNG DẪN TRÒ CHƠI NỐI TỪ TIẾNG VIỆT')
-        .setDescription(
-          'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.'
-        )
-        .addFields(
+      const embed = createInfoEmbed(
+        'HƯỚNG DẪN TRÒ CHƠI NỐI TỪ TIẾNG VIỆT',
+        'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.',
+        [
           {
             name: 'QUẢN LÝ TRÒ CHƠI',
             value:
@@ -39,19 +35,26 @@ export default {
               '- **Không được** dùng từ đã sử dụng\n' +
               '- **Không được** chơi 2 lượt liên tiếp\n',
             inline: false,
-          }
-        );
+          },
+        ]
+      );
 
-      await message.channel.send({ embeds: [embed] });
+      await message.reply({ embeds: [embed] });
 
-      // Xóa tin nhắn lệnh
       setTimeout(
         () => message.delete().catch(() => {}),
         WORDCHAIN_CONFIG.HELP_MESSAGE_DELETE_DELAY
       );
-    } catch (error) {
-      console.error('Lỗi lệnh wchelp:', error);
-      await message.reply('Có lỗi xảy ra khi hiển thị hướng dẫn!');
+    } catch (err) {
+      console.error('[WHELP] Command error:', err);
+      await message.reply({
+        embeds: [
+          createErrorEmbed(
+            'LỖI HỆ THỐNG',
+            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
+          ),
+        ],
+      });
     }
   },
 };

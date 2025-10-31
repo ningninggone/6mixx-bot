@@ -6808,7 +6808,6 @@ export const vietnameseDictionary = {
   ga: ['lăng', 'men', 'ra', 'rô', 'tô', 'xép'],
   gác: ['bỏ', 'chuông', 'lửng', 'thượng', 'xép'],
   gạch: ['bông', 'chỉ', 'hoa', 'lỗ', 'men', 'ngang', 'nối', 'silicat', 'vồ'],
-  gái: ['bao', 'gọi', 'nhảy', 'điếm'],
   gại: ['giọng'],
   gai: ['góc', 'mắt', 'ngạnh', 'ốc'],
   gan: ['dạ', 'gà', 'góc', 'liền', 'lì', 'ruột'],
