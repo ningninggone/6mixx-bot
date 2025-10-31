@@ -1,6 +1,6 @@
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname, join } from 'path';
-import { readdirSync, statSync } from 'fs';
+import { readdirSync } from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -13,54 +13,59 @@ export async function loadCommands(client) {
 
   let commandCount = 0;
 
-  // Đọc tất cả các thư mục con trong commands
-  const commandFolders = readdirSync(__dirname).filter((file) => {
-    const fullPath = join(__dirname, file);
-    return statSync(fullPath).isDirectory();
-  });
+  // Thu thập tất cả file .js (đệ quy)
+  const collectedFiles = [];
 
-  for (const folder of commandFolders) {
-    const commandFiles = readdirSync(join(__dirname, folder)).filter((file) =>
-      file.endsWith('.js')
-    );
+  const collectJsFiles = (currentDir, relativeBase = '') => {
+    const entries = readdirSync(currentDir, { withFileTypes: true });
+    for (const entry of entries) {
+      const absPath = join(currentDir, entry.name);
+      const relPath = relativeBase
+        ? `${relativeBase}/${entry.name}`
+        : entry.name;
 
-    for (const file of commandFiles) {
-      try {
-        const filePath = `file:///${join(__dirname, folder, file).replace(
-          /\\/g,
-          '/'
-        )}`;
-        const command = await import(filePath);
-
-        if (command.default && command.default.name) {
-          // Set command theo name
-          client.commands.set(command.default.name, command.default);
-          commandCount++;
-
-          // Set aliases nếu có
-          if (
-            command.default.aliases &&
-            Array.isArray(command.default.aliases)
-          ) {
-            for (const alias of command.default.aliases) {
-              client.commands.set(alias, command.default);
-            }
-            console.log(
-              `  ✅ Đã tải: ${
-                command.default.name
-              } (bí danh: ${command.default.aliases.join(
-                ', '
-              )}) (${folder}/${file})`
-            );
-          } else {
-            console.log(
-              `  ✅ Đã tải: ${command.default.name} (${folder}/${file})`
-            );
-          }
-        }
-      } catch (error) {
-        console.error(`  ❌ Lỗi khi tải ${folder}/${file}:`, error.message);
+      if (entry.isDirectory()) {
+        collectJsFiles(absPath, relPath);
+        continue;
       }
+
+      if (!entry.isFile()) continue;
+      if (!entry.name.endsWith('.js')) continue;
+      // Bỏ qua chính file index.js để tránh tự import
+      if (absPath === join(__dirname, 'index.js')) continue;
+
+      collectedFiles.push({ absPath, relPath });
+    }
+  };
+
+  collectJsFiles(__dirname);
+
+  for (const { absPath, relPath } of collectedFiles) {
+    try {
+      const fileUrl = pathToFileURL(absPath).href;
+      const command = await import(fileUrl);
+
+      if (command.default && command.default.name) {
+        // Set command theo name
+        client.commands.set(command.default.name, command.default);
+        commandCount++;
+
+        // Set aliases nếu có
+        if (command.default.aliases && Array.isArray(command.default.aliases)) {
+          for (const alias of command.default.aliases) {
+            client.commands.set(alias, command.default);
+          }
+          console.log(
+            `  ✅ Đã tải: ${
+              command.default.name
+            } (bí danh: ${command.default.aliases.join(', ')}) (${relPath})`
+          );
+        } else {
+          console.log(`  ✅ Đã tải: ${command.default.name} (${relPath})`);
+        }
+      }
+    } catch (error) {
+      console.error(`  ❌ Lỗi khi tải ${relPath}:`, error.message);
     }
   }
 

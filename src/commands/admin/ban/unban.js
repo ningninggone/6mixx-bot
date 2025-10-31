@@ -3,9 +3,9 @@ import {
   createErrorEmbed,
   createSuccessEmbed,
   createWarningEmbed,
-} from '../../utils/createEmbed.js';
-import { DEFAULT_PREFIX } from '../constants/config.js';
-import { hasBanMembersPermission } from '../../utils/checkPermissions.js';
+} from '../../../utils/createEmbed.js';
+import { DEFAULT_PREFIX } from '../../constants/config.js';
+import { hasBanMembersPermission } from '../../../utils/checkPermissions.js';
 
 const CONFIRMATION_TIMEOUT = 30_000;
 

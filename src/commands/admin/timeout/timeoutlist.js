@@ -4,12 +4,12 @@ import {
   ButtonBuilder,
   ButtonStyle,
 } from 'discord.js';
-import { hasModerateMembersPermission } from '../../utils/checkPermissions.js';
+import { hasModerateMembersPermission } from '../../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-} from '../../utils/createEmbed.js';
-import { DEFAULT_PREFIX } from '../constants/config.js';
+} from '../../../utils/createEmbed.js';
+import { DEFAULT_PREFIX } from '../../constants/config.js';
 
 const ITEMS_PER_PAGE = 10;
 

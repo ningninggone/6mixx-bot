@@ -1,12 +1,12 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { hasBanMembersPermission } from '../../utils/checkPermissions.js';
-import { getMemberById } from '../../utils/findMember.js';
+import { hasBanMembersPermission } from '../../../utils/checkPermissions.js';
+import { getMemberById } from '../../../utils/findMember.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
   createWarningEmbed,
-} from '../../utils/createEmbed.js';
-import { DEFAULT_PREFIX } from '../constants/config.js';
+} from '../../../utils/createEmbed.js';
+import { DEFAULT_PREFIX } from '../../constants/config.js';
 
 const CONFIRMATION_TIMEOUT = 30_000;
 

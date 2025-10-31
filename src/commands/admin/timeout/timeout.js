@@ -1,27 +1,73 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { hasModerateMembersPermission } from '../../utils/checkPermissions.js';
-import { getMemberById } from '../../utils/findMember.js';
+import { hasModerateMembersPermission } from '../../../utils/checkPermissions.js';
+import { getMemberById } from '../../../utils/findMember.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
   createWarningEmbed,
-} from '../../utils/createEmbed.js';
-import { DEFAULT_PREFIX } from '../constants/config.js';
+} from '../../../utils/createEmbed.js';
+import { DEFAULT_PREFIX } from '../../constants/config.js';
 
 const CONFIRMATION_TIMEOUT = 30_000;
+const MAX_TIMEOUT_DURATION = 28 * 24 * 60 * 60 * 1000; // 28 ngày (giới hạn Discord)
 
 /**
- * Format thời gian còn lại của timeout
- * @param {number} timestamp - Timestamp kết thúc timeout
+ * Parse duration string với format linh hoạt
+ * Hỗ trợ: 1d, 12h, 30m, 45s, 1d12h, 1d12h30m45s, v.v.
+ * @param {string} input - Chuỗi thời gian
+ * @returns {number|null} - Milliseconds hoặc null nếu không hợp lệ
+ */
+const parseDuration = (input) => {
+  if (!input || typeof input !== 'string') return null;
+
+  const timeString = input.toLowerCase().trim();
+
+  // Regex để match các phần: số + đơn vị (d/h/m/s)
+  const regex = /(\d+)\s*(d|h|m|s)/g;
+  const matches = [...timeString.matchAll(regex)];
+
+  if (matches.length === 0) return null;
+
+  let totalMs = 0;
+
+  for (const match of matches) {
+    const value = parseInt(match[1], 10);
+    const unit = match[2];
+
+    if (isNaN(value) || value <= 0) return null;
+
+    switch (unit) {
+      case 'd': // days
+        totalMs += value * 24 * 60 * 60 * 1000;
+        break;
+      case 'h': // hours
+        totalMs += value * 60 * 60 * 1000;
+        break;
+      case 'm': // minutes
+        totalMs += value * 60 * 1000;
+        break;
+      case 's': // seconds
+        totalMs += value * 1000;
+        break;
+    }
+  }
+
+  // Kiểm tra giới hạn Discord (28 ngày)
+  if (totalMs > MAX_TIMEOUT_DURATION) return null;
+
+  // Kiểm tra thời gian tối thiểu (1 giây)
+  if (totalMs < 1000) return null;
+
+  return totalMs;
+};
+
+/**
+ * Format duration từ milliseconds sang văn bản dễ đọc
+ * @param {number} ms - Milliseconds
  * @returns {string} - Chuỗi đã format
  */
-const formatRemainingTime = (timestamp) => {
-  const now = Date.now();
-  const remaining = timestamp - now;
-
-  if (remaining <= 0) return 'Đã hết hạn';
-
-  const seconds = Math.floor(remaining / 1000);
+const formatDuration = (ms) => {
+  const seconds = Math.floor(ms / 1000);
   const minutes = Math.floor(seconds / 60);
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
@@ -38,8 +84,8 @@ const formatRemainingTime = (timestamp) => {
 };
 
 export default {
-  name: 'untimeout',
-  aliases: ['unmute', 'gohanche', 'removetimeout'],
+  name: 'timeout',
+  aliases: ['to', 'mute', 'hanche'],
 
   async execute(message, args) {
     try {
@@ -69,13 +115,34 @@ export default {
 
       // Parse and validate target
       const targetUser = message.mentions.users.first();
-      if (!targetUser) {
+      if (!targetUser || args.length < 2) {
         return message.reply({
           embeds: [
             createErrorEmbed(
               'SAI CÚ PHÁP',
-              `**Cách dùng:** \`${DEFAULT_PREFIX}untimeout @user [lý_do]\`\n\n` +
-                `**Ví dụ:** \`${DEFAULT_PREFIX}untimeout @user Đã nhận lỗi\``
+              `**Cách dùng:** \`${DEFAULT_PREFIX}timeout @user <thời_gian> [lý_do]\`\n\n` +
+                `**Định dạng thời gian:**\n` +
+                `• \`1d\` - 1 ngày\n` +
+                `• \`12h\` - 12 giờ\n` +
+                `• \`30m\` - 30 phút\n` +
+                `• \`45s\` - 45 giây\n` +
+                `• \`1d12h\` - 1 ngày 12 giờ\n` +
+                `• \`1d12h30m45s\` - 1 ngày 12 giờ 30 phút 45 giây\n\n` +
+                `**Ví dụ:** \`${DEFAULT_PREFIX}timeout @user 2h30m Spam tin nhắn\``
+            ),
+          ],
+        });
+      }
+
+      const duration = parseDuration(args[1]);
+      if (!duration) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'KHÔNG HỢP LỆ',
+              `Thời gian **${args[1]}** không hợp lệ.\n\n` +
+                `**Định dạng hợp lệ:** 1d, 12h, 30m, 45s, 1d12h30m, v.v.\n` +
+                `**Giới hạn:** Tối đa 28 ngày, tối thiểu 1 giây`
             ),
           ],
         });
@@ -83,19 +150,14 @@ export default {
 
       if (targetUser.bot) {
         return message.reply({
-          embeds: [
-            createErrorEmbed('KHÔNG HỢP LỆ', 'Bot không thể bị hạn chế.'),
-          ],
+          embeds: [createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể hạn chế bot.')],
         });
       }
 
       if (targetUser.id === message.author.id) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              'KHÔNG HỢP LỆ',
-              'Không thể gỡ hạn chế chính mình.'
-            ),
+            createErrorEmbed('KHÔNG HỢP LỆ', 'Không thể hạn chế chính mình.'),
           ],
         });
       }
@@ -112,21 +174,6 @@ export default {
         });
       }
 
-      // Check if member is actually timed out
-      if (
-        !targetMember.communicationDisabledUntilTimestamp ||
-        targetMember.communicationDisabledUntilTimestamp <= Date.now()
-      ) {
-        return message.reply({
-          embeds: [
-            createErrorEmbed(
-              'KHÔNG HỢP LỆ',
-              'Thành viên này không bị hạn chế.'
-            ),
-          ],
-        });
-      }
-
       // Role hierarchy validation
       if (
         targetMember.roles.highest.position >=
@@ -136,7 +183,7 @@ export default {
           embeds: [
             createErrorEmbed(
               'THIẾU QUYỀN',
-              'Không thể gỡ hạn chế thành viên có vai trò cao hơn hoặc bằng bạn.'
+              'Không thể hạn chế thành viên có vai trò cao hơn hoặc bằng bạn.'
             ),
           ],
         });
@@ -147,38 +194,40 @@ export default {
           embeds: [
             createErrorEmbed(
               'THIẾU QUYỀN',
-              'Bot không thể gỡ hạn chế thành viên này.'
+              'Bot không thể hạn chế thành viên này.'
             ),
           ],
         });
       }
 
-      // Prepare untimeout data
-      const reason = args.slice(1).join(' ') || 'Không có lý do';
+      if (targetMember.communicationDisabledUntilTimestamp > Date.now()) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed(
+              'KHÔNG HỢP LỆ',
+              'Thành viên đã bị hạn chế. Vui lòng gỡ hạn chế trước.'
+            ),
+          ],
+        });
+      }
+
+      // Prepare timeout data
+      const reason = args.slice(2).join(' ') || 'Không có lý do';
       const displayName =
         targetMember.nickname || targetUser.displayName || targetUser.username;
       const userTag = `${displayName} (${targetUser.tag})`;
-      const remainingTime = formatRemainingTime(
-        targetMember.communicationDisabledUntilTimestamp
-      );
-      const expiresAt = Math.floor(
-        targetMember.communicationDisabledUntilTimestamp / 1000
-      );
+      const durationText = formatDuration(duration);
 
       // Send confirmation
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed(
-            'XÁC NHẬN GỠ HẠN CHẾ',
-            `**${displayName}** sẽ được gỡ hạn chế và có thể gửi tin nhắn, phản ứng và tham gia kênh thoại trở lại.`,
+            'XÁC NHẬN HẠN CHẾ',
+            `**${displayName}** sẽ không thể gửi tin nhắn, phản ứng hoặc tham gia kênh thoại trong **${durationText}**.`,
             [
               { name: 'Thành viên', value: userTag, inline: true },
-              {
-                name: 'Thời gian còn lại',
-                value: `${remainingTime} (<t:${expiresAt}:R>)`,
-                inline: true,
-              },
-              { name: 'Lý do gỡ', value: reason, inline: false },
+              { name: 'Thời gian', value: durationText, inline: true },
+              { name: 'Lý do', value: reason, inline: false },
             ],
             {
               text: `Yêu cầu bởi ${message.author.tag}`,
@@ -191,11 +240,11 @@ export default {
         components: [
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
-              .setCustomId('untimeout_confirm')
-              .setLabel('Xác nhận')
-              .setStyle(ButtonStyle.Success),
+              .setCustomId('timeout_confirm')
+              .setLabel('Đồng ý')
+              .setStyle(ButtonStyle.Danger),
             new ButtonBuilder()
-              .setCustomId('untimeout_cancel')
+              .setCustomId('timeout_cancel')
               .setLabel('Hủy')
               .setStyle(ButtonStyle.Secondary)
           ),
@@ -210,19 +259,19 @@ export default {
       });
 
       collector.on('collect', async (interaction) => {
-        if (interaction.customId === 'untimeout_cancel') {
+        if (interaction.customId === 'timeout_cancel') {
           return interaction.update({
             embeds: [
               createWarningEmbed(
                 'ĐÃ HỦY',
-                `Đã hủy lệnh gỡ hạn chế **${displayName}**.`
+                `Đã hủy lệnh hạn chế **${displayName}**.`
               ),
             ],
             components: [],
           });
         }
 
-        // Execute untimeout
+        // Execute timeout
         try {
           const freshMember = getMemberById(targetUser.id, message);
           if (!freshMember) {
@@ -237,41 +286,39 @@ export default {
             });
           }
 
-          // Check if still timed out
-          if (
-            !freshMember.communicationDisabledUntilTimestamp ||
-            freshMember.communicationDisabledUntilTimestamp <= Date.now()
-          ) {
+          if (freshMember.communicationDisabledUntilTimestamp > Date.now()) {
             return interaction.update({
               embeds: [
                 createErrorEmbed(
                   'KHÔNG HỢP LỆ',
-                  'Thành viên này không còn bị hạn chế.'
+                  'Thành viên đã bị hạn chế bởi người khác.'
                 ),
               ],
               components: [],
             });
           }
 
-          // Remove timeout by setting it to null
           await freshMember.timeout(
-            null,
+            duration,
             `${reason} | Bởi: ${message.author.tag}`
           );
+
+          const expiresAt = Math.floor((Date.now() + duration) / 1000);
 
           await interaction.update({
             embeds: [
               createSuccessEmbed(
-                'ĐÃ GỠ HẠN CHẾ',
-                `**${displayName}** đã được gỡ hạn chế thành công.`,
+                'ĐÃ HẠN CHẾ',
+                `**${displayName}** đã bị hạn chế đến <t:${expiresAt}:f>`,
                 [
                   { name: 'Thành viên', value: userTag, inline: true },
+                  { name: 'Thời gian', value: durationText, inline: true },
                   {
-                    name: 'Thời gian đã hạn chế',
-                    value: remainingTime,
+                    name: 'Kết thúc',
+                    value: `<t:${expiresAt}:R>`,
                     inline: true,
                   },
-                  { name: 'Lý do gỡ', value: reason, inline: false },
+                  { name: 'Lý do', value: reason, inline: false },
                 ],
                 {
                   text: `Bởi ${message.author.tag}`,
@@ -284,12 +331,12 @@ export default {
             components: [],
           });
         } catch (err) {
-          console.error('[UNTIMEOUT] Execution error:', err);
+          console.error('[TIMEOUT] Execution error:', err);
           await interaction.update({
             embeds: [
               createErrorEmbed(
                 'LỖI',
-                `Không thể gỡ hạn chế **${displayName}**. Vui lòng thử lại sau.`
+                `Không thể hạn chế **${displayName}**. Vui lòng thử lại sau.`
               ),
             ],
             components: [],
@@ -313,7 +360,7 @@ export default {
         }
       });
     } catch (err) {
-      console.error('[UNTIMEOUT] Command error:', err);
+      console.error('[TIMEOUT] Command error:', err);
 
       const replyMethod =
         message.replied || message.deferred ? 'followUp' : 'reply';
@@ -321,7 +368,7 @@ export default {
         embeds: [
           createErrorEmbed(
             'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ *Quản trị viên* để được hỗ trợ.'
+            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
           ),
         ],
       }).catch(() => {});
