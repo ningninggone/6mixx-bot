@@ -40,7 +40,9 @@ export async function handleApproveButton(interaction, client) {
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_APPROVE);
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_APPROVE
+      );
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -80,7 +82,9 @@ export async function handleApproveButton(interaction, client) {
       .fetch(config.postThreadChannelId)
       .catch(() => null);
     if (!postChannel) {
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_POST_CHANNEL);
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.NOT_FOUND_POST_CHANNEL
+      );
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -90,7 +94,9 @@ export async function handleApproveButton(interaction, client) {
 
     // Kiểm tra postChannel phải là Forum Channel
     if (postChannel.type !== ChannelType.GuildForum) {
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_POST);
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_POST
+      );
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -144,23 +150,25 @@ export async function handleApproveButton(interaction, client) {
       await sendDMNotification(author, dmEmbed);
     }
 
-    // Xóa message trong approval channel
-    await message.delete().catch(() => {});
-
-    // Reply success
+    // Edit message trong approval channel để hiển thị thông tin thành công
     const successEmbed = createSuccessEmbed({
       title: MESSAGES.SUCCESS.APPROVED.title,
-      description: MESSAGES.SUCCESS.APPROVED.description(confessionId, thread.id),
+      description: MESSAGES.SUCCESS.APPROVED.description(
+        confessionId,
+        thread.id
+      ),
     });
 
-    await interaction.reply({
-      embeds: [successEmbed],
-      flags: MessageFlags.Ephemeral,
-    });
-    } catch (error) {
-      console.error('❌ Lỗi handleApproveButton:', error);
-      if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_APPROVE);
+    await message
+      .edit({
+        embeds: [successEmbed],
+        components: [], // Xóa buttons
+      })
+      .catch(() => {});
+  } catch (error) {
+    console.error('❌ Lỗi handleApproveButton:', error);
+    if (!interaction.replied && !interaction.deferred) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_APPROVE);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -190,7 +198,9 @@ export async function handleRejectButton(interaction, client) {
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REJECT);
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REJECT
+      );
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -230,23 +240,22 @@ export async function handleRejectButton(interaction, client) {
       await sendDMNotification(author, dmEmbed);
     }
 
-    // Xóa message trong approval channel
-    await message.delete().catch(() => {});
-
-    // Reply success
-    const successEmbed = createSuccessEmbed({
+    // Edit message trong approval channel để hiển thị thông tin từ chối
+    const rejectedEmbed = createSuccessEmbed({
       title: MESSAGES.SUCCESS.REJECTED.title,
       description: MESSAGES.SUCCESS.REJECTED.description(confessionId),
     });
 
-    await interaction.reply({
-      embeds: [successEmbed],
-      flags: MessageFlags.Ephemeral,
-    });
-    } catch (error) {
-      console.error('❌ Lỗi handleRejectButton:', error);
-      if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_REJECT);
+    await message
+      .edit({
+        embeds: [rejectedEmbed],
+        components: [], // Xóa buttons
+      })
+      .catch(() => {});
+  } catch (error) {
+    console.error('❌ Lỗi handleRejectButton:', error);
+    if (!interaction.replied && !interaction.deferred) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_REJECT);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
