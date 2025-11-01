@@ -44,7 +44,11 @@ import {
   handleEditContentButton,
   handleEditContentModal,
 } from '../commands/confession/utils/handleEditContentButton.js';
-import { handleDeleteConfessionButton } from '../commands/confession/utils/handleDeleteConfessionButton.js';
+import {
+  handleDeleteConfessionButton,
+  handleDeleteConfirmButton,
+  handleDeleteCancelButton,
+} from '../commands/confession/utils/handleDeleteConfessionButton.js';
 import { handleInfoButtons } from '../commands/confession/utils/handleInfoButtons.js';
 
 /**
@@ -232,6 +236,17 @@ export default {
       // ============================================
       // CFSINFO BUTTONS (from cfsinfo command)
       // ============================================
+      // Delete confirmation buttons (xử lý trước handleInfoButtons)
+      if (customId.startsWith('cfs_info_delete_confirm_')) {
+        await handleDeleteConfirmButton(interaction);
+        return;
+      }
+
+      if (customId.startsWith('cfs_info_delete_cancel_')) {
+        await handleDeleteCancelButton(interaction);
+        return;
+      }
+
       // Handle buttons từ cfsinfo command (approve, reject, edit_title, edit_content, delete)
       if (customId.startsWith('cfs_info_')) {
         await handleInfoButtons(interaction, client);
