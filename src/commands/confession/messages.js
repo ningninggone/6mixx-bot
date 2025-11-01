@@ -439,7 +439,7 @@ export const MESSAGES = {
     // Filters
     FILTER_ALL: 'Tất cả',
     FILTER_APPROVED: 'Đã duyệt',
-    FILTER_PENDING: 'Đang chờ',
+    FILTER_PENDING: 'Chờ duyệt',
     FILTER_DELETED: 'Đã xóa',
   },
 

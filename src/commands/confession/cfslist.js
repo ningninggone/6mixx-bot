@@ -5,7 +5,7 @@ import {
   createInfoEmbed,
 } from '../../utils/createEmbed.js';
 import { Confession } from '../../database/models/Confession.js';
-import { VALIDATION, FILTERS } from './constants.js';
+import { VALIDATION, FILTERS, getStatusText } from './constants.js';
 import {
   buildConfessionQuery,
   parsePageNumber,
@@ -78,7 +78,7 @@ export default {
         fields: [],
         footer: {
           text: `Trang ${page}/${totalPages} | Tổng: ${total} confession${
-            filter !== FILTERS.ALL ? ` (${filter})` : ''
+            filter !== FILTERS.ALL ? ` (${getStatusText(filter)})` : ''
           }`,
         },
         hasTimestamp: true,

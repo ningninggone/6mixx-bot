@@ -1,15 +1,10 @@
-import {
-  MessageFlags,
-} from 'discord.js';
+import { MessageFlags } from 'discord.js';
 import { Confession } from '../../../database/models/Confession.js';
 import {
   createErrorEmbed,
   createInfoEmbed,
 } from '../../../utils/createEmbed.js';
-import {
-  VALIDATION,
-  FILTERS,
-} from '../constants.js';
+import { VALIDATION, FILTERS, getStatusText } from '../constants.js';
 import {
   buildConfessionQuery,
   createConfessionListField,
@@ -52,7 +47,9 @@ export async function handleListInteractions(interaction) {
 
     // Kiểm tra user ID khớp
     if (user.id !== userId) {
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND);
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND
+      );
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -126,7 +123,7 @@ export async function handleListInteractions(interaction) {
       fields: [],
       footer: {
         text: `Trang ${currentPage}/${totalPages} | Tổng: ${total} confession${
-          filter !== FILTERS.ALL ? ` (${filter})` : ''
+          filter !== FILTERS.ALL ? ` (${getStatusText(filter)})` : ''
         }`,
       },
       hasTimestamp: true,
@@ -149,21 +146,23 @@ export async function handleListInteractions(interaction) {
       embeds: [embed],
       components: [navRow, filterRow],
     });
-    } catch (error) {
-      console.error('❌ Lỗi handleListInteractions:', error);
-      if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
-        await interaction
-          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
-          .catch(() => {});
-      } else {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_LIST_SIMPLE);
-        await interaction
-          .followUp({
-            embeds: [errorEmbed],
-            flags: MessageFlags.Ephemeral,
-          })
-          .catch(() => {});
-      }
+  } catch (error) {
+    console.error('❌ Lỗi handleListInteractions:', error);
+    if (!interaction.replied && !interaction.deferred) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
+      await interaction
+        .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+        .catch(() => {});
+    } else {
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.CANNOT_UPDATE_LIST_SIMPLE
+      );
+      await interaction
+        .followUp({
+          embeds: [errorEmbed],
+          flags: MessageFlags.Ephemeral,
+        })
+        .catch(() => {});
     }
+  }
 }
