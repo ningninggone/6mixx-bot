@@ -6,9 +6,18 @@ import {
   EmbedBuilder,
   MessageFlags,
 } from 'discord.js';
-import { Confession } from '../../../database/models/Confession.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import { EMBED_COLORS } from '../../constants/config.js';
+import {
+  BUTTON_PREFIXES,
+  MODAL_PREFIXES,
+  VALIDATION,
+  CONFESSION_STATUS,
+} from '../constants.js';
+import {
+  parseConfessionId,
+  getConfessionById,
+} from './confessionHelpers.js';
 
 /**
  * Handle bình luận ẩn danh button
@@ -19,11 +28,11 @@ export async function handleCommentButton(interaction) {
     const { customId, user, guild } = interaction;
 
     // Parse confessionId từ customId: cfs_comment_anonymous_{confessionId}
-    const parts = customId.split('_');
-    if (parts.length < 4) return;
-
-    const confessionId = parseInt(parts[3], 10);
-    if (isNaN(confessionId)) {
+    const confessionId = parseConfessionId(
+      customId,
+      BUTTON_PREFIXES.COMMENT
+    );
+    if (!confessionId) {
       await interaction.reply({
         content: '❌ ID confession không hợp lệ!',
         flags: MessageFlags.Ephemeral,
@@ -32,11 +41,12 @@ export async function handleCommentButton(interaction) {
     }
 
     // Tìm confession để lấy threadId và authorId
-    const confession = await Confession.findOne({
+    const confession = await getConfessionById(
+      guild.id,
       confessionId,
-      guildId: guild.id,
-      status: 'approved',
-    });
+      CONFESSION_STATUS.APPROVED,
+      false
+    );
 
     if (!confession || !confession.threadId) {
       const errorEmbed = createErrorEmbed({
@@ -67,21 +77,20 @@ export async function handleCommentButton(interaction) {
     }
 
     // Tạo modal form
-    const modal = new ModalBuilder()
-      .setCustomId(`cfs_comment_modal_${confessionId}_${user.id}`)
-      .setTitle('Bình luận ẩn danh');
+    const commentInput = new TextInputBuilder({
+      customId: 'cfs_comment_content',
+      label: 'Nội dung bình luận',
+      style: TextInputStyle.Paragraph,
+      placeholder: `Nhập bình luận của bạn (tối đa ${VALIDATION.COMMENT_MAX_LENGTH} ký tự)...`,
+      maxLength: VALIDATION.COMMENT_MAX_LENGTH,
+      required: true,
+    });
 
-    // Text input cho comment
-    const commentInput = new TextInputBuilder()
-      .setCustomId('cfs_comment_content')
-      .setLabel('Nội dung bình luận')
-      .setStyle(TextInputStyle.Paragraph)
-      .setPlaceholder('Nhập bình luận của bạn (tối đa 1800 ký tự)...')
-      .setMaxLength(1800)
-      .setRequired(true);
-
-    const commentRow = new ActionRowBuilder().addComponents(commentInput);
-    modal.addComponents(commentRow);
+    const modal = new ModalBuilder({
+      customId: `${MODAL_PREFIXES.COMMENT}${confessionId}_${user.id}`,
+      title: 'Bình luận ẩn danh',
+      components: [new ActionRowBuilder().addComponents(commentInput)],
+    });
 
     // Show modal
     await interaction.showModal(modal);
@@ -140,11 +149,12 @@ export async function handleCommentModal(interaction) {
     }
 
     // Tìm confession
-    const confession = await Confession.findOne({
+    const confession = await getConfessionById(
+      guild.id,
       confessionId,
-      guildId: guild.id,
-      status: 'approved',
-    });
+      CONFESSION_STATUS.APPROVED,
+      false
+    );
 
     if (!confession || !confession.threadId) {
       const errorEmbed = createErrorEmbed({

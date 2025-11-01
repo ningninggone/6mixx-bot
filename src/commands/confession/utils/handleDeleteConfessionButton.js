@@ -1,17 +1,28 @@
 import {
   MessageFlags,
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   EmbedBuilder,
 } from 'discord.js';
-import { Confession } from '../../../database/models/Confession.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { getConfessionConfig } from './getConfessionConfig.js';
+import {
+  BUTTON_PREFIXES,
+  CONFESSION_STATUS,
+} from '../constants.js';
+import {
+  parseConfessionId,
+  getConfessionById,
+} from './confessionHelpers.js';
+import {
+  createDeleteConfirmButtons,
+} from './buttonFactories.js';
+import {
+  deleteConfessionThread,
+  deleteApprovalMessage,
+  deleteCfsInfoMessage,
+} from './messageUpdaters.js';
 
 /**
  * Handle button "Xóa" confession trong cfsinfo (hiện dialog xác nhận)
@@ -22,11 +33,11 @@ export async function handleDeleteConfessionButton(interaction) {
     const { customId, guild } = interaction;
 
     // Parse confessionId từ customId: cfs_info_delete_{confessionId}
-    const parts = customId.split('_');
-    if (parts.length < 4) return;
-
-    const confessionId = parseInt(parts[3], 10);
-    if (isNaN(confessionId)) {
+    const confessionId = parseConfessionId(
+      customId,
+      BUTTON_PREFIXES.DELETE
+    );
+    if (!confessionId) {
       await interaction.reply({
         content: '❌ ID confession không hợp lệ!',
         flags: MessageFlags.Ephemeral,
@@ -48,10 +59,7 @@ export async function handleDeleteConfessionButton(interaction) {
     }
 
     // Tìm confession trong DB
-    const confession = await Confession.findOne({
-      confessionId,
-      guildId: guild.id,
-    });
+    const confession = await getConfessionById(guild.id, confessionId, null, false);
 
     if (!confession) {
       const errorEmbed = createErrorEmbed({
@@ -73,7 +81,9 @@ export async function handleDeleteConfessionButton(interaction) {
         `Bạn có chắc chắn muốn xóa **Confession #${confessionId}**?\n\n` +
           `**Tiêu đề:** ${confession.title || 'Không có'}\n` +
           `**Trạng thái:** ${
-            confession.status === 'approved' ? 'Đã duyệt' : 'Đang chờ duyệt'
+            confession.status === CONFESSION_STATUS.APPROVED
+              ? 'Đã duyệt'
+              : 'Đang chờ duyệt'
           }\n\n` +
           `⚠️ Hành động này sẽ:\n` +
           `• Xóa confession khỏi database\n` +
@@ -82,18 +92,7 @@ export async function handleDeleteConfessionButton(interaction) {
           `• Không thể hoàn tác!`
       );
 
-    const confirmButtons = new ActionRowBuilder().addComponents(
-      new ButtonBuilder({
-        customId: `cfs_info_delete_confirm_${confessionId}`,
-        label: '✅ Đồng ý',
-        style: ButtonStyle.Success,
-      }),
-      new ButtonBuilder({
-        customId: `cfs_info_delete_cancel_${confessionId}`,
-        label: '❌ Hủy',
-        style: ButtonStyle.Danger,
-      })
-    );
+    const confirmButtons = createDeleteConfirmButtons(confessionId);
 
     await interaction.reply({
       embeds: [confirmEmbed],
@@ -123,11 +122,11 @@ export async function handleDeleteConfirmButton(interaction) {
     const { customId, guild } = interaction;
 
     // Parse confessionId từ customId: cfs_info_delete_confirm_{confessionId}
-    const parts = customId.split('_');
-    if (parts.length < 5) return;
-
-    const confessionId = parseInt(parts[4], 10);
-    if (isNaN(confessionId)) {
+    const confessionId = parseConfessionId(
+      customId,
+      BUTTON_PREFIXES.DELETE_CONFIRM
+    );
+    if (!confessionId) {
       await interaction.reply({
         content: '❌ ID confession không hợp lệ!',
         flags: MessageFlags.Ephemeral,
@@ -149,10 +148,7 @@ export async function handleDeleteConfirmButton(interaction) {
     }
 
     // Tìm confession trong DB
-    const confession = await Confession.findOne({
-      confessionId,
-      guildId: guild.id,
-    });
+    const confession = await getConfessionById(guild.id, confessionId, null, false);
 
     if (!confession) {
       const errorEmbed = createErrorEmbed({
@@ -167,44 +163,16 @@ export async function handleDeleteConfirmButton(interaction) {
     }
 
     // Update status thành 'deleted' trong DB
-    confession.status = 'deleted';
+    confession.status = CONFESSION_STATUS.DELETED;
     await confession.save();
 
-    // Xóa cả thread (bài đăng) nếu confession đã được approved và có thread
-    if (confession.threadId) {
-      try {
-        const thread = await guild.channels
-          .fetch(confession.threadId)
-          .catch(() => null);
-        if (thread) {
-          // Xóa cả thread (bài đăng)
-          await thread.delete('Confession đã bị xóa bởi admin').catch(() => {});
-        }
-      } catch (error) {
-        console.error('❌ Lỗi xóa thread:', error);
-      }
-    }
-
-    // Xóa message trong approval channel nếu có
-    const config = await getConfessionConfig(guild.id);
-    if (config && config.approvalChannelId && confession.approvalMessageId) {
-      try {
-        const approvalChannel = await guild.channels
-          .fetch(config.approvalChannelId)
-          .catch(() => null);
-        if (approvalChannel) {
-          const approvalMessage = await approvalChannel.messages
-            .fetch(confession.approvalMessageId)
-            .catch(() => null);
-          if (approvalMessage) {
-            // Xóa message trong approval channel
-            await approvalMessage.delete().catch(() => {});
-          }
-        }
-      } catch (error) {
-        console.error('❌ Lỗi xóa approval message:', error);
-      }
-    }
+    // Xóa thread, approval message, và cfsinfo message
+    await deleteConfessionThread(guild, confession.threadId);
+    await deleteApprovalMessage(
+      guild,
+      confession.approvalChannelId,
+      confession.approvalMessageId
+    );
 
     // Update dialog xác nhận thành thông báo thành công
     const successEmbed = createSuccessEmbed({
@@ -218,42 +186,11 @@ export async function handleDeleteConfirmButton(interaction) {
     });
 
     // Xóa message gốc trong cfsinfo sau 2 giây
-    try {
-      // Tìm message gốc từ channel (cfsinfo message)
-      const channel = interaction.channel;
-      if (channel) {
-        setTimeout(async () => {
-          try {
-            // Tìm message gần nhất có chứa confession embed với confessionId này
-            const messages = await channel.messages
-              .fetch({ limit: 50 })
-              .catch(() => null);
-            if (messages) {
-              const infoMessage = messages.find((msg) => {
-                if (!msg.embeds || msg.embeds.length === 0) return false;
-                const embed = msg.embeds[0];
-                return (
-                  embed.title &&
-                  embed.title.includes(`Confession #${confessionId}`) &&
-                  msg.components &&
-                  msg.components.some((row) =>
-                    row.components.some((btn) =>
-                      btn.customId?.startsWith('cfs_info_')
-                    )
-                  )
-                );
-              });
-              if (infoMessage) {
-                await infoMessage.delete().catch(() => {});
-              }
-            }
-          } catch {
-            // Ignore errors
-          }
-        }, 2000);
-      }
-    } catch {
-      // Ignore errors
+    const channel = interaction.channel;
+    if (channel) {
+      setTimeout(async () => {
+        await deleteCfsInfoMessage(channel, confessionId).catch(() => {});
+      }, 2000);
     }
   } catch (error) {
     console.error('❌ Lỗi handleDeleteConfirmButton:', error);
@@ -278,11 +215,11 @@ export async function handleDeleteCancelButton(interaction) {
     const { customId } = interaction;
 
     // Parse confessionId từ customId: cfs_info_delete_cancel_{confessionId}
-    const parts = customId.split('_');
-    if (parts.length < 5) return;
-
-    const confessionId = parseInt(parts[4], 10);
-    if (isNaN(confessionId)) {
+    const confessionId = parseConfessionId(
+      customId,
+      BUTTON_PREFIXES.DELETE_CANCEL
+    );
+    if (!confessionId) {
       await interaction.reply({
         content: '❌ ID confession không hợp lệ!',
         flags: MessageFlags.Ephemeral,

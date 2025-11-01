@@ -1,15 +1,22 @@
 import {
   EmbedBuilder,
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   MessageFlags,
 } from 'discord.js';
 import { Confession } from '../../../database/models/Confession.js';
 import { EMBED_COLORS } from '../../constants/config.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
-
-const ITEMS_PER_PAGE = 10;
+import {
+  VALIDATION,
+  FILTERS,
+} from '../constants.js';
+import {
+  buildConfessionQuery,
+  createConfessionListField,
+} from './confessionHelpers.js';
+import {
+  createNavigationButtons,
+  createFilterButtons,
+} from './buttonFactories.js';
 
 /**
  * Handle pagination và filter buttons cho cfslist
@@ -24,9 +31,9 @@ export async function handleListInteractions(interaction) {
     if (parts.length < 4) return;
 
     const type = parts[1]; // 'list' hoặc 'filter'
-    const actionOrFilter = parts[2]; // 'first', 'prev', 'next', 'last' hoặc 'pending', 'approved', 'all'
+    const actionOrFilter = parts[2]; // 'first', 'prev', 'next', 'last' hoặc filter value
 
-    let filter = 'all';
+    let filter = FILTERS.ALL;
     let userId = '';
 
     if (type === 'filter') {
@@ -77,18 +84,11 @@ export async function handleListInteractions(interaction) {
     }
 
     // Build query
-    const query = { guildId: guild.id };
-    if (filter === 'pending') {
-      query.status = 'pending';
-    } else if (filter === 'approved') {
-      query.status = 'approved';
-    } else if (filter === 'deleted') {
-      query.status = 'deleted';
-    }
+    const query = buildConfessionQuery(guild.id, filter);
 
     // Count total
     const total = await Confession.countDocuments(query);
-    const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+    const totalPages = Math.ceil(total / VALIDATION.ITEMS_PER_PAGE);
 
     if (total === 0) {
       const embed = createErrorEmbed({
@@ -113,11 +113,11 @@ export async function handleListInteractions(interaction) {
     }
 
     // Query confessions với pagination
-    const skip = (currentPage - 1) * ITEMS_PER_PAGE;
+    const skip = (currentPage - 1) * VALIDATION.ITEMS_PER_PAGE;
     const confessions = await Confession.find(query)
       .sort({ confessionId: -1 })
       .skip(skip)
-      .limit(ITEMS_PER_PAGE)
+      .limit(VALIDATION.ITEMS_PER_PAGE)
       .lean();
 
     // Build embed
@@ -126,92 +126,23 @@ export async function handleListInteractions(interaction) {
       .setTitle('📋 Danh sách Confessions')
       .setFooter({
         text: `Trang ${currentPage}/${totalPages} | Tổng: ${total} confession${
-          filter !== 'all' ? ` (${filter})` : ''
+          filter !== FILTERS.ALL ? ` (${filter})` : ''
         }`,
       })
       .setTimestamp();
 
-    // Map status sang tiếng Việt
-    const statusMap = {
-      pending: 'Chờ duyệt',
-      approved: 'Đã duyệt',
-      rejected: 'Từ chối',
-      deleted: 'Đã xóa',
-    };
-
     // Add fields cho mỗi confession
-    const fields = confessions.map((cfs) => {
-      const statusEmoji =
-        cfs.status === 'approved'
-          ? '✅'
-          : cfs.status === 'rejected'
-          ? '❌'
-          : cfs.status === 'deleted'
-          ? '🗑️'
-          : '⏳';
-      const statusText = statusMap[cfs.status] || cfs.status;
-      const author = cfs.isAnonymous ? 'Ẩn danh' : cfs.authorName;
-      const preview =
-        cfs.content.length > 100
-          ? cfs.content.substring(0, 100) + '...'
-          : cfs.content;
-
-      return {
-        name: `${statusEmoji} Confession #${cfs.confessionId} - ${statusText}`,
-        value: `**Tác giả:** ${author}\n**Nội dung:** ${preview}`,
-        inline: false,
-      };
-    });
-
+    const fields = confessions.map(createConfessionListField);
     embed.addFields(fields);
 
-    // Tạo buttons navigation
-    const navRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId(`cfs_list_first_${filter}_${userId}`)
-        .setLabel('<<')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage === 1),
-      new ButtonBuilder()
-        .setCustomId(`cfs_list_prev_${filter}_${userId}`)
-        .setLabel('<')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage === 1),
-      new ButtonBuilder()
-        .setCustomId(`cfs_list_next_${filter}_${userId}`)
-        .setLabel('>')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage >= totalPages),
-      new ButtonBuilder()
-        .setCustomId(`cfs_list_last_${filter}_${userId}`)
-        .setLabel('>>')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage >= totalPages)
+    // Tạo buttons navigation và filter
+    const navRow = createNavigationButtons(
+      filter,
+      userId,
+      currentPage,
+      totalPages
     );
-
-    // Tạo buttons filter (thứ tự: Tất cả | Đã duyệt | Đang chờ | Đã xóa)
-    const filterRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId(`cfs_filter_all_${userId}`)
-        .setLabel('📋 Tất cả')
-        .setStyle(ButtonStyle.Primary)
-        .setDisabled(filter === 'all'),
-      new ButtonBuilder()
-        .setCustomId(`cfs_filter_approved_${userId}`)
-        .setLabel('✅ Đã duyệt')
-        .setStyle(ButtonStyle.Primary)
-        .setDisabled(filter === 'approved'),
-      new ButtonBuilder()
-        .setCustomId(`cfs_filter_pending_${userId}`)
-        .setLabel('⏳ Đang chờ')
-        .setStyle(ButtonStyle.Primary)
-        .setDisabled(filter === 'pending'),
-      new ButtonBuilder()
-        .setCustomId(`cfs_filter_deleted_${userId}`)
-        .setLabel('🗑️ Đã xóa')
-        .setStyle(ButtonStyle.Primary)
-        .setDisabled(filter === 'deleted')
-    );
+    const filterRow = createFilterButtons(filter, userId);
 
     await interaction.update({
       embeds: [embed],

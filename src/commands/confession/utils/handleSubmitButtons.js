@@ -3,8 +3,6 @@ import {
   TextInputBuilder,
   TextInputStyle,
   ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   MessageFlags,
 } from 'discord.js';
 import { Confession } from '../../../database/models/Confession.js';
@@ -16,6 +14,13 @@ import {
   createErrorEmbed,
   createSuccessEmbed,
 } from '../../../utils/createEmbed.js';
+import {
+  MODAL_PREFIXES,
+  BUTTON_PREFIXES,
+  VALIDATION,
+  CONFESSION_STATUS,
+} from '../constants.js';
+import { createApprovalButtons } from './buttonFactories.js';
 
 /**
  * Handle submit confession buttons (named/anonymous)
@@ -26,31 +31,28 @@ export async function handleSubmitButtons(interaction) {
     const { customId, user } = interaction;
 
     // Kiểm tra customId
-    if (!customId.startsWith('cfs_submit_')) {
+    if (!customId.startsWith(BUTTON_PREFIXES.SUBMIT)) {
       return;
     }
 
     // Xác định có phải anonymous không
-    const isAnonymous = customId === 'cfs_submit_anonymous';
+    const isAnonymous = customId === `${BUTTON_PREFIXES.SUBMIT}anonymous`;
 
     // Tạo modal form
-    const modal = new ModalBuilder()
-      .setCustomId(
-        `cfs_modal_${isAnonymous ? 'anonymous' : 'named'}_${user.id}`
-      )
-      .setTitle('Gửi Confession');
+    const contentInput = new TextInputBuilder({
+      customId: 'cfs_content',
+      label: 'Nội dung confession',
+      style: TextInputStyle.Paragraph,
+      placeholder: `Nhập nội dung confession của bạn (tối đa ${VALIDATION.CONTENT_MAX_LENGTH} ký tự)...`,
+      maxLength: VALIDATION.CONTENT_MAX_LENGTH,
+      required: true,
+    });
 
-    // Text input cho nội dung confession
-    const contentInput = new TextInputBuilder()
-      .setCustomId('cfs_content')
-      .setLabel('Nội dung confession')
-      .setStyle(TextInputStyle.Paragraph)
-      .setPlaceholder('Nhập nội dung confession của bạn (tối đa 4000 ký tự)...')
-      .setMaxLength(4000)
-      .setRequired(true);
-
-    const contentRow = new ActionRowBuilder().addComponents(contentInput);
-    modal.addComponents(contentRow);
+    const modal = new ModalBuilder({
+      customId: `${isAnonymous ? MODAL_PREFIXES.SUBMIT_ANONYMOUS : MODAL_PREFIXES.SUBMIT_NAMED}${user.id}`,
+      title: 'Gửi Confession',
+      components: [new ActionRowBuilder().addComponents(contentInput)],
+    });
 
     // Show modal
     await interaction.showModal(modal);
@@ -78,11 +80,17 @@ export async function handleConfessionModal(interaction) {
     const guild = interaction.guild;
 
     // Parse customId: cfs_modal_{named|anonymous}_{userId}
-    const parts = customId.split('_');
-    if (parts.length < 4) return;
+    let isAnonymous = false;
+    let userId = '';
 
-    const isAnonymous = parts[2] === 'anonymous';
-    const userId = parts[3];
+    if (customId.startsWith(MODAL_PREFIXES.SUBMIT_ANONYMOUS)) {
+      isAnonymous = true;
+      userId = customId.slice(MODAL_PREFIXES.SUBMIT_ANONYMOUS.length);
+    } else if (customId.startsWith(MODAL_PREFIXES.SUBMIT_NAMED)) {
+      userId = customId.slice(MODAL_PREFIXES.SUBMIT_NAMED.length);
+    } else {
+      return;
+    }
 
     // Kiểm tra user ID khớp
     if (user.id !== userId) {
@@ -154,7 +162,7 @@ export async function handleConfessionModal(interaction) {
       isAnonymous,
       content,
       title,
-      status: 'pending',
+      status: CONFESSION_STATUS.PENDING,
       approvalChannelId: config.approvalChannelId,
     });
     await confession.save();
@@ -163,24 +171,7 @@ export async function handleConfessionModal(interaction) {
     const approvalEmbed = createConfessionEmbed(confession);
 
     // Tạo buttons duyệt/từ chối/sửa tiêu đề/sửa nội dung
-    const buttonsRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId(`cfs_approve_${confessionId}`)
-        .setLabel('✅ Duyệt')
-        .setStyle(ButtonStyle.Success),
-      new ButtonBuilder()
-        .setCustomId(`cfs_reject_${confessionId}`)
-        .setLabel('❌ Không duyệt')
-        .setStyle(ButtonStyle.Danger),
-      new ButtonBuilder()
-        .setCustomId(`cfs_edit_title_${confessionId}`)
-        .setLabel('✏️ Sửa tiêu đề')
-        .setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder()
-        .setCustomId(`cfs_edit_content_${confessionId}`)
-        .setLabel('📝 Sửa nội dung')
-        .setStyle(ButtonStyle.Secondary)
-    );
+    const buttonsRow = createApprovalButtons(confessionId);
 
     // Gửi vào approval channel
     const approvalMessage = await approvalChannel.send({

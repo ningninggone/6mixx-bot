@@ -1,20 +1,9 @@
 import { EmbedBuilder } from 'discord.js';
 import { EMBED_COLORS } from '../../constants/config.js';
+import { getStatusText } from '../constants.js';
 
-/**
- * Map status sang text hiển thị
- * @param {string} status - Status của confession
- * @returns {string} Text hiển thị
- */
-function getStatusText(status) {
-  const statusMap = {
-    pending: 'Đang chờ duyệt',
-    approved: 'Đã duyệt',
-    rejected: 'Không được duyệt',
-    deleted: 'Đã xóa',
-  };
-  return statusMap[status] || status;
-}
+// Re-export để maintain backward compatibility
+export { getStatusText };
 
 /**
  * Tạo embed cho confession (dùng trong approval channel hoặc cfsinfo)

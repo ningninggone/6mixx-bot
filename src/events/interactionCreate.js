@@ -45,7 +45,6 @@ import {
   handleEditContentModal,
 } from '../commands/confession/utils/handleEditContentButton.js';
 import {
-  handleDeleteConfessionButton,
   handleDeleteConfirmButton,
   handleDeleteCancelButton,
 } from '../commands/confession/utils/handleDeleteConfessionButton.js';

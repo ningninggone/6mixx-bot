@@ -1,11 +1,11 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createWarningEmbed,
 } from '../../utils/createEmbed.js';
-import { Confession } from '../../database/models/Confession.js';
+import { getConfessionById } from './utils/confessionHelpers.js';
 import { createConfessionEmbed } from './utils/createConfessionEmbed.js';
+import { createInfoButtons } from './utils/buttonFactories.js';
 
 export default {
   name: 'cfsinfo',
@@ -56,10 +56,12 @@ export default {
       }
 
       // Query confession từ DB
-      const confession = await Confession.findOne({
-        guildId: message.guild.id,
+      const confession = await getConfessionById(
+        message.guild.id,
         confessionId,
-      });
+        null,
+        false
+      );
 
       if (!confession) {
         const embed = createErrorEmbed({
@@ -73,63 +75,12 @@ export default {
       const embed = createConfessionEmbed(confession, true);
 
       // Tạo buttons động theo status
-      const buttonsRow = new ActionRowBuilder();
-
-      if (confession.status === 'pending') {
-        // Pending: [Duyệt, Không duyệt, Sửa tiêu đề, Sửa nội dung, Xóa]
-        buttonsRow.addComponents(
-          new ButtonBuilder({
-            customId: `cfs_info_approve_${confessionId}`,
-            label: '✅ Duyệt',
-            style: ButtonStyle.Success,
-          }),
-          new ButtonBuilder({
-            customId: `cfs_info_reject_${confessionId}`,
-            label: '❌ Không duyệt',
-            style: ButtonStyle.Danger,
-          }),
-          new ButtonBuilder({
-            customId: `cfs_info_edit_title_${confessionId}`,
-            label: '✏️ Sửa tiêu đề',
-            style: ButtonStyle.Secondary,
-          }),
-          new ButtonBuilder({
-            customId: `cfs_info_edit_content_${confessionId}`,
-            label: '📝 Sửa nội dung',
-            style: ButtonStyle.Secondary,
-          }),
-          new ButtonBuilder({
-            customId: `cfs_info_delete_${confessionId}`,
-            label: '🗑️ Xóa',
-            style: ButtonStyle.Danger,
-          })
-        );
-      } else if (confession.status === 'approved') {
-        // Approved: [Sửa tiêu đề, Sửa nội dung, Xóa]
-        buttonsRow.addComponents(
-          new ButtonBuilder({
-            customId: `cfs_info_edit_title_${confessionId}`,
-            label: '✏️ Sửa tiêu đề',
-            style: ButtonStyle.Secondary,
-          }),
-          new ButtonBuilder({
-            customId: `cfs_info_edit_content_${confessionId}`,
-            label: '📝 Sửa nội dung',
-            style: ButtonStyle.Secondary,
-          }),
-          new ButtonBuilder({
-            customId: `cfs_info_delete_${confessionId}`,
-            label: '🗑️ Xóa',
-            style: ButtonStyle.Danger,
-          })
-        );
-      }
-      // Nếu status là 'rejected' hoặc 'deleted', không hiển thị buttons
+      const buttonsRow = createInfoButtons(confession.status, confessionId);
 
       // Gửi reply với embed và buttons
       await message.reply({
         embeds: [embed],
-        components: buttonsRow.components.length > 0 ? [buttonsRow] : [],
+        components: buttonsRow ? [buttonsRow] : [],
       });
     } catch (error) {
       console.error('❌ Lỗi lệnh cfsinfo:', error);
