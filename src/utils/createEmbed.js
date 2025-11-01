@@ -91,7 +91,7 @@ export function createEmbed(options) {
   const {
     type = 'INFO',
     title,
-    description = '',
+    description,
     fields = null,
     footer = null,
     hasTimestamp = false,
@@ -103,13 +103,19 @@ export function createEmbed(options) {
   const embedColor =
     color !== undefined ? color : EMBED_COLORS[type] || EMBED_COLORS.INFO;
 
-  const embed = new EmbedBuilder()
-    .setColor(embedColor)
-    .setTitle(title)
-    .setDescription(description);
+  const embed = new EmbedBuilder().setColor(embedColor).setTitle(title);
+
+  // Chỉ set description nếu có giá trị và không phải empty string
+  if (
+    description &&
+    typeof description === 'string' &&
+    description.trim().length > 0
+  ) {
+    embed.setDescription(description);
+  }
 
   if (thumbnail) embed.setThumbnail(thumbnail);
-  if (fields) embed.addFields(fields);
+  if (fields && fields.length > 0) embed.addFields(fields);
   if (footer) embed.setFooter(footer);
   if (hasTimestamp) embed.setTimestamp();
 
