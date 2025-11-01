@@ -9,6 +9,7 @@ import { Confession } from '../../../database/models/Confession.js';
 import { getConfessionConfig } from './getConfessionConfig.js';
 import { createPublishedConfessionEmbed } from './createConfessionEmbed.js';
 import { sendDMNotification } from './sendDMNotification.js';
+import { getContentPreview } from './getContentPreview.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -121,10 +122,14 @@ export async function handleApproveButton(interaction, client) {
         .setStyle(ButtonStyle.Secondary)
     );
 
+    // Lấy 15 từ đầu làm preview
+    const contentPreview = getContentPreview(confession.content, 15);
+
     // Tạo thread trực tiếp trong Forum Channel
     const thread = await postChannel.threads.create({
       name: `Confession #${confessionId}`,
       message: {
+        content: contentPreview,
         embeds: [publishedEmbed],
         components: [commentButtonRow],
       },

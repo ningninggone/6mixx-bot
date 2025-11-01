@@ -5,11 +5,16 @@ import {
   ChannelType,
 } from 'discord.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import { createErrorEmbed, createSuccessEmbed, createWarningEmbed } from '../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createWarningEmbed,
+} from '../../utils/createEmbed.js';
 import { Confession } from '../../database/models/Confession.js';
 import { getConfessionConfig } from './utils/getConfessionConfig.js';
 import { createPublishedConfessionEmbed } from './utils/createConfessionEmbed.js';
 import { sendDMNotification } from './utils/sendDMNotification.js';
+import { getContentPreview } from './utils/getContentPreview.js';
 
 export default {
   name: 'cfsapprove',
@@ -92,7 +97,8 @@ export default {
       if (postChannel.type !== ChannelType.GuildForum) {
         const embed = createErrorEmbed({
           title: 'Loại kênh không hợp lệ!',
-          description: 'Kênh đăng confession phải là Forum Channel (kênh diễn đàn).',
+          description:
+            'Kênh đăng confession phải là Forum Channel (kênh diễn đàn).',
         });
         return message.reply({ embeds: [embed] });
       }
@@ -108,10 +114,14 @@ export default {
           .setStyle(ButtonStyle.Secondary)
       );
 
+      // Lấy 15 từ đầu làm preview
+      const contentPreview = getContentPreview(confession.content, 15);
+
       // Tạo thread trực tiếp trong Forum Channel
       const thread = await postChannel.threads.create({
         name: `Confession #${confessionId}`,
         message: {
+          content: contentPreview,
           embeds: [publishedEmbed],
           components: [commentButtonRow],
         },
@@ -121,13 +131,16 @@ export default {
       // Update confession trong DB
       confession.status = 'approved';
       confession.threadId = thread.id;
-      confession.threadMessageId = thread.lastMessageId || thread.lastMessage?.id;
+      confession.threadMessageId =
+        thread.lastMessageId || thread.lastMessage?.id;
       confession.approvedBy = message.author.id;
       confession.approvedAt = new Date();
       await confession.save();
 
       // Gửi DM cho author
-      const author = await client.users.fetch(confession.authorId).catch(() => null);
+      const author = await client.users
+        .fetch(confession.authorId)
+        .catch(() => null);
       if (author) {
         await sendDMNotification(
           author,
@@ -146,10 +159,10 @@ export default {
       console.error('❌ Lỗi lệnh cfsapprove:', error);
       const errorEmbed = createErrorEmbed({
         title: 'Có lỗi xảy ra!',
-        description: 'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.',
+        description:
+          'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.',
       });
       await message.reply({ embeds: [errorEmbed] });
     }
   },
 };
-
