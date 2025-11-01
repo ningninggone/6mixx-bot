@@ -26,11 +26,20 @@ export async function handleEditContentButton(interaction) {
   try {
     const { customId, guild } = interaction;
 
-    // Parse confessionId từ customId: cfs_info_edit_content_{confessionId}
-    const parts = customId.split('_');
-    if (parts.length < 5) return;
+    // Parse confessionId từ customId
+    // Có 2 format: cfs_edit_content_{id} (approval channel) hoặc cfs_info_edit_content_{id} (cfsinfo)
+    let confessionId;
 
-    const confessionId = parseInt(parts[4], 10);
+    if (customId.startsWith('cfs_edit_content_')) {
+      // Format: cfs_edit_content_{confessionId}
+      confessionId = parseInt(customId.split('_')[3], 10);
+    } else if (customId.startsWith('cfs_info_edit_content_')) {
+      // Format: cfs_info_edit_content_{confessionId}
+      confessionId = parseInt(customId.split('_')[4], 10);
+    } else {
+      return;
+    }
+
     if (isNaN(confessionId)) {
       await interaction.reply({
         content: '❌ ID confession không hợp lệ!',
@@ -82,6 +91,7 @@ export async function handleEditContentButton(interaction) {
       value: confession.content || '',
     });
 
+    // Dùng modal customId chung cho cả 2 nguồn (approval channel và cfsinfo)
     const modal = new ModalBuilder({
       customId: `cfs_info_edit_content_modal_${confessionId}`,
       title: 'Sửa nội dung confession',
@@ -201,6 +211,11 @@ export async function handleEditContentModal(interaction) {
           style: ButtonStyle.Secondary,
         }),
         new ButtonBuilder({
+          customId: `cfs_info_edit_content_${confessionId}`,
+          label: '📝 Sửa nội dung',
+          style: ButtonStyle.Secondary,
+        }),
+        new ButtonBuilder({
           customId: `cfs_info_delete_${confessionId}`,
           label: '🗑️ Xóa',
           style: ButtonStyle.Danger,
@@ -226,11 +241,67 @@ export async function handleEditContentModal(interaction) {
       );
     }
 
-    // Update message trong channel hiện tại
-    await message.edit({
-      embeds: [updatedEmbed],
-      components: buttonsRow.components.length > 0 ? [buttonsRow] : [],
-    });
+    // Update message trong channel hiện tại (có thể là cfsinfo hoặc approval channel)
+    await message
+      .edit({
+        embeds: [updatedEmbed],
+        components: buttonsRow.components.length > 0 ? [buttonsRow] : [],
+      })
+      .catch(() => {
+        // Nếu không update được (có thể là từ approval channel, cần update riêng)
+        console.log('Không thể update message trong channel hiện tại');
+      });
+
+    // Update approval channel message nếu confession đang pending và có approvalMessageId
+    if (
+      confession.status === 'pending' &&
+      confession.approvalChannelId &&
+      confession.approvalMessageId
+    ) {
+      try {
+        const approvalChannel = await guild.channels
+          .fetch(confession.approvalChannelId)
+          .catch(() => null);
+        if (approvalChannel) {
+          const approvalMessage = await approvalChannel.messages
+            .fetch(confession.approvalMessageId)
+            .catch(() => null);
+          if (approvalMessage) {
+            // Tạo buttons cho approval channel (không có delete button)
+            const approvalButtonsRow = new ActionRowBuilder().addComponents(
+              new ButtonBuilder({
+                customId: `cfs_approve_${confessionId}`,
+                label: '✅ Duyệt',
+                style: ButtonStyle.Success,
+              }),
+              new ButtonBuilder({
+                customId: `cfs_reject_${confessionId}`,
+                label: '❌ Không duyệt',
+                style: ButtonStyle.Danger,
+              }),
+              new ButtonBuilder({
+                customId: `cfs_edit_title_${confessionId}`,
+                label: '✏️ Sửa tiêu đề',
+                style: ButtonStyle.Secondary,
+              }),
+              new ButtonBuilder({
+                customId: `cfs_edit_content_${confessionId}`,
+                label: '📝 Sửa nội dung',
+                style: ButtonStyle.Secondary,
+              })
+            );
+
+            // Update message trong approval channel
+            await approvalMessage.edit({
+              embeds: [updatedEmbed],
+              components: [approvalButtonsRow],
+            });
+          }
+        }
+      } catch (error) {
+        console.error('❌ Lỗi update approval channel message:', error);
+      }
+    }
 
     // Update thread message nếu confession đã được approved và có thread
     if (

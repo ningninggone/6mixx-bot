@@ -162,7 +162,7 @@ export async function handleConfessionModal(interaction) {
     // Tạo embed cho approval channel
     const approvalEmbed = createConfessionEmbed(confession);
 
-    // Tạo buttons duyệt/từ chối/sửa tiêu đề
+    // Tạo buttons duyệt/từ chối/sửa tiêu đề/sửa nội dung
     const buttonsRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`cfs_approve_${confessionId}`)
@@ -175,6 +175,10 @@ export async function handleConfessionModal(interaction) {
       new ButtonBuilder()
         .setCustomId(`cfs_edit_title_${confessionId}`)
         .setLabel('✏️ Sửa tiêu đề')
+        .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId(`cfs_edit_content_${confessionId}`)
+        .setLabel('📝 Sửa nội dung')
         .setStyle(ButtonStyle.Secondary)
     );
 

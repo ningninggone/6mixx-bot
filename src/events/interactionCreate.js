@@ -233,6 +233,12 @@ export default {
         return;
       }
 
+      // Edit content button (show modal) - từ approval channel hoặc cfsinfo
+      if (customId.startsWith('cfs_edit_content_')) {
+        await handleEditContentButton(interaction);
+        return;
+      }
+
       // ============================================
       // CFSINFO BUTTONS (from cfsinfo command)
       // ============================================

@@ -75,7 +75,7 @@ export default {
       const buttonsRow = new ActionRowBuilder();
 
       if (confession.status === 'pending') {
-        // Pending: [Duyệt, Không duyệt, Sửa tiêu đề, Xóa]
+        // Pending: [Duyệt, Không duyệt, Sửa tiêu đề, Sửa nội dung, Xóa]
         buttonsRow.addComponents(
           new ButtonBuilder({
             customId: `cfs_info_approve_${confessionId}`,
@@ -90,6 +90,11 @@ export default {
           new ButtonBuilder({
             customId: `cfs_info_edit_title_${confessionId}`,
             label: '✏️ Sửa tiêu đề',
+            style: ButtonStyle.Secondary,
+          }),
+          new ButtonBuilder({
+            customId: `cfs_info_edit_content_${confessionId}`,
+            label: '📝 Sửa nội dung',
             style: ButtonStyle.Secondary,
           }),
           new ButtonBuilder({
