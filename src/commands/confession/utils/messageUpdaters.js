@@ -1,4 +1,7 @@
-import { createConfessionEmbed, createPublishedConfessionEmbed } from './createConfessionEmbed.js';
+import {
+  createConfessionEmbed,
+  createPublishedConfessionEmbed,
+} from './createConfessionEmbed.js';
 import { createApprovalButtons, createInfoButtons } from './buttonFactories.js';
 import { getContentPreview } from './getContentPreview.js';
 import { CONFESSION_STATUS } from '../constants.js';
@@ -18,10 +21,7 @@ export async function updateApprovalChannelMessage(
   buttons = null
 ) {
   try {
-    if (
-      !confession.approvalChannelId ||
-      !confession.approvalMessageId
-    ) {
+    if (!confession.approvalChannelId || !confession.approvalMessageId) {
       return false;
     }
 
@@ -43,7 +43,8 @@ export async function updateApprovalChannelMessage(
     const updatedEmbed = embed || createConfessionEmbed(confession, true);
 
     // Tạo buttons nếu chưa có
-    const buttonsRow = buttons || createApprovalButtons(confession.confessionId);
+    const buttonsRow =
+      buttons || createApprovalButtons(confession.confessionId);
 
     // Update message
     await approvalMessage.edit({
@@ -84,7 +85,10 @@ export async function updateCfsInfoMessage(message, confession) {
     const updatedEmbed = createConfessionEmbed(confession, true);
 
     // Tạo buttons theo status
-    const buttonsRow = createInfoButtons(confession.status, confession.confessionId);
+    const buttonsRow = createInfoButtons(
+      confession.status,
+      confession.confessionId
+    );
 
     // Update message
     await message.edit({
@@ -156,7 +160,11 @@ export async function updateThreadMessage(guild, confession) {
  * @param {Object|null} message - Optional cfsinfo message object
  * @returns {Promise<Object>} Object với kết quả update: { approval, cfsinfo, thread }
  */
-export async function updateAllConfessionMessages(guild, confession, message = null) {
+export async function updateAllConfessionMessages(
+  guild,
+  confession,
+  message = null
+) {
   const results = {
     approval: false,
     cfsinfo: false,
@@ -165,10 +173,7 @@ export async function updateAllConfessionMessages(guild, confession, message = n
 
   // Update approval message nếu đang pending
   if (confession.status === CONFESSION_STATUS.PENDING) {
-    results.approval = await updateApprovalChannelMessage(
-      guild,
-      confession
-    );
+    results.approval = await updateApprovalChannelMessage(guild, confession);
   }
 
   // Update cfsinfo message nếu có
@@ -276,9 +281,7 @@ export async function deleteCfsInfoMessage(channel, confessionId) {
         embed.title.includes(`Confession #${confessionId}`) &&
         msg.components &&
         msg.components.some((row) =>
-          row.components.some((btn) =>
-            btn.customId?.startsWith('cfs_info_')
-          )
+          row.components.some((btn) => btn.customId?.startsWith('cfs_info_'))
         )
       );
     });
@@ -294,4 +297,3 @@ export async function deleteCfsInfoMessage(channel, confessionId) {
     return false;
   }
 }
-

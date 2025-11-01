@@ -50,22 +50,28 @@ export async function handleSubmitButtons(interaction) {
     });
 
     const modal = new ModalBuilder({
-      customId: `${isAnonymous ? MODAL_PREFIXES.SUBMIT_ANONYMOUS : MODAL_PREFIXES.SUBMIT_NAMED}${user.id}`,
+      customId: `${
+        isAnonymous
+          ? MODAL_PREFIXES.SUBMIT_ANONYMOUS
+          : MODAL_PREFIXES.SUBMIT_NAMED
+      }${user.id}`,
       title: MESSAGES.MODAL_TITLES.SUBMIT,
       components: [new ActionRowBuilder().addComponents(contentInput)],
     });
 
     // Show modal
     await interaction.showModal(modal);
-    } catch (error) {
-      console.error('❌ Lỗi handleSubmitButtons:', error);
-      if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_SUBMIT_FORM);
-        await interaction
-          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
-          .catch(() => {});
-      }
+  } catch (error) {
+    console.error('❌ Lỗi handleSubmitButtons:', error);
+    if (!interaction.replied && !interaction.deferred) {
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.CANNOT_OPEN_SUBMIT_FORM
+      );
+      await interaction
+        .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+        .catch(() => {});
     }
+  }
 }
 
 /**
@@ -114,7 +120,7 @@ export async function handleConfessionModal(interaction) {
     }
 
     // Defer reply ngay để tránh interaction expire (vì generate summary có thể mất thời gian)
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     // Lấy confession config
     const config = await getConfessionConfig(guild.id);
@@ -129,7 +135,9 @@ export async function handleConfessionModal(interaction) {
       .fetch(config.approvalChannelId)
       .catch(() => null);
     if (!approvalChannel) {
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_APPROVAL_CHANNEL);
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.NOT_FOUND_APPROVAL_CHANNEL
+      );
       await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
@@ -177,18 +185,18 @@ export async function handleConfessionModal(interaction) {
     const successEmbed = createSuccessEmbed(MESSAGES.SUCCESS.SUBMITTED);
 
     await interaction.editReply({ embeds: [successEmbed] });
-    } catch (error) {
-      console.error('❌ Lỗi handleConfessionModal:', error);
-      if (interaction.deferred) {
-        // Nếu đã deferred, dùng editReply
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SUBMIT);
-        await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
-      } else if (!interaction.replied) {
-        // Nếu chưa reply và chưa deferred, dùng reply
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SUBMIT);
-        await interaction
-          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
-          .catch(() => {});
-      }
+  } catch (error) {
+    console.error('❌ Lỗi handleConfessionModal:', error);
+    if (interaction.deferred) {
+      // Nếu đã deferred, dùng editReply
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SUBMIT);
+      await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
+    } else if (!interaction.replied) {
+      // Nếu chưa reply và chưa deferred, dùng reply
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SUBMIT);
+      await interaction
+        .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+        .catch(() => {});
     }
+  }
 }
