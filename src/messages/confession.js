@@ -112,9 +112,9 @@ export const MESSAGES = {
         `Không tìm thấy kênh với ID: \`${channelId}\`. Vui lòng kiểm tra lại ID kênh và đảm bảo bot có quyền truy cập.`,
     },
     NOT_FOUND_THREAD: {
-      title: 'KHÔNG TÌM THẤY THREAD',
+      title: 'KHÔNG TÌM THẤY BÀI ĐĂNG',
       description:
-        'Không tìm thấy thread của confession này. Vui lòng liên hệ quản trị viên để kiểm tra.',
+        'Không tìm thấy bài đăng của confession này. Vui lòng liên hệ quản trị viên để kiểm tra.',
     },
     NOT_FOUND_APPROVAL_CHANNEL: {
       title: 'KHÔNG TÌM THẤY KÊNH DUYỆT',
@@ -130,7 +130,7 @@ export const MESSAGES = {
     INVALID_CHANNEL_TYPE_THREAD: {
       title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
       description:
-        'Kênh thread phải là kênh diễn đàn (Forum Channel). Vui lòng chọn đúng loại kênh và thử lại.',
+        'Kênh bài đăng phải là kênh diễn đàn (Forum Channel). Vui lòng chọn đúng loại kênh và thử lại.',
     },
     INVALID_CHANNEL_TYPE_APPROVAL: {
       title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
@@ -146,7 +146,7 @@ export const MESSAGES = {
     MISSING_PERMISSIONS_THREAD: {
       title: 'THIẾU QUYỀN',
       description:
-        'Bot cần các quyền: Tạo Thread Công Khai, Gửi Tin Nhắn Trong Thread và Xem Kênh trong kênh diễn đàn. Vui lòng cấp quyền cho bot và thử lại.',
+        'Bot cần các quyền: Tạo Bài Đăng Công Khai, Gửi Tin Nhắn Trong Bài Đăng và Xem Kênh trong kênh diễn đàn. Vui lòng cấp quyền cho bot và thử lại.',
     },
     MISSING_PERMISSIONS_APPROVAL: {
       title: 'THIẾU QUYỀN',
@@ -161,7 +161,7 @@ export const MESSAGES = {
     MISSING_ARGS_SETUP: {
       title: 'THIẾU THÔNG TIN',
       description:
-        'Cần cung cấp ID của kênh thread và kênh duyệt để thiết lập hệ thống confession.',
+        'Cần cung cấp ID của kênh bài đăng và kênh duyệt để thiết lập hệ thống confession.',
     },
 
     NOT_SETUP: {
@@ -298,7 +298,7 @@ export const MESSAGES = {
     MISSING_ARGS_SETUP: {
       title: 'THIẾU THÔNG TIN',
       description:
-        'Cần cung cấp ID của kênh thread và kênh duyệt để thiết lập hệ thống confession.',
+        'Cần cung cấp ID của kênh bài đăng và kênh duyệt để thiết lập hệ thống confession.',
     },
     INVALID_PAGE: {
       title: 'TRANG KHÔNG HỢP LỆ',
@@ -333,7 +333,7 @@ export const MESSAGES = {
         `**Trạng thái:** ${status}\n\n` +
         `Hành động này sẽ:\n` +
         `• Xóa confession khỏi cơ sở dữ liệu\n` +
-        `• Xóa thread (bài đăng) trong kênh diễn đàn (nếu đã được đăng)\n` +
+        `• Xóa bài đăng trong kênh diễn đàn (nếu đã được đăng)\n` +
         `• Xóa tin nhắn trong kênh duyệt\n` +
         `• Không thể hoàn tác!`,
     },
@@ -356,12 +356,12 @@ export const MESSAGES = {
     APPROVED: {
       title: 'ĐÃ DUYỆT CONFESSION',
       description: (confessionId, threadId) =>
-        `Confession #${confessionId} đã được duyệt và đăng thành công vào thread <#${threadId}>.`,
+        `Confession #${confessionId} đã được duyệt và đăng thành công vào bài đăng <#${threadId}>.`,
     },
     APPROVED_DM: {
       title: 'ĐÃ DUYỆT VÀ ĐĂNG CONFESSION',
       description: (confessionId) =>
-        `Confession #${confessionId} của bạn đã được duyệt và đăng thành công. Bạn có thể xem confession tại thread đã được tạo.`,
+        `Confession #${confessionId} của bạn đã được duyệt và đăng thành công. Bạn có thể xem confession tại bài đăng đã được tạo.`,
     },
     REJECTED: {
       title: 'ĐÃ TỪ CHỐI CONFESSION',
@@ -381,17 +381,16 @@ export const MESSAGES = {
     DELETED: {
       title: 'ĐÃ XÓA CONFESSION',
       description: (confessionId) =>
-        `Confession #${confessionId} đã được xóa thành công.\n\nĐã xóa thread (bài đăng) và tin nhắn trong kênh duyệt (nếu có).`,
+        `Confession #${confessionId} đã được xóa thành công.\n\nĐã xóa bài đăng (bài đăng) và tin nhắn trong kênh duyệt (nếu có).`,
     },
     COMMENT_SENT: {
       title: 'ĐÃ GỬI BÌNH LUẬN',
-      description:
-        'Bình luận của bạn đã được gửi thành công vào thread confession.',
+      description: 'Bình luận của bạn đã được gửi thành công.',
     },
     SETUP_COMPLETE: {
       title: 'ĐÃ THIẾT LẬP HỆ THỐNG CONFESSION',
       description:
-        'Đã tạo thread hướng dẫn và cấu hình hệ thống confession thành công. Bạn có thể bắt đầu sử dụng ngay.',
+        'Đã tạo bài đăng hướng dẫn và cấu hình hệ thống confession thành công. Bạn có thể bắt đầu sử dụng ngay.',
     },
   },
 
