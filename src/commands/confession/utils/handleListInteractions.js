@@ -82,6 +82,8 @@ export async function handleListInteractions(interaction) {
       query.status = 'pending';
     } else if (filter === 'approved') {
       query.status = 'approved';
+    } else if (filter === 'deleted') {
+      query.status = 'deleted';
     }
 
     // Count total
@@ -136,6 +138,8 @@ export async function handleListInteractions(interaction) {
           ? '✅'
           : cfs.status === 'rejected'
           ? '❌'
+          : cfs.status === 'deleted'
+          ? '🗑️'
           : '⏳';
       const author = cfs.isAnonymous ? 'Ẩn danh' : cfs.authorName;
       const preview =
@@ -176,23 +180,28 @@ export async function handleListInteractions(interaction) {
         .setDisabled(currentPage >= totalPages)
     );
 
-    // Tạo buttons filter
+    // Tạo buttons filter (thứ tự: Tất cả | Đã duyệt | Đang chờ | Đã xóa)
     const filterRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
-        .setCustomId(`cfs_filter_pending_${userId}`)
-        .setLabel('⏳ Đang chờ')
+        .setCustomId(`cfs_filter_all_${userId}`)
+        .setLabel('📋 Tất cả')
         .setStyle(ButtonStyle.Primary)
-        .setDisabled(filter === 'pending'),
+        .setDisabled(filter === 'all'),
       new ButtonBuilder()
         .setCustomId(`cfs_filter_approved_${userId}`)
         .setLabel('✅ Đã duyệt')
         .setStyle(ButtonStyle.Primary)
         .setDisabled(filter === 'approved'),
       new ButtonBuilder()
-        .setCustomId(`cfs_filter_all_${userId}`)
-        .setLabel('📋 Tất cả')
+        .setCustomId(`cfs_filter_pending_${userId}`)
+        .setLabel('⏳ Đang chờ')
         .setStyle(ButtonStyle.Primary)
-        .setDisabled(filter === 'all')
+        .setDisabled(filter === 'pending'),
+      new ButtonBuilder()
+        .setCustomId(`cfs_filter_deleted_${userId}`)
+        .setLabel('🗑️ Đã xóa')
+        .setStyle(ButtonStyle.Primary)
+        .setDisabled(filter === 'deleted')
     );
 
     await interaction.update({

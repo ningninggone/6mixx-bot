@@ -47,6 +47,8 @@ export default {
         query.status = 'pending';
       } else if (filter === 'approved') {
         query.status = 'approved';
+      } else if (filter === 'deleted') {
+        query.status = 'deleted';
       }
       // filter === 'all' thì không thêm điều kiện
 
@@ -97,6 +99,8 @@ export default {
             ? '✅'
             : cfs.status === 'rejected'
             ? '❌'
+            : cfs.status === 'deleted'
+            ? '🗑️'
             : '⏳';
         const author = cfs.isAnonymous ? 'Ẩn danh' : cfs.authorName;
         const preview =
@@ -137,23 +141,28 @@ export default {
           .setDisabled(page >= totalPages)
       );
 
-      // Tạo buttons filter
+      // Tạo buttons filter (thứ tự: Tất cả | Đã duyệt | Đang chờ | Đã xóa)
       const filterRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setCustomId(`cfs_filter_pending_${message.author.id}`)
-          .setLabel('⏳ Đang chờ')
+          .setCustomId(`cfs_filter_all_${message.author.id}`)
+          .setLabel('📋 Tất cả')
           .setStyle(ButtonStyle.Primary)
-          .setDisabled(filter === 'pending'),
+          .setDisabled(filter === 'all'),
         new ButtonBuilder()
           .setCustomId(`cfs_filter_approved_${message.author.id}`)
           .setLabel('✅ Đã duyệt')
           .setStyle(ButtonStyle.Primary)
           .setDisabled(filter === 'approved'),
         new ButtonBuilder()
-          .setCustomId(`cfs_filter_all_${message.author.id}`)
-          .setLabel('📋 Tất cả')
+          .setCustomId(`cfs_filter_pending_${message.author.id}`)
+          .setLabel('⏳ Đang chờ')
           .setStyle(ButtonStyle.Primary)
-          .setDisabled(filter === 'all')
+          .setDisabled(filter === 'pending'),
+        new ButtonBuilder()
+          .setCustomId(`cfs_filter_deleted_${message.author.id}`)
+          .setLabel('🗑️ Đã xóa')
+          .setStyle(ButtonStyle.Primary)
+          .setDisabled(filter === 'deleted')
       );
 
       await message.reply({
