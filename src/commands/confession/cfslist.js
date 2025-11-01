@@ -92,6 +92,14 @@ export default {
         })
         .setTimestamp();
 
+      // Map status sang tiếng Việt
+      const statusMap = {
+        pending: 'Chờ duyệt',
+        approved: 'Đã duyệt',
+        rejected: 'Từ chối',
+        deleted: 'Đã xóa',
+      };
+
       // Add fields cho mỗi confession
       const fields = confessions.map((cfs) => {
         const statusEmoji =
@@ -102,6 +110,7 @@ export default {
             : cfs.status === 'deleted'
             ? '🗑️'
             : '⏳';
+        const statusText = statusMap[cfs.status] || cfs.status;
         const author = cfs.isAnonymous ? 'Ẩn danh' : cfs.authorName;
         const preview =
           cfs.content.length > 100
@@ -109,7 +118,7 @@ export default {
             : cfs.content;
 
         return {
-          name: `${statusEmoji} Confession #${cfs.confessionId} - ${cfs.status}`,
+          name: `${statusEmoji} Confession #${cfs.confessionId} - ${statusText}`,
           value: `**Tác giả:** ${author}\n**Nội dung:** ${preview}`,
           inline: false,
         };
