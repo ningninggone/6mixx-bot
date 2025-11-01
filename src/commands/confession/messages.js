@@ -323,7 +323,7 @@ export const MESSAGES = {
     NO_CONFESSIONS_FILTER: {
       title: 'KHÔNG CÓ CONFESSION NÀO',
       description:
-        'Chưa có confession nào với filter này. Hãy thử filter khác hoặc chờ confessions mới được tạo.',
+        'Chưa có confession nào với bộ lọc này. Hãy thử bộ lọc khác hoặc chờ confessions mới được tạo.',
     },
     DELETE_CONFIRM: {
       title: 'XÁC NHẬN XÓA CONFESSION',

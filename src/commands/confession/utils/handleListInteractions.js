@@ -3,6 +3,7 @@ import { Confession } from '../../../database/models/Confession.js';
 import {
   createErrorEmbed,
   createInfoEmbed,
+  createWarningEmbed,
 } from '../../../utils/createEmbed.js';
 import { VALIDATION, FILTERS, getStatusText } from '../constants.js';
 import {
@@ -91,8 +92,10 @@ export async function handleListInteractions(interaction) {
     const totalPages = Math.ceil(total / VALIDATION.ITEMS_PER_PAGE);
 
     if (total === 0) {
-      const embed = createErrorEmbed(MESSAGES.WARNINGS.NO_CONFESSIONS_FILTER);
-      await interaction.update({ embeds: [embed], components: [] });
+      // Vẫn giữ filter buttons để user có thể chuyển filter khác
+      const embed = createWarningEmbed(MESSAGES.WARNINGS.NO_CONFESSIONS_FILTER);
+      const filterRow = createFilterButtons(filter, userId);
+      await interaction.update({ embeds: [embed], components: [filterRow] });
       return;
     }
 
