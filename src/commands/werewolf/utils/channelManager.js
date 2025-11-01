@@ -1,5 +1,5 @@
 import { ChannelType, PermissionFlagsBits } from 'discord.js';
-import { getRoleInfo } from '../../../data/werewolf.js';
+import { getRoleInfo } from '../../../database/data/werewolf.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
 import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
 import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
@@ -156,7 +156,8 @@ export async function createGameChannels(guild, game) {
         embeds: [
           createInfoEmbed({
             title: WEREWOLF_MESSAGES.CHANNEL_MANAGER.SEER_CHANNEL.TITLE,
-            description: WEREWOLF_MESSAGES.CHANNEL_MANAGER.SEER_CHANNEL.DESCRIPTION,
+            description:
+              WEREWOLF_MESSAGES.CHANNEL_MANAGER.SEER_CHANNEL.DESCRIPTION,
           }),
         ],
       });
@@ -193,7 +194,8 @@ export async function createGameChannels(guild, game) {
         embeds: [
           createInfoEmbed({
             title: WEREWOLF_MESSAGES.CHANNEL_MANAGER.GUARD_CHANNEL.TITLE,
-            description: WEREWOLF_MESSAGES.CHANNEL_MANAGER.GUARD_CHANNEL.DESCRIPTION,
+            description:
+              WEREWOLF_MESSAGES.CHANNEL_MANAGER.GUARD_CHANNEL.DESCRIPTION,
           }),
         ],
       });
@@ -230,7 +232,8 @@ export async function createGameChannels(guild, game) {
         embeds: [
           createInfoEmbed({
             title: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WITCH_CHANNEL.TITLE,
-            description: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WITCH_CHANNEL.DESCRIPTION,
+            description:
+              WEREWOLF_MESSAGES.CHANNEL_MANAGER.WITCH_CHANNEL.DESCRIPTION,
           }),
         ],
       });
@@ -267,7 +270,8 @@ export async function createGameChannels(guild, game) {
         embeds: [
           createInfoEmbed({
             title: WEREWOLF_MESSAGES.CHANNEL_MANAGER.HUNTER_CHANNEL.TITLE,
-            description: WEREWOLF_MESSAGES.CHANNEL_MANAGER.HUNTER_CHANNEL.DESCRIPTION,
+            description:
+              WEREWOLF_MESSAGES.CHANNEL_MANAGER.HUNTER_CHANNEL.DESCRIPTION,
           }),
         ],
       });
@@ -304,7 +308,8 @@ export async function createGameChannels(guild, game) {
         embeds: [
           createInfoEmbed({
             title: WEREWOLF_MESSAGES.CHANNEL_MANAGER.SLEEP_WOLF_CHANNEL.TITLE,
-            description: WEREWOLF_MESSAGES.CHANNEL_MANAGER.SLEEP_WOLF_CHANNEL.DESCRIPTION,
+            description:
+              WEREWOLF_MESSAGES.CHANNEL_MANAGER.SLEEP_WOLF_CHANNEL.DESCRIPTION,
           }),
         ],
       });
@@ -341,7 +346,8 @@ export async function createGameChannels(guild, game) {
         embeds: [
           createInfoEmbed({
             title: WEREWOLF_MESSAGES.CHANNEL_MANAGER.CURSE_WOLF_CHANNEL.TITLE,
-            description: WEREWOLF_MESSAGES.CHANNEL_MANAGER.CURSE_WOLF_CHANNEL.DESCRIPTION,
+            description:
+              WEREWOLF_MESSAGES.CHANNEL_MANAGER.CURSE_WOLF_CHANNEL.DESCRIPTION,
           }),
         ],
       });

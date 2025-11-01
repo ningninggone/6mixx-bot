@@ -1,4 +1,4 @@
-import { vietnameseDictionary } from '../../../data/vietnamese-dictionary.js';
+import { vietnameseDictionary } from '../../../database/data/vietnamese-dictionary.js';
 import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
 
 /**

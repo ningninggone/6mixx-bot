@@ -1,11 +1,7 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { checkWinCondition } from './winConditionChecker.js';
-import { getRoleInfo } from '../../../data/werewolf.js';
+import { getRoleInfo } from '../../../database/data/werewolf.js';
 import {
   createWarningEmbed,
   createSuccessEmbed,
@@ -145,7 +141,8 @@ async function handleGuardPhase(client, game, discussionChannel) {
       embeds: [
         createInfoEmbed({
           description:
-            WEREWOLF_MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE.DESCRIPTION,
+            WEREWOLF_MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE
+              .DESCRIPTION,
         }),
       ],
     });
@@ -209,9 +206,10 @@ async function handleGuardPhase(client, game, discussionChannel) {
       embeds: [
         createInfoEmbed({
           title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.DESCRIPTION(
-            protectedPlayer
-          ),
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.DESCRIPTION(
+              protectedPlayer
+            ),
         }),
       ],
     });
@@ -219,7 +217,8 @@ async function handleGuardPhase(client, game, discussionChannel) {
     await guardChannel.send({
       embeds: [
         createInfoEmbed({
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SKIP.DESCRIPTION,
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SKIP.DESCRIPTION,
         }),
       ],
     });
@@ -258,7 +257,7 @@ async function handleSeerPhase(client, game, discussionChannel) {
       embeds: [
         createInfoEmbed({
           description:
-          WEREWOLF_MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.DESCRIPTION,
+            WEREWOLF_MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.DESCRIPTION,
         }),
       ],
     });
@@ -316,16 +315,20 @@ async function handleSeerPhase(client, game, discussionChannel) {
       WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
     ].includes(targetPlayer?.role);
     const targetName = `<@${updatedGame.currentNightActions.seerChecked}>`;
-    const roleName = getRoleInfo(targetPlayer?.role)?.name || targetPlayer?.role || 'Không xác định';
+    const roleName =
+      getRoleInfo(targetPlayer?.role)?.name ||
+      targetPlayer?.role ||
+      'Không xác định';
     await seerChannel.send({
       embeds: [
         createInfoEmbed({
           title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.DESCRIPTION(
-            targetName,
-            isWolf,
-            roleName
-          ),
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.DESCRIPTION(
+              targetName,
+              isWolf,
+              roleName
+            ),
         }),
       ],
     });
@@ -333,7 +336,8 @@ async function handleSeerPhase(client, game, discussionChannel) {
     await seerChannel.send({
       embeds: [
         createInfoEmbed({
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION,
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION,
         }),
       ],
     });
@@ -373,8 +377,8 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
       embeds: [
         createInfoEmbed({
           description:
-          WEREWOLF_MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE
-            .DESCRIPTION,
+            WEREWOLF_MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE
+              .DESCRIPTION,
         }),
       ],
     });
@@ -435,10 +439,12 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     await sleepWolfChannel.send({
       embeds: [
         createInfoEmbed({
-          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.DESCRIPTION(
-            muted
-          ),
+          title:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.TITLE,
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.DESCRIPTION(
+              muted
+            ),
         }),
       ],
     });
@@ -554,8 +560,8 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
       embeds: [
         createInfoEmbed({
           description:
-          WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.ACTION_COMPLETE
-            .DESCRIPTION,
+            WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.ACTION_COMPLETE
+              .DESCRIPTION,
         }),
       ],
     });
@@ -636,10 +642,12 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     await curseWolfChannel.send({
       embeds: [
         createInfoEmbed({
-          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.DESCRIPTION(
-            cursed
-          ),
+          title:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.TITLE,
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.DESCRIPTION(
+              cursed
+            ),
         }),
       ],
     });
@@ -647,7 +655,8 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     await curseWolfChannel.send({
       embeds: [
         createInfoEmbed({
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.DESCRIPTION,
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.DESCRIPTION,
         }),
       ],
     });
@@ -688,7 +697,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
       embeds: [
         createInfoEmbed({
           description:
-          WEREWOLF_MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.DESCRIPTION,
+            WEREWOLF_MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.DESCRIPTION,
         }),
       ],
     });
@@ -766,9 +775,12 @@ async function handleWitchPhase(client, game, discussionChannel) {
           await witchChannel.send({
             embeds: [
               createSuccessEmbed({
-                title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT.TITLE,
+                title:
+                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT
+                    .TITLE,
                 description:
-                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT.DESCRIPTION,
+                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT
+                    .DESCRIPTION,
               }),
             ],
           });
@@ -777,7 +789,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
             embeds: [
               createInfoEmbed({
                 description:
-                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.DESCRIPTION,
+                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP
+                    .DESCRIPTION,
               }),
             ],
           });
@@ -837,7 +850,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
       await witchChannel.send({
         embeds: [
           createSuccessEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_RESULT.TITLE,
+            title:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_RESULT.TITLE,
             description:
               WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_RESULT.DESCRIPTION(
                 poisoned
@@ -850,7 +864,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
         embeds: [
           createInfoEmbed({
             description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.DESCRIPTION,
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP
+                .DESCRIPTION,
           }),
         ],
       });
@@ -1000,7 +1015,8 @@ export async function startDayPhase(client, game) {
                 `<@${mutedPlayerInfo.userId}>`
               ),
             footer: {
-              text: WEREWOLF_MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.FOOTER,
+              text: WEREWOLF_MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT
+                .FOOTER,
             },
           }),
         ],
@@ -1221,7 +1237,7 @@ async function handleMayorElection(client, game) {
   const buttons = createPlayerButtons(alivePlayers, 'ww_mayorvote', game._id);
   const rows = createButtonRows(buttons);
 
-  const mayorMessage =   await discussionChannel.send({
+  const mayorMessage = await discussionChannel.send({
     embeds: [
       createInfoEmbed({
         title: WEREWOLF_MESSAGES.GAME_LOOP.MAYOR_ELECTION.TITLE,
@@ -1300,9 +1316,10 @@ async function handleDiscussion(client, game) {
     embeds: [
       createInfoEmbed({
         title: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_START.TITLE,
-        description: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_START.DESCRIPTION(
-          discussionTime
-        ),
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_START.DESCRIPTION(
+            discussionTime
+          ),
         footer: { text: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_START.FOOTER },
       }),
     ],
@@ -1316,7 +1333,8 @@ async function handleDiscussion(client, game) {
   await discussionChannel.send({
     embeds: [
       createWarningEmbed({
-        description: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_WARNING_30S.DESCRIPTION,
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_WARNING_30S.DESCRIPTION,
       }),
     ],
   });
@@ -1325,7 +1343,8 @@ async function handleDiscussion(client, game) {
   await discussionChannel.send({
     embeds: [
       createWarningEmbed({
-        description: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_WARNING_10S.DESCRIPTION,
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_WARNING_10S.DESCRIPTION,
       }),
     ],
   });
@@ -1471,9 +1490,10 @@ async function handleTieVote(client, game, candidates) {
       embeds: [
         createInfoEmbed({
           title: WEREWOLF_MESSAGES.GAME_LOOP.TIE_VOTE_NO_MAYOR.TITLE,
-          description: WEREWOLF_MESSAGES.GAME_LOOP.TIE_VOTE_NO_MAYOR.DESCRIPTION(
-            candidates.length
-          ),
+          description:
+            WEREWOLF_MESSAGES.GAME_LOOP.TIE_VOTE_NO_MAYOR.DESCRIPTION(
+              candidates.length
+            ),
         }),
       ],
     });
@@ -1660,16 +1680,13 @@ async function endGame(client, game, winner) {
       .setStyle(ButtonStyle.Danger)
   );
 
-
-  const isVillagersWin =
-    winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS;
+  const isVillagersWin = winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS;
   await discussionChannel.send({
     embeds: [
       createInfoEmbed({
         title: WEREWOLF_MESSAGES.GAME_LOOP.END_GAME.TITLE(winnerTeam),
-        description: WEREWOLF_MESSAGES.GAME_LOOP.END_GAME.DESCRIPTION(
-          isVillagersWin
-        ),
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.END_GAME.DESCRIPTION(isVillagersWin),
         fields: [
           {
             name: WEREWOLF_MESSAGES.GAME_LOOP.END_GAME.MODE_FIELD.NAME,

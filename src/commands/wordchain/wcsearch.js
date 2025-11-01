@@ -4,7 +4,7 @@ import {
   createSuccessEmbed,
 } from '../../utils/createEmbed.js';
 import { getOrLoadGame } from './utils/gameStateManager.js';
-import { vietnameseDictionary } from '../../data/vietnamese-dictionary.js';
+import { vietnameseDictionary } from '../../database/data/vietnamese-dictionary.js';
 import { WordChainGame } from '../../database/models/WordChainGame.js';
 import { WORDCHAIN_CONFIG } from '../../config/wordchain.js';
 import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';

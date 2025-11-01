@@ -1,15 +1,8 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} from 'discord.js';
-import {
-  createErrorEmbed,
-  createInfoEmbed,
-} from '../../utils/createEmbed.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { WerewolfGame } from '../../database/models/WerewolfGame.js';
-import { formatRoleList } from '../../data/werewolf.js';
+import { formatRoleList } from '../../database/data/werewolf.js';
 import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
 import { WEREWOLF_CONFIG } from '../../config/werewolf.js';
 
@@ -50,7 +43,8 @@ export default {
       if (existingGame) {
         const errorEmbed = createErrorEmbed({
           title: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.TITLE,
-          description: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION,
+          description:
+            WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION,
         });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
