@@ -1,37 +1,43 @@
 // General Commands Messages Constants
 // All embed titles and descriptions for consistent messaging across general commands
+// Format: Titles ALL CAPS, Vietnamese only, following standardized patterns
 
 export const GENERAL_MESSAGES = {
-  // System errors (common across commands)
+  // System errors - Format: KHÔNG THỂ + [verb]
   SYSTEM: {
     ERROR: {
-      TITLE: 'LỖI HỆ THỐNG!',
+      TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
       DESCRIPTION:
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.',
+        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ quản trị viên để được hỗ trợ.',
     },
   },
 
-  // Avatar command
+  // Avatar command - Format: INFO
   AVATAR: {
-    TITLE: (userTag) => `AVATAR CỦA ${userTag.toUpperCase()}`,
+    DISPLAYED: {
+      TITLE: 'AVATAR ĐANG ĐƯỢC HIỂN THỊ',
+      DESCRIPTION: (userTag) => `Avatar của **${userTag}** được hiển thị bên dưới.`,
+    },
   },
 
-  // Kiss command
+  // Kiss command - Format: SUCCESS
   KISS: {
-    TEXT: {
-      SELF: (authorId) =>
+    SUCCESS: {
+      TITLE: 'ĐÃ GỬI NỤ HÔN',
+      DESCRIPTION_SELF: (authorId) =>
         `<@${authorId}> đã tự trao cho chính mình một nụ hôn!`,
-      TARGET: (authorId, targetId) =>
+      DESCRIPTION_TARGET: (authorId, targetId) =>
         `<@${authorId}> đã trao một nụ hôn nồng cháy cho <@${targetId}>!`,
     },
   },
 
-  // Airkiss command
+  // Airkiss command - Format: SUCCESS
   AIRKISS: {
-    TEXT: {
-      SELF: (authorId) =>
+    SUCCESS: {
+      TITLE: 'ĐÃ GỬI NỤ HÔN GIÓ',
+      DESCRIPTION_SELF: (authorId) =>
         `<@${authorId}> đã gửi một nụ hôn gió cho chính mình!`,
-      TARGET: (authorId, targetId) =>
+      DESCRIPTION_TARGET: (authorId, targetId) =>
         `<@${authorId}> đã gửi một nụ hôn gió nhẹ nhàng tới <@${targetId}>!`,
     },
   },

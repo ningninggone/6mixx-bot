@@ -1,5 +1,9 @@
-import { EmbedBuilder } from 'discord.js';
 import { getCachedGuildConfig } from '../../../utils/cacheManager.js';
+import {
+  createWarningEmbed,
+  createSuccessEmbed,
+  createInfoEmbed,
+} from '../../../utils/createEmbed.js';
 import {
   getOrLoadGame,
   getCachedGame,
@@ -16,11 +20,8 @@ import {
 import { endGame } from './updateGameState.js';
 import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
-import {
-  WORDCHAIN_CONFIG,
-  EMOJIS,
-  EMBED_COLORS,
-} from '../../constants/config.js';
+import { WORDCHAIN_CONFIG, EMOJIS } from '../../constants/config.js';
+import { WORDCHAIN_MESSAGES } from '../messages.js';
 
 // Custom emoji IDs (từ config)
 const BLUE_TICK = EMOJIS.BLUE_TICK;
@@ -70,7 +71,15 @@ export async function handleWordChainMessage(message) {
     if (lastPlayerId && message.author.id === lastPlayerId) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('Chưa đến lượt của bạn!');
+      const errorMsg = await message.reply({
+        embeds: [
+          createWarningEmbed({
+            title: WORDCHAIN_MESSAGES.WARNINGS.NOT_YOUR_TURN.TITLE,
+            description:
+              WORDCHAIN_MESSAGES.WARNINGS.NOT_YOUR_TURN.DESCRIPTION,
+          }),
+        ],
+      });
       setTimeout(
         () => errorMsg.delete().catch(() => {}),
         WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -82,9 +91,17 @@ export async function handleWordChainMessage(message) {
     if (firstChar !== lastChar) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply(
-        `Từ bắt đầu phải là \`${lastChar}\``
-      );
+      const errorMsg = await message.reply({
+        embeds: [
+          createWarningEmbed({
+            title: WORDCHAIN_MESSAGES.WARNINGS.WRONG_STARTING_CHAR.TITLE,
+            description:
+              WORDCHAIN_MESSAGES.WARNINGS.WRONG_STARTING_CHAR.DESCRIPTION(
+                lastChar
+              ),
+          }),
+        ],
+      });
       setTimeout(
         () => errorMsg.delete().catch(() => {}),
         WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -96,7 +113,15 @@ export async function handleWordChainMessage(message) {
     if (!isWordInDictionary(userWord, userWordParts)) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('Từ này không có trong từ điển!');
+      const errorMsg = await message.reply({
+        embeds: [
+          createWarningEmbed({
+            title: WORDCHAIN_MESSAGES.WARNINGS.WORD_NOT_IN_DICTIONARY.TITLE,
+            description:
+              WORDCHAIN_MESSAGES.WARNINGS.WORD_NOT_IN_DICTIONARY.DESCRIPTION,
+          }),
+        ],
+      });
       setTimeout(
         () => errorMsg.delete().catch(() => {}),
         WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -109,7 +134,15 @@ export async function handleWordChainMessage(message) {
     if (usedWordsSet.has(userWord)) {
       await message.react(RED_TICK).catch(() => {});
 
-      const errorMsg = await message.reply('Từ này đã được sử dụng rồi!');
+      const errorMsg = await message.reply({
+        embeds: [
+          createWarningEmbed({
+            title: WORDCHAIN_MESSAGES.WARNINGS.WORD_ALREADY_USED.TITLE,
+            description:
+              WORDCHAIN_MESSAGES.WARNINGS.WORD_ALREADY_USED.DESCRIPTION,
+          }),
+        ],
+      });
       setTimeout(
         () => errorMsg.delete().catch(() => {}),
         WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -169,39 +202,52 @@ export async function handleWordChainMessage(message) {
         .join('\n');
 
       // Tạo embed thống kê game
-      const statsEmbed = new EmbedBuilder()
-        .setColor(EMBED_COLORS.GAME_END)
-        .setTitle('GAME KẾT THÚC')
-        .setDescription(
-          `Chúc mừng <@${stats.winner.userId}> đã chiến thắng!\n\nKhông còn từ nào có thể nối tiếp từ \`${stats.finalWord}\`.`
-        )
-        .addFields(
-          { name: 'Tổng số từ', value: `${stats.totalWords}`, inline: true },
+      const statsEmbed = createInfoEmbed({
+        title: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TITLE,
+        description: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.WINNER_DESCRIPTION(
+          stats.winner.userId,
+          stats.finalWord
+        ),
+        fields: [
           {
-            name: 'Số người chơi',
+            name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TOTAL_WORDS_FIELD,
+            value: `${stats.totalWords}`,
+            inline: true,
+          },
+          {
+            name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TOTAL_PLAYERS_FIELD,
             value: `${stats.totalPlayers}`,
             inline: true,
           },
           {
-            name: 'Thời gian',
+            name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.DURATION_FIELD,
             value: formattedDuration,
             inline: true,
           },
-          { name: 'Top người chơi', value: topPlayersText || 'Không có' }
-        );
+          {
+            name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TOP_PLAYERS_FIELD,
+            value: topPlayersText || 'Không có',
+          },
+        ],
+      });
 
       // Tạo game mới tự động (game cũ đã bị xóa bởi endGame)
       const newStartWord = getRandomWord();
       const newGame = createAutoGame(message.channel.id, newStartWord);
 
-      const newGameEmbed = new EmbedBuilder()
-        .setColor(EMBED_COLORS.SUCCESS)
-        .setTitle('GAME MỚI BẮT ĐẦU')
-        .setDescription('Trò chơi nối từ mới đã tự động bắt đầu.')
-        .addFields({
-          name: 'Từ bắt đầu',
-          value: `\`\`\`fix\n${newStartWord}\n\`\`\``,
-        });
+      const newGameEmbed = createSuccessEmbed({
+        title:
+          WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.TITLE,
+        description:
+          WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.DESCRIPTION,
+        fields: [
+          {
+            name:
+              WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.START_WORD_FIELD,
+            value: `\`\`\`fix\n${newStartWord}\n\`\`\``,
+          },
+        ],
+      });
 
       // Save game mới vào DB
       const savedGame = await newGame.save();

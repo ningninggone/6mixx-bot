@@ -6,6 +6,7 @@ import {
 import {
   createErrorEmbed,
   createSuccessEmbed,
+  createWarningEmbed,
 } from '../../utils/createEmbed.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
@@ -91,12 +92,11 @@ export default {
       if (playChannelId && playChannelId !== currentChannelId) {
         const oldChannel = message.guild.channels.cache.get(playChannelId);
         if (oldChannel) {
-          const cancelEmbed = createErrorEmbed({
+          const cancelEmbed = createWarningEmbed({
             title: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.TITLE,
             description: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.DESCRIPTION(
               currentChannelId
             ),
-            color: '#FF6B6B'
           });
 
           tasks.push(oldChannel.send({ embeds: [cancelEmbed] }));

@@ -1,5 +1,4 @@
 import {
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -7,9 +6,10 @@ import {
 import { hasModerateMembersPermission } from '../../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
-  createSuccessEmbed,
+  createInfoEmbed,
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../constants/config.js';
+import { ADMIN_MESSAGES } from '../messages.js';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -79,27 +79,24 @@ const createTimeoutListEmbed = (timeoutArray, page, guild, author) => {
     });
   }
 
-  const embed = new EmbedBuilder()
-    .setColor('#A84B2F') // Warning color for timeout list
-    .setTitle(`DANH SÁCH HẠN CHẾ - ${guild.name}`)
-    .setDescription(description)
-    .addFields(
+  const embed = createInfoEmbed({
+    title: `${ADMIN_MESSAGES.TIMEOUTLIST.LIST.TITLE} - ${guild.name}`,
+    description: description,
+    fields: [
       {
         name: 'Tổng số hạn chế',
         value: `${timeoutArray.length} thành viên`,
         inline: true,
       },
-      { name: 'Trang', value: `${page + 1}/${totalPages}`, inline: true }
-    )
-    .setFooter({
-      text: ` Sử dụng ${DEFAULT_PREFIX}untimeout @user để gỡ hạn chế`,
+      { name: 'Trang', value: `${page + 1}/${totalPages}`, inline: true },
+    ],
+    footer: {
+      text: `Sử dụng ${DEFAULT_PREFIX}untimeout @user để gỡ hạn chế`,
       iconURL: author.displayAvatarURL(),
-    })
-    .setTimestamp();
-
-  if (guild.iconURL()) {
-    embed.setThumbnail(guild.iconURL());
-  }
+    },
+    hasTimestamp: true,
+    thumbnail: guild.iconURL() || undefined,
+  });
 
   return embed;
 };
@@ -150,10 +147,11 @@ export default {
       if (!hasModerateMembersPermission(message.member)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bạn cần có quyền **Quản lý thành viên** để thực hiện lệnh này.'
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.TITLE,
+              description:
+                ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -162,10 +160,11 @@ export default {
       if (!hasModerateMembersPermission(bot)) {
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              'THIẾU QUYỀN',
-              'Bot cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
+              description:
+                ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION,
+            }),
           ],
         });
       }
@@ -178,10 +177,11 @@ export default {
         console.error('[TIMEOUTLIST] Error fetching members:', err);
         return message.reply({
           embeds: [
-            createErrorEmbed(
-              'LỖI',
-              'Không thể tải danh sách thành viên. Vui lòng thử lại sau.'
-            ),
+            createErrorEmbed({
+              title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+              description:
+                'Không thể tải danh sách thành viên. Vui lòng thử lại sau.',
+            }),
           ],
         });
       }
@@ -198,23 +198,22 @@ export default {
       if (timedOutMembers.size === 0) {
         return message.reply({
           embeds: [
-            createSuccessEmbed(
-              'DANH SÁCH TIMEOUT TRỐNG',
-              `**${message.guild.name}** hiện không có ai bị hạn chế.`,
-              [
+            createInfoEmbed({
+              title: ADMIN_MESSAGES.TIMEOUTLIST.EMPTY.TITLE,
+              description: ADMIN_MESSAGES.TIMEOUTLIST.EMPTY.DESCRIPTION,
+              fields: [
                 {
                   name: 'Không có hạn chế',
                   value: 'Không có thành viên nào đang bị hạn chế.',
                   inline: false,
                 },
               ],
-              {
+              footer: {
                 text: `Yêu cầu bởi ${message.author.tag}`,
                 iconURL: message.author.displayAvatarURL(),
               },
-              false,
-              message.guild.iconURL()
-            ),
+              thumbnail: message.guild.iconURL() || undefined,
+            }),
           ],
         });
       }
@@ -335,10 +334,10 @@ export default {
         message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({
         embeds: [
-          createErrorEmbed(
-            'LỖI HỆ THỐNG',
-            'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ Admin để được hỗ trợ.'
-          ),
+          createErrorEmbed({
+            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
       }).catch(() => {});
     }

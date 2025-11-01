@@ -1,95 +1,105 @@
 // Admin Commands Messages Constants
 // All embed titles and descriptions for consistent messaging across admin commands
+// Format: Titles ALL CAPS, Vietnamese only, following standardized patterns
 
 export const ADMIN_MESSAGES = {
-  // Common permission errors
+  // Common permission errors - Format: KHÔNG THỂ + [verb]
   PERMISSIONS: {
     ADMINISTRATOR: {
-      TITLE: 'THIẾU QUYỀN',
-      DESCRIPTION: 'Bạn cần có quyền **Quản trị viên** để thực hiện lệnh này.',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
+      DESCRIPTION:
+        'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
     },
     MANAGE_MESSAGES: {
-      TITLE: 'THIẾU QUYỀN',
-      DESCRIPTION: 'Bạn cần quyền **Quản lý tin nhắn** để sử dụng lệnh này.',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
+      DESCRIPTION:
+        'Bạn không có quyền quản lý tin nhắn. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
     },
     KICK_MEMBERS: {
-      TITLE: 'THIẾU QUYỀN',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
       DESCRIPTION:
-        'Bạn cần có quyền **Quản lý thành viên** để thực hiện lệnh này.',
+        'Bạn không có quyền quản lý thành viên. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
     },
     BAN_MEMBERS: {
-      TITLE: 'THIẾU QUYỀN',
-      DESCRIPTION: 'Bạn cần có quyền **Cấm thành viên** để thực hiện lệnh này.',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
+      DESCRIPTION:
+        'Bạn không có quyền cấm thành viên. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
     },
     BOT_KICK_PERMISSION: {
-      TITLE: 'THIẾU QUYỀN',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION:
-        'Bot cần có quyền **Kick thành viên** để thực hiện lệnh này.',
+        'Bot không có quyền kick thành viên. Vui lòng cấp quyền cho bot và thử lại.',
     },
     BOT_BAN_PERMISSION: {
-      TITLE: 'THIẾU QUYỀN',
-      DESCRIPTION: 'Bot cần có quyền **Cấm thành viên** để thực hiện lệnh này.',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+      DESCRIPTION:
+        'Bot không có quyền cấm thành viên. Vui lòng cấp quyền cho bot và thử lại.',
     },
   },
 
-  // Common validation errors
+  // Common validation errors - Format: KHÔNG THỂ + [verb]
   VALIDATION: {
     INVALID_SYNTAX: {
-      TITLE: 'SAI CÚ PHÁP',
+      TITLE: 'KHÔNG THỂ XỬ LÝ LỆNH',
       DESCRIPTION: (command, example) =>
-        `**Cách dùng:** \`${command}\`\n\n**Ví dụ:** \`${example}\``,
+        `Cú pháp lệnh không đúng. Vui lòng sử dụng:\n**Cách dùng:** \`${command}\`\n**Ví dụ:** \`${example}\``,
     },
     INVALID_AMOUNT: {
-      TITLE: 'SỐ LƯỢNG KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Số lượng tin nhắn cần xóa phải nằm trong khoảng 1-300.',
+      TITLE: 'KHÔNG THỂ XỬ LÝ SỐ LƯỢNG',
+      DESCRIPTION:
+        'Số lượng tin nhắn cần xóa phải nằm trong khoảng 1-300. Vui lòng nhập số hợp lệ.',
     },
     INVALID_TARGET: {
-      TITLE: 'KHÔNG HỢP LỆ',
+      TITLE: 'KHÔNG THỂ XỬ LÝ ĐỐI TƯỢNG',
       DESCRIPTION: (reason) => reason,
     },
     ALREADY_BANNED: {
-      TITLE: 'KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Thành viên này đã bị cấm vĩnh viễn trước đó.',
+      TITLE: 'KHÔNG THỂ XỬ LÝ ĐỐI TƯỢNG',
+      DESCRIPTION:
+        'Thành viên này đã bị cấm vĩnh viễn trước đó. Vui lòng kiểm tra danh sách ban.',
     },
     NOT_FOUND: {
-      TITLE: 'KHÔNG TÌM THẤY',
-      DESCRIPTION: 'Thành viên không tồn tại trong máy chủ.',
+      TITLE: 'KHÔNG THỂ TÌM THẤY THÀNH VIÊN',
+      DESCRIPTION:
+        'Thành viên không tồn tại trong máy chủ. Vui lòng kiểm tra lại và thử lại.',
     },
     ROLE_HIERARCHY: {
-      TITLE: 'THIẾU QUYỀN',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (target) =>
-        `Không thể ${target} thành viên có vai trò cao hơn hoặc bằng bạn.`,
+        `Bạn không thể ${target} thành viên có vai trò cao hơn hoặc bằng bạn. Vui lòng kiểm tra lại vai trò.`,
     },
     BOT_ROLE_HIERARCHY: {
-      TITLE: 'THIẾU QUYỀN',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (target) =>
-        `Bot không thể ${target} thành viên có vai trò cao hơn hoặc bằng bot.`,
+        `Bot không thể ${target} thành viên có vai trò cao hơn hoặc bằng bot. Vui lòng điều chỉnh vai trò của bot.`,
     },
     BOT_CANNOT_TARGET: {
-      TITLE: 'THIẾU QUYỀN',
-      DESCRIPTION: (target) => `Bot không thể ${target} thành viên này.`,
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+      DESCRIPTION: (target) =>
+        `Bot không thể ${target} thành viên này. Vui lòng kiểm tra lại quyền của bot.`,
     },
   },
 
-  // Ping command
+  // Ping command - Format: INFO/WARNING
   PING: {
     CHECKING: {
-      TITLE: 'ĐANG KIỂM TRA...',
-      DESCRIPTION: 'Vui lòng đợi trong giây lát.',
+      TITLE: 'HỆ THỐNG ĐANG XỬ LÝ',
+      DESCRIPTION: 'Đang kiểm tra độ trễ của bot. Vui lòng đợi trong giây lát.',
     },
     RESULT: {
-      TITLE: 'KẾT QUẢ KIỂM TRA',
+      TITLE: 'THÔNG TIN ĐANG ĐƯỢC HIỂN THỊ',
       DESCRIPTION: 'Kết quả kiểm tra độ trễ của bot.',
       MESSAGE_LATENCY: 'Độ trễ tin nhắn',
       API_LATENCY: 'Độ trễ API',
     },
   },
 
-  // Clear command
+  // Clear command - Format: SUCCESS
   CLEAR: {
     SUCCESS: {
-      TITLE: 'XÓA TIN NHẮN THÀNH CÔNG',
-      DESCRIPTION: (count) => `Đã xóa **${count}** tin nhắn.`,
+      TITLE: 'ĐÃ XÓA TIN NHẮN',
+      DESCRIPTION: (count) =>
+        `Đã xóa thành công **${count}** tin nhắn. Hệ thống đã hoàn tất thao tác.`,
       USER_FIELD: 'Người dùng',
     },
   },
@@ -97,9 +107,9 @@ export const ADMIN_MESSAGES = {
   // Kick command
   KICK: {
     CONFIRMATION: {
-      TITLE: 'XÁC NHẬN KICK',
+      TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (displayName) =>
-        `**${displayName}** sẽ bị kick khỏi máy chủ và có thể tham gia lại bằng link mời.`,
+        `Yêu cầu kick **${displayName}** đang chờ xác nhận. Thành viên sẽ bị kick khỏi máy chủ và có thể tham gia lại bằng link mời.`,
       MEMBER_FIELD: 'Thành viên',
       JOINED_FIELD: 'Tham gia',
       TOP_ROLE_FIELD: 'Vai trò cao nhất',
@@ -108,31 +118,33 @@ export const ADMIN_MESSAGES = {
       REASON_FIELD: 'Lý do',
     },
     CANCELLED: {
-      TITLE: 'ĐÃ HỦY',
-      DESCRIPTION: (displayName) => `Đã hủy lệnh kick **${displayName}**.`,
+      TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
+      DESCRIPTION: (displayName) =>
+        `Lệnh kick **${displayName}** đã được hủy. Không có thao tác nào được thực hiện.`,
     },
     SUCCESS: {
       TITLE: 'ĐÃ KICK',
       DESCRIPTION: (displayName) =>
-        `**${displayName}** đã bị kick khỏi máy chủ thành công.`,
+        `**${displayName}** đã bị kick khỏi máy chủ thành công. Thành viên có thể tham gia lại bằng link mời.`,
       MEMBER_FIELD: 'Thành viên',
       ID_FIELD: 'ID',
       JOINED_FIELD: 'Đã tham gia',
       REASON_FIELD: 'Lý do',
     },
     EXECUTION_ERROR: {
-      TITLE: 'LỖI',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (displayName) =>
-        `Không thể kick **${displayName}**. Vui lòng thử lại sau.`,
+        `Không thể kick **${displayName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
     TIMEOUT: {
-      TITLE: 'HẾT THỜI GIAN',
-      DESCRIPTION: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.',
+      TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
+      DESCRIPTION:
+        'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy tự động.',
     },
     DM_MESSAGE: {
       TITLE: (guildName) => `BẠN ĐÃ BỊ KICK KHỎI ${guildName.toUpperCase()}`,
       DESCRIPTION: (guildName) =>
-        `Bạn đã bị kick khỏi **${guildName}** bởi moderator.`,
+        `Bạn đã bị kick khỏi **${guildName}** bởi moderator. Bạn có thể tham gia lại máy chủ nếu có link mời.`,
       GUILD_FIELD: 'Máy chủ',
       MODERATOR_FIELD: 'Moderator',
       REASON_FIELD: 'Lý do',
@@ -144,9 +156,9 @@ export const ADMIN_MESSAGES = {
   // Ban command
   BAN: {
     CONFIRMATION: {
-      TITLE: 'XÁC NHẬN BAN',
+      TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (displayName) =>
-        `**${displayName}** sẽ bị cấm vĩnh viễn khỏi máy chủ.`,
+        `Yêu cầu ban **${displayName}** đang chờ xác nhận. Thành viên sẽ bị cấm vĩnh viễn khỏi máy chủ.`,
       MEMBER_FIELD: 'Thành viên',
       JOINED_FIELD: 'Tham gia',
       TOP_ROLE_FIELD: 'Vai trò cao nhất',
@@ -155,31 +167,33 @@ export const ADMIN_MESSAGES = {
       REASON_FIELD: 'Lý do',
     },
     CANCELLED: {
-      TITLE: 'ĐÃ HỦY',
-      DESCRIPTION: (displayName) => `Đã hủy lệnh ban **${displayName}**.`,
+      TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
+      DESCRIPTION: (displayName) =>
+        `Lệnh ban **${displayName}** đã được hủy. Không có thao tác nào được thực hiện.`,
     },
     SUCCESS: {
       TITLE: 'ĐÃ BAN',
       DESCRIPTION: (displayName) =>
-        `**${displayName}** đã bị cấm vĩnh viễn khỏi máy chủ.`,
+        `**${displayName}** đã bị cấm vĩnh viễn khỏi máy chủ. Lệnh đã được thực hiện thành công.`,
       MEMBER_FIELD: 'Thành viên',
       ID_FIELD: 'ID',
       JOINED_FIELD: 'Đã tham gia',
       REASON_FIELD: 'Lý do',
     },
     EXECUTION_ERROR: {
-      TITLE: 'LỖI',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (displayName) =>
-        `Không thể ban **${displayName}**. Vui lòng thử lại sau.`,
+        `Không thể ban **${displayName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
     TIMEOUT: {
-      TITLE: 'HẾT THỜI GIAN',
-      DESCRIPTION: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.',
+      TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
+      DESCRIPTION:
+        'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy tự động.',
     },
     DM_MESSAGE: {
       TITLE: (guildName) => `BẠN ĐÃ BỊ BAN KHỎI ${guildName.toUpperCase()}`,
       DESCRIPTION: (guildName) =>
-        `Bạn đã bị cấm vĩnh viễn khỏi **${guildName}** bởi moderator.`,
+        `Bạn đã bị cấm vĩnh viễn khỏi **${guildName}** bởi moderator. Bạn không thể tham gia lại máy chủ này.`,
       GUILD_FIELD: 'Máy chủ',
       MODERATOR_FIELD: 'Moderator',
       REASON_FIELD: 'Lý do',
@@ -191,39 +205,41 @@ export const ADMIN_MESSAGES = {
   // Timeout command
   TIMEOUT: {
     CONFIRMATION: {
-      TITLE: 'XÁC NHẬN TIMEOUT',
+      TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (displayName, duration) =>
-        `**${displayName}** sẽ bị timeout trong **${duration}**.`,
+        `Yêu cầu timeout **${displayName}** trong **${duration}** đang chờ xác nhận.`,
       MEMBER_FIELD: 'Thành viên',
       DURATION_FIELD: 'Thời gian',
       REASON_FIELD: 'Lý do',
     },
     CANCELLED: {
-      TITLE: 'ĐÃ HỦY',
-      DESCRIPTION: (displayName) => `Đã hủy lệnh timeout **${displayName}**.`,
+      TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
+      DESCRIPTION: (displayName) =>
+        `Lệnh timeout **${displayName}** đã được hủy. Không có thao tác nào được thực hiện.`,
     },
     SUCCESS: {
       TITLE: 'ĐÃ TIMEOUT',
       DESCRIPTION: (displayName, duration) =>
-        `**${displayName}** đã bị timeout trong **${duration}**.`,
+        `**${displayName}** đã bị timeout trong **${duration}**. Lệnh đã được thực hiện thành công.`,
       MEMBER_FIELD: 'Thành viên',
       DURATION_FIELD: 'Thời gian',
       REASON_FIELD: 'Lý do',
       EXPIRES_FIELD: 'Hết hạn',
     },
     EXECUTION_ERROR: {
-      TITLE: 'LỖI',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (displayName) =>
-        `Không thể timeout **${displayName}**. Vui lòng thử lại sau.`,
+        `Không thể timeout **${displayName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
     TIMEOUT: {
-      TITLE: 'HẾT THỜI GIAN',
-      DESCRIPTION: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.',
+      TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
+      DESCRIPTION:
+        'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy tự động.',
     },
     DM_MESSAGE: {
       TITLE: (guildName) => `BẠN ĐÃ BỊ TIMEOUT TẠI ${guildName.toUpperCase()}`,
       DESCRIPTION: (guildName, duration) =>
-        `Bạn đã bị timeout tại **${guildName}** trong **${duration}** bởi moderator.`,
+        `Bạn đã bị timeout tại **${guildName}** trong **${duration}** bởi moderator. Bạn sẽ không thể tham gia hoạt động trong khoảng thời gian này.`,
       GUILD_FIELD: 'Máy chủ',
       MODERATOR_FIELD: 'Moderator',
       DURATION_FIELD: 'Thời gian',
@@ -235,75 +251,78 @@ export const ADMIN_MESSAGES = {
   // Lock/Unlock commands
   LOCK: {
     CONFIRMATION: {
-      TITLE: 'XÁC NHẬN KHÓA',
+      TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (channelName) =>
-        `Kênh **${channelName}** sẽ bị khóa và chỉ admin mới có thể gửi tin nhắn.`,
+        `Yêu cầu khóa kênh **${channelName}** đang chờ xác nhận. Kênh sẽ bị khóa và chỉ admin mới có thể gửi tin nhắn.`,
       CHANNEL_FIELD: 'Kênh',
       REASON_FIELD: 'Lý do',
     },
     CANCELLED: {
-      TITLE: 'ĐÃ HỦY',
-      DESCRIPTION: (channelName) => `Đã hủy lệnh khóa kênh **${channelName}**.`,
+      TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
+      DESCRIPTION: (channelName) =>
+        `Lệnh khóa kênh **${channelName}** đã được hủy. Không có thao tác nào được thực hiện.`,
     },
     SUCCESS: {
       TITLE: 'ĐÃ KHÓA KÊNH',
       DESCRIPTION: (channelName) =>
-        `Kênh **${channelName}** đã bị khóa thành công.`,
+        `Kênh **${channelName}** đã bị khóa thành công. Chỉ admin mới có thể gửi tin nhắn.`,
       CHANNEL_FIELD: 'Kênh',
       REASON_FIELD: 'Lý do',
     },
     EXECUTION_ERROR: {
-      TITLE: 'LỖI',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (channelName) =>
-        `Không thể khóa kênh **${channelName}**. Vui lòng thử lại sau.`,
+        `Không thể khóa kênh **${channelName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
     TIMEOUT: {
-      TITLE: 'HẾT THỜI GIAN',
-      DESCRIPTION: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.',
+      TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
+      DESCRIPTION:
+        'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy tự động.',
     },
   },
 
   UNLOCK: {
     CONFIRMATION: {
-      TITLE: 'XÁC NHẬN MỞ KHÓA',
+      TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (channelName) =>
-        `Kênh **${channelName}** sẽ được mở khóa và mọi người có thể gửi tin nhắn.`,
+        `Yêu cầu mở khóa kênh **${channelName}** đang chờ xác nhận. Kênh sẽ được mở khóa và mọi người có thể gửi tin nhắn.`,
       CHANNEL_FIELD: 'Kênh',
       REASON_FIELD: 'Lý do',
     },
     CANCELLED: {
-      TITLE: 'ĐÃ HỦY',
+      TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
       DESCRIPTION: (channelName) =>
-        `Đã hủy lệnh mở khóa kênh **${channelName}**.`,
+        `Lệnh mở khóa kênh **${channelName}** đã được hủy. Không có thao tác nào được thực hiện.`,
     },
     SUCCESS: {
       TITLE: 'ĐÃ MỞ KHÓA KÊNH',
       DESCRIPTION: (channelName) =>
-        `Kênh **${channelName}** đã được mở khóa thành công.`,
+        `Kênh **${channelName}** đã được mở khóa thành công. Mọi người có thể gửi tin nhắn.`,
       CHANNEL_FIELD: 'Kênh',
       REASON_FIELD: 'Lý do',
     },
     EXECUTION_ERROR: {
-      TITLE: 'LỖI',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (channelName) =>
-        `Không thể mở khóa kênh **${channelName}**. Vui lòng thử lại sau.`,
+        `Không thể mở khóa kênh **${channelName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
     TIMEOUT: {
-      TITLE: 'HẾT THỜI GIAN',
-      DESCRIPTION: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.',
+      TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
+      DESCRIPTION:
+        'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy tự động.',
     },
   },
 
-  // Ban list command
+  // Ban list command - Format: INFO
   BANLIST: {
     EMPTY: {
-      TITLE: 'DANH SÁCH BAN TRỐNG',
-      DESCRIPTION: 'Máy chủ này chưa có ai bị ban.',
+      TITLE: 'DANH SÁCH ĐANG ĐƯỢC HIỂN THỊ',
+      DESCRIPTION: 'Máy chủ này chưa có ai bị ban. Danh sách hiện tại trống.',
     },
     LIST: {
-      TITLE: 'DANH SÁCH BAN',
+      TITLE: 'DANH SÁCH ĐANG ĐƯỢC HIỂN THỊ',
       DESCRIPTION: (count) =>
-        `Có **${count}** thành viên bị ban trong máy chủ.`,
+        `Có **${count}** thành viên bị ban trong máy chủ. Danh sách được hiển thị bên dưới.`,
       USER_FIELD: 'Người dùng',
       REASON_FIELD: 'Lý do',
       DATE_FIELD: 'Ngày ban',
@@ -314,28 +333,57 @@ export const ADMIN_MESSAGES = {
   UNBAN: {
     SUCCESS: {
       TITLE: 'ĐÃ UNBAN',
-      DESCRIPTION: (userTag) => `**${userTag}** đã được bỏ ban thành công.`,
+      DESCRIPTION: (userTag) =>
+        `**${userTag}** đã được bỏ ban thành công. Thành viên có thể tham gia lại máy chủ.`,
       USER_FIELD: 'Người dùng',
       ID_FIELD: 'ID',
       REASON_FIELD: 'Lý do',
     },
     NOT_BANNED: {
-      TITLE: 'KHÔNG HỢP LỆ',
-      DESCRIPTION: (userTag) => `**${userTag}** không có trong danh sách ban.`,
+      TITLE: 'KHÔNG THỂ XỬ LÝ ĐỐI TƯỢNG',
+      DESCRIPTION: (userTag) =>
+        `**${userTag}** không có trong danh sách ban. Vui lòng kiểm tra lại.`,
     },
     EXECUTION_ERROR: {
-      TITLE: 'LỖI',
+      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (userTag) =>
-        `Không thể unban **${userTag}**. Vui lòng thử lại sau.`,
+        `Không thể unban **${userTag}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
   },
 
-  // System errors
+  // System errors - Format: KHÔNG THỂ + [verb]
   SYSTEM: {
     ERROR: {
-      TITLE: 'LỖI HỆ THỐNG',
+      TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
       DESCRIPTION:
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ Admin để được hỗ trợ.',
+        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ quản trị viên để được hỗ trợ.',
+    },
+  },
+
+  // Timeout list command - Format: INFO
+  TIMEOUTLIST: {
+    EMPTY: {
+      TITLE: 'DANH SÁCH ĐANG ĐƯỢC HIỂN THỊ',
+      DESCRIPTION:
+        'Hiện tại không có thành viên nào đang bị timeout. Danh sách trống.',
+    },
+    LIST: {
+      TITLE: 'DANH SÁCH ĐANG ĐƯỢC HIỂN THỊ',
+      DESCRIPTION: (count) =>
+        `Có **${count}** thành viên đang bị timeout. Danh sách được hiển thị bên dưới.`,
+      USER_FIELD: 'Người dùng',
+      REASON_FIELD: 'Lý do',
+      EXPIRES_FIELD: 'Hết hạn',
+    },
+    NOT_FOUND: {
+      TITLE: 'KHÔNG THỂ TÌM THẤY THÀNH VIÊN',
+      DESCRIPTION:
+        'Không tìm thấy thành viên bị timeout. Vui lòng kiểm tra lại.',
+    },
+    INVALID_SYNTAX: {
+      TITLE: 'KHÔNG THỂ XỬ LÝ LỆNH',
+      DESCRIPTION: (command) =>
+        `Cú pháp lệnh không đúng. Vui lòng sử dụng: \`${command}\``,
     },
   },
 

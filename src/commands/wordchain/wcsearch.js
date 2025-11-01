@@ -1,9 +1,9 @@
 import { getCachedGuildConfig } from '../../utils/cacheManager.js';
-import { getOrLoadGame } from './utils/gameStateManager.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-} from './utils/createGameEmbed.js';
+} from '../../utils/createEmbed.js';
+import { getOrLoadGame } from './utils/gameStateManager.js';
 import { vietnameseDictionary } from '../../data/vietnamese-dictionary.js';
 import { WordChainGame } from '../../database/models/WordChainGame.js';
 import { WORDCHAIN_CONFIG } from '../constants/config.js';
@@ -174,8 +174,8 @@ export default {
       });
 
       const embed = createSuccessEmbed({
-        title: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.TITLE(searchWord),
-        description: wordList,
+        title: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.TITLE,
+        description: `Tìm thấy các từ bắt đầu bằng "${searchWord}":\n\n${wordList}`,
         fields: fields,
       });
 

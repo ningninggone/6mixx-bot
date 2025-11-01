@@ -1,5 +1,4 @@
-import { EmbedBuilder } from 'discord.js';
-import { createErrorEmbed } from '../../utils/createEmbed.js';
+import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
 import { GENERAL_MESSAGES } from './messages.js';
 
 export default {
@@ -21,10 +20,13 @@ export default {
           extension: 'png',
         });
 
-        const embed = new EmbedBuilder()
-          .setColor('#00ADEF')
-          .setTitle(GENERAL_MESSAGES.AVATAR.TITLE(user.tag))
-          .setImage(avatarURL);
+        const baseEmbed = createInfoEmbed({
+          title: GENERAL_MESSAGES.AVATAR.DISPLAYED.TITLE,
+          description: GENERAL_MESSAGES.AVATAR.DISPLAYED.DESCRIPTION(user.tag),
+        });
+
+        // Add image using EmbedBuilder method since createEmbed doesn't support image
+        const embed = baseEmbed.setImage(avatarURL);
 
         embeds.push(embed);
       }
@@ -34,7 +36,7 @@ export default {
       console.error('❌ Lỗi lệnh avatar:', error);
       const errorEmbed = createErrorEmbed({
         title: GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
       });
       await message.reply({ embeds: [errorEmbed] });
     }

@@ -1,5 +1,4 @@
 import {
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -7,7 +6,7 @@ import {
 import { hasBanMembersPermission } from '../../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
-  createSuccessEmbed,
+  createInfoEmbed,
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../constants/config.js';
 import { ADMIN_MESSAGES } from '../messages.js';
@@ -57,27 +56,24 @@ const createBanListEmbed = (banArray, page, guild, author) => {
     });
   }
 
-  const embed = new EmbedBuilder()
-    .setColor('#C0152F') // Error color for ban list
-    .setTitle(`${ADMIN_MESSAGES.BANLIST.LIST.TITLE} - ${guild.name}`)
-    .setDescription(description)
-    .addFields(
+  const embed = createInfoEmbed({
+    title: `${ADMIN_MESSAGES.BANLIST.LIST.TITLE} - ${guild.name}`,
+    description: description,
+    fields: [
       {
         name: ADMIN_MESSAGES.BANLIST.LIST.USER_FIELD,
         value: `${banArray.length} thành viên`,
         inline: true,
       },
-      { name: 'Trang', value: `${page + 1}/${totalPages}`, inline: true }
-    )
-    .setFooter({
+      { name: 'Trang', value: `${page + 1}/${totalPages}`, inline: true },
+    ],
+    footer: {
       text: `Sử dụng ${DEFAULT_PREFIX}unban <user_id> để gỡ ban`,
       iconURL: author.displayAvatarURL(),
-    })
-    .setTimestamp();
-
-  if (guild.iconURL()) {
-    embed.setThumbnail(guild.iconURL());
-  }
+    },
+    hasTimestamp: true,
+    thumbnail: guild.iconURL() || undefined,
+  });
 
   return embed;
 };
@@ -158,8 +154,9 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'LỖI',
-              description: 'Không thể tải danh sách ban. Vui lòng thử lại sau.',
+              title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+              description:
+                'Không thể tải danh sách ban. Vui lòng thử lại sau.',
             }),
           ],
         });
@@ -169,9 +166,9 @@ export default {
       if (banList.size === 0) {
         return message.reply({
           embeds: [
-            createSuccessEmbed({
+            createInfoEmbed({
               title: ADMIN_MESSAGES.BANLIST.EMPTY.TITLE,
-              description: `**${message.guild.name}** hiện không có ai bị ban.`,
+              description: ADMIN_MESSAGES.BANLIST.EMPTY.DESCRIPTION,
               fields: [
                 {
                   name: '✅ Máy chủ sạch',
@@ -183,7 +180,7 @@ export default {
                 text: `Yêu cầu bởi ${message.author.tag}`,
                 iconURL: message.author.displayAvatarURL(),
               },
-              thumbnail: message.guild.iconURL(),
+              thumbnail: message.guild.iconURL() || undefined,
             }),
           ],
         });

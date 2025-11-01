@@ -1,13 +1,13 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import { getCachedGuildConfig } from '../../utils/cacheManager.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+} from '../../utils/createEmbed.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
 import { getRandomWord } from './utils/getRandomWord.js';
 import { setGameCache, removeGameCache } from './utils/gameStateManager.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from './utils/createGameEmbed.js';
 import { WORDCHAIN_MESSAGES } from './messages.js';
 
 export default {
