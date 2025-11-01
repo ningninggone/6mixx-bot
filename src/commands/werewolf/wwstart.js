@@ -1,10 +1,12 @@
 import {
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
 } from 'discord.js';
-import { createErrorEmbed } from '../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createInfoEmbed,
+} from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { WerewolfGame } from '../../database/models/WerewolfGame.js';
 import { formatRoleList } from '../../data/werewolf.js';
@@ -30,12 +32,10 @@ export default {
       const guildData = await Guild.findOne({ guildId });
 
       if (!guildData || !guildData.werewolfConfig?.categoryId) {
-        const errorEmbed = new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-          .setTitle('CHƯA CÀI ĐẶT CATEGORY')
-          .setDescription(
-            WEREWOLF_MESSAGES.WWSTART.NO_CATEGORY_SETUP.DESCRIPTION
-          );
+        const errorEmbed = createErrorEmbed({
+          title: WEREWOLF_MESSAGES.WWSTART.NO_CATEGORY_SETUP.TITLE,
+          description: WEREWOLF_MESSAGES.WWSTART.NO_CATEGORY_SETUP.DESCRIPTION,
+        });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
         setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
@@ -48,12 +48,10 @@ export default {
       });
 
       if (existingGame) {
-        const errorEmbed = new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-          .setTitle('GAME ĐANG CHẠY')
-          .setDescription(
-            WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION
-          );
+        const errorEmbed = createErrorEmbed({
+          title: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.TITLE,
+          description: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION,
+        });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
         setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
@@ -137,23 +135,23 @@ function createLobbyEmbed(host, game) {
   }
 
   // Danh sách vai trò (tự động hiện theo số người)
-  let roleList = `Chưa đủ người chơi (tối thiểu ${WEREWOLF_CONFIG.MIN_PLAYERS} người)`;
+  let roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
   if (
     playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS &&
     playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS
   ) {
     roleList = formatRoleList(playerCount);
   } else if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
-    roleList = `Quá nhiều người chơi (tối đa ${WEREWOLF_CONFIG.MAX_PLAYERS} người)`;
+    roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;
   }
 
-  const embed = new EmbedBuilder()
-    .setColor(WEREWOLF_CONFIG.COLORS.PRIMARY)
-    .setTitle(WEREWOLF_MESSAGES.WWSTART.LOBBY.TITLE)
-    .setDescription(
-      WEREWOLF_MESSAGES.WWSTART.LOBBY.DESCRIPTION(host.id, playerCount)
-    )
-    .addFields(
+  const embed = createInfoEmbed({
+    title: WEREWOLF_MESSAGES.WWSTART.LOBBY.TITLE,
+    description: WEREWOLF_MESSAGES.WWSTART.LOBBY.DESCRIPTION(
+      host.id,
+      playerCount
+    ),
+    fields: [
       {
         name: WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NAME,
         value:
@@ -173,11 +171,12 @@ function createLobbyEmbed(host, game) {
           game.settings.votingTime
         ),
         inline: false,
-      }
-    )
-    .setFooter({
+      },
+    ],
+    footer: {
       text: WEREWOLF_MESSAGES.WWSTART.LOBBY.FOOTER,
-    });
+    },
+  });
 
   return embed;
 }

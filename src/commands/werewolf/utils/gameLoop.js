@@ -1,12 +1,18 @@
 import {
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
 } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { checkWinCondition } from './winConditionChecker.js';
+import { getRoleInfo } from '../../../data/werewolf.js';
+import {
+  createWarningEmbed,
+  createSuccessEmbed,
+  createInfoEmbed,
+} from '../../../utils/createEmbed.js';
 import { WEREWOLF_CONFIG } from '../config.js';
+import { WEREWOLF_MESSAGES } from '../messages.js';
 
 /**
  * Bắt đầu chu kỳ đêm
@@ -22,17 +28,11 @@ export async function startNightPhase(client, game) {
     // Gửi thông báo đêm
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.DARK)
-          .setTitle(`ĐÊM THỨ ${game.dayNumber}`)
-          .setDescription(
-            `_"Đêm đã buông xuống làng mạc yên bình..._\n\n` +
-              `Những ánh đèn dần tắt lị. Tiếng gió rít qua kẽ cửa.\n` +
-              `Dân làng đang chìm vào giấc ngủ, không hay biết rằng...\n\n` +
-              `**Bóng tối đang cất giấu những bí mật đen tối.**\n\n` +
-              `👁️ _Các vai trò đặc biệt, hãy tỉnh dậy và làm nhiệm vụ của mình..._"`
-          )
-          .setFooter({ text: 'Hãy kiểm tra kênh riêng của bạn' }),
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.GAME_LOOP.NIGHT_START.TITLE(game.dayNumber),
+          description: WEREWOLF_MESSAGES.GAME_LOOP.NIGHT_START.DESCRIPTION,
+          footer: { text: WEREWOLF_MESSAGES.GAME_LOOP.NIGHT_START.FOOTER },
+        }),
       ],
     });
 
@@ -132,9 +132,9 @@ async function handleGuardPhase(client, game, discussionChannel) {
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
-        .setDescription('_Bảo vệ ơi, hãy tỉnh dậy..._'),
+      createInfoEmbed({
+        description: WEREWOLF_MESSAGES.GAME_LOOP.GUARD_WAKE.DESCRIPTION,
+      }),
     ],
   });
 
@@ -143,9 +143,10 @@ async function handleGuardPhase(client, game, discussionChannel) {
     await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
-          .setDescription('_Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._'),
+        createInfoEmbed({
+          description:
+            WEREWOLF_MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE.DESCRIPTION,
+        }),
       ],
     });
     return;
@@ -173,13 +174,10 @@ async function handleGuardPhase(client, game, discussionChannel) {
   await guardChannel.send({
     content: `<@${guardPlayer.userId}>`,
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
-        .setTitle('Bảo Vệ Hành Động')
-        .setDescription(
-          '_Bóng tối vây quanh, nguy hiểm rình rập..._\n\n' +
-            'Đêm nay bạn muốn dùng lá chắn của mình để **bảo vệ ai**?\n\n'
-        ),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.GUARD_ACTION.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.GUARD_ACTION.DESCRIPTION,
+      }),
     ],
     components: rows,
   });
@@ -206,32 +204,32 @@ async function handleGuardPhase(client, game, discussionChannel) {
 
   // Thông báo kết quả trong kênh guard
   if (updatedGame.currentNightActions.guardProtected) {
+    const protectedPlayer = `<@${updatedGame.currentNightActions.guardProtected}>`;
     await guardChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
-          .setTitle('Kết Quả Bảo Vệ')
-          .setDescription(
-            `**Đã bảo vệ:** <@${updatedGame.currentNightActions.guardProtected}>\n\n` +
-              `_Người này sẽ an toàn khỏi nanh vuốt sói đêm nay..._`
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.TITLE,
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.DESCRIPTION(
+            protectedPlayer
           ),
+        }),
       ],
     });
   } else {
     await guardChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-          .setDescription('**Không bảo vệ ai đêm nay**'),
+        createInfoEmbed({
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SKIP.DESCRIPTION,
+        }),
       ],
     });
   }
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
-        .setDescription('_Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._'),
+      createInfoEmbed({
+        description: '_Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._',
+      }),
     ],
   });
 }
@@ -247,9 +245,9 @@ async function handleSeerPhase(client, game, discussionChannel) {
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.SEER)
-        .setDescription('_Tiên tri ơi, hãy tỉnh dậy..._'),
+      createInfoEmbed({
+        description: WEREWOLF_MESSAGES.GAME_LOOP.SEER_WAKE.DESCRIPTION,
+      }),
     ],
   });
 
@@ -258,9 +256,10 @@ async function handleSeerPhase(client, game, discussionChannel) {
     await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.SEER)
-          .setDescription('_Tiên tri đã nhìn thấu sự thật, mời đi ngủ..._'),
+        createInfoEmbed({
+          description:
+          WEREWOLF_MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.DESCRIPTION,
+        }),
       ],
     });
     return;
@@ -284,15 +283,10 @@ async function handleSeerPhase(client, game, discussionChannel) {
   await seerChannel.send({
     content: `<@${seerPlayer.userId}>`,
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.SEER)
-        .setTitle('Tiên Tri Hành Động')
-        .setDescription(
-          '_Ánh trăng sáng rọi, mắt thần hiển linh..._\n\n' +
-            'Đêm nay, bạn muốn **soi vào tâm hồn** của ai?\n' +
-            'Năng lực của bạn sẽ tiết lộ **chân tướng** của họ.\n\n' +
-            '🔍 **Bạn sẽ biết họ có phải Sói hay không?**'
-        ),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.SEER_ACTION.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.SEER_ACTION.DESCRIPTION,
+      }),
     ],
     components: rows,
   });
@@ -321,36 +315,36 @@ async function handleSeerPhase(client, game, discussionChannel) {
       WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
       WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
     ].includes(targetPlayer?.role);
+    const targetName = `<@${updatedGame.currentNightActions.seerChecked}>`;
+    const roleName = getRoleInfo(targetPlayer?.role)?.name || targetPlayer?.role || 'Không xác định';
     await seerChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(
-            isWolf
-              ? WEREWOLF_CONFIG.COLORS.ERROR
-              : WEREWOLF_CONFIG.COLORS.SUCCESS
-          )
-          .setTitle('Kết Quả Soi')
-          .setDescription(
-            `**Đã soi:** <@${updatedGame.currentNightActions.seerChecked}>\n\n` +
-              `**Kết quả:** ${isWolf ? 'LÀ SÓI!' : 'KHÔNG PHẢI SÓI'}`
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.TITLE,
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.DESCRIPTION(
+            targetName,
+            isWolf,
+            roleName
           ),
+        }),
       ],
     });
   } else {
     await seerChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-          .setDescription('**Không soi ai đêm nay**'),
+        createInfoEmbed({
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION,
+        }),
       ],
     });
   }
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.SEER)
-        .setDescription('_Tiên tri đã nhìn thấu sự thật, mời đi ngủ..._'),
+      createInfoEmbed({
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.DESCRIPTION,
+      }),
     ],
   });
 }
@@ -366,9 +360,9 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
-        .setDescription('_Sói Gây Mê ơi, hãy tỉnh dậy..._'),
+      createInfoEmbed({
+        description: WEREWOLF_MESSAGES.GAME_LOOP.SLEEP_WOLF_WAKE.DESCRIPTION,
+      }),
     ],
   });
 
@@ -377,11 +371,11 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
-          .setDescription(
-            '_Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'
-          ),
+        createInfoEmbed({
+          description:
+          WEREWOLF_MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE
+            .DESCRIPTION,
+        }),
       ],
     });
     return;
@@ -408,14 +402,10 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   await sleepWolfChannel.send({
     content: `<@${sleepWolfPlayer.userId}>`,
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
-        .setTitle('Sói Gây Mê Hành Động')
-        .setDescription(
-          '_Làn khói mê hoặc lan tỏa trong đê..._\n\n' +
-            'Đêm nay bạn muốn **gây mê** ai?\n' +
-            'Người đó sẽ **mất tiếng** vào buổi sáng, không thể lên tiếng bênh vực mình.\n\n'
-        ),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.DESCRIPTION,
+      }),
     ],
     components: rows,
   });
@@ -441,24 +431,26 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
 
   // Thông báo kết quả trong kênh sleep wolf
   if (updatedGame.currentNightActions.sleepWolfMuted) {
+    const muted = `<@${updatedGame.currentNightActions.sleepWolfMuted}>`;
     await sleepWolfChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
-          .setTitle('Kết Quả Gây Mê')
-          .setDescription(
-            `✅ **Đã gây mê:** <@${updatedGame.currentNightActions.sleepWolfMuted}>\n\n` +
-              `_Họ sẽ mất tiếng vào ngày mai..._`
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.TITLE,
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.DESCRIPTION(
+            muted
           ),
+        }),
       ],
     });
   }
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
-        .setDescription('_Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'),
+      createInfoEmbed({
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE
+            .DESCRIPTION,
+      }),
     ],
   });
 }
@@ -480,9 +472,9 @@ async function handleWolvesPhase(client, game, discussionChannel) {
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.WOLF)
-        .setDescription('_Đàn sói ơi, hãy tỉnh dậy..._'),
+      createInfoEmbed({
+        description: WEREWOLF_MESSAGES.GAME_LOOP.WOLVES_WAKE.DESCRIPTION,
+      }),
     ],
   });
 
@@ -496,16 +488,10 @@ async function handleWolvesPhase(client, game, discussionChannel) {
   await wolfDen.send({
     content: wolves.map((w) => `<@${w.userId}>`).join(' '),
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.WOLF)
-        .setTitle('Đàn Sói Hành Động')
-        .setDescription(
-          '_Tiếng hú rú vang lên trong bóng đê..._\n\n' +
-            '**Đêm nay, đàn sói sẽ săn mồi ai?**\n\n' +
-            'Mỗi sói chọn 1 mục tiêu.\n' +
-            'Người có nhiều vote nhất sẽ là **con mồi đêm nay**.\n\n' +
-            '_Máu nóng đang thôi thúc bản năng săn mồi..._'
-        ),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.WOLVES_ACTION.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.WOLVES_ACTION.DESCRIPTION,
+      }),
     ],
     components: rows,
   });
@@ -536,9 +522,10 @@ async function handleWolvesPhase(client, game, discussionChannel) {
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.WOLF)
-        .setDescription('_Đàn sói đã chọn xong con mồi, mời đi ngủ..._'),
+      createInfoEmbed({
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.WOLVES_ACTION.ACTION_COMPLETE.DESCRIPTION,
+      }),
     ],
   });
 }
@@ -554,9 +541,9 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
-        .setDescription('_Sói Nguyền ơi, hãy tỉnh dậy..._'),
+      createInfoEmbed({
+        description: WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_WAKE.DESCRIPTION,
+      }),
     ],
   });
 
@@ -565,9 +552,11 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     await delay(10000);
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
-          .setDescription('_Sói nguyền đã quyết định, mời đi ngủ..._'),
+        createInfoEmbed({
+          description:
+          WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.ACTION_COMPLETE
+            .DESCRIPTION,
+        }),
       ],
     });
     return;
@@ -581,13 +570,23 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   if (!target) {
     await curseWolfChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-          .setDescription('_Không có mục tiêu đêm nay..._'),
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.NO_TARGET.TITLE,
+          description:
+            WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.NO_TARGET.DESCRIPTION,
+        }),
       ],
     });
     await delay(10000);
-    await discussionChannel.send('Sói nguyền đã chọn xong, mời đi ngủ.');
+    await discussionChannel.send({
+      embeds: [
+        createInfoEmbed({
+          description:
+            WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.ACTION_COMPLETE
+              .DESCRIPTION,
+        }),
+      ],
+    });
     return;
   }
 
@@ -607,16 +606,12 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   await curseWolfChannel.send({
     content: `<@${curseWolfPlayer.userId}>`,
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
-        .setTitle('Sói Nguyền Hành Động')
-        .setDescription(
-          `_Lời nguyền cổ xưa đang chực chờ được thả ra..._\n\n` +
-            `Mục tiêu đêm nay: **<@${targetPlayer.userId}>**\n\n` +
-            `Bạn có muốn dùng **lời nguyền độc tố** để biến họ thành Sói?\n` +
-            `Nếu đồng ý, họ sẽ **không chết** mà **trở thành đồng loại** của chúng ta.\n\n` +
-            `**CHỈ CÓ 1 LẦN DUY NHẤT!** Hãy quyết định thật kỹ.`
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.DESCRIPTION(
+          `<@${targetPlayer.userId}>`
         ),
+      }),
     ],
     components: [new ActionRowBuilder().addComponents(buttons)],
   });
@@ -637,32 +632,34 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
 
   // Thông báo kết quả trong kênh curse wolf
   if (updatedGame.currentNightActions.cursed) {
+    const cursed = `<@${updatedGame.currentNightActions.cursed}>`;
     await curseWolfChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.PURPLE_DARK)
-          .setTitle('Kết Quả Nguyền Rủa')
-          .setDescription(
-            `**Đã nguyền:** <@${updatedGame.currentNightActions.cursed}>\n\n` +
-              `_Nếu họ chết đêm nay, sẽ kéo theo một người khác..._`
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.TITLE,
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.DESCRIPTION(
+            cursed
           ),
+        }),
       ],
     });
   } else {
     await curseWolfChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-          .setDescription('**Không nguyền ai đêm nay**'),
+        createInfoEmbed({
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.DESCRIPTION,
+        }),
       ],
     });
   }
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
-        .setDescription('_Sói nguyền đã quyết định, mời đi ngủ..._'),
+      createInfoEmbed({
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.ACTION_COMPLETE
+            .DESCRIPTION,
+      }),
     ],
   });
 }
@@ -678,9 +675,9 @@ async function handleWitchPhase(client, game, discussionChannel) {
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
-        .setDescription('_Phù thủy ơi, hãy tỉnh dậy..._'),
+      createInfoEmbed({
+        description: WEREWOLF_MESSAGES.GAME_LOOP.WITCH_WAKE.DESCRIPTION,
+      }),
     ],
   });
 
@@ -689,9 +686,10 @@ async function handleWitchPhase(client, game, discussionChannel) {
     await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
-          .setDescription('_Phù thủy đã hoàn thành nghi lễ, mời đi ngủ..._'),
+        createInfoEmbed({
+          description:
+          WEREWOLF_MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.DESCRIPTION,
+        }),
       ],
     });
     return;
@@ -715,29 +713,20 @@ async function handleWitchPhase(client, game, discussionChannel) {
           .setStyle(ButtonStyle.Secondary),
       ];
 
-      let description = `_Mùi máu tanh tưởi lan tỏa trong không khí..._\n\n`;
-      description += `💀 **Mục tiêu của Sói:** <@${target}>\n\n`;
-
       // Không hiển thị người được guard bảo vệ - giữ bí mật
-
-      if (target === cursedTarget) {
-        description += `🌑 **Người này đã bị Sói Nguyền nguyền rủa!**\n`;
-        description += `_(Bạn KHÔNG THỂ cứu người bị nguyền)_\n\n`;
-      }
-
-      description += `Bạn có muốn dùng **bình cứu** để cứu người này khỏi nanh vuốt của Sói?\n\n`;
 
       // Nếu người bị cắn cũng bị nguyền, không cho cứu
       if (target === cursedTarget) {
         await witchChannel.send({
           content: `<@${witchPlayer.userId}>`,
           embeds: [
-            new EmbedBuilder()
-              .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
-              .setTitle('Phù Thủy - Bình Cứu')
-              .setDescription(
-                description + `\n**Không thể cứu người bị nguyền rủa.**`
-              ),
+            createInfoEmbed({
+              title: WEREWOLF_MESSAGES.GAME_LOOP.WITCH_SAVE_CURSED.TITLE,
+              description:
+                WEREWOLF_MESSAGES.GAME_LOOP.WITCH_SAVE_CURSED.DESCRIPTION(
+                  `<@${target}>`
+                ),
+            }),
           ],
         });
         // Auto skip - không cho vote
@@ -747,10 +736,12 @@ async function handleWitchPhase(client, game, discussionChannel) {
         await witchChannel.send({
           content: `<@${witchPlayer.userId}>`,
           embeds: [
-            new EmbedBuilder()
-              .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
-              .setTitle('Phù Thủy - Bình Cứu')
-              .setDescription(description),
+            createInfoEmbed({
+              title: WEREWOLF_MESSAGES.GAME_LOOP.WITCH_SAVE.TITLE,
+              description: WEREWOLF_MESSAGES.GAME_LOOP.WITCH_SAVE.DESCRIPTION(
+                `<@${target}>`
+              ),
+            }),
           ],
           components: [new ActionRowBuilder().addComponents(buttons)],
         });
@@ -774,22 +765,20 @@ async function handleWitchPhase(client, game, discussionChannel) {
         if (updatedGame.currentNightActions.witchSaved === true) {
           await witchChannel.send({
             embeds: [
-              new EmbedBuilder()
-                .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
-                .setTitle('Kết Quả Cứu')
-                .setDescription(
-                  `**Đã dùng bình cứu!**\n\n` +
-                    `Bình cứu của bạn đã hết.\n\n` +
-                    `_Người bị sói cắn sẽ sống sót... nếu họ không được bảo vệ sẵn._`
-                ),
+              createSuccessEmbed({
+                title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT.TITLE,
+                description:
+                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT.DESCRIPTION,
+              }),
             ],
           });
         } else {
           await witchChannel.send({
             embeds: [
-              new EmbedBuilder()
-                .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-                .setDescription('**Không dùng bình cứu**'),
+              createInfoEmbed({
+                description:
+                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.DESCRIPTION,
+              }),
             ],
           });
         }
@@ -820,15 +809,10 @@ async function handleWitchPhase(client, game, discussionChannel) {
     await witchChannel.send({
       content: `<@${witchPlayer.userId}>`,
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
-          .setTitle('Phù Thủy - Bình Độc')
-          .setDescription(
-            `_Dược liệu độc tố sôi sục trong lọ thuốc..._\n\n` +
-              `Bạn có muốn dùng **bình độc** để giết một người?\n` +
-              `Họ sẽ **chết ngay lập tức** không có cơ hội phản kháng.\n\n` +
-              `**Hãy chọn khôn ngoan...**`
-          ),
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.GAME_LOOP.WITCH_POISON.TITLE,
+          description: WEREWOLF_MESSAGES.GAME_LOOP.WITCH_POISON.DESCRIPTION,
+        }),
       ],
       components: rows,
     });
@@ -849,23 +833,25 @@ async function handleWitchPhase(client, game, discussionChannel) {
 
     // Thông báo kết quả trong kênh witch
     if (updatedGame2.currentNightActions.witchPoisoned) {
+      const poisoned = `<@${updatedGame2.currentNightActions.witchPoisoned}>`;
       await witchChannel.send({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('Kết Quả Độc')
-            .setDescription(
-              `**Đã dùng bình độc:** <@${updatedGame2.currentNightActions.witchPoisoned}>\n\n` +
-                `_Họ sẽ chết vào sáng mai..._`
-            ),
+          createSuccessEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_RESULT.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_RESULT.DESCRIPTION(
+                poisoned
+              ),
+          }),
         ],
       });
     } else {
       await witchChannel.send({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-            .setDescription('**Không dùng bình độc**'),
+          createInfoEmbed({
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.DESCRIPTION,
+          }),
         ],
       });
     }
@@ -873,9 +859,10 @@ async function handleWitchPhase(client, game, discussionChannel) {
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.WITCH)
-        .setDescription('_Phù thủy đã hoàn thành nghi lễ, mời đi ngủ..._'),
+      createInfoEmbed({
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.DESCRIPTION,
+      }),
     ],
   });
 }
@@ -974,34 +961,30 @@ export async function startDayPhase(client, game) {
       const deathList = deaths.map((id) => `<@${id}>`).join(', ');
       await discussionChannel.send({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle(`BÌNH MINH NGÀY THỨ ${game.dayNumber}`)
-            .setDescription(
-              `_"Ánh bình minh rọi xuống ngôi làng..._\n\n` +
-                `Dân làng từ từ tỉnh giấc, nhưng **không phải ai cũng còn sống**.\n` +
-                `Tiếng kêu la vang lên khi họ phát hiện ra...\n\n` +
-                `**Những người đã ra đi đêm qua:**\n${deathList}\n\n` +
-                `_Máu tanh nồng nặc. Ai là kẻ sát nhân?_"`
-            )
-            .setFooter({
-              text: 'Nghĩa địa đã mở cửa cho những linh hồn này...',
-            }),
+          createInfoEmbed({
+            title: WEREWOLF_MESSAGES.GAME_LOOP.DAY_START_WITH_DEATHS.TITLE(
+              game.dayNumber
+            ),
+            description:
+              WEREWOLF_MESSAGES.GAME_LOOP.DAY_START_WITH_DEATHS.DESCRIPTION(
+                deathList
+              ),
+            footer: {
+              text: WEREWOLF_MESSAGES.GAME_LOOP.DAY_START_WITH_DEATHS.FOOTER,
+            },
+          }),
         ],
       });
     } else {
       await discussionChannel.send({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
-            .setTitle(`BÌNH MINH NGÀY THỨ ${game.dayNumber}`)
-            .setDescription(
-              `_"Mặt trời ló dạng, ánh sáng xua tan bóng tối..._\n\n` +
-                `Dân làng từ từ tỉnh giấc, dò hỏi nhau về đêm qua.\n` +
-                `Và may mắn thay...\n\n` +
-                `**Không ai chết đêm qua!**\n\n` +
-                `_Nhưng đừng vội mừng, nguy hiểm vẫn còn ẩn náu giữa các bạn..._"`
+          createInfoEmbed({
+            title: WEREWOLF_MESSAGES.GAME_LOOP.DAY_START_NO_DEATHS.TITLE(
+              game.dayNumber
             ),
+            description:
+              WEREWOLF_MESSAGES.GAME_LOOP.DAY_START_NO_DEATHS.DESCRIPTION,
+          }),
         ],
       });
     }
@@ -1010,17 +993,16 @@ export async function startDayPhase(client, game) {
     if (mutedPlayerInfo) {
       await discussionChannel.send({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
-            .setTitle('AI ĐÓ BỊ GÂY MÊ!')
-            .setDescription(
-              `_"Làn khói mê hoặc đã lan tỏa trong đê..."_\n\n` +
-                `**<@${mutedPlayerInfo.userId}>** đã bị **gây mê**!\n\n` +
-                `Họ **không thể nói** trong phiên thảo luận hôm nay.\n` +
-                `Bất kể họ muốn nói gì... lời nói sẽ không thốt ra được.\n\n` +
-                `_Họ chỉ có thể im lặng và lắng nghe..._`
-            )
-            .setFooter({ text: 'Ai đã gây mê họ?' }),
+          createInfoEmbed({
+            title: WEREWOLF_MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.TITLE,
+            description:
+              WEREWOLF_MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.DESCRIPTION(
+                `<@${mutedPlayerInfo.userId}>`
+              ),
+            footer: {
+              text: WEREWOLF_MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.FOOTER,
+            },
+          }),
         ],
       });
     }
@@ -1112,15 +1094,10 @@ async function handleHunterDeath(client, game, deaths) {
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.HUNTER)
-        .setTitle('THỢ SĂN KÍCH HOẠT')
-        .setDescription(
-          `_"Từ vùng tối đêm, tiếng súng vang lên..._\n\n` +
-            `**Thợ Săn** đã ngã xuống, nhưng không đơn độc!\n` +
-            `Người này vẫn còn sức kéo **một người** cùng ra đi.\n\n` +
-            `💥 **Thợ Săn đang nhắm súng...**"`
-        ),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.HUNTER_ACTIVATED.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.HUNTER_ACTIVATED.DESCRIPTION,
+      }),
     ],
   });
 
@@ -1140,17 +1117,10 @@ async function handleHunterDeath(client, game, deaths) {
   await hunterChannel.send({
     content: `<@${hunterPlayer.userId}>`,
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.HUNTER)
-        .setTitle('Thợ Săn Hành Động')
-        .setDescription(
-          `_Máu chảy đỏ, nhưng tay vẫn nắm chặt súng..._\n\n` +
-            `**Đây là cơ hội cuối cùng của bạn!**\n\n` +
-            `Bạn có **20 giây** để quyết định:\n` +
-            `• Bắn **một người** mà bạn nghi ngờ\n` +
-            `• Hoặc **không bắn ai** và ra đi yên lành\n\n` +
-            `💀 _Hãy chọn khôn ngoan, đây là viên đạn cuối cùng..._`
-        ),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.HUNTER_ACTION.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.HUNTER_ACTION.DESCRIPTION,
+      }),
     ],
     components: rows,
   });
@@ -1172,23 +1142,25 @@ async function handleHunterDeath(client, game, deaths) {
 
   // Thông báo kết quả trong kênh hunter
   if (updatedGame.currentNightActions.hunterShot) {
+    const shot = `<@${updatedGame.currentNightActions.hunterShot}>`;
     await hunterChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.FIRE)
-          .setTitle('Kết Quả Bắn')
-          .setDescription(
-            `✅ **Đã bắn:** <@${updatedGame.currentNightActions.hunterShot}>\n\n` +
-              `_Viên đạn cuối cùng đã lên nòng..._`
-          ),
+        createSuccessEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.RESULT.TITLE,
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.RESULT.DESCRIPTION(
+              shot
+            ),
+        }),
       ],
     });
   } else {
     await hunterChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-          .setDescription('❌ **Không bắn ai** (hết giờ)'),
+        createInfoEmbed({
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SKIP.DESCRIPTION,
+        }),
       ],
     });
   }
@@ -1219,15 +1191,13 @@ async function handleHunterDeath(client, game, deaths) {
 
       await discussionChannel.send({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('TIẾNG SÚNG VANG LÊN!')
-            .setDescription(
-              `_BANG!_\n\n` +
-                `Thợ Săn đã kéo cò...\n\n` +
-                `**<@${shotPlayer.userId}>** đã bị hạ gục!\n\n` +
-                `_Hai linh hồn cùng lìa xa trần thế..._`
-            ),
+          createInfoEmbed({
+            title: WEREWOLF_MESSAGES.GAME_LOOP.HUNTER_SHOT_ANNOUNCEMENT.TITLE,
+            description:
+              WEREWOLF_MESSAGES.GAME_LOOP.HUNTER_SHOT_ANNOUNCEMENT.DESCRIPTION(
+                `<@${shotPlayer.userId}>`
+              ),
+          }),
         ],
       });
     }
@@ -1251,20 +1221,13 @@ async function handleMayorElection(client, game) {
   const buttons = createPlayerButtons(alivePlayers, 'ww_mayorvote', game._id);
   const rows = createButtonRows(buttons);
 
-  const mayorMessage = await discussionChannel.send({
+  const mayorMessage =   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
-        .setTitle('BẦU THỊ TRƯỞNG')
-        .setDescription(
-          `_"Làng cần một người lãnh đạo trong thời kỳ đen tối này..."_\n\n` +
-            `**Bầu cử Thị Trưởng**\n\n` +
-            `Người được bầu sẽ nhận được **quyền lực đặc biệt:**\n` +
-            `• Có **2 phiếu** khi bỏ phiếu treo cổ\n` +
-            `• Quyền quyết định khi **hòa phiếu**\n\n` +
-            `Các bạn có **30 giây** để lựa chọn người xứng đáng!`
-        )
-        .setFooter({ text: 'Hãy chọn người bạn tin tưởng nhất!' }),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.MAYOR_ELECTION.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.MAYOR_ELECTION.DESCRIPTION,
+        footer: { text: WEREWOLF_MESSAGES.GAME_LOOP.MAYOR_ELECTION.FOOTER },
+      }),
     ],
     components: rows,
   });
@@ -1309,15 +1272,12 @@ async function handleMayorElection(client, game) {
 
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
-          .setTitle('THỊ TRƯỞNG MỚI')
-          .setDescription(
-            `_"Dân làng đã quyết định..."_\n\n` +
-              `**<@${mayorId}>** đã trở thành **Thị Trưởng**!\n\n` +
-              `Từ giờ, người này sẽ có **2 phiếu biểu quyết** và quyền quyết định khi hòa phiếu.\n\n` +
-              `_Hãy cầu nguyện rằng quyền lực này thuộc về kẻ thiện..._`
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.GAME_LOOP.MAYOR_ELECTED.TITLE,
+          description: WEREWOLF_MESSAGES.GAME_LOOP.MAYOR_ELECTED.DESCRIPTION(
+            `<@${mayorId}>`
           ),
+        }),
       ],
     });
   }
@@ -1338,19 +1298,13 @@ async function handleDiscussion(client, game) {
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.INFO)
-        .setTitle('THỜI GIAN THẢO LUẬN')
-        .setDescription(
-          `_"Hãy lên tiếng trước khi quá muộn..."_\n\n` +
-            `Dân làng được **${discussionTime} giây** để:\n` +
-            `• Chia sẻ thông tin bạn biết\n` +
-            `• Bênh vực bản thân nếu bị nghi ngờ\n` +
-            `• Phân tích và suy luận\n` +
-            `• Tìm ra kẻ sói giữa chúng ta!\n\n` +
-            `_Hãy nói lên suy nghĩ của bạn..._`
-        )
-        .setFooter({ text: 'Lời nói có thể cứu mạng, hoặc dẫn đến cái chết' }),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_START.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_START.DESCRIPTION(
+          discussionTime
+        ),
+        footer: { text: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_START.FOOTER },
+      }),
     ],
   });
 
@@ -1361,22 +1315,18 @@ async function handleDiscussion(client, game) {
   );
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
-        .setDescription(
-          `**Còn ${WEREWOLF_CONFIG.TIMING.DISCUSSION_WARNING_30S} giây!** Hãy nhanh lên!`
-        ),
+      createWarningEmbed({
+        description: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_WARNING_30S.DESCRIPTION,
+      }),
     ],
   });
 
   await delay(20 * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL);
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-        .setDescription(
-          `**Còn ${WEREWOLF_CONFIG.TIMING.DISCUSSION_WARNING_10S} giây!** Đưa ra lập luận cuối cùng!`
-        ),
+      createWarningEmbed({
+        description: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_WARNING_10S.DESCRIPTION,
+      }),
     ],
   });
 
@@ -1386,11 +1336,9 @@ async function handleDiscussion(client, game) {
   );
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-        .setDescription(
-          '**Hết thời gian thảo luận!**\n\n_Im lặng bao trùm làng mạc..._'
-        ),
+      createInfoEmbed({
+        description: WEREWOLF_MESSAGES.GAME_LOOP.DISCUSSION_END.DESCRIPTION,
+      }),
     ],
   });
 
@@ -1427,18 +1375,13 @@ async function handleVoting(client, game) {
 
   const voteMessage = await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
-        .setTitle('BỎ PHIẾU TREO CỔ')
-        .setDescription(
-          `_"Ai là kẻ phản bội? Ai xứng đáng phải chết?"_\n\n` +
-            `**Đã đến lúc ra quyết định sinh tử!**\n\n` +
-            `Mỗi người chọn **1 người** để treo cổ.\n` +
-            `Người có nhiều phiếu nhất sẽ bị **hành quyết công khai**.\n\n` +
-            `Bạn có **${game.settings.votingTime} giây** để bỏ phiếu.\n\n` +
-            `💀 _Hãy chọn đúng, vì mạng sống của tất cả phụ thuộc vào điều này..._`
-        )
-        .setFooter({ text: 'Thị trưởng có 2 phiếu, hãy cân nhắc!' }),
+      createWarningEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.VOTING_START.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.VOTING_START.DESCRIPTION(
+          game.settings.votingTime
+        ),
+        footer: { text: WEREWOLF_MESSAGES.GAME_LOOP.VOTING_START.FOOTER },
+      }),
     ],
     components: rows,
   });
@@ -1489,14 +1432,10 @@ async function handleVoting(client, game) {
   if (candidates.length === 0) {
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-          .setTitle('KẾT QUẢ BỎ PHIẾU')
-          .setDescription(
-            `_"Dân làng không thể đi đến quyết định..."_\n\n` +
-              `Không ai nhận đủ phiếu để bị treo cổ.\n\n` +
-              `**Đêm sẽ lại đến... và máu lại đổ.**`
-          ),
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.GAME_LOOP.VOTING_NO_RESULT.TITLE,
+          description: WEREWOLF_MESSAGES.GAME_LOOP.VOTING_NO_RESULT.DESCRIPTION,
+        }),
       ],
     });
 
@@ -1530,15 +1469,12 @@ async function handleTieVote(client, game, candidates) {
     // Không có thị trưởng, không treo ai
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-          .setTitle('HÒA PHIẾU')
-          .setDescription(
-            `_"Tiếng tranh cãi vang lên..."_\n\n` +
-              `Có ${candidates.length} người bị hòa phiếu!\n\n` +
-              `Nhưng không có Thị Trưởng để quyết định.\n\n` +
-              `**Không ai bị treo cổ hôm nay.**`
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.GAME_LOOP.TIE_VOTE_NO_MAYOR.TITLE,
+          description: WEREWOLF_MESSAGES.GAME_LOOP.TIE_VOTE_NO_MAYOR.DESCRIPTION(
+            candidates.length
           ),
+        }),
       ],
     });
 
@@ -1555,18 +1491,18 @@ async function handleTieVote(client, game, candidates) {
   const candidateList = candidates.map((id) => `<@${id}>`).join(', ');
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
-        .setTitle('THỊ TRƯỞNG QUYẾT ĐỊNH')
-        .setDescription(
-          `_"Hòa phiếu! Quyền lực thuộc về Thị Trưởng..."_\n\n` +
-            `**${candidates.length} người đang đứng trên bờ vực sinh tử:**\n${candidateList}\n\n` +
-            `**Thị Trưởng <@${mayor.userId}>**, bạn có **30 giây** để:\n` +
-            `• Chọn **1 người** để treo cổ\n` +
-            `• Hoặc **tha tất cả**\n\n` +
-            `💀 _Quyết định của bạn sẽ định hình vận mệnh của làng..._`
-        )
-        .setFooter({ text: 'Quyền lực lớn, trách nhiệm cũng lớn' }),
+      createWarningEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.TIE_VOTE_MAYOR_DECIDE.TITLE,
+        description:
+          WEREWOLF_MESSAGES.GAME_LOOP.TIE_VOTE_MAYOR_DECIDE.DESCRIPTION(
+            candidates.length,
+            candidateList,
+            `<@${mayor.userId}>`
+          ),
+        footer: {
+          text: WEREWOLF_MESSAGES.GAME_LOOP.TIE_VOTE_MAYOR_DECIDE.FOOTER,
+        },
+      }),
     ],
   });
 
@@ -1635,16 +1571,13 @@ async function executeHanging(client, game, userId) {
 
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-        .setTitle('HÀNH QUYẾT CÔNG KHAI')
-        .setDescription(
-          `_"Dây thòng lọng được giật lên..."_\n\n` +
-            `Dân làng đã quyết định.\n\n` +
-            `**<@${userId}>** đã bị **treo cổ**!\n\n` +
-            `_Linh hồn lìa khỏi thể xác, bí mật theo cùng..._`
-        )
-        .setFooter({ text: 'Liệu đây có phải quyết định đúng đắn?' }),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.HANGING_EXECUTED.TITLE,
+        description: WEREWOLF_MESSAGES.GAME_LOOP.HANGING_EXECUTED.DESCRIPTION(
+          `<@${userId}>`
+        ),
+        footer: { text: WEREWOLF_MESSAGES.GAME_LOOP.HANGING_EXECUTED.FOOTER },
+      }),
     ],
   });
 
@@ -1714,10 +1647,6 @@ async function endGame(client, game, winner) {
 
   const winnerTeam =
     winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS ? 'Dân Làng' : 'Sói';
-  const color =
-    winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS
-      ? WEREWOLF_CONFIG.COLORS.SUCCESS
-      : WEREWOLF_CONFIG.COLORS.WOLF;
 
   // Tạo buttons cho game kết thúc
   const endGameButtons = new ActionRowBuilder().addComponents(
@@ -1731,35 +1660,25 @@ async function endGame(client, game, winner) {
       .setStyle(ButtonStyle.Danger)
   );
 
-  const winMessage =
-    winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS
-      ? `_"Ánh bình minh cuối cùng đã đến..."_\n\n` +
-        `🎉 Tất cả những con **Sói** đã bị tiêu diệt!\n\n` +
-        `🏆 **DÂN LÀNG CHIẾN THẮNG!**\n\n` +
-        `Hòa bình trở lại với làng mạc. Những dân làng sống sót\n` +
-        `đã chứng minh được sự thông minh và đoàn kết của mình.\n\n` +
-        `✨ _Làng lại được sống trong ánh sáng..._`
-      : `_"Tiếng hú của sói vang vọng trong đê..."_\n\n` +
-        `🐺 Đàn **Sói** đã hoàn toàn chiếm lĩnh làng!\n\n` +
-        `🏆 **MA SÓI CHIẾN THẮNG!**\n\n` +
-        `Bóng tối bao trù. Dân làng không còn đủ sức chống trả.\n` +
-        `Những con sói đã thắng, và đêm sẽ trường tồn mãi mãi.\n\n` +
-        `🌑 _Làng giờ thuộc về bóng tối..._`;
 
+  const isVillagersWin =
+    winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS;
   await discussionChannel.send({
     embeds: [
-      new EmbedBuilder()
-        .setColor(color)
-        .setTitle(`GAME KẾT THÚC - ${winnerTeam.toUpperCase()} THẮNG!`)
-        .setDescription(winMessage)
-        .addFields({
-          name: 'Chế độ',
-          value:
-            '**Bắt đầu lại:** Xóa channels và tạo game mới\n' +
-            '**Hủy:** Xóa tất cả channels',
-          inline: false,
-        })
-        .setFooter({ text: 'Cảm ơn các bạn đã chơi!' }),
+      createInfoEmbed({
+        title: WEREWOLF_MESSAGES.GAME_LOOP.END_GAME.TITLE(winnerTeam),
+        description: WEREWOLF_MESSAGES.GAME_LOOP.END_GAME.DESCRIPTION(
+          isVillagersWin
+        ),
+        fields: [
+          {
+            name: WEREWOLF_MESSAGES.GAME_LOOP.END_GAME.MODE_FIELD.NAME,
+            value: WEREWOLF_MESSAGES.GAME_LOOP.END_GAME.MODE_FIELD.VALUE,
+            inline: false,
+          },
+        ],
+        footer: { text: WEREWOLF_MESSAGES.GAME_LOOP.END_GAME.FOOTER },
+      }),
     ],
     components: [endGameButtons],
   });
@@ -1802,9 +1721,9 @@ async function delayWithSkip(ms, checkFunction, channel = null) {
       await channel
         .send({
           embeds: [
-            new EmbedBuilder()
-              .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
-              .setDescription(`⏱️ **Còn ${remainingSeconds} giây!**`),
+            createWarningEmbed({
+              description: `⏱️ **Còn ${remainingSeconds} giây!**`,
+            }),
           ],
         })
         .catch(() => {});
@@ -1820,9 +1739,9 @@ async function delayWithSkip(ms, checkFunction, channel = null) {
     await channel
       .send({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setDescription('⏰ **Hết giờ bỏ phiếu!**'),
+          createInfoEmbed({
+            description: '⏰ **Hết giờ bỏ phiếu!**',
+          }),
         ],
       })
       .catch(() => {});

@@ -1,8 +1,15 @@
-import { EmbedBuilder, MessageFlags } from 'discord.js';
+import { MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import { startNightPhase } from './gameLoop.js';
 import { checkWinCondition } from './winConditionChecker.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+  createSuccessEmbed,
+  createInfoEmbed,
+} from '../../../utils/createEmbed.js';
 import { WEREWOLF_CONFIG } from '../config.js';
+import { WEREWOLF_MESSAGES } from '../messages.js';
 
 /**
  * Xử lý day vote (treo cổ)
@@ -16,12 +23,11 @@ export async function handleDayVote(interaction) {
     if (!game || game.status !== 'day') {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('THỜI ĐIỂM KHÔNG PHÙ HỢP')
-            .setDescription(
-              'Trò chơi không hợp lệ hoặc không phải thời điểm bỏ phiếu!'
-            ),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -35,10 +41,11 @@ export async function handleDayVote(interaction) {
     if (!player) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Bạn không có quyền bỏ phiếu!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -57,7 +64,7 @@ export async function handleDayVote(interaction) {
 
     await game.save();
 
-    const message =
+    const messageText =
       target === 'skip'
         ? `Bạn đã **bỏ phiếu trắng**.\n\n_Không muốn treo cổ ai..._`
         : `Bạn đã bỏ phiếu **<@${target}>**.\n\n_Liệu đây có phải quyết định đúng đắn?_`;
@@ -65,10 +72,17 @@ export async function handleDayVote(interaction) {
     // Reply riêng tư
     await interaction.reply({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
-          .setTitle('Bỏ phiếu thành công')
-          .setDescription(message),
+        createSuccessEmbed({
+          title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.TITLE,
+          description:
+            target === 'skip'
+              ? WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_SKIP(
+                  messageText
+                )
+              : WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_TARGET(
+                  messageText
+                ),
+        }),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -94,13 +108,12 @@ export async function handleDayVote(interaction) {
 
     await interaction.message.edit({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.ORANGE)
-          .setTitle('Bỏ phiếu treo cổ')
-          .setDescription(
+        createWarningEmbed({
+          title: 'BỎ PHIẾU TREO CỔ',
+          description:
             `Mọi người muốn treo cổ ai? Bạn có **${game.settings.votingTime} giây** để quyết định.\n\n` +
-              `**Kết quả hiện tại:**\n${voteDisplay}`
-          ),
+            `**Kết quả hiện tại:**\n${voteDisplay}`,
+        }),
       ],
     });
   } catch (error) {
@@ -108,10 +121,11 @@ export async function handleDayVote(interaction) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.ERROR.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })
@@ -131,10 +145,11 @@ export async function handleMayorVote(interaction) {
     if (!game) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('TRÒ CHƠI KHÔNG HỢP LỆ')
-            .setDescription('Trò chơi không hợp lệ!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -148,10 +163,11 @@ export async function handleMayorVote(interaction) {
     if (!player) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Bạn không có quyền bỏ phiếu!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -173,13 +189,12 @@ export async function handleMayorVote(interaction) {
     // Reply riêng tư
     await interaction.reply({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
-          .setTitle('Bỏ phiếu thành công')
-          .setDescription(
-            `Bạn đã bỏ phiếu **<@${target}>** làm Thị Trưởng.\n\n` +
-              `_Hãy hy vọng quyền lực rơi vào tay người xứng đáng..._`
+        createSuccessEmbed({
+          title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.SUCCESS.TITLE,
+          description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.SUCCESS.DESCRIPTION(
+            target
           ),
+        }),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -200,13 +215,12 @@ export async function handleMayorVote(interaction) {
 
     await interaction.message.edit({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.WARNING)
-          .setTitle('Bầu Thị Trưởng')
-          .setDescription(
+        createWarningEmbed({
+          title: 'BẦU THỊ TRƯỞNG',
+          description:
             `Sáng nay, dân làng sẽ bầu ra Thị Trưởng – người có 2 phiếu biểu quyết.\n\nMọi người có 30 giây để bỏ phiếu.\n\n` +
-              `**Kết quả hiện tại:**\n${voteDisplay}`
-          ),
+            `**Kết quả hiện tại:**\n${voteDisplay}`,
+        }),
       ],
     });
   } catch (error) {
@@ -214,10 +228,11 @@ export async function handleMayorVote(interaction) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.ERROR.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })
@@ -240,10 +255,11 @@ export async function handleMayorDecision(interaction, client) {
     if (!game) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('TRÒ CHƠI KHÔNG HỢP LỆ')
-            .setDescription('Trò chơi không hợp lệ!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -257,10 +273,12 @@ export async function handleMayorDecision(interaction, client) {
     if (!mayor) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Chỉ Thị Trưởng mới có quyền quyết định!'),
+          createErrorEmbed({
+            title:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -278,23 +296,25 @@ export async function handleMayorDecision(interaction, client) {
 
       await discussionChannel.send({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-            .setTitle('Thị Trưởng Quyết Định')
-            .setDescription(
-              `_"Thị Trưởng đưa tay ra..."_\n\n` +
-                `**Tất cả được tha!**\n\n` +
-                `Không ai bị treo cổ hôm nay.\n\n` +
-                `_Đêm sẽ lại đến..._`
-            ),
+          createInfoEmbed({
+            title:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.DECISION_ANNOUNCEMENT.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.DECISION_ANNOUNCEMENT.DESCRIPTION(
+                'Tất cả được tha!'
+              ),
+          }),
         ],
       });
 
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
-            .setDescription('Bạn đã quyết định tha tất cả.'),
+          createSuccessEmbed({
+            title:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -315,10 +335,12 @@ export async function handleMayorDecision(interaction, client) {
     if (!targetPlayer) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG TÌM THẤY')
-            .setDescription('Không tìm thấy người chơi!'),
+          createErrorEmbed({
+            title:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -336,23 +358,27 @@ export async function handleMayorDecision(interaction, client) {
 
     await discussionChannel.send({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-          .setTitle('Thị Trưởng Ra Lệnh')
-          .setDescription(
-            `_"Thị Trưởng chỉ tay..."_\n\n` +
-              `**<@${target}> sẽ bị treo cổ!**\n\n` +
-              `Quyết định đã được đưa ra.\n\n` +
-              `_Dây thòng lọng đang chờ..._`
-          ),
+        createInfoEmbed({
+          title:
+            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT.TITLE,
+          description:
+            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT.DESCRIPTION(
+              `<@${target}> sẽ bị treo cổ!`
+            ),
+        }),
       ],
     });
 
     await interaction.reply({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-          .setDescription(`Bạn đã quyết định treo cổ **<@${target}>**.`),
+        createSuccessEmbed({
+          title:
+            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION.TITLE,
+          description:
+            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION.DESCRIPTION(
+              target
+            ),
+        }),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -390,10 +416,12 @@ export async function handleMayorDecision(interaction, client) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR.TITLE,
+            description:
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })

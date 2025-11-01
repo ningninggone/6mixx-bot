@@ -1,6 +1,13 @@
-import { EmbedBuilder, MessageFlags } from 'discord.js';
+import { MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+  createSuccessEmbed,
+  createInfoEmbed,
+} from '../../../utils/createEmbed.js';
 import { WEREWOLF_CONFIG } from '../config.js';
+import { WEREWOLF_MESSAGES } from '../messages.js';
 
 /**
  * Xử lý Guard action
@@ -14,12 +21,11 @@ export async function handleGuardAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('THỜI ĐIỂM KHÔNG PHÙ HỢP')
-            .setDescription(
-              'Trò chơi không hợp lệ hoặc không phải thời điểm đêm!'
-            ),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -37,10 +43,11 @@ export async function handleGuardAction(interaction) {
     if (!player) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Bạn không có quyền thực hiện hành động này!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -59,14 +66,12 @@ export async function handleGuardAction(interaction) {
 
     await interaction.reply({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.GUARD)
-          .setTitle('Bảo Vệ Thành Công')
-          .setDescription(
-            `_Bạn đứng canh gác trong bóng tối..._\n\n` +
-              `Đã chọn bảo vệ: **${targetName}**\n\n` +
-              `_Hãy cầu nguyền rằng lá chắn của bạn đủ mạnh..._`
+        createSuccessEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SUCCESS.TITLE,
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SUCCESS.DESCRIPTION(
+            targetName
           ),
+        }),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -78,10 +83,10 @@ export async function handleGuardAction(interaction) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })
@@ -101,12 +106,11 @@ export async function handleSeerAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('THỜI ĐIỂM KHÔNG PHÙ HỢP')
-            .setDescription(
-              'Trò chơi không hợp lệ hoặc không phải thời điểm đêm!'
-            ),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -123,10 +127,11 @@ export async function handleSeerAction(interaction) {
     if (!player) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Bạn không có quyền thực hiện hành động này!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -136,9 +141,10 @@ export async function handleSeerAction(interaction) {
     if (target === 'none') {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.SEER)
-            .setDescription('Bạn đã chọn không soi ai.'),
+          createSuccessEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.TITLE,
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -167,16 +173,19 @@ export async function handleSeerAction(interaction) {
         `**<@${target}> KHÔNG PHẢI SÓI**\n\n` +
         `_Người này là dân làng trong sạch._`;
 
+    const targetPlayerName = game.players.find((p) => p.userId === target)
+      ?.displayName || target;
+
     await interaction.reply({
       embeds: [
-        new EmbedBuilder()
-          .setColor(
-            isWolf
-              ? WEREWOLF_CONFIG.COLORS.ERROR
-              : WEREWOLF_CONFIG.COLORS.SUCCESS
-          )
-          .setTitle('Tiên Tri Nhìn Thấy...')
-          .setDescription(result),
+        createInfoEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.TITLE,
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.DESCRIPTION(
+            `<@${target}>`,
+            isWolf,
+            targetPlayerName
+          ),
+        }),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -187,10 +196,10 @@ export async function handleSeerAction(interaction) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })
@@ -210,12 +219,11 @@ export async function handleSleepWolfAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('THỜI ĐIỂM KHÔNG PHÙ HỢP')
-            .setDescription(
-              'Trò chơi không hợp lệ hoặc không phải thời điểm đêm!'
-            ),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -232,10 +240,11 @@ export async function handleSleepWolfAction(interaction) {
     if (!player) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Bạn không có quyền thực hiện hành động này!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -253,14 +262,12 @@ export async function handleSleepWolfAction(interaction) {
 
     await interaction.reply({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.SLEEP_WOLF)
-          .setTitle('Gây Mê Thành Công')
-          .setDescription(
-            `_Làn khói mê hoặc lan tỏa..._\n\n` +
-              `Đã gây mê: **${targetName}**\n\n` +
-              `_Họ sẽ không thể lên tiếng khi bình minh đến..._`
+        createSuccessEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SUCCESS.TITLE,
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SUCCESS.DESCRIPTION(
+            targetName
           ),
+        }),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -271,10 +278,10 @@ export async function handleSleepWolfAction(interaction) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })
@@ -294,12 +301,11 @@ export async function handleWolvesAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('THỜI ĐIỂM KHÔNG PHÙ HỢP')
-            .setDescription(
-              'Trò chơi không hợp lệ hoặc không phải thời điểm đêm!'
-            ),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -320,10 +326,11 @@ export async function handleWolvesAction(interaction) {
     if (!player) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Bạn không có quyền thực hiện hành động này!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -387,16 +394,15 @@ export async function handleWolvesAction(interaction) {
     await game.save();
 
     // Reply riêng tư
+    const targetName = target === 'skip' ? 'không ai' : `<@${target}>`;
     await interaction.reply({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.WOLF)
-          .setTitle('Bỏ phiếu thành công')
-          .setDescription(
-            `Bạn đã bỏ phiếu săn **<@${target}>**\n\n` +
-              `**Mục tiêu hiện tại:** <@${targetUserId}> (${maxVotes} phiếu)\n\n` +
-              `_Máu sẽ đổ đêm nay..._`
+        createSuccessEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WOLVES.SUCCESS.TITLE,
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WOLVES.SUCCESS.DESCRIPTION(
+            targetName
           ),
+        }),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -413,22 +419,21 @@ export async function handleWolvesAction(interaction) {
     // Cập nhật embed để hiển thị người dẫn đầu với số phiếu
     await interaction.message.edit({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.WOLF)
-          .setTitle('Đàn Sói Bỏ Phiếu')
-          .setDescription(
+        createWarningEmbed({
+          title: 'ĐÀN SÓI ĐANG BỎ PHIẾU',
+          description:
             `**Kết quả bỏ phiếu hiện tại:**\n\n` +
-              (voteLines.length > 0
-                ? voteLines.join('\n')
-                : '_Chưa có vote nào_') +
-              `\n\n` +
-              `**Mục tiêu sẽ bị cắn:** <@${targetUserId}> (${maxVotes} ${
-                maxVotes === 1 ? 'phiếu' : 'phiếu'
-              })`
-          )
-          .setFooter({
+            (voteLines.length > 0
+              ? voteLines.join('\n')
+              : '_Chưa có vote nào_') +
+            `\n\n` +
+            `**Mục tiêu sẽ bị cắn:** <@${targetUserId}> (${maxVotes} ${
+              maxVotes === 1 ? 'phiếu' : 'phiếu'
+            })`,
+          footer: {
             text: 'Người có nhiều phiếu nhất sẽ bị cắn (nếu hòa sẽ ngẫu nhiên)',
-          }),
+          },
+        }),
       ],
     });
   } catch (error) {
@@ -436,10 +441,10 @@ export async function handleWolvesAction(interaction) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })
@@ -459,12 +464,11 @@ export async function handleCurseWolfAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('THỜI ĐIỂM KHÔNG PHÙ HỢP')
-            .setDescription(
-              'Trò chơi không hợp lệ hoặc không phải thời điểm đêm!'
-            ),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -481,10 +485,11 @@ export async function handleCurseWolfAction(interaction) {
     if (!player) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Bạn không có quyền thực hiện hành động này!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -499,18 +504,15 @@ export async function handleCurseWolfAction(interaction) {
 
       await game.save();
 
+      const targetName = `<@${game.currentNightActions.wolvesTarget}>`;
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.CURSE)
-            .setTitle('Lời Nguyền Được Thả Ra!')
-            .setDescription(
-              `_"Lời nguyền cổ xưa đã được kích hoạt..."_\n\n` +
-                `**<@${game.currentNightActions.wolvesTarget}>** đã bị nguyền!\n\n` +
-                `Họ sẽ **trở thành Sói** thay vì chết.\n` +
-                `Sức mạnh của bạn đã được sử dụng!\n\n` +
-                `_Bạn không còn khả năng nguyền rủa nữa..._`
+          createSuccessEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SUCCESS.TITLE,
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SUCCESS.DESCRIPTION(
+              targetName
             ),
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -520,11 +522,10 @@ export async function handleCurseWolfAction(interaction) {
 
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-            .setDescription(
-              'Bạn đã quyết định giữ lời nguyền.\n\n_Có lẽ cơ hội tốt hơn sẽ đến..._'
-            ),
+          createSuccessEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.TITLE,
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -536,10 +537,10 @@ export async function handleCurseWolfAction(interaction) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })
@@ -563,12 +564,11 @@ export async function handleWitchAction(interaction) {
     if (!game || game.status !== 'night') {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('THỜI ĐIỂM KHÔNG PHÙ HỢP')
-            .setDescription(
-              'Trò chơi không hợp lệ hoặc không phải thời điểm đêm!'
-            ),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -585,10 +585,11 @@ export async function handleWitchAction(interaction) {
     if (!player) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Bạn không có quyền thực hiện hành động này!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -606,17 +607,15 @@ export async function handleWitchAction(interaction) {
 
         await game.save();
 
+        const saveTarget = `<@${game.currentNightActions.wolvesTarget}>`;
         await interaction.reply({
           embeds: [
-            new EmbedBuilder()
-              .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
-              .setTitle('Bình Cứu Được Sử Dụng!')
-              .setDescription(
-                `_"Dược liệu kỳ diệu chảy vào tĩnh mạch..."_\n\n` +
-                  `**<@${game.currentNightActions.wolvesTarget}>** đã được cứu!\n\n` +
-                  `Bình cứu của bạn đã hết.\n\n` +
-                  `_Họ sẽ sống sót qua đêm nay..._`
+            createSuccessEmbed({
+              title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.TITLE,
+              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.DESCRIPTION(
+                saveTarget
               ),
+            }),
           ],
           flags: [MessageFlags.Ephemeral],
         });
@@ -628,9 +627,10 @@ export async function handleWitchAction(interaction) {
 
         await interaction.reply({
           embeds: [
-            new EmbedBuilder()
-              .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-              .setDescription('Bạn đã chọn không cứu.'),
+            createSuccessEmbed({
+              title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.TITLE,
+              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.DESCRIPTION,
+            }),
           ],
           flags: [MessageFlags.Ephemeral],
         });
@@ -644,9 +644,10 @@ export async function handleWitchAction(interaction) {
 
         await interaction.reply({
           embeds: [
-            new EmbedBuilder()
-              .setColor(WEREWOLF_CONFIG.COLORS.NEUTRAL)
-              .setDescription('Bạn đã chọn không độc ai.'),
+            createSuccessEmbed({
+              title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.TITLE,
+              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.DESCRIPTION,
+            }),
           ],
           flags: [MessageFlags.Ephemeral],
         });
@@ -663,17 +664,15 @@ export async function handleWitchAction(interaction) {
 
       await game.save();
 
+      const poisonTarget = `<@${target}>`;
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.PURPLE_DARK)
-            .setTitle('Bình Độc Được Sử Dụng!')
-            .setDescription(
-              `_"Chất độc rỉ vào bóng tối..."_\n\n` +
-                `**<@${target}>** đã bị đầu độc!\n\n` +
-                `Bình độc của bạn đã hết.\n\n` +
-                `_Họ sẽ chết khi bình minh đến..._`
+          createSuccessEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.TITLE,
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.DESCRIPTION(
+              poisonTarget
             ),
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -685,10 +684,10 @@ export async function handleWitchAction(interaction) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })
@@ -708,10 +707,10 @@ export async function handleHunterAction(interaction) {
     if (!game) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('TRÒ CHƠI KHÔNG HỢP LỆ')
-            .setDescription('Trò chơi không hợp lệ!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.TITLE,
+            description: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -727,10 +726,11 @@ export async function handleHunterAction(interaction) {
     if (!player) {
       await interaction.reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('KHÔNG ĐỦ QUYỀN')
-            .setDescription('Bạn không có quyền thực hiện hành động này!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       });
@@ -747,14 +747,12 @@ export async function handleHunterAction(interaction) {
 
     await interaction.reply({
       embeds: [
-        new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.HUNTER)
-          .setTitle('🔫 Viên Đạn Cuối Cùng')
-          .setDescription(
-            `_"Ngón tay đặt lên cò súng..."_\n\n` +
-              `✅ Đã chọn bắn: **${targetName}**\n\n` +
-              `💥 _Họ sẽ đi cùng bạn đến địa ngục..._`
+        createSuccessEmbed({
+          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SUCCESS.TITLE,
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SUCCESS.DESCRIPTION(
+            targetName
           ),
+        }),
       ],
       flags: [MessageFlags.Ephemeral],
     });
@@ -765,10 +763,10 @@ export async function handleHunterAction(interaction) {
     await interaction
       .reply({
         embeds: [
-          new EmbedBuilder()
-            .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-            .setTitle('LỖI')
-            .setDescription('Có lỗi xảy ra!'),
+          createErrorEmbed({
+            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+          }),
         ],
         flags: [MessageFlags.Ephemeral],
       })

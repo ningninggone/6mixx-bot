@@ -1,9 +1,10 @@
-import { EmbedBuilder } from 'discord.js';
 import { Guild } from '../../database/models/Guild.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import { createErrorEmbed } from '../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+} from '../../utils/createEmbed.js';
 import { WEREWOLF_MESSAGES } from './messages.js';
-import { WEREWOLF_CONFIG } from './config.js';
 
 /**
  * Command: wwsetup
@@ -31,10 +32,10 @@ export default {
 
       // Validation 2: Kiểm tra arguments
       if (!args[0]) {
-        const errorEmbed = new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-          .setTitle('SAI CÚ PHÁP')
-          .setDescription(WEREWOLF_MESSAGES.WWSETUP.MISSING_ARGS.DESCRIPTION);
+        const errorEmbed = createErrorEmbed({
+          title: WEREWOLF_MESSAGES.WWSETUP.MISSING_ARGS.TITLE,
+          description: WEREWOLF_MESSAGES.WWSETUP.MISSING_ARGS.DESCRIPTION,
+        });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
         setTimeout(() => errorMsg.delete().catch(() => {}), 10000);
@@ -50,12 +51,10 @@ export default {
 
       if (!category || category.type !== 4) {
         // Type 4 = GUILD_CATEGORY
-        const errorEmbed = new EmbedBuilder()
-          .setColor(WEREWOLF_CONFIG.COLORS.ERROR)
-          .setTitle('KHÔNG TÌM THẤY CATEGORY')
-          .setDescription(
-            WEREWOLF_MESSAGES.WWSETUP.CATEGORY_NOT_FOUND.DESCRIPTION
-          );
+        const errorEmbed = createErrorEmbed({
+          title: WEREWOLF_MESSAGES.WWSETUP.CATEGORY_NOT_FOUND.TITLE,
+          description: WEREWOLF_MESSAGES.WWSETUP.CATEGORY_NOT_FOUND.DESCRIPTION,
+        });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
         setTimeout(() => errorMsg.delete().catch(() => {}), 10000);
@@ -76,15 +75,14 @@ export default {
       );
 
       // Thông báo thành công
-      const successEmbed = new EmbedBuilder()
-        .setColor(WEREWOLF_CONFIG.COLORS.SUCCESS)
-        .setDescription(
-          WEREWOLF_MESSAGES.WWSETUP.SUCCESS.DESCRIPTION(
-            category.name,
-            categoryId
-          )
-        )
-        .setFooter({ text: WEREWOLF_MESSAGES.WWSETUP.SUCCESS.FOOTER });
+      const successEmbed = createSuccessEmbed({
+        title: WEREWOLF_MESSAGES.WWSETUP.SUCCESS.TITLE,
+        description: WEREWOLF_MESSAGES.WWSETUP.SUCCESS.DESCRIPTION(
+          category.name,
+          categoryId
+        ),
+        footer: { text: WEREWOLF_MESSAGES.WWSETUP.SUCCESS.FOOTER },
+      });
 
       await message.reply({ embeds: [successEmbed] });
 
