@@ -250,8 +250,13 @@ export async function handleEditContentModal(interaction) {
             // Tạo published embed (không có status field)
             const publishedEmbed = createPublishedConfessionEmbed(confession);
 
-            // Update content của thread (summary nếu có, không thì content)
-            const threadContent = confession.summary || confession.content;
+            // Update content của thread (dùng title làm tiêu đề bài đăng)
+            // Nếu không có title, dùng preview của content
+            const { getContentPreview } = await import(
+              './getContentPreview.js'
+            );
+            const threadContent =
+              confession.title || getContentPreview(confession.content, 15);
 
             await threadMessage.edit({
               content: threadContent,

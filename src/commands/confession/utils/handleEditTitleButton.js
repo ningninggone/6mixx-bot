@@ -18,6 +18,7 @@ import {
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { getConfessionConfig } from './getConfessionConfig.js';
+import { getContentPreview } from './getContentPreview.js';
 
 /**
  * Handle button "Sửa tiêu đề" trong approval channel
@@ -327,19 +328,15 @@ export async function handleEditTitleModal(interaction) {
             // Tạo published embed (không có status field)
             const publishedEmbed = createPublishedConfessionEmbed(confession);
 
-            // Update content của thread (summary nếu có, không thì content)
-            const threadContent = confession.summary || confession.content;
+            // Update content của thread (dùng title làm tiêu đề bài đăng)
+            const threadContent =
+              confession.title || getContentPreview(confession.content, 15);
 
             await threadMessage.edit({
               content: threadContent,
               embeds: [publishedEmbed],
             });
-
-            // Update thread name nếu có title
-            if (confession.title) {
-              const threadName = `Confession #${confessionId} - ${confession.title}`;
-              await thread.setName(threadName).catch(() => {});
-            }
+            // Không update thread name - giữ nguyên "Confession #X"
           }
         }
       } catch (error) {
