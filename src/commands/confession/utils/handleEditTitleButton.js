@@ -8,7 +8,10 @@ import {
   MessageFlags,
 } from 'discord.js';
 import { Confession } from '../../../database/models/Confession.js';
-import { createConfessionEmbed } from './createConfessionEmbed.js';
+import {
+  createConfessionEmbed,
+  createPublishedConfessionEmbed,
+} from './createConfessionEmbed.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -24,8 +27,25 @@ export async function handleEditTitleButton(interaction) {
   try {
     const { customId, guild } = interaction;
 
-    // Parse confessionId từ customId: cfs_edit_title_{confessionId}
-    const confessionId = parseInt(customId.split('_')[3], 10);
+    // Parse confessionId từ customId
+    // Format có thể là: cfs_edit_title_{confessionId} hoặc cfs_info_edit_title_{confessionId}
+    const parts = customId.split('_');
+    let confessionId;
+
+    if (customId.startsWith('cfs_info_edit_title_')) {
+      // Format: cfs_info_edit_title_{confessionId}
+      confessionId = parseInt(parts[4], 10);
+    } else if (customId.startsWith('cfs_edit_title_')) {
+      // Format: cfs_edit_title_{confessionId}
+      confessionId = parseInt(parts[3], 10);
+    } else {
+      await interaction.reply({
+        content: '❌ ID confession không hợp lệ!',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
     if (isNaN(confessionId)) {
       await interaction.reply({
         content: '❌ ID confession không hợp lệ!',
@@ -47,11 +67,11 @@ export async function handleEditTitleButton(interaction) {
       return;
     }
 
-    // Tìm confession trong DB
+    // Tìm confession trong DB (cho phép edit cả pending và approved)
     const confession = await Confession.findOne({
       confessionId,
       guildId: guild.id,
-      status: 'pending',
+      status: { $in: ['pending', 'approved'] }, // Chỉ cho phép sửa nếu chưa bị xóa/rejected
     });
 
     if (!confession) {
@@ -105,7 +125,7 @@ export async function handleEditTitleButton(interaction) {
  */
 export async function handleEditTitleModal(interaction) {
   try {
-    const { customId, guild, fields } = interaction;
+    const { customId, guild, fields, message } = interaction;
 
     // Parse confessionId từ customId: cfs_edit_title_modal_{confessionId}
     const parts = customId.split('_');
@@ -149,11 +169,11 @@ export async function handleEditTitleModal(interaction) {
       return;
     }
 
-    // Tìm confession trong DB
+    // Tìm confession trong DB (cho phép edit cả pending và approved)
     const confession = await Confession.findOne({
       confessionId,
       guildId: guild.id,
-      status: 'pending',
+      status: { $in: ['pending', 'approved'] }, // Chỉ cho phép sửa nếu chưa bị xóa/rejected
     });
 
     if (!confession) {
@@ -172,8 +192,10 @@ export async function handleEditTitleModal(interaction) {
     confession.title = newTitle;
     await confession.save();
 
-    // Lấy approval channel để update message
+    // Lấy approval channel để update message (nếu có)
     const config = await getConfessionConfig(guild.id);
+    let updatedApprovalMessage = false;
+
     if (config && config.approvalChannelId && confession.approvalMessageId) {
       const approvalChannel = await guild.channels
         .fetch(config.approvalChannelId)
@@ -184,7 +206,7 @@ export async function handleEditTitleModal(interaction) {
           .catch(() => null);
         if (approvalMessage) {
           // Tạo embed mới với title đã update
-          const updatedEmbed = createConfessionEmbed(confession);
+          const updatedEmbed = createConfessionEmbed(confession, true);
 
           // === Buttons dùng cú pháp object-based ===
           const buttonsRow = new ActionRowBuilder().addComponents(
@@ -210,7 +232,118 @@ export async function handleEditTitleModal(interaction) {
             embeds: [updatedEmbed],
             components: [buttonsRow],
           });
+          updatedApprovalMessage = true;
         }
+      }
+    }
+
+    // Nếu không update được approval message, có thể là edit từ cfsinfo
+    // Thử update message trong channel hiện tại (nếu là cfsinfo message)
+    if (!updatedApprovalMessage && message) {
+      try {
+        // Check xem message có phải từ cfsinfo không (có buttons với cfs_info_ prefix)
+        const messageComponents = message.components;
+        const isInfoMessage = messageComponents.some((row) =>
+          row.components.some((btn) => btn.customId?.startsWith('cfs_info_'))
+        );
+
+        if (isInfoMessage) {
+          // Tạo embed mới với title đã update
+          const updatedEmbed = createConfessionEmbed(confession, true);
+
+          // Tạo lại buttons theo status
+          let buttonsRow = new ActionRowBuilder();
+
+          if (confession.status === 'pending') {
+            buttonsRow.addComponents(
+              new ButtonBuilder({
+                customId: `cfs_info_approve_${confessionId}`,
+                label: '✅ Duyệt',
+                style: ButtonStyle.Success,
+              }),
+              new ButtonBuilder({
+                customId: `cfs_info_reject_${confessionId}`,
+                label: '❌ Không duyệt',
+                style: ButtonStyle.Danger,
+              }),
+              new ButtonBuilder({
+                customId: `cfs_info_edit_title_${confessionId}`,
+                label: '✏️ Sửa tiêu đề',
+                style: ButtonStyle.Secondary,
+              }),
+              new ButtonBuilder({
+                customId: `cfs_info_delete_${confessionId}`,
+                label: '🗑️ Xóa',
+                style: ButtonStyle.Danger,
+              })
+            );
+          } else if (confession.status === 'approved') {
+            buttonsRow.addComponents(
+              new ButtonBuilder({
+                customId: `cfs_info_edit_title_${confessionId}`,
+                label: '✏️ Sửa tiêu đề',
+                style: ButtonStyle.Secondary,
+              }),
+              new ButtonBuilder({
+                customId: `cfs_info_edit_content_${confessionId}`,
+                label: '📝 Sửa nội dung',
+                style: ButtonStyle.Secondary,
+              }),
+              new ButtonBuilder({
+                customId: `cfs_info_delete_${confessionId}`,
+                label: '🗑️ Xóa',
+                style: ButtonStyle.Danger,
+              })
+            );
+          }
+
+          // Update message trong channel hiện tại
+          await message.edit({
+            embeds: [updatedEmbed],
+            components: buttonsRow.components.length > 0 ? [buttonsRow] : [],
+          });
+        }
+      } catch (error) {
+        // Ignore errors nếu không update được message
+        console.error('❌ Lỗi update cfsinfo message:', error);
+      }
+    }
+
+    // Update thread message nếu confession đã được approved và có thread
+    if (
+      confession.status === 'approved' &&
+      confession.threadId &&
+      confession.threadMessageId
+    ) {
+      try {
+        const thread = await guild.channels
+          .fetch(confession.threadId)
+          .catch(() => null);
+        if (thread) {
+          const threadMessage = await thread.messages
+            .fetch(confession.threadMessageId)
+            .catch(() => null);
+          if (threadMessage) {
+            // Tạo published embed (không có status field)
+            const publishedEmbed = createPublishedConfessionEmbed(confession);
+
+            // Update content của thread (summary nếu có, không thì content)
+            const threadContent = confession.summary || confession.content;
+
+            await threadMessage.edit({
+              content: threadContent,
+              embeds: [publishedEmbed],
+            });
+
+            // Update thread name nếu có title
+            if (confession.title) {
+              const threadName = `Confession #${confessionId} - ${confession.title}`;
+              await thread.setName(threadName).catch(() => {});
+            }
+          }
+        }
+      } catch (error) {
+        console.error('❌ Lỗi update thread message:', error);
       }
     }
 

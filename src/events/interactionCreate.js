@@ -40,6 +40,12 @@ import {
   handleEditTitleButton,
   handleEditTitleModal,
 } from '../commands/confession/utils/handleEditTitleButton.js';
+import {
+  handleEditContentButton,
+  handleEditContentModal,
+} from '../commands/confession/utils/handleEditContentButton.js';
+import { handleDeleteConfessionButton } from '../commands/confession/utils/handleDeleteConfessionButton.js';
+import { handleInfoButtons } from '../commands/confession/utils/handleInfoButtons.js';
 
 /**
  * Event: interactionCreate
@@ -71,6 +77,12 @@ export default {
         // Edit title modal submissions
         if (customId.startsWith('cfs_edit_title_modal_')) {
           await handleEditTitleModal(interaction);
+          return;
+        }
+
+        // Edit content modal submissions (from cfsinfo)
+        if (customId.startsWith('cfs_info_edit_content_modal_')) {
+          await handleEditContentModal(interaction);
           return;
         }
 
@@ -214,6 +226,15 @@ export default {
       // Edit title button (show modal)
       if (customId.startsWith('cfs_edit_title_')) {
         await handleEditTitleButton(interaction);
+        return;
+      }
+
+      // ============================================
+      // CFSINFO BUTTONS (from cfsinfo command)
+      // ============================================
+      // Handle buttons từ cfsinfo command (approve, reject, edit_title, edit_content, delete)
+      if (customId.startsWith('cfs_info_')) {
+        await handleInfoButtons(interaction, client);
         return;
       }
     } catch (error) {
