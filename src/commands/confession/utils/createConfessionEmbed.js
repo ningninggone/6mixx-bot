@@ -48,7 +48,12 @@ export function createConfessionEmbed(confession, showStatus = true) {
     });
   }
 
-  embed.setTimestamp();
+  // Set timestamp từ thời gian confession được gửi (createdAt)
+  if (confession.createdAt) {
+    embed.setTimestamp(confession.createdAt);
+  } else {
+    embed.setTimestamp();
+  }
 
   return embed;
 }
@@ -63,15 +68,21 @@ export function createConfessionEmbed(confession, showStatus = true) {
  * @returns {EmbedBuilder} Discord embed
  */
 export function createPublishedConfessionEmbed(confession) {
-  const { content, authorName, isAnonymous } = confession;
+  const { content, authorName, isAnonymous, createdAt } = confession;
 
   const embed = new EmbedBuilder()
     .setColor(EMBED_COLORS.INFO)
     .setDescription(content)
     .setFooter({
       text: `Tác giả: ${isAnonymous ? 'Ẩn danh' : authorName}`,
-    })
-    .setTimestamp();
+    });
+
+  // Set timestamp từ thời gian confession được gửi (createdAt)
+  if (createdAt) {
+    embed.setTimestamp(createdAt);
+  } else {
+    embed.setTimestamp();
+  }
 
   return embed;
 }

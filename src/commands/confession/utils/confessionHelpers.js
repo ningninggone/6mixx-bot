@@ -120,6 +120,40 @@ export function formatConfessionPreview(
 }
 
 /**
+ * Format thời gian cho hiển thị
+ * @param {Date} date - Date object
+ * @returns {string} Formatted date string
+ */
+function formatDateTime(date) {
+  if (!date) return 'Không xác định';
+
+  const now = new Date();
+  const confessionDate = new Date(date);
+  const diffTime = now - confessionDate;
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+  // Format giờ và phút (12h format)
+  const hours24 = confessionDate.getHours();
+  const minutes = confessionDate.getMinutes();
+  const hours12 = hours24 === 0 ? 12 : hours24 > 12 ? hours24 - 12 : hours24;
+  const formattedTime = `${hours12}:${minutes.toString().padStart(2, '0')}`;
+  const period = hours24 >= 12 ? 'CH' : 'SA';
+  const displayTime = `${formattedTime} ${period}`;
+
+  if (diffDays === 0) {
+    return `Hôm nay lúc ${displayTime}`;
+  } else if (diffDays === 1) {
+    return `Hôm qua lúc ${displayTime}`;
+  } else {
+    // Format ngày/tháng/năm
+    const day = confessionDate.getDate().toString().padStart(2, '0');
+    const month = (confessionDate.getMonth() + 1).toString().padStart(2, '0');
+    const year = confessionDate.getFullYear();
+    return `Ngày ${day}/${month}/${year} lúc ${displayTime}`;
+  }
+}
+
+/**
  * Tạo field cho confession trong list embed
  * @param {Object} confession - Confession object
  * @returns {Object} Embed field object
@@ -128,10 +162,11 @@ export function createConfessionListField(confession) {
   const statusText = getStatusText(confession.status);
   const author = confession.isAnonymous ? 'Ẩn danh' : confession.authorName;
   const preview = formatConfessionPreview(confession.content);
+  const createdAt = formatDateTime(confession.createdAt);
 
   return {
     name: `Confession #${confession.confessionId} - ${statusText}`,
-    value: `**Tác giả:** ${author}\n**Nội dung:** ${preview}`,
+    value: `**Tác giả:** ${author}\n**Thời gian:** ${createdAt}\n**Nội dung:** ${preview}`,
     inline: false,
   };
 }
