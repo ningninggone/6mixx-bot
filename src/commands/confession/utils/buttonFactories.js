@@ -1,13 +1,5 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} from 'discord.js';
-import {
-  BUTTON_PREFIXES,
-  CONFESSION_STATUS,
-  FILTERS,
-} from '../constants.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { BUTTON_PREFIXES, CONFESSION_STATUS, FILTERS } from '../constants.js';
 import { MESSAGES } from '../messages.js';
 
 /**
@@ -156,13 +148,13 @@ export function createFilterButtons(currentFilter, userId) {
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_ALL}${userId}`,
       label: MESSAGES.BUTTON_LABELS.FILTER_ALL,
-      style: ButtonStyle.Primary,
+      style: ButtonStyle.Secondary,
       disabled: currentFilter === FILTERS.ALL,
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_APPROVED}${userId}`,
       label: MESSAGES.BUTTON_LABELS.FILTER_APPROVED,
-      style: ButtonStyle.Primary,
+      style: ButtonStyle.Success,
       disabled: currentFilter === FILTERS.APPROVED,
     }),
     new ButtonBuilder({
@@ -174,7 +166,7 @@ export function createFilterButtons(currentFilter, userId) {
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_DELETED}${userId}`,
       label: MESSAGES.BUTTON_LABELS.FILTER_DELETED,
-      style: ButtonStyle.Primary,
+      style: ButtonStyle.Danger,
       disabled: currentFilter === FILTERS.DELETED,
     })
   );
@@ -233,4 +225,3 @@ export function createCommentButton(confessionId) {
     })
   );
 }
-
