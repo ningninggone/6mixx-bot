@@ -49,6 +49,12 @@ import {
   handleDeleteCancelButton,
 } from '../commands/confession/utils/handleDeleteConfessionButton.js';
 import { handleInfoButtons } from '../commands/confession/utils/handleInfoButtons.js';
+import {
+  handleReportButton,
+  handleFeedbackButton,
+} from '../commands/ticket/utils/handleTicketCreation.js';
+import { handleListInteractions as handleTicketListInteractions } from '../commands/ticket/utils/handleListInteractions.js';
+import { TICKET_TYPE } from '../config/ticket.js';
 
 /**
  * Event: interactionCreate
@@ -255,6 +261,35 @@ export default {
       // Handle buttons từ cfsinfo command (approve, reject, edit_title, edit_content, delete)
       if (customId.startsWith('cfs_info_')) {
         await handleInfoButtons(interaction, client);
+        return;
+      }
+
+      // ============================================
+      // TICKET BUTTONS
+      // ============================================
+      // Report submit button
+      if (customId === 'ticket_report_submit') {
+        await handleReportButton(interaction);
+        return;
+      }
+
+      // Feedback submit button
+      if (customId === 'ticket_feedback_submit') {
+        await handleFeedbackButton(interaction);
+        return;
+      }
+
+      // List pagination/filter buttons
+      if (
+        customId.startsWith('ticket_list_') ||
+        customId.startsWith('ticket_filter_')
+      ) {
+        // Determine type from embed title
+        const embedTitle = interaction.message.embeds[0]?.title || '';
+        const ticketType = embedTitle.includes('BÁO CÁO')
+          ? TICKET_TYPE.REPORT
+          : TICKET_TYPE.FEEDBACK;
+        await handleTicketListInteractions(interaction, ticketType);
         return;
       }
     } catch (error) {
