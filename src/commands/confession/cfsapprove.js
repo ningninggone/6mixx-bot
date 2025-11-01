@@ -114,8 +114,9 @@ export default {
           .setStyle(ButtonStyle.Secondary)
       );
 
-      // Lấy 15 từ đầu làm preview
-      const contentPreview = getContentPreview(confession.content, 15);
+      // Lấy title đã có sẵn từ DB (đã được generate khi submit)
+      const contentPreview =
+        confession.title || getContentPreview(confession.content, 15);
 
       // Tạo thread trực tiếp trong Forum Channel
       const thread = await postChannel.threads.create({

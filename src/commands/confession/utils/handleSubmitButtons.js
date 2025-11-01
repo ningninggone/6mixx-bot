@@ -11,6 +11,7 @@ import { Confession } from '../../../database/models/Confession.js';
 import { getConfessionConfig } from './getConfessionConfig.js';
 import { getNextConfessionId } from './getNextConfessionId.js';
 import { createConfessionEmbed } from './createConfessionEmbed.js';
+import { getContentTitle } from './getContentSummary.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -108,6 +109,9 @@ export async function handleConfessionModal(interaction) {
       return;
     }
 
+    // Defer reply ngay để tránh interaction expire (vì generate summary có thể mất thời gian)
+    await interaction.deferReply({ ephemeral: true });
+
     // Lấy confession config
     const config = await getConfessionConfig(guild.id);
     if (!config || !config.approvalChannelId) {
@@ -115,10 +119,7 @@ export async function handleConfessionModal(interaction) {
         title: 'Confession chưa được setup!',
         description: 'Admin cần setup confession system trước khi sử dụng.',
       });
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
@@ -131,10 +132,7 @@ export async function handleConfessionModal(interaction) {
         title: 'Kênh duyệt không tồn tại!',
         description: 'Vui lòng liên hệ Admin để kiểm tra cấu hình.',
       });
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
@@ -144,6 +142,9 @@ export async function handleConfessionModal(interaction) {
     // Lấy author name
     const authorName = user.displayName || user.username;
 
+    // Generate title trước khi lưu (dùng Gemini AI hoặc fallback)
+    const title = await getContentTitle(content);
+
     // Tạo confession trong DB
     const confession = new Confession({
       confessionId,
@@ -152,6 +153,7 @@ export async function handleConfessionModal(interaction) {
       authorName,
       isAnonymous,
       content,
+      title,
       status: 'pending',
       approvalChannelId: config.approvalChannelId,
     });
@@ -160,7 +162,7 @@ export async function handleConfessionModal(interaction) {
     // Tạo embed cho approval channel
     const approvalEmbed = createConfessionEmbed(confession);
 
-    // Tạo buttons duyệt/từ chối
+    // Tạo buttons duyệt/từ chối/sửa tiêu đề
     const buttonsRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`cfs_approve_${confessionId}`)
@@ -169,7 +171,11 @@ export async function handleConfessionModal(interaction) {
       new ButtonBuilder()
         .setCustomId(`cfs_reject_${confessionId}`)
         .setLabel('❌ Không duyệt')
-        .setStyle(ButtonStyle.Danger)
+        .setStyle(ButtonStyle.Danger),
+      new ButtonBuilder()
+        .setCustomId(`cfs_edit_title_${confessionId}`)
+        .setLabel('✏️ Sửa tiêu đề')
+        .setStyle(ButtonStyle.Secondary)
     );
 
     // Gửi vào approval channel
@@ -182,20 +188,25 @@ export async function handleConfessionModal(interaction) {
     confession.approvalMessageId = approvalMessage.id;
     await confession.save();
 
-    // Reply success cho user
+    // Reply success cho user (update deferred reply)
     const successEmbed = createSuccessEmbed({
       title: 'Gửi confession thành công!',
       description:
         'Confession của bạn đã được gửi và đang chờ duyệt.\nBot sẽ gửi tin nhắn riêng khi confession được duyệt.',
     });
 
-    await interaction.reply({
-      embeds: [successEmbed],
-      flags: MessageFlags.Ephemeral,
-    });
+    await interaction.editReply({ embeds: [successEmbed] });
   } catch (error) {
     console.error('❌ Lỗi handleConfessionModal:', error);
-    if (!interaction.replied && !interaction.deferred) {
+    if (interaction.deferred) {
+      // Nếu đã deferred, dùng editReply
+      const errorEmbed = createErrorEmbed({
+        title: 'Có lỗi xảy ra!',
+        description: 'Không thể gửi confession. Vui lòng thử lại.',
+      });
+      await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
+    } else if (!interaction.replied) {
+      // Nếu chưa reply và chưa deferred, dùng reply
       const errorEmbed = createErrorEmbed({
         title: 'Có lỗi xảy ra!',
         description: 'Không thể gửi confession. Vui lòng thử lại.',

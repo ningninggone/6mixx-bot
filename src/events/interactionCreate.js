@@ -36,6 +36,10 @@ import {
   handleCommentButton,
   handleCommentModal,
 } from '../commands/confession/utils/handleCommentButton.js';
+import {
+  handleEditTitleButton,
+  handleEditTitleModal,
+} from '../commands/confession/utils/handleEditTitleButton.js';
 
 /**
  * Event: interactionCreate
@@ -61,6 +65,12 @@ export default {
         // Comment modal submissions
         if (customId.startsWith('cfs_comment_modal_')) {
           await handleCommentModal(interaction);
+          return;
+        }
+
+        // Edit title modal submissions
+        if (customId.startsWith('cfs_edit_title_modal_')) {
+          await handleEditTitleModal(interaction);
           return;
         }
 
@@ -187,7 +197,10 @@ export default {
       }
 
       // List pagination/filter buttons
-      if (customId.startsWith('cfs_list_') || customId.startsWith('cfs_filter_')) {
+      if (
+        customId.startsWith('cfs_list_') ||
+        customId.startsWith('cfs_filter_')
+      ) {
         await handleListInteractions(interaction);
         return;
       }
@@ -195,6 +208,12 @@ export default {
       // Comment button (show modal)
       if (customId.startsWith('cfs_comment_anonymous_')) {
         await handleCommentButton(interaction);
+        return;
+      }
+
+      // Edit title button (show modal)
+      if (customId.startsWith('cfs_edit_title_')) {
+        await handleEditTitleButton(interaction);
         return;
       }
     } catch (error) {
