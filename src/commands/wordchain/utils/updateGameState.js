@@ -1,5 +1,5 @@
 import { WordChainGame } from '../../../database/models/WordChainGame.js';
-import { WORDCHAIN_CONFIG } from '../../constants/config.js';
+import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
 
 /**
  * DEPRECATED: Function này không còn dùng nữa

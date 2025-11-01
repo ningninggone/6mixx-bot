@@ -2,7 +2,7 @@
 // All embed titles and descriptions for consistent messaging across werewolf commands
 // Format: Titles ALL CAPS, Vietnamese only, following standardized patterns
 
-import { WEREWOLF_CONFIG } from './config.js';
+import { WEREWOLF_CONFIG } from '../config/werewolf.js';
 
 export const WEREWOLF_MESSAGES = {
   // Common permission errors - Format: KHÔNG THỂ + [verb]

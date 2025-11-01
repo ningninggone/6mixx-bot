@@ -15,7 +15,7 @@ import {
   MODAL_PREFIXES,
   VALIDATION,
   CONFESSION_STATUS,
-} from '../constants.js';
+} from '../../../config/confession.js';
 import {
   parseConfessionIdMultiple,
   parseConfessionId,
@@ -26,7 +26,7 @@ import {
   updateCfsInfoMessage,
   updateThreadMessage,
 } from './messageUpdaters.js';
-import { MESSAGES } from '../messages.js';
+import { MESSAGES } from '../../../messages/confession.js';
 
 /**
  * Handle button "Sửa tiêu đề" trong approval channel

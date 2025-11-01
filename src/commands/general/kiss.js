@@ -1,5 +1,5 @@
 import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
-import { GENERAL_MESSAGES } from './messages.js';
+import { GENERAL_MESSAGES } from '../../messages/general.js';
 
 export default {
   name: 'kiss',

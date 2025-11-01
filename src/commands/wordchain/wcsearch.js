@@ -6,8 +6,8 @@ import {
 import { getOrLoadGame } from './utils/gameStateManager.js';
 import { vietnameseDictionary } from '../../data/vietnamese-dictionary.js';
 import { WordChainGame } from '../../database/models/WordChainGame.js';
-import { WORDCHAIN_CONFIG } from '../constants/config.js';
-import { WORDCHAIN_MESSAGES } from './messages.js';
+import { WORDCHAIN_CONFIG } from '../../config/wordchain.js';
+import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
 
 export default {
   name: 'wcsearch',

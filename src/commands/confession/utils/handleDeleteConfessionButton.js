@@ -11,7 +11,7 @@ import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import {
   BUTTON_PREFIXES,
   CONFESSION_STATUS,
-} from '../constants.js';
+} from '../../../config/confession.js';
 import {
   parseConfessionId,
   getConfessionById,
@@ -24,7 +24,7 @@ import {
   deleteApprovalMessage,
   deleteCfsInfoMessage,
 } from './messageUpdaters.js';
-import { MESSAGES } from '../messages.js';
+import { MESSAGES } from '../../../messages/confession.js';
 
 /**
  * Handle button "Xóa" confession trong cfsinfo (hiện dialog xác nhận)

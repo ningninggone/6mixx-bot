@@ -16,7 +16,7 @@ import {
   createWarningEmbed,
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { MESSAGES } from '../messages.js';
+import { MESSAGES } from '../../../messages/confession.js';
 
 /**
  * Handle approve button trong approval channel

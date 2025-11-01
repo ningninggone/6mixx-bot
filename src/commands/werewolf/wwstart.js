@@ -10,8 +10,8 @@ import {
 import { Guild } from '../../database/models/Guild.js';
 import { WerewolfGame } from '../../database/models/WerewolfGame.js';
 import { formatRoleList } from '../../data/werewolf.js';
-import { WEREWOLF_MESSAGES } from './messages.js';
-import { WEREWOLF_CONFIG } from './config.js';
+import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
+import { WEREWOLF_CONFIG } from '../../config/werewolf.js';
 
 /**
  * Command: wwstart

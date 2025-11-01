@@ -13,7 +13,7 @@ import { createConfessionEmbed } from './createConfessionEmbed.js';
 import {
   createErrorEmbed,
 } from '../../../utils/createEmbed.js';
-import { MESSAGES } from '../messages.js';
+import { MESSAGES } from '../../../messages/confession.js';
 
 /**
  * Route buttons từ cfsinfo command

@@ -6,10 +6,9 @@ import {
   createSuccessEmbed,
   createWarningEmbed,
 } from '../../utils/createEmbed.js';
-import { DEFAULT_PREFIX } from '../constants/config.js';
-import { ADMIN_MESSAGES } from './messages.js';
-
-const CONFIRMATION_TIMEOUT = 30_000;
+import { DEFAULT_PREFIX } from '../../config/bot.js';
+import { ADMIN_CONFIG } from '../../config/admin.js';
+import { ADMIN_MESSAGES } from '../../messages/admin.js';
 
 export default {
   name: 'kick',
@@ -234,7 +233,7 @@ export default {
       // Handle user interaction
       const collector = confirmMsg.createMessageComponentCollector({
         filter: (i) => i.user.id === message.author.id,
-        time: CONFIRMATION_TIMEOUT,
+        time: ADMIN_CONFIG.CONFIRMATION_TIMEOUT,
         max: 1,
       });
 

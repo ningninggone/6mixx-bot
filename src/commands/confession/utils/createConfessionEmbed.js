@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
-import { EMBED_COLORS } from '../../constants/config.js';
-import { getStatusText } from '../constants.js';
+import { EMBED_COLORS } from '../../../config/embeds.js';
+import { getStatusText } from '../../../config/confession.js';
 
 // Re-export để maintain backward compatibility
 export { getStatusText };

@@ -1,5 +1,5 @@
 import { vietnameseDictionary } from '../../../data/vietnamese-dictionary.js';
-import { WORDCHAIN_CONFIG } from '../../constants/config.js';
+import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
 
 /**
  * Lấy từ random từ dictionary

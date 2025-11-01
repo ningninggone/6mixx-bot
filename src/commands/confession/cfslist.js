@@ -5,7 +5,7 @@ import {
   createInfoEmbed,
 } from '../../utils/createEmbed.js';
 import { Confession } from '../../database/models/Confession.js';
-import { VALIDATION, FILTERS, getStatusText } from './constants.js';
+import { VALIDATION, FILTERS, getStatusText } from '../../config/confession.js';
 import {
   buildConfessionQuery,
   parsePageNumber,
@@ -16,7 +16,7 @@ import {
   createNavigationButtons,
   createFilterButtons,
 } from './utils/buttonFactories.js';
-import { MESSAGES } from './messages.js';
+import { MESSAGES } from '../../messages/confession.js';
 
 export default {
   name: 'cfslist',

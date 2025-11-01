@@ -1,6 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { BUTTON_PREFIXES, CONFESSION_STATUS, FILTERS } from '../constants.js';
-import { MESSAGES } from '../messages.js';
+import { BUTTON_PREFIXES, CONFESSION_STATUS, FILTERS } from '../../../config/confession.js';
+import { MESSAGES } from '../../../messages/confession.js';
 
 /**
  * Tạo buttons cho approval channel

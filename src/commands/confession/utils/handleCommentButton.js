@@ -10,18 +10,18 @@ import {
   createErrorEmbed,
   createSuccessEmbed,
 } from '../../../utils/createEmbed.js';
-import { EMBED_COLORS } from '../../constants/config.js';
+import { EMBED_COLORS } from '../../../config/embeds.js';
 import {
   BUTTON_PREFIXES,
   MODAL_PREFIXES,
   VALIDATION,
   CONFESSION_STATUS,
-} from '../constants.js';
+} from '../../../config/confession.js';
 import {
   parseConfessionId,
   getConfessionById,
 } from './confessionHelpers.js';
-import { MESSAGES } from '../messages.js';
+import { MESSAGES } from '../../../messages/confession.js';
 
 /**
  * Handle bình luận ẩn danh button

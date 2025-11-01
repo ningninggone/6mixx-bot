@@ -13,7 +13,7 @@ import {
 } from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { invalidateConfessionCache } from './utils/getConfessionConfig.js';
-import { MESSAGES } from './messages.js';
+import { MESSAGES } from '../../messages/confession.js';
 
 export default {
   name: 'cfssetup',

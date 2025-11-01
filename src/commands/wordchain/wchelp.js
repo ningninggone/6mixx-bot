@@ -1,6 +1,6 @@
-import { WORDCHAIN_CONFIG } from '../constants/config.js';
+import { WORDCHAIN_CONFIG } from '../../config/wordchain.js';
 import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
-import { WORDCHAIN_MESSAGES } from './messages.js';
+import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
 
 export default {
   name: 'wchelp',

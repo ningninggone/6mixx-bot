@@ -8,8 +8,8 @@ import {
   createErrorEmbed,
   createInfoEmbed,
 } from '../../../utils/createEmbed.js';
-import { DEFAULT_PREFIX } from '../../constants/config.js';
-import { ADMIN_MESSAGES } from '../messages.js';
+import { DEFAULT_PREFIX } from '../../../config/bot.js';
+import { ADMIN_MESSAGES } from '../../../messages/admin.js';
 
 const ITEMS_PER_PAGE = 10;
 

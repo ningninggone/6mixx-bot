@@ -9,8 +9,8 @@ import {
   createSuccessEmbed,
   createInfoEmbed,
 } from '../../../utils/createEmbed.js';
-import { WEREWOLF_CONFIG } from '../config.js';
-import { WEREWOLF_MESSAGES } from '../messages.js';
+import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
+import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
 
 /**
  * Xử lý nút "Tham gia"

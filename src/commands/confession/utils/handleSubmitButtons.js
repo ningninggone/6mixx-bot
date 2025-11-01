@@ -19,9 +19,9 @@ import {
   BUTTON_PREFIXES,
   VALIDATION,
   CONFESSION_STATUS,
-} from '../constants.js';
+} from '../../../config/confession.js';
 import { createApprovalButtons } from './buttonFactories.js';
-import { MESSAGES } from '../messages.js';
+import { MESSAGES } from '../../../messages/confession.js';
 
 /**
  * Handle submit confession buttons (named/anonymous)

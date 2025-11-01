@@ -5,7 +5,7 @@ import {
   createInfoEmbed,
   createWarningEmbed,
 } from '../../../utils/createEmbed.js';
-import { VALIDATION, FILTERS, getStatusText } from '../constants.js';
+import { VALIDATION, FILTERS, getStatusText } from '../../../config/confession.js';
 import {
   buildConfessionQuery,
   createConfessionListField,
@@ -14,7 +14,7 @@ import {
   createNavigationButtons,
   createFilterButtons,
 } from './buttonFactories.js';
-import { MESSAGES } from '../messages.js';
+import { MESSAGES } from '../../../messages/confession.js';
 
 /**
  * Handle pagination và filter buttons cho cfslist

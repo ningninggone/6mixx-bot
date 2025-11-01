@@ -3,7 +3,7 @@ import {
   createErrorEmbed,
   createSuccessEmbed,
 } from '../../../utils/createEmbed.js';
-import { ADMIN_MESSAGES } from '../messages.js';
+import { ADMIN_MESSAGES } from '../../../messages/admin.js';
 
 export default {
   name: 'lock',

@@ -1,6 +1,6 @@
 /**
- * Constants cho Confession System
- * Centralized constants để tránh magic strings/numbers và code duplication
+ * Confession System Configuration
+ * Validation rules, constants, and config values for confession system
  */
 
 // ============================================
@@ -95,8 +95,3 @@ export const FILTERS = {
   DELETED: 'deleted',
 };
 
-// ============================================
-// NOTE: BUTTON_LABELS đã được chuyển sang messages.js
-// Import từ messages.js: import { MESSAGES } from './messages.js';
-// Sử dụng: MESSAGES.BUTTON_LABELS.SUBMIT_NAMED
-// ============================================

@@ -262,9 +262,11 @@ export default {
 
       // Reply error nếu chưa reply
       if (!interaction.replied && !interaction.deferred) {
+        const { EVENT_MESSAGES } = await import('../messages/events.js');
+        const { EMBED_COLORS } = await import('../config/embeds.js');
         const errorEmbed = new EmbedBuilder()
-          .setColor('#FF0000')
-          .setDescription('❌ Có lỗi xảy ra khi xử lý hành động này!');
+          .setColor(EMBED_COLORS.ERROR)
+          .setDescription(EVENT_MESSAGES.INTERACTION_CREATE.ERROR);
 
         await interaction
           .reply({

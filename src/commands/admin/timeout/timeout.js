@@ -6,9 +6,8 @@ import {
   createSuccessEmbed,
   createWarningEmbed,
 } from '../../../utils/createEmbed.js';
-import { DEFAULT_PREFIX } from '../../constants/config.js';
-
-const CONFIRMATION_TIMEOUT = 30_000;
+import { DEFAULT_PREFIX } from '../../../config/bot.js';
+import { ADMIN_CONFIG } from '../../../config/admin.js';
 const MAX_TIMEOUT_DURATION = 28 * 24 * 60 * 60 * 1000; // 28 ngày (giới hạn Discord)
 
 /**
@@ -268,7 +267,7 @@ export default {
       // Handle user interaction
       const collector = confirmMsg.createMessageComponentCollector({
         filter: (i) => i.user.id === message.author.id,
-        time: CONFIRMATION_TIMEOUT,
+        time: ADMIN_CONFIG.CONFIRMATION_TIMEOUT,
         max: 1,
       });
 

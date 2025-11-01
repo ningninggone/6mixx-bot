@@ -1,4 +1,4 @@
-import { WEREWOLF_CONFIG } from '../config.js';
+import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
 
 /**
  * Kiểm tra điều kiện thắng của game Ma Sói

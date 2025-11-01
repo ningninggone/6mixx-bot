@@ -8,7 +8,7 @@ import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
 import { getRandomWord } from './utils/getRandomWord.js';
 import { setGameCache, removeGameCache } from './utils/gameStateManager.js';
-import { WORDCHAIN_MESSAGES } from './messages.js';
+import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
 
 export default {
   name: 'wcreset',

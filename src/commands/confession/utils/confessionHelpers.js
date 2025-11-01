@@ -1,5 +1,5 @@
 import { Confession } from '../../../database/models/Confession.js';
-import { getStatusText, VALIDATION } from '../constants.js';
+import { getStatusText, VALIDATION } from '../../../config/confession.js';
 
 /**
  * Parse confessionId từ customId

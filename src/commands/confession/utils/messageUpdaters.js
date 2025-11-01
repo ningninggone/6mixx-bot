@@ -4,7 +4,7 @@ import {
 } from './createConfessionEmbed.js';
 import { createApprovalButtons, createInfoButtons } from './buttonFactories.js';
 import { getContentPreview } from './getContentPreview.js';
-import { CONFESSION_STATUS } from '../constants.js';
+import { CONFESSION_STATUS } from '../../../config/confession.js';
 
 /**
  * Update message trong approval channel

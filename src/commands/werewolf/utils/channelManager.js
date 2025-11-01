@@ -1,8 +1,8 @@
 import { ChannelType, PermissionFlagsBits } from 'discord.js';
 import { getRoleInfo } from '../../../data/werewolf.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
-import { WEREWOLF_CONFIG } from '../config.js';
-import { WEREWOLF_MESSAGES } from '../messages.js';
+import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
+import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
 
 /**
  * Tạo tất cả channels cho game Ma Sói

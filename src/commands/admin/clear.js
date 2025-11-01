@@ -1,11 +1,11 @@
 import { hasManageMessagesPermission } from '../../utils/checkPermissions.js';
-import { ADMIN_CONFIG } from '../constants/config.js';
+import { ADMIN_CONFIG } from '../../config/admin.js';
 import {
   createErrorEmbed,
   createWarningEmbed,
   createSuccessEmbed,
 } from '../../utils/createEmbed.js';
-import { ADMIN_MESSAGES } from './messages.js';
+import { ADMIN_MESSAGES } from '../../messages/admin.js';
 
 export default {
   name: 'clear',

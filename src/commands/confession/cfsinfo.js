@@ -6,7 +6,7 @@ import {
 import { getConfessionById } from './utils/confessionHelpers.js';
 import { createConfessionEmbed } from './utils/createConfessionEmbed.js';
 import { createInfoButtons } from './utils/buttonFactories.js';
-import { MESSAGES } from './messages.js';
+import { MESSAGES } from '../../messages/confession.js';
 
 export default {
   name: 'cfsinfo',

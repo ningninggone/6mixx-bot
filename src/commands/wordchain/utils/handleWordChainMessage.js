@@ -20,8 +20,9 @@ import {
 import { endGame } from './updateGameState.js';
 import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
-import { WORDCHAIN_CONFIG, EMOJIS } from '../../constants/config.js';
-import { WORDCHAIN_MESSAGES } from '../messages.js';
+import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
+import { EMOJIS } from '../../../config/bot.js';
+import { WORDCHAIN_MESSAGES } from '../../../messages/wordchain.js';
 
 // Custom emoji IDs (từ config)
 const BLUE_TICK = EMOJIS.BLUE_TICK;

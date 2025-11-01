@@ -13,7 +13,7 @@ import { createAutoGame } from './utils/createNewGame.js';
 import { updateGameStatus } from './utils/updateGameStatus.js';
 import { getRandomWord } from './utils/getRandomWord.js';
 import { setGameCache, removeGameCache } from './utils/gameStateManager.js';
-import { WORDCHAIN_MESSAGES } from './messages.js';
+import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
 
 export default {
   name: 'wcstart',

@@ -5,7 +5,7 @@ import {
   createSuccessEmbed,
   createWarningEmbed,
 } from '../../utils/createEmbed.js';
-import { WEREWOLF_MESSAGES } from './messages.js';
+import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
 
 /**
  * Command: wwcancel
