@@ -76,7 +76,7 @@ export const MODAL_PREFIXES = {
 // VALIDATION RULES
 // ============================================
 export const VALIDATION = {
-  CONTENT_MAX_LENGTH: 4000,
+  CONTENT_MAX_LENGTH: 3800,
   TITLE_MAX_LENGTH: 200,
   COMMENT_MAX_LENGTH: 1800,
   ITEMS_PER_PAGE: 10,
@@ -100,4 +100,3 @@ export const FILTERS = {
 // Import từ messages.js: import { MESSAGES } from './messages.js';
 // Sử dụng: MESSAGES.BUTTON_LABELS.SUBMIT_NAMED
 // ============================================
-
