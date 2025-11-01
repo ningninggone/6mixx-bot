@@ -32,11 +32,6 @@ const confessionSchema = new mongoose.Schema(
       maxlength: 4000,
       trim: true,
     },
-    summary: {
-      type: String,
-      default: null,
-      trim: true,
-    },
     title: {
       type: String,
       default: null,

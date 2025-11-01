@@ -57,7 +57,7 @@ export default {
       setGameCache(currentChannelId, savedGame.toObject());
 
       // Gửi message thành công
-      await message.reply({
+      await message.channel.send({
         embeds: [
           createSuccessEmbed({
             title: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.TITLE,

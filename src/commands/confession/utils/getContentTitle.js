@@ -54,14 +54,3 @@ Chỉ trả về tiêu đề, không cần giải thích thêm.`;
   }
 }
 
-/**
- * @deprecated Sử dụng getContentTitle thay vì function này
- * Tóm tắt confession bằng Gemini AI
- * Nếu API fail hoặc không có API key, fallback về 12 từ đầu
- * @param {string} content - Nội dung confession
- * @returns {Promise<string>} Summary hoặc preview text
- */
-export async function getContentSummary(content) {
-  // Redirect to getContentTitle
-  return getContentTitle(content);
-}

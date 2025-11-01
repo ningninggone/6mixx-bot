@@ -9,7 +9,7 @@ import { Confession } from '../../../database/models/Confession.js';
 import { getConfessionConfig } from './getConfessionConfig.js';
 import { getNextConfessionId } from './getNextConfessionId.js';
 import { createConfessionEmbed } from './createConfessionEmbed.js';
-import { getContentTitle } from './getContentSummary.js';
+import { getContentTitle } from './getContentTitle.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -119,7 +119,7 @@ export async function handleConfessionModal(interaction) {
       return;
     }
 
-    // Defer reply ngay để tránh interaction expire (vì generate summary có thể mất thời gian)
+    // Defer reply ngay để tránh interaction expire (vì generate title có thể mất thời gian)
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     // Lấy confession config
