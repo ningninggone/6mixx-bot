@@ -421,8 +421,8 @@ export const MESSAGES = {
   // BUTTON LABELS
   // ============================================
   BUTTON_LABELS: {
-    SUBMIT_NAMED: 'Gửi hiện tên',
-    SUBMIT_ANONYMOUS: 'Gửi ẩn danh',
+    SUBMIT_NAMED: 'Gửi Hiện Tên',
+    SUBMIT_ANONYMOUS: 'Gửi Ẩn Danh',
     APPROVE: 'Duyệt',
     REJECT: 'Không duyệt',
     EDIT_TITLE: 'Sửa tiêu đề',
@@ -488,7 +488,7 @@ export const MESSAGES = {
     GUIDE: {
       title: 'HƯỚNG DẪN GỬI CONFESSION',
       description:
-        'Chọn 1 trong 2 nút dưới để gửi confession.\n\nBot sẽ gửi tin nhắn riêng để thông báo khi confession của bạn được duyệt.',
+        'Chọn 1 trong 2 nút dưới để gửi confession.\nBot sẽ gửi tin nhắn riêng qua DM để thông báo khi confession của bạn được duyệt.',
       fields: [
         {
           name: 'Gửi hiện tên',

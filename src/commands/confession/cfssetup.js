@@ -114,18 +114,18 @@ export default {
       // Tạo buttons
       const buttonsRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setCustomId('cfs_submit_named')
-          .setLabel(MESSAGES.BUTTON_LABELS.SUBMIT_NAMED)
-          .setStyle(ButtonStyle.Primary),
-        new ButtonBuilder()
           .setCustomId('cfs_submit_anonymous')
           .setLabel(MESSAGES.BUTTON_LABELS.SUBMIT_ANONYMOUS)
-          .setStyle(ButtonStyle.Secondary)
+          .setStyle(ButtonStyle.Primary),
+        new ButtonBuilder()
+          .setCustomId('cfs_submit_named')
+          .setLabel(MESSAGES.BUTTON_LABELS.SUBMIT_NAMED)
+          .setStyle(ButtonStyle.Danger)
       );
 
       // Tạo thread trực tiếp trong Forum Channel
       const thread = await threadChannel.threads.create({
-        name: 'Hướng dẫn Confession',
+        name: 'HƯỚNG DẪN CHI TIẾT CÁCH GỬI CONFESSION',
         message: {
           embeds: [guideEmbed],
           components: [buttonsRow],
