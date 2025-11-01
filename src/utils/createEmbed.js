@@ -103,15 +103,29 @@ export function createEmbed(options) {
   const embedColor =
     color !== undefined ? color : EMBED_COLORS[type] || EMBED_COLORS.INFO;
 
-  const embed = new EmbedBuilder().setColor(embedColor).setTitle(title);
+  const embed = new EmbedBuilder().setColor(embedColor);
 
-  // Chỉ set description nếu có giá trị và không phải empty string
+  // Set title nếu có
+  if (title && typeof title === 'string' && title.trim().length > 0) {
+    embed.setTitle(title);
+  }
+
+  // Set description nếu có
   if (
     description &&
     typeof description === 'string' &&
     description.trim().length > 0
   ) {
     embed.setDescription(description);
+  }
+
+  // Validate: phải có ít nhất title hoặc description để embed hợp lệ
+  const embedData = embed.toJSON();
+  if (!embedData.title && !embedData.description) {
+    throw new Error(
+      'Embed must have at least a title or description. Received: ' +
+        JSON.stringify({ title, description })
+    );
   }
 
   if (thumbnail) embed.setThumbnail(thumbnail);
