@@ -6,6 +6,7 @@ import {
   createSuccessEmbed,
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { getConfessionConfig } from './getConfessionConfig.js';
 
 /**
  * Handle button "Xóa" confession trong cfsinfo
@@ -59,23 +60,66 @@ export async function handleDeleteConfessionButton(interaction) {
       return;
     }
 
-    // Update status thành 'deleted'
+    // Update status thành 'deleted' trong DB
     confession.status = 'deleted';
     await confession.save();
 
-    // Tạo embed mới với status đã update
-    const updatedEmbed = createConfessionEmbed(confession, true);
+    // Xóa cả thread (bài đăng) nếu confession đã được approved và có thread
+    if (confession.threadId) {
+      try {
+        const thread = await guild.channels
+          .fetch(confession.threadId)
+          .catch(() => null);
+        if (thread) {
+          // Xóa cả thread (bài đăng)
+          await thread.delete('Confession đã bị xóa bởi admin').catch(() => {});
+        }
+      } catch (error) {
+        console.error('❌ Lỗi xóa thread:', error);
+      }
+    }
 
-    // Xóa tất cả buttons (set components = [])
-    await message.edit({
-      embeds: [updatedEmbed],
-      components: [],
-    });
+    // Xóa message trong approval channel nếu có
+    const config = await getConfessionConfig(guild.id);
+    if (config && config.approvalChannelId && confession.approvalMessageId) {
+      try {
+        const approvalChannel = await guild.channels
+          .fetch(config.approvalChannelId)
+          .catch(() => null);
+        if (approvalChannel) {
+          const approvalMessage = await approvalChannel.messages
+            .fetch(confession.approvalMessageId)
+            .catch(() => null);
+          if (approvalMessage) {
+            // Xóa message trong approval channel
+            await approvalMessage.delete().catch(() => {});
+          }
+        }
+      } catch (error) {
+        console.error('❌ Lỗi xóa approval message:', error);
+      }
+    }
+
+    // Xóa hoặc update message trong cfsinfo (xóa luôn để tránh confusion)
+    try {
+      await message.delete().catch(async () => {
+        // Nếu không xóa được (có thể message đã bị xóa hoặc không có quyền), thì update embed
+        const updatedEmbed = createConfessionEmbed(confession, true);
+        await message
+          .edit({
+            embeds: [updatedEmbed],
+            components: [],
+          })
+          .catch(() => {});
+      });
+    } catch (error) {
+      console.error('❌ Lỗi xóa cfsinfo message:', error);
+    }
 
     // Reply success
     const successEmbed = createSuccessEmbed({
       title: 'Đã xóa confession!',
-      description: `Confession #${confessionId} đã được xóa thành công.`,
+      description: `Confession #${confessionId} đã được xóa thành công.\n\nĐã xóa message trong thread và approval channel (nếu có).`,
     });
 
     await interaction.reply({
@@ -95,4 +139,3 @@ export async function handleDeleteConfessionButton(interaction) {
     }
   }
 }
-
