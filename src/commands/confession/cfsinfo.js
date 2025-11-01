@@ -9,6 +9,7 @@ import { createConfessionEmbed } from './utils/createConfessionEmbed.js';
 
 export default {
   name: 'cfsinfo',
+  aliases: ['cfs'],
   description: 'Xem chi tiết confession và quản lý',
 
   async execute(message, args) {

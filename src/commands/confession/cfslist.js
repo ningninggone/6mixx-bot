@@ -16,6 +16,7 @@ const ITEMS_PER_PAGE = 10;
 
 export default {
   name: 'cfslist',
+  aliases: ['cfsl', 'cfsds'],
   description: 'Danh sách confessions với phân trang và filter',
 
   async execute(message, args) {

@@ -17,6 +17,7 @@ import { CONFESSION_MESSAGES } from './messages.js';
 
 export default {
   name: 'cfssetup',
+  aliases: ['cfscaidat'],
   description: 'Setup kênh confession và tạo thread hướng dẫn',
 
   async execute(message, args, client) {
@@ -34,7 +35,8 @@ export default {
       if (args.length < 2) {
         const embed = createWarningEmbed({
           title: 'Thiếu thông tin!',
-          description: 'Cách dùng: `.cfssetup <thread_channel_id> <approval_channel_id>`',
+          description:
+            'Cách dùng: `.cfssetup <thread_channel_id> <approval_channel_id>`',
           fields: [
             {
               name: 'Ví dụ',
@@ -49,7 +51,9 @@ export default {
       const [threadChannelId, approvalChannelId] = args;
 
       // Validation 2: Validate channels tồn tại và đúng loại
-      const threadChannel = await client.channels.fetch(threadChannelId).catch(() => null);
+      const threadChannel = await client.channels
+        .fetch(threadChannelId)
+        .catch(() => null);
       if (!threadChannel) {
         const embed = createErrorEmbed({
           title: 'Kênh không tồn tại!',
@@ -67,7 +71,9 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      const approvalChannel = await client.channels.fetch(approvalChannelId).catch(() => null);
+      const approvalChannel = await client.channels
+        .fetch(approvalChannelId)
+        .catch(() => null);
       if (!approvalChannel) {
         const embed = createErrorEmbed({
           title: 'Kênh không tồn tại!',
@@ -77,7 +83,10 @@ export default {
       }
 
       // Kiểm tra approvalChannel có thể gửi message
-      if (!approvalChannel.isTextBased() || approvalChannel.type === ChannelType.DM) {
+      if (
+        !approvalChannel.isTextBased() ||
+        approvalChannel.type === ChannelType.DM
+      ) {
         const embed = createErrorEmbed({
           title: 'Loại kênh không hợp lệ!',
           description: 'Kênh duyệt phải là Text Channel hoặc News Channel.',
@@ -87,11 +96,9 @@ export default {
 
       // Validation 3: Kiểm tra bot có quyền trong channels
       if (
-        !threadChannel.permissionsFor(client.user).has([
-          'CreatePublicThreads',
-          'SendMessagesInThreads',
-          'ViewChannel',
-        ])
+        !threadChannel
+          .permissionsFor(client.user)
+          .has(['CreatePublicThreads', 'SendMessagesInThreads', 'ViewChannel'])
       ) {
         const embed = createErrorEmbed({
           title: 'Thiếu quyền!',
@@ -101,10 +108,15 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      if (!approvalChannel.permissionsFor(client.user).has(['SendMessages', 'ViewChannel'])) {
+      if (
+        !approvalChannel
+          .permissionsFor(client.user)
+          .has(['SendMessages', 'ViewChannel'])
+      ) {
         const embed = createErrorEmbed({
           title: 'Thiếu quyền!',
-          description: 'Bot cần quyền Send Messages và View Channel trong approval channel.',
+          description:
+            'Bot cần quyền Send Messages và View Channel trong approval channel.',
         });
         return message.reply({ embeds: [embed] });
       }
@@ -189,10 +201,10 @@ export default {
       console.error('❌ Lỗi lệnh cfssetup:', error);
       const errorEmbed = createErrorEmbed({
         title: 'Có lỗi xảy ra!',
-        description: 'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.',
+        description:
+          'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.',
       });
       await message.reply({ embeds: [errorEmbed] });
     }
   },
 };
-
