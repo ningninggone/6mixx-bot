@@ -26,6 +26,7 @@ import {
   updateCfsInfoMessage,
   updateThreadMessage,
 } from './messageUpdaters.js';
+import { MESSAGES } from '../messages.js';
 
 /**
  * Handle button "Sửa nội dung" trong cfsinfo
@@ -42,8 +43,9 @@ export async function handleEditContentButton(interaction) {
     ]);
 
     if (!confessionId) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
-        content: '❌ ID confession không hợp lệ!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -51,10 +53,7 @@ export async function handleEditContentButton(interaction) {
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Không đủ quyền!',
-        description: 'Chỉ Admin mới có thể sửa nội dung confession.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_EDIT_CONTENT);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -71,10 +70,7 @@ export async function handleEditContentButton(interaction) {
     );
 
     if (!confession) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Confession không tồn tại!',
-        description: 'Confession này không tồn tại hoặc đã bị xóa.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_DELETED);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -96,19 +92,16 @@ export async function handleEditContentButton(interaction) {
     // Dùng modal customId chung cho cả 2 nguồn (approval channel và cfsinfo)
     const modal = new ModalBuilder({
       customId: `${MODAL_PREFIXES.EDIT_CONTENT}${confessionId}`,
-      title: 'Sửa nội dung confession',
+      title: MESSAGES.MODAL_TITLES.EDIT_CONTENT,
       components: [new ActionRowBuilder().addComponents(contentInput)],
     });
 
     // Show modal
     await interaction.showModal(modal);
-  } catch (error) {
-    console.error('❌ Lỗi handleEditContentButton:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể mở form sửa nội dung. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleEditContentButton:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_EDIT_CONTENT_FORM);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -130,8 +123,9 @@ export async function handleEditContentModal(interaction) {
       MODAL_PREFIXES.EDIT_CONTENT
     );
     if (!confessionId) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
-        content: '❌ ID confession không hợp lệ!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -139,10 +133,7 @@ export async function handleEditContentModal(interaction) {
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Không đủ quyền!',
-        description: 'Chỉ Admin mới có thể sửa nội dung confession.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_EDIT_CONTENT);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -155,10 +146,7 @@ export async function handleEditContentModal(interaction) {
 
     // Validation
     if (!newContent || newContent.length === 0) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Nội dung không hợp lệ!',
-        description: 'Vui lòng nhập nội dung confession.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CONTENT);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -175,10 +163,7 @@ export async function handleEditContentModal(interaction) {
     );
 
     if (!confession) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Confession không tồn tại!',
-        description: 'Confession này không tồn tại hoặc đã bị xóa.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_DELETED);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -197,21 +182,18 @@ export async function handleEditContentModal(interaction) {
 
     // Reply success
     const successEmbed = createSuccessEmbed({
-      title: 'Đã cập nhật nội dung!',
-      description: `Nội dung của Confession #${confessionId} đã được cập nhật thành công.`,
+      title: MESSAGES.SUCCESS.CONTENT_UPDATED.title,
+      description: MESSAGES.SUCCESS.CONTENT_UPDATED.description(confessionId),
     });
 
     await interaction.reply({
       embeds: [successEmbed],
       flags: MessageFlags.Ephemeral,
     });
-  } catch (error) {
-    console.error('❌ Lỗi handleEditContentModal:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể cập nhật nội dung. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleEditContentModal:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_CONTENT);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});

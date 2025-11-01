@@ -1,10 +1,11 @@
 import {
   MessageFlags,
-  EmbedBuilder,
 } from 'discord.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
+  createWarningEmbed,
+  createInfoEmbed,
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import {
@@ -23,6 +24,7 @@ import {
   deleteApprovalMessage,
   deleteCfsInfoMessage,
 } from './messageUpdaters.js';
+import { MESSAGES } from '../messages.js';
 
 /**
  * Handle button "Xóa" confession trong cfsinfo (hiện dialog xác nhận)
@@ -38,8 +40,9 @@ export async function handleDeleteConfessionButton(interaction) {
       BUTTON_PREFIXES.DELETE
     );
     if (!confessionId) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
-        content: '❌ ID confession không hợp lệ!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -47,10 +50,7 @@ export async function handleDeleteConfessionButton(interaction) {
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Không đủ quyền!',
-        description: 'Chỉ Admin mới có thể xóa confession.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_DELETE);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -62,10 +62,7 @@ export async function handleDeleteConfessionButton(interaction) {
     const confession = await getConfessionById(guild.id, confessionId, null, false);
 
     if (!confession) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Confession không tồn tại!',
-        description: 'Confession này không tồn tại.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -74,23 +71,15 @@ export async function handleDeleteConfessionButton(interaction) {
     }
 
     // Hiện dialog xác nhận
-    const confirmEmbed = new EmbedBuilder()
-      .setColor('#FFD700') // Warning color
-      .setTitle('⚠️ Xác nhận xóa confession')
-      .setDescription(
-        `Bạn có chắc chắn muốn xóa **Confession #${confessionId}**?\n\n` +
-          `**Tiêu đề:** ${confession.title || 'Không có'}\n` +
-          `**Trạng thái:** ${
-            confession.status === CONFESSION_STATUS.APPROVED
-              ? 'Đã duyệt'
-              : 'Đang chờ duyệt'
-          }\n\n` +
-          `⚠️ Hành động này sẽ:\n` +
-          `• Xóa confession khỏi database\n` +
-          `• Xóa thread (bài đăng) trong Forum Channel (nếu đã được đăng)\n` +
-          `• Xóa message trong approval channel\n` +
-          `• Không thể hoàn tác!`
-      );
+    const statusText = confession.status === CONFESSION_STATUS.APPROVED ? 'Đã duyệt' : 'Đang chờ duyệt';
+    const confirmEmbed = createWarningEmbed({
+      title: MESSAGES.WARNINGS.DELETE_CONFIRM.title,
+      description: MESSAGES.WARNINGS.DELETE_CONFIRM.description(
+        confessionId,
+        confession.title || 'Không có',
+        statusText
+      ),
+    });
 
     const confirmButtons = createDeleteConfirmButtons(confessionId);
 
@@ -99,13 +88,10 @@ export async function handleDeleteConfessionButton(interaction) {
       components: [confirmButtons],
       flags: MessageFlags.Ephemeral,
     });
-  } catch (error) {
-    console.error('❌ Lỗi handleDeleteConfessionButton:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể hiển thị dialog xác nhận. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleDeleteConfessionButton:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SHOW_DELETE_DIALOG);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -127,8 +113,9 @@ export async function handleDeleteConfirmButton(interaction) {
       BUTTON_PREFIXES.DELETE_CONFIRM
     );
     if (!confessionId) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
-        content: '❌ ID confession không hợp lệ!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -136,10 +123,7 @@ export async function handleDeleteConfirmButton(interaction) {
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Không đủ quyền!',
-        description: 'Chỉ Admin mới có thể xóa confession.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_DELETE);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -151,10 +135,7 @@ export async function handleDeleteConfirmButton(interaction) {
     const confession = await getConfessionById(guild.id, confessionId, null, false);
 
     if (!confession) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Confession không tồn tại!',
-        description: 'Confession này không tồn tại.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -176,8 +157,8 @@ export async function handleDeleteConfirmButton(interaction) {
 
     // Update dialog xác nhận thành thông báo thành công
     const successEmbed = createSuccessEmbed({
-      title: '✅ Đã xóa confession!',
-      description: `Confession #${confessionId} đã được xóa thành công.\n\nĐã xóa thread (bài đăng) và approval message (nếu có).`,
+      title: MESSAGES.SUCCESS.DELETED.title,
+      description: MESSAGES.SUCCESS.DELETED.description(confessionId),
     });
 
     await interaction.update({
@@ -192,13 +173,10 @@ export async function handleDeleteConfirmButton(interaction) {
         await deleteCfsInfoMessage(channel, confessionId).catch(() => {});
       }, 2000);
     }
-  } catch (error) {
-    console.error('❌ Lỗi handleDeleteConfirmButton:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể xóa confession. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleDeleteConfirmButton:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -220,30 +198,28 @@ export async function handleDeleteCancelButton(interaction) {
       BUTTON_PREFIXES.DELETE_CANCEL
     );
     if (!confessionId) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
-        content: '❌ ID confession không hợp lệ!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
     }
 
     // Update dialog để hiện thông báo đã hủy
-    const cancelEmbed = new EmbedBuilder()
-      .setColor('#00D9FF') // Info color
-      .setTitle('❌ Đã hủy')
-      .setDescription(`Đã hủy yêu cầu xóa Confession #${confessionId}.`);
+    const cancelEmbed = createInfoEmbed({
+      title: MESSAGES.INFO.DELETE_CANCELED.title,
+      description: MESSAGES.INFO.DELETE_CANCELED.description(confessionId),
+    });
 
     await interaction.update({
       embeds: [cancelEmbed],
       components: [],
     });
-  } catch (error) {
-    console.error('❌ Lỗi handleDeleteCancelButton:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể hủy yêu cầu. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleDeleteCancelButton:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CANCEL_DELETE);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});

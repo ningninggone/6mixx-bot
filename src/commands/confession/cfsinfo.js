@@ -6,6 +6,7 @@ import {
 import { getConfessionById } from './utils/confessionHelpers.js';
 import { createConfessionEmbed } from './utils/createConfessionEmbed.js';
 import { createInfoButtons } from './utils/buttonFactories.js';
+import { MESSAGES } from './messages.js';
 
 export default {
   name: 'cfsinfo',
@@ -16,24 +17,17 @@ export default {
     try {
       // Kiểm tra quyền Admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: 'Không đủ quyền!',
-          description: 'Chỉ Admin mới có thể xem chi tiết confession.',
-        });
+        const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_INFO);
         return message.reply({ embeds: [embed] });
       }
 
       // Validation: Kiểm tra arguments
       if (args.length < 1) {
         const embed = createWarningEmbed({
-          title: 'Thiếu thông tin!',
-          description: 'Cách dùng: `.cfsinfo <confession_id>`',
+          ...MESSAGES.WARNINGS.MISSING_ARGS_INFO,
           fields: [
-            {
-              name: 'Ví dụ',
-              value: '`.cfsinfo 1`',
-              inline: true,
-            },
+            MESSAGES.FIELDS.USAGE_INFO,
+            MESSAGES.FIELDS.EXAMPLE_INFO,
           ],
         });
         return message.reply({ embeds: [embed] });
@@ -42,15 +36,8 @@ export default {
       const confessionId = parseInt(args[0], 10);
       if (isNaN(confessionId) || confessionId < 1) {
         const embed = createWarningEmbed({
-          title: 'ID không hợp lệ!',
-          description: 'Confession ID phải là số nguyên dương.',
-          fields: [
-            {
-              name: 'Ví dụ',
-              value: '`.cfsinfo 1`',
-              inline: true,
-            },
-          ],
+          ...MESSAGES.WARNINGS.INVALID_ID,
+          fields: [MESSAGES.FIELDS.EXAMPLE_INFO],
         });
         return message.reply({ embeds: [embed] });
       }
@@ -65,8 +52,8 @@ export default {
 
       if (!confession) {
         const embed = createErrorEmbed({
-          title: 'Confession không tồn tại!',
-          description: `Không tìm thấy Confession #${confessionId} trong server này.`,
+          title: MESSAGES.ERRORS.NOT_FOUND_INFO.title,
+          description: MESSAGES.ERRORS.NOT_FOUND_INFO.description(confessionId),
         });
         return message.reply({ embeds: [embed] });
       }
@@ -84,10 +71,7 @@ export default {
       });
     } catch (error) {
       console.error('❌ Lỗi lệnh cfsinfo:', error);
-      const embed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể xem thông tin confession. Vui lòng thử lại.',
-      });
+      const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_INFO);
       await message.reply({ embeds: [embed] });
     }
   },

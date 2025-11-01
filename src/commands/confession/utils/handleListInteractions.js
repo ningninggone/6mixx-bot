@@ -1,10 +1,11 @@
 import {
-  EmbedBuilder,
   MessageFlags,
 } from 'discord.js';
 import { Confession } from '../../../database/models/Confession.js';
-import { EMBED_COLORS } from '../../constants/config.js';
-import { createErrorEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createInfoEmbed,
+} from '../../../utils/createEmbed.js';
 import {
   VALIDATION,
   FILTERS,
@@ -17,6 +18,7 @@ import {
   createNavigationButtons,
   createFilterButtons,
 } from './buttonFactories.js';
+import { MESSAGES } from '../messages.js';
 
 /**
  * Handle pagination và filter buttons cho cfslist
@@ -50,8 +52,9 @@ export async function handleListInteractions(interaction) {
 
     // Kiểm tra user ID khớp
     if (user.id !== userId) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND);
       await interaction.reply({
-        content: '❌ Bạn không phải người gửi lệnh này!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -91,10 +94,7 @@ export async function handleListInteractions(interaction) {
     const totalPages = Math.ceil(total / VALIDATION.ITEMS_PER_PAGE);
 
     if (total === 0) {
-      const embed = createErrorEmbed({
-        title: 'Không có confession nào!',
-        description: 'Chưa có confession nào với filter này.',
-      });
+      const embed = createErrorEmbed(MESSAGES.WARNINGS.NO_CONFESSIONS_FILTER);
       await interaction.update({ embeds: [embed], components: [] });
       return;
     }
@@ -121,15 +121,16 @@ export async function handleListInteractions(interaction) {
       .lean();
 
     // Build embed
-    const embed = new EmbedBuilder()
-      .setColor(EMBED_COLORS.INFO)
-      .setTitle('📋 Danh sách Confessions')
-      .setFooter({
+    const embed = createInfoEmbed({
+      title: MESSAGES.INFO.LIST_TITLE,
+      fields: [],
+      footer: {
         text: `Trang ${currentPage}/${totalPages} | Tổng: ${total} confession${
           filter !== FILTERS.ALL ? ` (${filter})` : ''
         }`,
-      })
-      .setTimestamp();
+      },
+      hasTimestamp: true,
+    });
 
     // Add fields cho mỗi confession
     const fields = confessions.map(createConfessionListField);
@@ -148,23 +149,21 @@ export async function handleListInteractions(interaction) {
       embeds: [embed],
       components: [navRow, filterRow],
     });
-  } catch (error) {
-    console.error('❌ Lỗi handleListInteractions:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể cập nhật danh sách. Vui lòng thử lại.',
-      });
-      await interaction
-        .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
-        .catch(() => {});
-    } else {
-      await interaction
-        .followUp({
-          content: '❌ Có lỗi xảy ra khi cập nhật danh sách.',
-          flags: MessageFlags.Ephemeral,
-        })
-        .catch(() => {});
+    } catch (error) {
+      console.error('❌ Lỗi handleListInteractions:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
+        await interaction
+          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+          .catch(() => {});
+      } else {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_LIST_SIMPLE);
+        await interaction
+          .followUp({
+            embeds: [errorEmbed],
+            flags: MessageFlags.Ephemeral,
+          })
+          .catch(() => {});
+      }
     }
-  }
 }

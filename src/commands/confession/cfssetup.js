@@ -1,5 +1,4 @@
 import {
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -10,10 +9,11 @@ import {
   createErrorEmbed,
   createSuccessEmbed,
   createWarningEmbed,
+  createInfoEmbed,
 } from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { invalidateConfessionCache } from './utils/getConfessionConfig.js';
-import { CONFESSION_MESSAGES } from './messages.js';
+import { MESSAGES } from './messages.js';
 
 export default {
   name: 'cfssetup',
@@ -24,26 +24,17 @@ export default {
     try {
       // Kiểm tra quyền Admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: 'Không đủ quyền!',
-          description: 'Chỉ Admin mới có thể setup confession system.',
-        });
+        const embed = createErrorEmbed(
+          MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SETUP
+        );
         return message.reply({ embeds: [embed] });
       }
 
       // Validation 1: Kiểm tra arguments
       if (args.length < 2) {
         const embed = createWarningEmbed({
-          title: 'Thiếu thông tin!',
-          description:
-            'Cách dùng: `.cfssetup <thread_channel_id> <approval_channel_id>`',
-          fields: [
-            {
-              name: 'Ví dụ',
-              value: '`.cfssetup 1234567890 9876543210`',
-              inline: true,
-            },
-          ],
+          ...MESSAGES.WARNINGS.MISSING_ARGS_SETUP,
+          fields: [MESSAGES.FIELDS.USAGE_SETUP, MESSAGES.FIELDS.EXAMPLE_SETUP],
         });
         return message.reply({ embeds: [embed] });
       }
@@ -56,18 +47,18 @@ export default {
         .catch(() => null);
       if (!threadChannel) {
         const embed = createErrorEmbed({
-          title: 'Kênh không tồn tại!',
-          description: `Không tìm thấy kênh với ID: \`${threadChannelId}\``,
+          title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.title,
+          description:
+            MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(threadChannelId),
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Kiểm tra threadChannel CHỈ là Forum Channel
       if (threadChannel.type !== ChannelType.GuildForum) {
-        const embed = createErrorEmbed({
-          title: 'Loại kênh không hợp lệ!',
-          description: 'Kênh thread phải là Forum Channel (kênh diễn đàn).',
-        });
+        const embed = createErrorEmbed(
+          MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_THREAD
+        );
         return message.reply({ embeds: [embed] });
       }
 
@@ -76,8 +67,9 @@ export default {
         .catch(() => null);
       if (!approvalChannel) {
         const embed = createErrorEmbed({
-          title: 'Kênh không tồn tại!',
-          description: `Không tìm thấy kênh với ID: \`${approvalChannelId}\``,
+          title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.title,
+          description:
+            MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(approvalChannelId),
         });
         return message.reply({ embeds: [embed] });
       }
@@ -87,10 +79,9 @@ export default {
         !approvalChannel.isTextBased() ||
         approvalChannel.type === ChannelType.DM
       ) {
-        const embed = createErrorEmbed({
-          title: 'Loại kênh không hợp lệ!',
-          description: 'Kênh duyệt phải là Text Channel hoặc News Channel.',
-        });
+        const embed = createErrorEmbed(
+          MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_APPROVAL
+        );
         return message.reply({ embeds: [embed] });
       }
 
@@ -100,11 +91,9 @@ export default {
           .permissionsFor(client.user)
           .has(['CreatePublicThreads', 'SendMessagesInThreads', 'ViewChannel'])
       ) {
-        const embed = createErrorEmbed({
-          title: 'Thiếu quyền!',
-          description:
-            'Bot cần quyền Create Public Threads, Send Messages In Threads và View Channel trong Forum Channel.',
-        });
+        const embed = createErrorEmbed(
+          MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD
+        );
         return message.reply({ embeds: [embed] });
       }
 
@@ -113,31 +102,24 @@ export default {
           .permissionsFor(client.user)
           .has(['SendMessages', 'ViewChannel'])
       ) {
-        const embed = createErrorEmbed({
-          title: 'Thiếu quyền!',
-          description:
-            'Bot cần quyền Send Messages và View Channel trong approval channel.',
-        });
+        const embed = createErrorEmbed(
+          MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL
+        );
         return message.reply({ embeds: [embed] });
       }
 
       // Tạo embed hướng dẫn
-      const guideEmbed = new EmbedBuilder()
-        .setColor('#00D9FF')
-        .setTitle(CONFESSION_MESSAGES.GUIDE_EMBED.title)
-        .setDescription(CONFESSION_MESSAGES.GUIDE_EMBED.description)
-        .addFields(CONFESSION_MESSAGES.GUIDE_EMBED.fields)
-        .setFooter(CONFESSION_MESSAGES.GUIDE_EMBED.footer);
+      const guideEmbed = createInfoEmbed(MESSAGES.EMBEDS.GUIDE);
 
       // Tạo buttons
       const buttonsRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId('cfs_submit_named')
-          .setLabel('👤 Gửi hiện tên')
+          .setLabel(MESSAGES.BUTTON_LABELS.SUBMIT_NAMED)
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId('cfs_submit_anonymous')
-          .setLabel('🔒 Gửi ẩn danh')
+          .setLabel(MESSAGES.BUTTON_LABELS.SUBMIT_ANONYMOUS)
           .setStyle(ButtonStyle.Secondary)
       );
 
@@ -145,7 +127,6 @@ export default {
       const thread = await threadChannel.threads.create({
         name: 'Hướng dẫn Confession',
         message: {
-          content: 'Hãy đọc kỹ hướng dẫn trước khi sử dụng.',
           embeds: [guideEmbed],
           components: [buttonsRow],
         },
@@ -180,8 +161,7 @@ export default {
 
       // Success message
       const successEmbed = createSuccessEmbed({
-        title: 'Setup thành công!',
-        description: `Đã tạo thread hướng dẫn và cấu hình confession system.`,
+        ...MESSAGES.SUCCESS.SETUP_COMPLETE,
         fields: [
           {
             name: 'Thread hướng dẫn',
@@ -199,11 +179,7 @@ export default {
       await message.reply({ embeds: [successEmbed] });
     } catch (error) {
       console.error('❌ Lỗi lệnh cfssetup:', error);
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description:
-          'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
       await message.reply({ embeds: [errorEmbed] });
     }
   },

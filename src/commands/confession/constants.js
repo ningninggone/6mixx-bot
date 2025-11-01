@@ -23,16 +23,6 @@ export const STATUS_TEXT_MAP = {
   [CONFESSION_STATUS.DELETED]: 'Đã xóa',
 };
 
-// ============================================
-// STATUS EMOJI MAPPING
-// ============================================
-export const STATUS_EMOJI_MAP = {
-  [CONFESSION_STATUS.APPROVED]: '✅',
-  [CONFESSION_STATUS.REJECTED]: '❌',
-  [CONFESSION_STATUS.DELETED]: '🗑️',
-  [CONFESSION_STATUS.PENDING]: '⏳',
-};
-
 /**
  * Get Vietnamese text cho status
  * @param {string} status - Confession status
@@ -40,15 +30,6 @@ export const STATUS_EMOJI_MAP = {
  */
 export function getStatusText(status) {
   return STATUS_TEXT_MAP[status] || status;
-}
-
-/**
- * Get emoji cho status
- * @param {string} status - Confession status
- * @returns {string} Emoji string
- */
-export function getStatusEmoji(status) {
-  return STATUS_EMOJI_MAP[status] || '❓';
 }
 
 // ============================================
@@ -115,28 +96,8 @@ export const FILTERS = {
 };
 
 // ============================================
-// BUTTON LABELS (Vietnamese)
+// NOTE: BUTTON_LABELS đã được chuyển sang messages.js
+// Import từ messages.js: import { MESSAGES } from './messages.js';
+// Sử dụng: MESSAGES.BUTTON_LABELS.SUBMIT_NAMED
 // ============================================
-export const BUTTON_LABELS = {
-  SUBMIT_NAMED: '👤 Gửi hiện tên',
-  SUBMIT_ANONYMOUS: '🔒 Gửi ẩn danh',
-  APPROVE: '✅ Duyệt',
-  REJECT: '❌ Không duyệt',
-  EDIT_TITLE: '✏️ Sửa tiêu đề',
-  EDIT_CONTENT: '📝 Sửa nội dung',
-  DELETE: '🗑️ Xóa',
-  DELETE_CONFIRM: '✅ Đồng ý',
-  DELETE_CANCEL: '❌ Hủy',
-  COMMENT_ANONYMOUS: '💬 Bình luận ẩn danh',
-  // Navigation
-  FIRST: '<<',
-  PREV: '<',
-  NEXT: '>',
-  LAST: '>>',
-  // Filters
-  FILTER_ALL: '📋 Tất cả',
-  FILTER_APPROVED: '✅ Đã duyệt',
-  FILTER_PENDING: '⏳ Đang chờ',
-  FILTER_DELETED: '🗑️ Đã xóa',
-};
 

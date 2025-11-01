@@ -1,5 +1,5 @@
 import { Confession } from '../../../database/models/Confession.js';
-import { getStatusText, getStatusEmoji, VALIDATION } from '../constants.js';
+import { getStatusText, VALIDATION } from '../constants.js';
 
 /**
  * Parse confessionId từ customId
@@ -125,13 +125,12 @@ export function formatConfessionPreview(
  * @returns {Object} Embed field object
  */
 export function createConfessionListField(confession) {
-  const statusEmoji = getStatusEmoji(confession.status);
   const statusText = getStatusText(confession.status);
   const author = confession.isAnonymous ? 'Ẩn danh' : confession.authorName;
   const preview = formatConfessionPreview(confession.content);
 
   return {
-    name: `${statusEmoji} Confession #${confession.confessionId} - ${statusText}`,
+    name: `Confession #${confession.confessionId} - ${statusText}`,
     value: `**Tác giả:** ${author}\n**Nội dung:** ${preview}`,
     inline: false,
   };
@@ -185,4 +184,4 @@ export function parseFilter(args, defaultFilter = 'all') {
 }
 
 // Re-export status helpers từ constants để dễ dùng
-export { getStatusText, getStatusEmoji };
+export { getStatusText };

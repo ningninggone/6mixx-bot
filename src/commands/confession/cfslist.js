@@ -1,15 +1,11 @@
-import { EmbedBuilder } from 'discord.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createWarningEmbed,
+  createInfoEmbed,
 } from '../../utils/createEmbed.js';
 import { Confession } from '../../database/models/Confession.js';
-import { EMBED_COLORS } from '../constants/config.js';
-import {
-  VALIDATION,
-  FILTERS,
-} from './constants.js';
+import { VALIDATION, FILTERS } from './constants.js';
 import {
   buildConfessionQuery,
   parsePageNumber,
@@ -20,6 +16,7 @@ import {
   createNavigationButtons,
   createFilterButtons,
 } from './utils/buttonFactories.js';
+import { MESSAGES } from './messages.js';
 
 export default {
   name: 'cfslist',
@@ -30,10 +27,9 @@ export default {
     try {
       // Kiểm tra quyền Admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: 'Không đủ quyền!',
-          description: 'Chỉ Admin mới có thể xem danh sách confession.',
-        });
+        const embed = createErrorEmbed(
+          MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_LIST
+        );
         return message.reply({ embeds: [embed] });
       }
 
@@ -42,10 +38,7 @@ export default {
       const filter = parseFilter(args);
 
       if (page < 1) {
-        const embed = createWarningEmbed({
-          title: 'Trang không hợp lệ!',
-          description: 'Số trang phải là số dương.',
-        });
+        const embed = createWarningEmbed(MESSAGES.WARNINGS.INVALID_PAGE);
         return message.reply({ embeds: [embed] });
       }
 
@@ -57,18 +50,16 @@ export default {
       const totalPages = Math.ceil(total / VALIDATION.ITEMS_PER_PAGE);
 
       if (total === 0) {
-        const embed = createWarningEmbed({
-          title: 'Không có confession nào!',
-          description: 'Chưa có confession nào trong hệ thống.',
-        });
+        const embed = createWarningEmbed(MESSAGES.WARNINGS.NO_CONFESSIONS);
         return message.reply({ embeds: [embed] });
       }
 
       // Validate page
       if (page > totalPages) {
         const embed = createWarningEmbed({
-          title: 'Trang không tồn tại!',
-          description: `Chỉ có ${totalPages} trang.`,
+          title: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.title,
+          description:
+            MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.description(totalPages),
         });
         return message.reply({ embeds: [embed] });
       }
@@ -82,15 +73,16 @@ export default {
         .lean();
 
       // Build embed
-      const embed = new EmbedBuilder()
-        .setColor(EMBED_COLORS.INFO)
-        .setTitle('📋 Danh sách Confessions')
-        .setFooter({
+      const embed = createInfoEmbed({
+        title: MESSAGES.INFO.LIST_TITLE,
+        fields: [],
+        footer: {
           text: `Trang ${page}/${totalPages} | Tổng: ${total} confession${
             filter !== FILTERS.ALL ? ` (${filter})` : ''
           }`,
-        })
-        .setTimestamp();
+        },
+        hasTimestamp: true,
+      });
 
       // Add fields cho mỗi confession
       const fields = confessions.map(createConfessionListField);
@@ -111,11 +103,7 @@ export default {
       });
     } catch (error) {
       console.error('❌ Lỗi lệnh cfslist:', error);
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description:
-          'Vui lòng thử lại hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] });
     }
   },

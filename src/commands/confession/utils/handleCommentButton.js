@@ -6,7 +6,10 @@ import {
   EmbedBuilder,
   MessageFlags,
 } from 'discord.js';
-import { createErrorEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+} from '../../../utils/createEmbed.js';
 import { EMBED_COLORS } from '../../constants/config.js';
 import {
   BUTTON_PREFIXES,
@@ -18,6 +21,7 @@ import {
   parseConfessionId,
   getConfessionById,
 } from './confessionHelpers.js';
+import { MESSAGES } from '../messages.js';
 
 /**
  * Handle bình luận ẩn danh button
@@ -33,8 +37,9 @@ export async function handleCommentButton(interaction) {
       BUTTON_PREFIXES.COMMENT
     );
     if (!confessionId) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
-        content: '❌ ID confession không hợp lệ!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -49,10 +54,7 @@ export async function handleCommentButton(interaction) {
     );
 
     if (!confession || !confession.threadId) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Confession không tồn tại!',
-        description: 'Confession này không tồn tại hoặc chưa được duyệt.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_COMMENT);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -65,10 +67,7 @@ export async function handleCommentButton(interaction) {
       .fetch(confession.threadId)
       .catch(() => null);
     if (!thread) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Thread không tồn tại!',
-        description: 'Không tìm thấy thread của confession này.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_THREAD);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -88,19 +87,16 @@ export async function handleCommentButton(interaction) {
 
     const modal = new ModalBuilder({
       customId: `${MODAL_PREFIXES.COMMENT}${confessionId}_${user.id}`,
-      title: 'Bình luận ẩn danh',
+      title: MESSAGES.MODAL_TITLES.COMMENT,
       components: [new ActionRowBuilder().addComponents(commentInput)],
     });
 
     // Show modal
     await interaction.showModal(modal);
-  } catch (error) {
-    console.error('❌ Lỗi handleCommentButton:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể mở form bình luận. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleCommentButton:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_COMMENT_FORM);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -125,8 +121,9 @@ export async function handleCommentModal(interaction) {
 
     // Kiểm tra user ID khớp
     if (user.id !== userId) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_COMMENT);
       await interaction.reply({
-        content: '❌ Bạn không phải người gửi form này!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -137,10 +134,7 @@ export async function handleCommentModal(interaction) {
 
     // Validation
     if (!content || content.length === 0) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Nội dung không hợp lệ!',
-        description: 'Vui lòng nhập nội dung bình luận.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_COMMENT_CONTENT);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -157,10 +151,7 @@ export async function handleCommentModal(interaction) {
     );
 
     if (!confession || !confession.threadId) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Confession không tồn tại!',
-        description: 'Confession này không tồn tại hoặc chưa được duyệt.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_COMMENT);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -173,10 +164,7 @@ export async function handleCommentModal(interaction) {
       .fetch(confession.threadId)
       .catch(() => null);
     if (!thread) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Thread không tồn tại!',
-        description: 'Không tìm thấy thread của confession này.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_THREAD);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -200,17 +188,15 @@ export async function handleCommentModal(interaction) {
     await thread.send({ embeds: [commentEmbed] });
 
     // Reply success
+    const successEmbed = createSuccessEmbed(MESSAGES.SUCCESS.COMMENT_SENT);
     await interaction.reply({
-      content: '✅ Đã gửi bình luận ẩn danh!',
+      embeds: [successEmbed],
       flags: MessageFlags.Ephemeral,
     });
-  } catch (error) {
-    console.error('❌ Lỗi handleCommentModal:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể gửi bình luận. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleCommentModal:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_COMMENT);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});

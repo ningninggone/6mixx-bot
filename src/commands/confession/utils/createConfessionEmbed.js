@@ -26,7 +26,7 @@ export function createConfessionEmbed(confession, showStatus = true) {
 
   // Format description: hiển thị title nếu có, sau đó là content
   const description = title
-    ? `**📋 Tiêu đề:** ${title}\n\n**📄 Nội dung:**\n${content}`
+    ? `**Tiêu đề:** ${title}\n\n**Nội dung:**\n${content}`
     : content;
 
   const embed = new EmbedBuilder()

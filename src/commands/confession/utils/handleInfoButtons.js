@@ -13,6 +13,7 @@ import { createConfessionEmbed } from './createConfessionEmbed.js';
 import {
   createErrorEmbed,
 } from '../../../utils/createEmbed.js';
+import { MESSAGES } from '../messages.js';
 
 /**
  * Route buttons từ cfsinfo command
@@ -83,13 +84,10 @@ export async function handleInfoButtons(interaction, client) {
       await handleDeleteConfessionButton(interaction);
       return;
     }
-  } catch (error) {
-    console.error('❌ Lỗi handleInfoButtons:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể xử lý action. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleInfoButtons:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_HANDLE_ACTION);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -124,22 +122,22 @@ async function updateInfoMessage(interaction, confessionId) {
       buttonsRow.addComponents(
         new ButtonBuilder({
           customId: `cfs_info_approve_${confessionId}`,
-          label: '✅ Duyệt',
+          label: MESSAGES.BUTTON_LABELS.APPROVE,
           style: ButtonStyle.Success,
         }),
         new ButtonBuilder({
           customId: `cfs_info_reject_${confessionId}`,
-          label: '❌ Không duyệt',
+          label: MESSAGES.BUTTON_LABELS.REJECT,
           style: ButtonStyle.Danger,
         }),
         new ButtonBuilder({
           customId: `cfs_info_edit_title_${confessionId}`,
-          label: '✏️ Sửa tiêu đề',
+          label: MESSAGES.BUTTON_LABELS.EDIT_TITLE,
           style: ButtonStyle.Secondary,
         }),
         new ButtonBuilder({
           customId: `cfs_info_delete_${confessionId}`,
-          label: '🗑️ Xóa',
+          label: MESSAGES.BUTTON_LABELS.DELETE,
           style: ButtonStyle.Danger,
         })
       );
@@ -147,17 +145,17 @@ async function updateInfoMessage(interaction, confessionId) {
       buttonsRow.addComponents(
         new ButtonBuilder({
           customId: `cfs_info_edit_title_${confessionId}`,
-          label: '✏️ Sửa tiêu đề',
+          label: MESSAGES.BUTTON_LABELS.EDIT_TITLE,
           style: ButtonStyle.Secondary,
         }),
         new ButtonBuilder({
           customId: `cfs_info_edit_content_${confessionId}`,
-          label: '📝 Sửa nội dung',
+          label: MESSAGES.BUTTON_LABELS.EDIT_CONTENT,
           style: ButtonStyle.Secondary,
         }),
         new ButtonBuilder({
           customId: `cfs_info_delete_${confessionId}`,
-          label: '🗑️ Xóa',
+          label: MESSAGES.BUTTON_LABELS.DELETE,
           style: ButtonStyle.Danger,
         })
       );

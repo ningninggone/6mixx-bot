@@ -13,8 +13,10 @@ import { getContentPreview } from './getContentPreview.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
+  createWarningEmbed,
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { MESSAGES } from '../messages.js';
 
 /**
  * Handle approve button trong approval channel
@@ -28,8 +30,9 @@ export async function handleApproveButton(interaction, client) {
     // Parse confessionId từ customId: cfs_approve_{confessionId}
     const confessionId = parseInt(customId.split('_')[2], 10);
     if (isNaN(confessionId)) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
-        content: '❌ ID confession không hợp lệ!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -37,10 +40,7 @@ export async function handleApproveButton(interaction, client) {
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Không đủ quyền!',
-        description: 'Chỉ Admin mới có thể duyệt confession.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_APPROVE);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -56,10 +56,7 @@ export async function handleApproveButton(interaction, client) {
     });
 
     if (!confession) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Confession không tồn tại!',
-        description: 'Confession này không tồn tại hoặc đã được xử lý.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -70,10 +67,7 @@ export async function handleApproveButton(interaction, client) {
     // Lấy config
     const config = await getConfessionConfig(guild.id);
     if (!config || !config.postThreadChannelId) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Cấu hình không hợp lệ!',
-        description: 'Không tìm thấy cấu hình channel đăng confession.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CONFIG);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -86,10 +80,7 @@ export async function handleApproveButton(interaction, client) {
       .fetch(config.postThreadChannelId)
       .catch(() => null);
     if (!postChannel) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Kênh đăng không tồn tại!',
-        description: 'Không tìm thấy kênh để đăng confession.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_POST_CHANNEL);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -99,11 +90,7 @@ export async function handleApproveButton(interaction, client) {
 
     // Kiểm tra postChannel phải là Forum Channel
     if (postChannel.type !== ChannelType.GuildForum) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Loại kênh không hợp lệ!',
-        description:
-          'Kênh đăng confession phải là Forum Channel (kênh diễn đàn).',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_POST);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -118,7 +105,7 @@ export async function handleApproveButton(interaction, client) {
     const commentButtonRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`cfs_comment_anonymous_${confessionId}`)
-        .setLabel('💬 Bình luận ẩn danh')
+        .setLabel(MESSAGES.BUTTON_LABELS.COMMENT_ANONYMOUS)
         .setStyle(ButtonStyle.Secondary)
     );
 
@@ -150,10 +137,11 @@ export async function handleApproveButton(interaction, client) {
       .fetch(confession.authorId)
       .catch(() => null);
     if (author) {
-      await sendDMNotification(
-        author,
-        '✅ Confession của bạn đã được duyệt và đăng!'
-      );
+      const dmEmbed = createSuccessEmbed({
+        title: MESSAGES.SUCCESS.APPROVED_DM.title,
+        description: MESSAGES.SUCCESS.APPROVED_DM.description(confessionId),
+      });
+      await sendDMNotification(author, dmEmbed);
     }
 
     // Xóa message trong approval channel
@@ -161,21 +149,18 @@ export async function handleApproveButton(interaction, client) {
 
     // Reply success
     const successEmbed = createSuccessEmbed({
-      title: 'Đã duyệt confession!',
-      description: `Confession #${confessionId} đã được đăng vào <#${thread.id}>`,
+      title: MESSAGES.SUCCESS.APPROVED.title,
+      description: MESSAGES.SUCCESS.APPROVED.description(confessionId, thread.id),
     });
 
     await interaction.reply({
       embeds: [successEmbed],
       flags: MessageFlags.Ephemeral,
     });
-  } catch (error) {
-    console.error('❌ Lỗi handleApproveButton:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể duyệt confession. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleApproveButton:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_APPROVE);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -195,8 +180,9 @@ export async function handleRejectButton(interaction, client) {
     // Parse confessionId từ customId: cfs_reject_{confessionId}
     const confessionId = parseInt(customId.split('_')[2], 10);
     if (isNaN(confessionId)) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
-        content: '❌ ID confession không hợp lệ!',
+        embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -204,10 +190,7 @@ export async function handleRejectButton(interaction, client) {
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Không đủ quyền!',
-        description: 'Chỉ Admin mới có thể từ chối confession.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REJECT);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -223,10 +206,7 @@ export async function handleRejectButton(interaction, client) {
     });
 
     if (!confession) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Confession không tồn tại!',
-        description: 'Confession này không tồn tại hoặc đã được xử lý.',
-      });
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -243,10 +223,11 @@ export async function handleRejectButton(interaction, client) {
       .fetch(confession.authorId)
       .catch(() => null);
     if (author) {
-      await sendDMNotification(
-        author,
-        '❌ Confession của bạn không được duyệt.'
-      );
+      const dmEmbed = createWarningEmbed({
+        title: MESSAGES.WARNINGS.REJECTED_DM.title,
+        description: MESSAGES.WARNINGS.REJECTED_DM.description(confessionId),
+      });
+      await sendDMNotification(author, dmEmbed);
     }
 
     // Xóa message trong approval channel
@@ -254,21 +235,18 @@ export async function handleRejectButton(interaction, client) {
 
     // Reply success
     const successEmbed = createSuccessEmbed({
-      title: 'Đã từ chối confession!',
-      description: `Confession #${confessionId} đã bị từ chối.`,
+      title: MESSAGES.SUCCESS.REJECTED.title,
+      description: MESSAGES.SUCCESS.REJECTED.description(confessionId),
     });
 
     await interaction.reply({
       embeds: [successEmbed],
       flags: MessageFlags.Ephemeral,
     });
-  } catch (error) {
-    console.error('❌ Lỗi handleRejectButton:', error);
-    if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed({
-        title: 'Có lỗi xảy ra!',
-        description: 'Không thể từ chối confession. Vui lòng thử lại.',
-      });
+    } catch (error) {
+      console.error('❌ Lỗi handleRejectButton:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_REJECT);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
