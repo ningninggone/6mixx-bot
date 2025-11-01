@@ -187,6 +187,41 @@ export const MESSAGES = {
   },
 
   // ============================================
+  // HELP MESSAGES
+  // ============================================
+  HELP: {
+    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG TICKET',
+    MAIN_DESCRIPTION:
+      'Hệ thống ticket giúp quản lý báo cáo vi phạm và góp ý một cách có tổ chức.',
+
+    SECTIONS: {
+      SETUP: {
+        NAME: 'THIẾT LẬP',
+        VALUE:
+          '`.reportsetup <channel_id> <category_id>` - Thiết lập kênh báo cáo và danh mục chứa ticket\n' +
+          '`.feedbacksetup <channel_id> <category_id>` - Thiết lập kênh góp ý và danh mục chứa ticket',
+      },
+      MANAGEMENT: {
+        NAME: 'QUẢN LÝ',
+        VALUE:
+          '`.reportlist [page] [filter]` - Xem danh sách báo cáo (filter: all/open/closed)\n' +
+          '`.feedbacklist [page] [filter]` - Xem danh sách góp ý (filter: all/open/closed)\n' +
+          '`.closeticket [ghi chú]` - Đóng ticket và xóa kênh (chỉ dùng trong kênh ticket)',
+      },
+      USAGE: {
+        NAME: 'CÁCH SỬ DỤNG',
+        VALUE:
+          '1. **Quản trị viên** thiết lập hệ thống bằng `.reportsetup` và `.feedbacksetup`\n' +
+          '2. **Người dùng** nhấn nút "Báo cáo" hoặc "Góp ý" trong kênh setup\n' +
+          '3. Bot tự động tạo kênh ticket riêng cho từng người\n' +
+          '4. **Người dùng** nhắn tin trong kênh ticket để mô tả vấn đề/góp ý\n' +
+          '5. **Quản trị viên** xem danh sách bằng `.reportlist` hoặc `.feedbacklist`\n' +
+          '6. **Quản trị viên** đóng ticket bằng `.closeticket` khi đã xử lý xong',
+      },
+    },
+  },
+
+  // ============================================
   // BUTTON LABELS
   // ============================================
   BUTTON_LABELS: {

@@ -30,22 +30,17 @@ export default {
             value: WORDCHAIN_MESSAGES.HELP.SECTIONS.RULES.VALUE,
             inline: false,
           },
-        ]
+        ],
       });
 
       await message.reply({ embeds: [embed] });
-
-      setTimeout(
-        () => message.delete().catch(() => {}),
-        WORDCHAIN_CONFIG.HELP_MESSAGE_DELETE_DELAY
-      );
     } catch (err) {
       console.error('[WHELP] Command error:', err);
       await message.reply({
         embeds: [
           createErrorEmbed({
             title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION,
           }),
         ],
       });

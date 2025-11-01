@@ -132,7 +132,7 @@ export const WORDCHAIN_MESSAGES = {
 
   // Help messages
   HELP: {
-    MAIN_TITLE: 'HƯỚNG DẪN ĐANG ĐƯỢC HIỂN THỊ',
+    MAIN_TITLE: 'HƯỚNG DẪN TRÒ CHƠI NỐI TỪ',
     MAIN_DESCRIPTION:
       'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.',
 
