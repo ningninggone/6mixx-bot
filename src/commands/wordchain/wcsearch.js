@@ -175,7 +175,7 @@ export default {
 
       const embed = createSuccessEmbed({
         title: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.TITLE,
-        description: `Tìm thấy các từ bắt đầu bằng "${searchWord}":\n\n${wordList}`,
+        description: `Tìm thấy các từ bắt đầu bằng "${searchWord}":\n${wordList}`,
         fields: fields,
       });
 
