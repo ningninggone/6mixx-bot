@@ -1,5 +1,6 @@
 import { Client, GatewayIntentBits, Collection } from 'discord.js';
 import dotenv from 'dotenv';
+import express from 'express';
 import { connectDatabase } from './database/connection.js';
 import { loadCommands } from './commands/index.js';
 import { loadEvents } from './events/index.js';
@@ -33,6 +34,30 @@ client.commands = new Collection();
 client.games = {
   wordchain: new Map(), // Lưu các game đang chạy
 };
+
+// Khởi tạo Express server cho health check
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Health check endpoint
+app.get('/', (req, res) => {
+  const status = {
+    status: 'ok',
+    bot: {
+      ready: client.isReady(),
+      username: client.user?.tag || 'Not connected',
+      guilds: client.guilds.cache.size,
+    },
+    timestamp: new Date().toISOString(),
+  };
+
+  res.json(status);
+});
+
+// Start HTTP server
+app.listen(PORT, () => {
+  console.log(`🌐 Health check server đang chạy trên port ${PORT}`);
+});
 
 // Main function
 async function main() {
