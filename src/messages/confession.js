@@ -407,6 +407,41 @@ export const MESSAGES = {
   },
 
   // ============================================
+  // HELP MESSAGES
+  // ============================================
+  HELP: {
+    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG CONFESSION',
+    MAIN_DESCRIPTION:
+      'Hệ thống confession cho phép bạn gửi confession ẩn danh hoặc hiện tên sau khi được duyệt.',
+
+    SECTIONS: {
+      SETUP: {
+        NAME: 'THIẾT LẬP',
+        VALUE:
+          '`.cfssetup <thread_channel_id> <approval_channel_id>` (`cfscaidat`) - Thiết lập kênh confession và kênh duyệt\n' +
+          'Lưu ý: Kênh thread phải là Forum Channel',
+      },
+      MANAGEMENT: {
+        NAME: 'QUẢN LÝ (CHỈ QUẢN TRỊ VIÊN)',
+        VALUE:
+          '`.cfslist [page] [filter]` (`cfsl`, `cfsds`) - Xem danh sách confessions (filter: all/pending/approved/deleted)\n' +
+          '`.cfsinfo <confession_id>` (`cfs`) - Xem chi tiết confession và quản lý',
+      },
+      USAGE: {
+        NAME: 'CÁCH SỬ DỤNG',
+        VALUE:
+          '1. **Quản trị viên** thiết lập hệ thống bằng `.cfssetup`\n' +
+          '2. Bot tạo thread hướng dẫn trong Forum Channel\n' +
+          '3. **Người dùng** vào thread và nhấn nút "Gửi Hiện Tên" hoặc "Gửi Ẩn Danh"\n' +
+          '4. Điền form và gửi confession\n' +
+          '5. **Quản trị viên** duyệt/từ chối confession trong kênh duyệt\n' +
+          '6. Confession được duyệt sẽ được đăng công khai vào Forum Channel\n' +
+          '7. Người dùng nhận thông báo qua DM khi confession được duyệt/từ chối',
+      },
+    },
+  },
+
+  // ============================================
   // MODAL TITLES
   // ============================================
   MODAL_TITLES: {
