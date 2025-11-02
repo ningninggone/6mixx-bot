@@ -131,9 +131,7 @@ export default {
   async handleRoleSubcommand(message, args, client) {
     // Validation 1: Kiểm tra arguments
     if (args.length < 2) {
-      const embed = createWarningEmbed(
-        STAT_MESSAGES.WARNINGS.MISSING_ARGS_ROLE
-      );
+      const embed = createWarningEmbed(STAT_MESSAGES.WARNINGS.MISSING_ARGS_ROLE);
       return message.reply({ embeds: [embed] });
     }
 
@@ -207,7 +205,10 @@ export default {
       const { updateNumberInChannelName } = await import(
         './utils/updateStatChannels.js'
       );
-      const newName = updateNumberInChannelName(voiceChannel.name, memberCount);
+      const newName = updateNumberInChannelName(
+        voiceChannel.name,
+        memberCount
+      );
       if (voiceChannel.name !== newName) {
         await voiceChannel.setName(newName);
       }
