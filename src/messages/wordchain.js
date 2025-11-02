@@ -84,8 +84,9 @@ export const WORDCHAIN_MESSAGES = {
     NOT_YOUR_TURN: 'Vui lòng **chờ người khác** nối từ của bạn.',
     WRONG_STARTING_CHAR: (lastChar) =>
       `Từ của bạn phải bắt đầu bằng chữ **_${lastChar}_**.`,
-    WORD_NOT_IN_DICTIONARY: 'Từ bạn nhập không có trong từ điển tiếng Việt.',
-    WORD_ALREADY_USED: 'Từ bạn nhập đã được sử dụng trước đó.',
+    WORD_NOT_IN_DICTIONARY:
+      'Từ bạn nhập **không có** trong từ điển tiếng Việt.',
+    WORD_ALREADY_USED: 'Từ bạn nhập **đã được sử dụng** trước đó.',
   },
 
   // Info messages - Format: [noun/event] + [đang/đã được + action]
