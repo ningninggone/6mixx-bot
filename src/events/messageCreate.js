@@ -1,4 +1,9 @@
 import { handleWordChainMessage } from '../commands/wordchain/utils/handleWordChainMessage.js';
+import { getOnlyMediaConfig } from '../commands/onlymedia/utils/getOnlyMediaConfig.js';
+import { hasMediaAttachments } from '../commands/onlymedia/utils/onlyMediaHelpers.js';
+import { createWarningEmbed } from '../utils/createEmbed.js';
+import { MESSAGES } from '../messages/onlymedia.js';
+import { VALIDATION } from '../config/onlymedia.js';
 
 export default {
   name: 'messageCreate',
@@ -9,6 +14,42 @@ export default {
 
     // Lấy prefix từ environment variables
     const prefix = process.env.DEFAULT_PREFIX ?? '.';
+
+    // Kiểm tra onlyMedia channels TRƯỚC xử lý commands
+    try {
+      const onlyMediaConfig = await getOnlyMediaConfig(message.guild.id);
+
+      if (onlyMediaConfig?.channelIds?.includes(message.channel.id)) {
+        // Nếu là command thì cho phép
+        if (!message.content.startsWith(prefix)) {
+          // Kiểm tra tin nhắn có media không
+          if (!hasMediaAttachments(message)) {
+            // Xóa message
+            await message.delete().catch(() => {});
+
+            // Gửi warning tạm thời
+            const warningEmbed = createWarningEmbed(
+              MESSAGES.WARNINGS.MISSING_MEDIA
+            );
+            const warningMsg = await message.channel
+              .send({
+                content: `<@${message.author.id}>`,
+                embeds: [warningEmbed],
+              })
+              .catch(() => null);
+
+            // Tự xóa sau 5 giây
+            if (warningMsg) {
+              setTimeout(() => warningMsg.delete().catch(() => {}), VALIDATION.DELETE_WARNING_TIMEOUT);
+            }
+
+            return;
+          }
+        }
+      }
+    } catch (error) {
+      console.error('❌ Lỗi khi xử lý onlyMedia:', error);
+    }
 
     // Xử lý word chain game (nếu không phải command)
     if (!message.content.startsWith(prefix)) {

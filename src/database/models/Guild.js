@@ -35,6 +35,9 @@ const guildSchema = new mongoose.Schema(
         },
       ], // Array các role stats (có thể có nhiều role)
     },
+    onlyMediaConfig: {
+      channelIds: [{ type: String }], // Array channel IDs chỉ được nhắn text kèm media
+    },
   },
   {
     timestamps: true,
