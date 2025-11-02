@@ -25,6 +25,12 @@ const guildSchema = new mongoose.Schema(
       feedbackChannelId: { type: String, default: null }, // Kênh gửi ticket Góp Ý
       feedbackCategoryId: { type: String, default: null }, // Danh mục chứa các kênh ticket Góp Ý
     },
+    statConfig: {
+      categoryId: { type: String, default: null }, // Category ID chứa các stat channels
+      memberStatChannelId: { type: String, default: null }, // Voice channel ID cho member stat
+      roleStatChannelId: { type: String, default: null }, // Voice channel ID cho role stat
+      roleStatRoleId: { type: String, default: null }, // Role ID đang được theo dõi
+    },
   },
   {
     timestamps: true,
