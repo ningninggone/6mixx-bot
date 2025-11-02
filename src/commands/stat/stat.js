@@ -10,6 +10,7 @@ import {
   getCategoryFromConfig,
   getTotalMembersCount,
   saveStatConfig,
+  addRoleStatToConfig,
 } from './utils/statHelpers.js';
 
 export default {
@@ -50,9 +51,7 @@ export default {
     // Validation 1: Kiểm tra config có category không
     const config = await getStatConfig(guildId);
     if (!config?.categoryId) {
-      const embed = createWarningEmbed(
-        STAT_MESSAGES.WARNINGS.NOT_SETUP
-      );
+      const embed = createWarningEmbed(STAT_MESSAGES.WARNINGS.NOT_SETUP);
       return message.reply({ embeds: [embed] });
     }
 
@@ -88,8 +87,14 @@ export default {
     }
 
     if (voiceChannel) {
-      // Update existing channel
-      const newName = `Thành viên: ${totalServerMembers}`;
+      // Update existing channel - giữ format hiện tại, chỉ update số
+      const { updateNumberInChannelName } = await import(
+        './utils/updateStatChannels.js'
+      );
+      const newName = updateNumberInChannelName(
+        voiceChannel.name,
+        totalServerMembers
+      );
       if (voiceChannel.name !== newName) {
         await voiceChannel.setName(newName);
       }
@@ -126,7 +131,9 @@ export default {
   async handleRoleSubcommand(message, args, client) {
     // Validation 1: Kiểm tra arguments
     if (args.length < 2) {
-      const embed = createWarningEmbed(STAT_MESSAGES.WARNINGS.MISSING_ARGS_ROLE);
+      const embed = createWarningEmbed(
+        STAT_MESSAGES.WARNINGS.MISSING_ARGS_ROLE
+      );
       return message.reply({ embeds: [embed] });
     }
 
@@ -183,17 +190,24 @@ export default {
     const membersInRole = role.members.filter((m) => !m.user.bot);
     const memberCount = membersInRole.size;
 
-    // Kiểm tra channel đã tồn tại chưa
+    // Kiểm tra role đã có channel chưa
+    const existingRoleStat = config.roleStats?.find(
+      (rs) => rs.roleId === roleId
+    );
+
     let voiceChannel = null;
-    if (config.roleStatChannelId) {
+    if (existingRoleStat) {
       voiceChannel = await client.channels
-        .fetch(config.roleStatChannelId)
+        .fetch(existingRoleStat.channelId)
         .catch(() => null);
     }
 
     if (voiceChannel) {
-      // Update existing channel
-      const newName = `${role.name}: ${memberCount}`;
+      // Update existing channel - giữ format hiện tại, chỉ update số
+      const { updateNumberInChannelName } = await import(
+        './utils/updateStatChannels.js'
+      );
+      const newName = updateNumberInChannelName(voiceChannel.name, memberCount);
       if (voiceChannel.name !== newName) {
         await voiceChannel.setName(newName);
       }
@@ -209,11 +223,8 @@ export default {
         type: ChannelType.GuildVoice,
       });
 
-      // Lưu config
-      await saveStatConfig(guildId, {
-        roleStatChannelId: voiceChannel.id,
-        roleStatRoleId: roleId,
-      });
+      // Thêm role stat vào config
+      await addRoleStatToConfig(guildId, roleId, voiceChannel.id);
 
       const successEmbed = createSuccessEmbed(
         STAT_MESSAGES.SUCCESS.CHANNEL_CREATED

@@ -28,8 +28,12 @@ const guildSchema = new mongoose.Schema(
     statConfig: {
       categoryId: { type: String, default: null }, // Category ID chứa các stat channels
       memberStatChannelId: { type: String, default: null }, // Voice channel ID cho member stat
-      roleStatChannelId: { type: String, default: null }, // Voice channel ID cho role stat
-      roleStatRoleId: { type: String, default: null }, // Role ID đang được theo dõi
+      roleStats: [
+        {
+          roleId: { type: String, required: true }, // Role ID đang được theo dõi
+          channelId: { type: String, required: true }, // Voice channel ID cho role stat
+        },
+      ], // Array các role stats (có thể có nhiều role)
     },
   },
   {

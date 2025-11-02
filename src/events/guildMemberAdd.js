@@ -1,6 +1,6 @@
 import {
   updateMemberStatChannel,
-  updateRoleStatChannel,
+  updateAllRoleStatChannels,
 } from '../commands/stat/utils/updateStatChannels.js';
 
 export default {
@@ -16,9 +16,9 @@ export default {
         console.error('❌ Lỗi update member stat khi member join:', error)
       );
 
-      // Update role stat channel if configured
-      await updateRoleStatChannel(guildId, client).catch((error) =>
-        console.error('❌ Lỗi update role stat khi member join:', error)
+      // Update tất cả role stat channels
+      await updateAllRoleStatChannels(guildId, client).catch((error) =>
+        console.error('❌ Lỗi update role stats khi member join:', error)
       );
     } catch (error) {
       console.error('❌ Lỗi guildMemberAdd event:', error);

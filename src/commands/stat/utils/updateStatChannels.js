@@ -9,7 +9,7 @@ import { getTotalMembersCount } from './statHelpers.js';
  * @param {number} newCount - Số mới để cập nhật
  * @returns {string} Tên mới với số đã được cập nhật
  */
-function updateNumberInChannelName(currentName, newCount) {
+export function updateNumberInChannelName(currentName, newCount) {
   // Tìm số cuối cùng trong tên (có thể là số đơn hoặc số có dấu phân cách)
   // Pattern: tìm số ở cuối, có thể có dấu cách, dấu hai chấm trước đó
   const match = currentName.match(/(\d+)\s*$/);
@@ -71,40 +71,42 @@ export async function updateMemberStatChannel(guildId, client) {
 }
 
 /**
- * Cập nhật role stat channel (voice channel name)
+ * Cập nhật role stat channel cho một role cụ thể
  * @param {string} guildId - Discord guild ID
+ * @param {string} roleId - Role ID cần update
+ * @param {string} channelId - Channel ID cần update
  * @param {Object} client - Discord client
  * @returns {Promise<boolean>} True nếu update thành công
  */
-export async function updateRoleStatChannel(guildId, client) {
+async function updateSingleRoleStatChannel(
+  guildId,
+  roleId,
+  channelId,
+  client
+) {
   try {
-    const config = await getStatConfig(guildId);
-    if (!config?.roleStatChannelId || !config?.roleStatRoleId) {
-      return false;
-    }
-
     const guild = client.guilds.cache.get(guildId);
     if (!guild) return false;
 
     // Fetch channel
-    const channel = await client.channels
-      .fetch(config.roleStatChannelId)
-      .catch(() => null);
+    const channel = await client.channels.fetch(channelId).catch(() => null);
     if (!channel) {
-      await clearRoleStatConfig(guildId);
+      // Channel đã bị xóa, remove khỏi config
+      await removeRoleStatFromConfig(guildId, roleId);
       return false;
     }
 
     // Validate channel is voice channel
     if (channel.type !== ChannelType.GuildVoice) {
-      await clearRoleStatConfig(guildId);
+      await removeRoleStatFromConfig(guildId, roleId);
       return false;
     }
 
     // Validate role vẫn tồn tại
-    const role = guild.roles.cache.get(config.roleStatRoleId);
+    const role = guild.roles.cache.get(roleId);
     if (!role) {
-      await clearRoleStatConfig(guildId);
+      // Role đã bị xóa, remove khỏi config
+      await removeRoleStatFromConfig(guildId, roleId);
       return false;
     }
 
@@ -121,9 +123,72 @@ export async function updateRoleStatChannel(guildId, client) {
 
     return true;
   } catch (error) {
-    console.error('❌ Lỗi khi cập nhật role stat channel:', error);
+    console.error(`❌ Lỗi khi cập nhật role stat channel ${roleId}:`, error);
     return false;
   }
+}
+
+/**
+ * Cập nhật tất cả role stat channels
+ * @param {string} guildId - Discord guild ID
+ * @param {Object} client - Discord client
+ * @returns {Promise<number>} Số lượng channels đã update thành công
+ */
+export async function updateAllRoleStatChannels(guildId, client) {
+  try {
+    const config = await getStatConfig(guildId);
+    if (!config?.roleStats || config.roleStats.length === 0) {
+      return 0;
+    }
+
+    // Update tất cả role stats song song
+    const updatePromises = config.roleStats.map((roleStat) =>
+      updateSingleRoleStatChannel(
+        guildId,
+        roleStat.roleId,
+        roleStat.channelId,
+        client
+      ).catch((error) => {
+        console.error(
+          `❌ Lỗi update role stat ${roleStat.roleId}:`,
+          error
+        );
+        return false;
+      })
+    );
+
+    const results = await Promise.all(updatePromises);
+    return results.filter((r) => r === true).length;
+  } catch (error) {
+    console.error('❌ Lỗi khi cập nhật role stat channels:', error);
+    return 0;
+  }
+}
+
+/**
+ * Cập nhật role stat channel cho một role cụ thể (wrapper)
+ * @param {string} guildId - Discord guild ID
+ * @param {string} roleId - Role ID cần update
+ * @param {Object} client - Discord client
+ * @returns {Promise<boolean>} True nếu update thành công
+ */
+export async function updateRoleStatChannel(guildId, roleId, client) {
+  const config = await getStatConfig(guildId);
+  if (!config?.roleStats) {
+    return false;
+  }
+
+  const roleStat = config.roleStats.find((rs) => rs.roleId === roleId);
+  if (!roleStat) {
+    return false;
+  }
+
+  return await updateSingleRoleStatChannel(
+    guildId,
+    roleId,
+    roleStat.channelId,
+    client
+  );
 }
 
 /**
@@ -147,22 +212,22 @@ async function clearMemberStatConfig(guildId) {
 }
 
 /**
- * Clear role stat config từ database
+ * Remove role stat khỏi config
  * @param {string} guildId - Discord guild ID
+ * @param {string} roleId - Role ID cần remove
  */
-async function clearRoleStatConfig(guildId) {
+async function removeRoleStatFromConfig(guildId, roleId) {
   try {
     await Guild.updateOne(
       { guildId },
       {
-        $set: {
-          'statConfig.roleStatChannelId': null,
-          'statConfig.roleStatRoleId': null,
+        $pull: {
+          'statConfig.roleStats': { roleId },
         },
       }
     );
     invalidateStatCache(guildId);
   } catch (error) {
-    console.error('❌ Lỗi khi clear role stat config:', error);
+    console.error('❌ Lỗi khi remove role stat config:', error);
   }
 }

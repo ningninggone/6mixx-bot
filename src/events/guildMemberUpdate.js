@@ -1,6 +1,6 @@
 import {
   updateMemberStatChannel,
-  updateRoleStatChannel,
+  updateAllRoleStatChannels,
 } from '../commands/stat/utils/updateStatChannels.js';
 import { getStatConfig } from '../commands/stat/utils/getStatConfig.js';
 
@@ -25,9 +25,10 @@ export default {
         oldRoleIds.some((id) => !newRoleIds.includes(id)) ||
         newRoleIds.some((id) => !oldRoleIds.includes(id));
 
-      // Get stat config để check tracked role
+      // Get stat config để check tracked roles
       const config = await getStatConfig(guildId);
-      const trackedRoleId = config?.roleStatRoleId;
+      const trackedRoleIds =
+        config?.roleStats?.map((rs) => rs.roleId).filter(Boolean) || [];
 
       // Update member stat nếu boost changed hoặc roles changed
       if (boostChanged || rolesChanged) {
@@ -36,23 +37,30 @@ export default {
         );
       }
 
-      // Update role stat nếu:
-      // 1. Roles changed VÀ tracked role được thêm/xóa
+      // Update role stats nếu:
+      // 1. Roles changed VÀ có tracked role bị ảnh hưởng
       // 2. Hoặc boost changed (vì boost có thể affect role stats)
-      if (rolesChanged && trackedRoleId) {
-        const hadTrackedRole = oldRoleIds.includes(trackedRoleId);
-        const hasTrackedRole = newRoleIds.includes(trackedRoleId);
+      if (rolesChanged && trackedRoleIds.length > 0) {
+        // Kiểm tra xem có tracked role nào bị thay đổi không
+        const trackedRoleAffected =
+          oldRoleIds.some((id) => trackedRoleIds.includes(id)) !==
+            newRoleIds.some((id) => trackedRoleIds.includes(id)) ||
+          trackedRoleIds.some(
+            (id) => oldRoleIds.includes(id) !== newRoleIds.includes(id)
+          );
 
-        // Nếu role được thêm hoặc xóa
-        if (hadTrackedRole !== hasTrackedRole) {
-          await updateRoleStatChannel(guildId, client).catch((error) =>
-            console.error('❌ Lỗi update role stat khi role thay đổi:', error)
+        if (trackedRoleAffected) {
+          await updateAllRoleStatChannels(guildId, client).catch((error) =>
+            console.error(
+              '❌ Lỗi update role stats khi role thay đổi:',
+              error
+            )
           );
         }
-      } else if (boostChanged && trackedRoleId) {
-        // Boost changed và có tracked role, update để đảm bảo accuracy
-        await updateRoleStatChannel(guildId, client).catch((error) =>
-          console.error('❌ Lỗi update role stat khi boost thay đổi:', error)
+      } else if (boostChanged && trackedRoleIds.length > 0) {
+        // Boost changed và có tracked roles, update để đảm bảo accuracy
+        await updateAllRoleStatChannels(guildId, client).catch((error) =>
+          console.error('❌ Lỗi update role stats khi boost thay đổi:', error)
         );
       }
     } catch (error) {

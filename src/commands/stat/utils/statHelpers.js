@@ -60,3 +60,48 @@ export async function saveStatConfig(guildId, updates) {
   invalidateStatCache(guildId);
 }
 
+/**
+ * Thêm role stat vào config
+ * @param {string} guildId - Discord guild ID
+ * @param {string} roleId - Role ID
+ * @param {string} channelId - Channel ID
+ * @returns {Promise<void>}
+ */
+export async function addRoleStatToConfig(guildId, roleId, channelId) {
+  let guildDoc = await Guild.findOne({ guildId });
+
+  if (!guildDoc) {
+    guildDoc = new Guild({
+      guildId,
+      statConfig: {
+        roleStats: [{ roleId, channelId }],
+      },
+    });
+    await guildDoc.save();
+  } else {
+    if (!guildDoc.statConfig) {
+      guildDoc.statConfig = {};
+    }
+    if (!guildDoc.statConfig.roleStats) {
+      guildDoc.statConfig.roleStats = [];
+    }
+
+    // Kiểm tra role đã tồn tại chưa
+    const existingIndex = guildDoc.statConfig.roleStats.findIndex(
+      (rs) => rs.roleId === roleId
+    );
+
+    if (existingIndex !== -1) {
+      // Update channel ID nếu role đã tồn tại
+      guildDoc.statConfig.roleStats[existingIndex].channelId = channelId;
+    } else {
+      // Thêm role mới
+      guildDoc.statConfig.roleStats.push({ roleId, channelId });
+    }
+
+    await guildDoc.save();
+  }
+
+  invalidateStatCache(guildId);
+}
+
