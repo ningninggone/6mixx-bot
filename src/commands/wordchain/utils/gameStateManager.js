@@ -8,6 +8,9 @@ import { WordChainGame } from '../../../database/models/WordChainGame.js';
 // In-memory game states
 const activeGames = new Map();
 
+// Lock queue để serialize message processing cho mỗi channel (tránh race condition)
+const processingLocks = new Map();
+
 /**
  * Load game từ DB vào cache
  * @param {string} channelId - Channel ID
@@ -171,4 +174,51 @@ export function getGameCacheStats() {
     activeGames: activeGames.size,
     channels: Array.from(activeGames.keys()),
   };
+}
+
+/**
+ * Lock mechanism để serialize message processing cho mỗi channel
+ * Tránh race condition khi nhiều messages đến cùng lúc
+ * @param {string} channelId - Channel ID
+ * @param {Function} fn - Function cần execute
+ * @returns {Promise<any>} Kết quả từ function
+ */
+export async function withProcessingLock(channelId, fn) {
+  // Lấy lock hiện tại hoặc tạo mới
+  let lock = processingLocks.get(channelId);
+  if (!lock) {
+    lock = Promise.resolve();
+    processingLocks.set(channelId, lock);
+  }
+
+  // Tạo promise mới chờ lock hiện tại xong
+  const newLock = lock.then(async () => {
+    try {
+      return await fn();
+    } finally {
+      // Xóa lock nếu không còn pending operations
+      const currentLock = processingLocks.get(channelId);
+      if (currentLock === newLock) {
+        processingLocks.delete(channelId);
+      }
+    }
+  });
+
+  // Update lock
+  processingLocks.set(channelId, newLock);
+
+  return newLock;
+}
+
+/**
+ * Force reload game từ DB (bỏ qua cache)
+ * @param {string} channelId - Channel ID
+ * @returns {Promise<Object|null>}
+ */
+export async function reloadGameFromDb(channelId) {
+  // Xóa cache cũ
+  activeGames.delete(channelId);
+
+  // Load lại từ DB
+  return await loadGameToCache(channelId);
 }
