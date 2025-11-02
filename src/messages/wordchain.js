@@ -81,26 +81,11 @@ export const WORDCHAIN_MESSAGES = {
 
   // Warning messages - Format: [event] + [cần chú ý/sắp xảy ra]
   WARNINGS: {
-    NOT_YOUR_TURN: {
-      TITLE: 'CHƯA ĐẾN LƯỢT CHƠI',
-      DESCRIPTION:
-        'Bạn đã chơi lượt trước đó. Vui lòng đợi người chơi khác thực hiện lượt của họ.',
-    },
-    WRONG_STARTING_CHAR: {
-      TITLE: 'TỪ BẮT ĐẦU SAI',
-      DESCRIPTION: (lastChar) =>
-        `Từ của bạn phải bắt đầu bằng chữ \`${lastChar}\`. Vui lòng kiểm tra lại từ trước đó.`,
-    },
-    WORD_NOT_IN_DICTIONARY: {
-      TITLE: 'TỪ KHÔNG HỢP LỆ',
-      DESCRIPTION:
-        'Từ bạn nhập không có trong từ điển tiếng Việt. Vui lòng sử dụng từ hợp lệ và thử lại.',
-    },
-    WORD_ALREADY_USED: {
-      TITLE: 'TỪ ĐÃ ĐƯỢC SỬ DỤNG',
-      DESCRIPTION:
-        'Từ này đã được sử dụng trong game hiện tại. Vui lòng chọn từ khác để tiếp tục.',
-    },
+    NOT_YOUR_TURN: '❌ Vui lòng **chờ người khác** nối từ của bạn.',
+    WRONG_STARTING_CHAR: (lastChar) =>
+      `❌ Từ của bạn phải bắt đầu bằng chữ **_${lastChar}_**.`,
+    WORD_NOT_IN_DICTIONARY: '❌ Từ bạn nhập không có trong từ điển tiếng Việt.',
+    WORD_ALREADY_USED: '❌ Từ bạn nhập đã được sử dụng trước đó.',
   },
 
   // Info messages - Format: [noun/event] + [đang/đã được + action]
