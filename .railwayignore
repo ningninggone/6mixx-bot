@@ -1,0 +1,64 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Dependencies (Railway sẽ tự cài đặt)
+node_modules/
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Git
+.git/
+.gitignore
+
+# Cursor AI
+.cursor/
+
+# Railway specific
+.railway/
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+
+# Documentation
+*.md
+README.md
+LICENSE
+
+# Test files
+test/
+tests/
+__tests__/
+*.test.js
+*.spec.js
+
+# Build artifacts (nếu có)
+dist/
+build/
+out/
+
+# Coverage reports
+coverage/
+*.lcov
+
+# Optional: ignore large data files nếu không cần thiết
+# scripts/
+
