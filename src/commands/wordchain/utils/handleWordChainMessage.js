@@ -1,6 +1,5 @@
 import { getCachedGuildConfig } from '../../../utils/cacheManager.js';
 import {
-  createWarningEmbed,
   createSuccessEmbed,
   createInfoEmbed,
 } from '../../../utils/createEmbed.js';
@@ -75,15 +74,9 @@ export async function handleWordChainMessage(message) {
       if (lastPlayerId && message.author.id === lastPlayerId) {
         await message.react(RED_TICK).catch(() => {});
 
-        const errorMsg = await message.reply({
-          embeds: [
-            createWarningEmbed({
-              title: WORDCHAIN_MESSAGES.WARNINGS.NOT_YOUR_TURN.TITLE,
-              description:
-                WORDCHAIN_MESSAGES.WARNINGS.NOT_YOUR_TURN.DESCRIPTION,
-            }),
-          ],
-        });
+        const errorMsg = await message.reply(
+          WORDCHAIN_MESSAGES.WARNINGS.NOT_YOUR_TURN
+        );
         setTimeout(
           () => errorMsg.delete().catch(() => {}),
           WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -95,17 +88,9 @@ export async function handleWordChainMessage(message) {
       if (firstChar !== lastChar) {
         await message.react(RED_TICK).catch(() => {});
 
-        const errorMsg = await message.reply({
-          embeds: [
-            createWarningEmbed({
-              title: WORDCHAIN_MESSAGES.WARNINGS.WRONG_STARTING_CHAR.TITLE,
-              description:
-                WORDCHAIN_MESSAGES.WARNINGS.WRONG_STARTING_CHAR.DESCRIPTION(
-                  lastChar
-                ),
-            }),
-          ],
-        });
+        const errorMsg = await message.reply(
+          WORDCHAIN_MESSAGES.WARNINGS.WRONG_STARTING_CHAR(lastChar)
+        );
         setTimeout(
           () => errorMsg.delete().catch(() => {}),
           WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -117,15 +102,9 @@ export async function handleWordChainMessage(message) {
       if (!isWordInDictionary(userWord, userWordParts)) {
         await message.react(RED_TICK).catch(() => {});
 
-        const errorMsg = await message.reply({
-          embeds: [
-            createWarningEmbed({
-              title: WORDCHAIN_MESSAGES.WARNINGS.WORD_NOT_IN_DICTIONARY.TITLE,
-              description:
-                WORDCHAIN_MESSAGES.WARNINGS.WORD_NOT_IN_DICTIONARY.DESCRIPTION,
-            }),
-          ],
-        });
+        const errorMsg = await message.reply(
+          WORDCHAIN_MESSAGES.WARNINGS.WORD_NOT_IN_DICTIONARY
+        );
         setTimeout(
           () => errorMsg.delete().catch(() => {}),
           WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -138,15 +117,9 @@ export async function handleWordChainMessage(message) {
       if (usedWordsSet.has(userWord)) {
         await message.react(RED_TICK).catch(() => {});
 
-        const errorMsg = await message.reply({
-          embeds: [
-            createWarningEmbed({
-              title: WORDCHAIN_MESSAGES.WARNINGS.WORD_ALREADY_USED.TITLE,
-              description:
-                WORDCHAIN_MESSAGES.WARNINGS.WORD_ALREADY_USED.DESCRIPTION,
-            }),
-          ],
-        });
+        const errorMsg = await message.reply(
+          WORDCHAIN_MESSAGES.WARNINGS.WORD_ALREADY_USED
+        );
         setTimeout(
           () => errorMsg.delete().catch(() => {}),
           WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
