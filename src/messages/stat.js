@@ -109,8 +109,7 @@ export const STAT_MESSAGES = {
     },
     CHANNEL_UPDATED: {
       title: 'ĐÃ CẬP NHẬT VOICE CHANNEL',
-      description:
-        'Tên voice channel đã được cập nhật với số lượng mới nhất.',
+      description: 'Tên voice channel đã được cập nhật với số lượng mới nhất.',
     },
   },
 
@@ -138,27 +137,31 @@ export const STAT_MESSAGES = {
       SETUP: {
         NAME: 'THIẾT LẬP',
         VALUE:
-          '`.statsetup <category_id>` - Thiết lập danh mục chứa các voice channel thống kê',
+          '`.statsetup <category_id>` - Thiết lập danh mục chứa các voice channel thống kê\n' +
+          '**Lưu ý:** Khi setup lại sẽ **xóa tất cả** kênh stat và config đã tạo trước đó.',
       },
       MEMBER_STAT: {
         NAME: 'THỐNG KÊ THÀNH VIÊN',
         VALUE:
-          '`.stat member` - Tạo voice channel hiển thị tổng số thành viên (không tính bots)',
+          '`.stat member` - Tạo voice channel hiển thị tổng số thành viên (không tính bots)\n' +
+          'Bạn có thể đổi tên kênh, bot sẽ tự động cập nhật số lượng.',
       },
       ROLE_STAT: {
         NAME: 'THỐNG KÊ ROLE',
         VALUE:
-          '`.stat role <role_id>` hoặc `.stat role @Role` - Tạo voice channel hiển thị số lượng thành viên có role đó (không tính bots)',
+          '`.stat role <role_id>` hoặc `.stat role @Role` - Tạo voice channel hiển thị số lượng thành viên có role đó\n' +
+          '**Có thể tạo nhiều role stats:** Mỗi lần chạy lệnh với role khác nhau sẽ tạo một kênh riêng\n' +
+          'Bạn có thể đổi tên kênh, bot sẽ tự động cập nhật số lượng.',
       },
       AUTO_UPDATE: {
         NAME: 'TỰ ĐỘNG CẬP NHẬT',
         VALUE:
-          'Tên voice channel sẽ tự động cập nhật khi:\n' +
-          '- Có thành viên mới tham gia server\n' +
-          '- Có thành viên boost server\n' +
-          '- Có thành viên được thêm/xóa role',
+          'Tên voice channel sẽ tự động cập nhật số lượng khi:\n' +
+          '• Có thành viên mới tham gia server\n' +
+          '• Có thành viên boost server\n' +
+          '• Có thành viên được thêm/xóa role\n\n' +
+          'Bot tự động tìm số trong tên kênh và cập nhật, giữ nguyên phần text phía trước.',
       },
     },
   },
 };
-
