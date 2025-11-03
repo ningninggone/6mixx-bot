@@ -163,12 +163,9 @@ export default {
       const reason = args.slice(1).join(' ') || 'Không có lý do';
       const displayName =
         targetMember.nickname || targetUser.displayName || targetUser.username;
-      const userTag = `${displayName} (${targetUser.tag})`;
+      const userMention = `<@${targetUser.id}>`;
       const remainingTime = formatRemainingTime(
         targetMember.communicationDisabledUntilTimestamp
-      );
-      const expiresAt = Math.floor(
-        targetMember.communicationDisabledUntilTimestamp / 1000
       );
 
       // Send confirmation
@@ -178,10 +175,10 @@ export default {
             title: 'XÁC NHẬN GỠ HẠN CHẾ',
             description: `**${displayName}** sẽ được gỡ hạn chế và có thể gửi tin nhắn, phản ứng và tham gia kênh thoại trở lại.`,
             fields: [
-              { name: 'Thành viên', value: userTag, inline: true },
+              { name: 'Thành viên', value: userMention, inline: true },
               {
                 name: 'Thời gian còn lại',
-                value: `${remainingTime} (<t:${expiresAt}:R>)`,
+                value: `${remainingTime}`,
                 inline: true,
               },
               { name: 'Lý do gỡ', value: reason, inline: false },
@@ -268,7 +265,7 @@ export default {
                 title: 'ĐÃ GỠ HẠN CHẾ',
                 description: `**${displayName}** đã được gỡ hạn chế thành công.`,
                 fields: [
-                  { name: 'Thành viên', value: userTag, inline: true },
+                  { name: 'Thành viên', value: userMention, inline: true },
                   {
                     name: 'Thời gian đã hạn chế',
                     value: remainingTime,

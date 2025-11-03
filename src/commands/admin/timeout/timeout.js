@@ -228,7 +228,7 @@ export default {
       const reason = args.slice(2).join(' ') || 'Không có lý do';
       const displayName =
         targetMember.nickname || targetUser.displayName || targetUser.username;
-      const userTag = `${displayName} (${targetUser.tag})`;
+      const userMention = `<@${targetUser.id}>`;
       const durationText = formatDuration(duration);
 
       // Send confirmation
@@ -236,9 +236,9 @@ export default {
         embeds: [
           createWarningEmbed({
             title: 'XÁC NHẬN HẠN CHẾ',
-            description: `**${displayName}** sẽ không thể gửi tin nhắn, phản ứng hoặc tham gia kênh thoại trong **${durationText}**.`,
+            description: `${userMention} sẽ không thể gửi tin nhắn, phản ứng hoặc tham gia kênh thoại trong **${durationText}**.`,
             fields: [
-              { name: 'Thành viên', value: userTag, inline: true },
+              { name: 'Thành viên', value: userMention, inline: true },
               { name: 'Thời gian', value: durationText, inline: true },
               { name: 'Lý do', value: reason, inline: false },
             ],
@@ -319,9 +319,9 @@ export default {
             embeds: [
               createSuccessEmbed({
                 title: 'ĐÃ HẠN CHẾ',
-                description: `**${displayName}** đã bị hạn chế đến <t:${expiresAt}:f>`,
+                description: `${userMention} đã bị hạn chế đến <t:${expiresAt}:f>`,
                 fields: [
-                  { name: 'Thành viên', value: userTag, inline: true },
+                  { name: 'Thành viên', value: userMention, inline: true },
                   { name: 'Thời gian', value: durationText, inline: true },
                   {
                     name: 'Kết thúc',
