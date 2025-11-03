@@ -176,12 +176,7 @@ export async function handleWordChainMessage(message) {
 
         // Format top players (tag users với searchCount)
         const topPlayersText = stats.topPlayers
-          .map(
-            (p) =>
-              `<@${p.userId}> - ${p.wordsCount} từ - ${
-                p.searchCount || 0
-              } lần tìm kiếm`
-          )
+          .map((p) => `<@${p.userId}> - ${p.wordsCount}/${p.searchCount || 0}`)
           .join('\n');
 
         // Tạo embed thống kê game
