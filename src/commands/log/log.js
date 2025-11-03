@@ -13,7 +13,7 @@ export default {
   name: 'log',
   aliases: [],
   description:
-    'Thiết lập kênh log: `.log message <kênh log> <kênh1> <kênh2>,...` hoặc `.log mute <kênh log> <kênh1> <kênh2>,...`',
+    'Thiết lập kênh log: `.log message <kênh log> <kênh1> <kênh2>,...` hoặc `.log moderation <kênh log>`',
 
   async execute(message, args) {
     try {
@@ -30,14 +30,14 @@ export default {
       const channelArg = args?.[1]; // kênh đích (log channel)
       const sourceArgs = args?.slice(2) || []; // các kênh nguồn
 
-      if (!sub || !['message', 'mute'].includes(sub)) {
+      if (!sub || !['message', 'moderation'].includes(sub)) {
         const embed = createErrorEmbed({
           title: 'KHÔNG THỂ XỬ LÝ LỆNH',
           description: `Cú pháp không đúng. Hãy dùng: \`${
             process.env.DEFAULT_PREFIX ?? '.'
           }log message <#kênh>\` hoặc \`${
             process.env.DEFAULT_PREFIX ?? '.'
-          }log mute <#kênh>\``,
+          }log moderation <#kênh>\``,
         });
         return message.reply({ embeds: [embed] });
       }
@@ -112,14 +112,14 @@ export default {
         return message.reply({ embeds: [success] });
       }
 
-      if (sub === 'mute') {
+      if (sub === 'moderation') {
         await Guild.findOneAndUpdate(
           { guildId: message.guild.id },
           {
             $set: {
               'logConfig.moderation.channelId': targetChannel.id,
-              'logConfig.moderation.sourceChannelIds':
-                resolvedSourceIds.size > 0 ? Array.from(resolvedSourceIds) : [],
+              // Moderation log áp dụng toàn hệ thống → không lưu nguồn
+              'logConfig.moderation.sourceChannelIds': [],
             },
           },
           { upsert: true, new: true }
@@ -143,5 +143,3 @@ export default {
     }
   },
 };
-
-

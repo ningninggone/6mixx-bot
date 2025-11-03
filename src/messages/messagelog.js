@@ -38,7 +38,7 @@ export const MESSAGE_LOG_MESSAGES = {
     CONFIGURED_MUTE: {
       title: 'ĐÃ THIẾT LẬP KÊNH LOG',
       description: (channelMention) =>
-        `Đã thiết lập kênh log mute/moderation: ${channelMention}. Hệ thống sẽ ghi lại timeout, untimeout, kick, ban, unban.`,
+        `Đã thiết lập kênh log moderation: ${channelMention}. Hệ thống sẽ ghi lại timeout, untimeout, kick, ban, unban.`,
     },
   },
 

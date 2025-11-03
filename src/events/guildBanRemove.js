@@ -1,0 +1,40 @@
+import { AuditLogEvent } from 'discord.js';
+import { sendModerationLog } from '../commands/log/utils/sendModerationLog.js';
+
+export default {
+  name: 'guildBanRemove',
+
+  async execute(ban, client) {
+    try {
+      const guild = ban.guild;
+      const user = ban.user;
+      if (!guild || !user) return;
+
+      let moderatorId = null;
+      let moderatorTag = null;
+      let reason = '';
+
+      try {
+        const logs = await guild.fetchAuditLogs({ type: AuditLogEvent.MemberBanRemove, limit: 3 });
+        const entry = logs.entries.find((e) => e?.target?.id === user.id);
+        if (entry) {
+          moderatorId = entry.executor?.id || null;
+          moderatorTag = entry.executor?.tag || null;
+          reason = entry.reason || '';
+        }
+      } catch (err) {}
+
+      await sendModerationLog(guild, 'UNBAN', {
+        targetId: user.id,
+        targetTag: user.tag,
+        moderatorId,
+        moderatorTag,
+        reason,
+      });
+    } catch (error) {
+      console.error('❌ Lỗi guildBanRemove event:', error);
+    }
+  },
+};
+
+

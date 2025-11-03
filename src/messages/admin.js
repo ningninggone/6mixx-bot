@@ -144,7 +144,7 @@ export const ADMIN_MESSAGES = {
     DM_MESSAGE: {
       TITLE: (guildName) => `BẠN ĐÃ BỊ KICK KHỎI ${guildName.toUpperCase()}`,
       DESCRIPTION: (guildName) =>
-        `Bạn đã bị kick khỏi **${guildName}** bởi moderator. Bạn có thể tham gia lại máy chủ nếu có link mời.`,
+        `Bạn đã bị kick khỏi **${guildName}**. Bạn có thể tham gia lại máy chủ nếu có link mời.`,
       GUILD_FIELD: 'Máy chủ',
       MODERATOR_FIELD: 'Moderator',
       REASON_FIELD: 'Lý do',
@@ -239,7 +239,7 @@ export const ADMIN_MESSAGES = {
     DM_MESSAGE: {
       TITLE: (guildName) => `BẠN ĐÃ BỊ TIMEOUT TẠI ${guildName.toUpperCase()}`,
       DESCRIPTION: (guildName, duration) =>
-        `Bạn đã bị timeout tại **${guildName}** trong **${duration}** bởi moderator. Bạn sẽ không thể tham gia hoạt động trong khoảng thời gian này.`,
+        `Bạn đã bị timeout tại **${guildName}** trong **${duration}**. Bạn sẽ không thể tham gia hoạt động trong khoảng thời gian này.`,
       GUILD_FIELD: 'Máy chủ',
       MODERATOR_FIELD: 'Moderator',
       DURATION_FIELD: 'Thời gian',

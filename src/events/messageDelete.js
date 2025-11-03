@@ -1,4 +1,4 @@
-import { createInfoEmbed } from '../utils/createEmbed.js';
+import { createErrorEmbed } from '../utils/createEmbed.js';
 import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
 import {
   getMessageLogChannelId,
@@ -77,7 +77,7 @@ export default {
         });
       }
 
-      const embed = createInfoEmbed({
+      const embed = createErrorEmbed({
         title: MESSAGE_LOG_MESSAGES.INFO.DELETE_TITLE,
         fields,
         hasTimestamp: true,

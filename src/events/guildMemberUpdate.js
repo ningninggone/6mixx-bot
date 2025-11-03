@@ -1,23 +1,96 @@
+import { AuditLogEvent } from 'discord.js';
+import { sendModerationLog } from '../commands/log/utils/sendModerationLog.js';
 import {
   updateMemberStatChannel,
   updateAllRoleStatChannels,
 } from '../commands/stat/utils/updateStatChannels.js';
 import { getStatConfig } from '../commands/stat/utils/getStatConfig.js';
 
+function formatDuration(ms) {
+  if (!ms || ms <= 0) return '';
+  const totalSeconds = Math.floor(ms / 1000);
+  const d = Math.floor(totalSeconds / 86400);
+  const h = Math.floor((totalSeconds % 86400) / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const parts = [];
+  if (d) parts.push(`${d} ngày`);
+  if (h) parts.push(`${h} giờ`);
+  if (m) parts.push(`${m} phút`);
+  if (parts.length === 0) parts.push(`${totalSeconds % 60} giây`);
+  return parts.join(' ');
+}
+
 export default {
   name: 'guildMemberUpdate',
   once: false,
 
   async execute(oldMember, newMember, client) {
+    // 1) Moderation timeout/untimeout logging
+    try {
+      const guild = newMember.guild;
+      if (guild) {
+        const oldTs = oldMember?.communicationDisabledUntilTimestamp || 0;
+        const newTs = newMember?.communicationDisabledUntilTimestamp || 0;
+
+        if (oldTs !== newTs) {
+          const targetUser = newMember.user;
+          let moderatorId = null;
+          let moderatorTag = null;
+          let reason = '';
+
+          try {
+            const logs = await guild.fetchAuditLogs({
+              type: AuditLogEvent.MemberUpdate,
+              limit: 5,
+            });
+            const entry = logs.entries.find(
+              (e) => e?.target?.id === targetUser.id
+            );
+            if (entry) {
+              moderatorId = entry.executor?.id || null;
+              moderatorTag = entry.executor?.tag || null;
+              reason = entry.reason || '';
+            }
+          } catch {
+            // ignore audit fetch errors
+          }
+
+          if (newTs > Date.now() && oldTs <= Date.now()) {
+            const durationMs = newTs - Date.now();
+            await sendModerationLog(guild, 'TIMEOUT', {
+              targetId: targetUser.id,
+              targetTag: targetUser.tag,
+              moderatorId,
+              moderatorTag,
+              reason,
+              duration: formatDuration(durationMs),
+            });
+          } else if (
+            oldTs > Date.now() &&
+            (newTs <= Date.now() || newTs === 0)
+          ) {
+            await sendModerationLog(guild, 'UNTIMEOUT', {
+              targetId: targetUser.id,
+              targetTag: targetUser.tag,
+              moderatorId,
+              moderatorTag,
+              reason,
+            });
+          }
+        }
+      }
+    } catch (error) {
+      console.error('❌ Lỗi guildMemberUpdate (moderation):', error);
+    }
+
+    // 2) Stats updates (existing behavior)
     try {
       const guildId = newMember.guild.id;
 
-      // Check if boost changed
       const boostChanged =
         oldMember.premiumSince !== newMember.premiumSince &&
         newMember.premiumSince !== null;
 
-      // Check if roles changed
       const oldRoleIds = Array.from(oldMember.roles.cache.keys());
       const newRoleIds = Array.from(newMember.roles.cache.keys());
       const rolesChanged =
@@ -25,23 +98,17 @@ export default {
         oldRoleIds.some((id) => !newRoleIds.includes(id)) ||
         newRoleIds.some((id) => !oldRoleIds.includes(id));
 
-      // Get stat config để check tracked roles
       const config = await getStatConfig(guildId);
       const trackedRoleIds =
         config?.roleStats?.map((rs) => rs.roleId).filter(Boolean) || [];
 
-      // Update member stat nếu boost changed hoặc roles changed
       if (boostChanged || rolesChanged) {
         await updateMemberStatChannel(guildId, client).catch((error) =>
           console.error('❌ Lỗi update member stat khi member update:', error)
         );
       }
 
-      // Update role stats nếu:
-      // 1. Roles changed VÀ có tracked role bị ảnh hưởng
-      // 2. Hoặc boost changed (vì boost có thể affect role stats)
       if (rolesChanged && trackedRoleIds.length > 0) {
-        // Kiểm tra xem có tracked role nào bị thay đổi không
         const trackedRoleAffected =
           oldRoleIds.some((id) => trackedRoleIds.includes(id)) !==
             newRoleIds.some((id) => trackedRoleIds.includes(id)) ||
@@ -51,20 +118,16 @@ export default {
 
         if (trackedRoleAffected) {
           await updateAllRoleStatChannels(guildId, client).catch((error) =>
-            console.error(
-              '❌ Lỗi update role stats khi role thay đổi:',
-              error
-            )
+            console.error('❌ Lỗi update role stats khi role thay đổi:', error)
           );
         }
       } else if (boostChanged && trackedRoleIds.length > 0) {
-        // Boost changed và có tracked roles, update để đảm bảo accuracy
         await updateAllRoleStatChannels(guildId, client).catch((error) =>
           console.error('❌ Lỗi update role stats khi boost thay đổi:', error)
         );
       }
     } catch (error) {
-      console.error('❌ Lỗi guildMemberUpdate event:', error);
+      console.error('❌ Lỗi guildMemberUpdate (stats):', error);
     }
   },
 };

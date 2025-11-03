@@ -18,7 +18,7 @@ export default {
             name: 'THIẾT LẬP',
             value:
               `\`${prefix}log message <kênh_log> <kênh1> <kênh2>,...\` - Log chỉnh sửa/xóa tin nhắn\n` +
-              `\`${prefix}log mute <kênh_log> <kênh1> <kênh2>,...\` - Log moderation (timeout, untimeout, kick, ban, unban)`,
+              `\`${prefix}log moderation <kênh_log>\` - Log moderation toàn hệ thống (timeout, untimeout, kick, ban, unban)`,
             inline: false,
           },
           {
@@ -26,15 +26,15 @@ export default {
             value:
               '1) Chỉ Admin mới dùng được lệnh `log`.\n' +
               '2) `<kênh_log>` là kênh đích nhận log.\n' +
-              '3) `<kênh1> <kênh2>,...` là danh sách kênh nguồn cần theo dõi (có thể mention hoặc ID, cho phép tách bằng dấu phẩy).\n' +
-              '4) Nếu không khai báo kênh nguồn, hệ thống theo dõi toàn bộ kênh.',
+              '3) `message` có thể chỉ định danh sách kênh nguồn cần theo dõi (mention/ID, cho phép tách bằng dấu phẩy).\n' +
+              '4) `moderation` luôn theo dõi toàn bộ hệ thống (không phân biệt kênh).',
             inline: false,
           },
           {
             name: 'VÍ DỤ',
             value:
               `• \`${prefix}log message #logs #general #memes,123456789012345678\`\n` +
-              `• \`${prefix}log mute 987654321098765432 111,222,333\``,
+              `• \`${prefix}log moderation 987654321098765432\``,
             inline: false,
           },
         ],

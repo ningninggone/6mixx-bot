@@ -1,6 +1,9 @@
-import { createInfoEmbed } from '../utils/createEmbed.js';
+import { createWarningEmbed } from '../utils/createEmbed.js';
 import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
-import { getMessageLogChannelId, getMessageLogSourceChannelIds } from '../commands/log/utils/getLogConfig.js';
+import {
+  getMessageLogChannelId,
+  getMessageLogSourceChannelIds,
+} from '../commands/log/utils/getLogConfig.js';
 
 function truncate(text, max = 950) {
   if (!text) return '';
@@ -77,7 +80,7 @@ export default {
         });
       }
 
-      const embed = createInfoEmbed({
+      const embed = createWarningEmbed({
         title: MESSAGE_LOG_MESSAGES.INFO.EDIT_TITLE,
         fields,
         hasTimestamp: true,
@@ -89,5 +92,3 @@ export default {
     }
   },
 };
-
-
