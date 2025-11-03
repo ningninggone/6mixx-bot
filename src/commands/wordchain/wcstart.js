@@ -1,8 +1,5 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  getCachedGuildConfig,
-  invalidateGuildCache,
-} from '../../utils/cacheManager.js';
+import { getCachedGuild, invalidateGuildCache } from '../../utils/cacheManager.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -34,8 +31,9 @@ export default {
         });
       }
 
-      // Lấy config game từ cache
-      const config = await getCachedGuildConfig(message.guild.id);
+      // Lấy config game từ cache hợp nhất
+      const guild = await getCachedGuild(message.guild.id);
+      const config = guild?.wordChainConfig || null;
       const { playChannelId } = config || {};
       const currentChannelId = message.channel.id;
 

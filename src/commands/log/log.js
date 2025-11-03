@@ -7,12 +7,7 @@ import {
 import { ADMIN_MESSAGES } from '../../messages/admin.js';
 import { MESSAGE_LOG_MESSAGES } from '../../messages/messagelog.js';
 import { Guild } from '../../database/models/Guild.js';
-import {
-  setCachedMessageLogChannelId,
-  setCachedModerationLogChannelId,
-  setCachedMessageLogSourceChannelIds,
-  setCachedModerationLogSourceChannelIds,
-} from '../../utils/cacheManager.js';
+import { invalidateGuildCache } from '../../utils/cacheManager.js';
 
 export default {
   name: 'log',
@@ -105,12 +100,8 @@ export default {
           { upsert: true, new: true }
         );
 
-        // update cache ngay
-        setCachedMessageLogChannelId(message.guild.id, targetChannel.id);
-        setCachedMessageLogSourceChannelIds(
-          message.guild.id,
-          Array.from(resolvedSourceIds)
-        );
+        // invalidate cache để lần đọc sau tự nạp lại
+        invalidateGuildCache(message.guild.id);
 
         const success = createSuccessEmbed({
           title: MESSAGE_LOG_MESSAGES.SUCCESS.CONFIGURED.title,
@@ -134,12 +125,8 @@ export default {
           { upsert: true, new: true }
         );
 
-        // update cache ngay
-        setCachedModerationLogChannelId(message.guild.id, targetChannel.id);
-        setCachedModerationLogSourceChannelIds(
-          message.guild.id,
-          Array.from(resolvedSourceIds)
-        );
+        // invalidate cache để lần đọc sau tự nạp lại
+        invalidateGuildCache(message.guild.id);
 
         const success = createSuccessEmbed({
           title: MESSAGE_LOG_MESSAGES.SUCCESS.CONFIGURED_MUTE.title,
@@ -156,3 +143,5 @@ export default {
     }
   },
 };
+
+

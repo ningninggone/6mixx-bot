@@ -1,32 +1,13 @@
-import { Guild } from '../../../database/models/Guild.js';
-
-// In-memory cache cho confession configs
-const confessionConfigCache = new Map();
+import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
 
 /**
- * Lấy confession config với cache
+ * Lấy confession config từ guild cache tập trung
  * @param {string} guildId - Discord guild ID
  * @returns {Promise<Object|null>} Confession config hoặc null
  */
 export async function getConfessionConfig(guildId) {
-  // Kiểm tra cache trước
-  if (confessionConfigCache.has(guildId)) {
-    return confessionConfigCache.get(guildId);
-  }
-
-  // Nếu chưa có, query DB và cache lại
-  const guild = await Guild.findOne(
-    { guildId },
-    'confessionConfig'
-  ).lean();
-  const config = guild?.confessionConfig || null;
-
-  // Cache kết quả
-  if (config) {
-    confessionConfigCache.set(guildId, config);
-  }
-
-  return config;
+  const guild = await getCachedGuild(guildId);
+  return guild?.confessionConfig || null;
 }
 
 /**
@@ -34,13 +15,13 @@ export async function getConfessionConfig(guildId) {
  * @param {string} guildId - Discord guild ID
  */
 export function invalidateConfessionCache(guildId) {
-  confessionConfigCache.delete(guildId);
+  invalidateGuildCache(guildId);
 }
 
 /**
- * Clear toàn bộ confession cache
+ * Clear toàn bộ confession cache (ủy quyền cho cache tổng)
  */
 export function clearConfessionCache() {
-  confessionConfigCache.clear();
+  // no-op: dùng clearAllCache trong cacheManager khi cần
 }
 

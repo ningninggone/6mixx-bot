@@ -1,29 +1,16 @@
-import { Guild } from '../../../database/models/Guild.js';
-
-// In-memory cache cho stat configs
-const statConfigCache = new Map();
+import {
+  getCachedGuild,
+  invalidateGuildCache,
+} from '../../../utils/cacheManager.js';
 
 /**
- * Lấy stat config với cache
+ * Lấy stat config từ guild cache tập trung
  * @param {string} guildId - Discord guild ID
  * @returns {Promise<Object|null>} Stat config hoặc null
  */
 export async function getStatConfig(guildId) {
-  // Kiểm tra cache trước
-  if (statConfigCache.has(guildId)) {
-    return statConfigCache.get(guildId);
-  }
-
-  // Nếu chưa có, query DB và cache lại
-  const guild = await Guild.findOne({ guildId }, 'statConfig').lean();
-  const config = guild?.statConfig || null;
-
-  // Cache kết quả
-  if (config) {
-    statConfigCache.set(guildId, config);
-  }
-
-  return config;
+  const guild = await getCachedGuild(guildId);
+  return guild?.statConfig || null;
 }
 
 /**
@@ -31,12 +18,12 @@ export async function getStatConfig(guildId) {
  * @param {string} guildId - Discord guild ID
  */
 export function invalidateStatCache(guildId) {
-  statConfigCache.delete(guildId);
+  invalidateGuildCache(guildId);
 }
 
 /**
- * Clear toàn bộ stat cache
+ * Clear toàn bộ stat cache (ủy quyền cho cache tổng)
  */
 export function clearStatCache() {
-  statConfigCache.clear();
+  // no-op: dùng clearAllCache trong cacheManager khi cần
 }

@@ -1,32 +1,13 @@
-import { Guild } from '../../../database/models/Guild.js';
-
-// In-memory cache cho ticket configs
-const ticketConfigCache = new Map();
+import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
 
 /**
- * Lấy ticket config với cache
+ * Lấy ticket config từ guild cache tập trung
  * @param {string} guildId - Discord guild ID
  * @returns {Promise<Object|null>} Ticket config hoặc null
  */
 export async function getTicketConfig(guildId) {
-  // Kiểm tra cache trước
-  if (ticketConfigCache.has(guildId)) {
-    return ticketConfigCache.get(guildId);
-  }
-
-  // Nếu chưa có, query DB và cache lại
-  const guild = await Guild.findOne(
-    { guildId },
-    'ticketConfig'
-  ).lean();
-  const config = guild?.ticketConfig || null;
-
-  // Cache kết quả
-  if (config) {
-    ticketConfigCache.set(guildId, config);
-  }
-
-  return config;
+  const guild = await getCachedGuild(guildId);
+  return guild?.ticketConfig || null;
 }
 
 /**
@@ -34,13 +15,13 @@ export async function getTicketConfig(guildId) {
  * @param {string} guildId - Discord guild ID
  */
 export function invalidateTicketCache(guildId) {
-  ticketConfigCache.delete(guildId);
+  invalidateGuildCache(guildId);
 }
 
 /**
- * Clear toàn bộ ticket cache
+ * Clear toàn bộ ticket cache (ủy quyền cho cache tổng)
  */
 export function clearTicketCache() {
-  ticketConfigCache.clear();
+  // no-op: dùng clearAllCache trong cacheManager khi cần
 }
 

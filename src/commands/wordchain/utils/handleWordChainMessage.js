@@ -1,4 +1,4 @@
-import { getCachedGuildConfig } from '../../../utils/cacheManager.js';
+import { getCachedGuild } from '../../../utils/cacheManager.js';
 import {
   createSuccessEmbed,
   createInfoEmbed,
@@ -36,8 +36,9 @@ export async function handleWordChainMessage(message) {
   // Bỏ qua bot messages
   if (message.author.bot) return;
 
-  // Lấy config game từ cache (không query DB)
-  const config = await getCachedGuildConfig(message.guild.id);
+  // Lấy config game từ cache hợp nhất
+  const guild = await getCachedGuild(message.guild.id);
+  const config = guild?.wordChainConfig || null;
   const { playChannelId } = config || {};
 
   // Bỏ qua nếu không phải kênh game

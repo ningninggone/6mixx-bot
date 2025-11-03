@@ -1,48 +1,43 @@
 import { Guild } from '../database/models/Guild.js';
 
 // In-memory cache
-const guildConfigCache = new Map(); // wordChainConfig only (legacy)
-const guildCache = new Map(); // guildId -> lean subset { logConfig, onlyMediaConfig, wordChainConfig, ... }
+const guildCache = new Map(); // guildId -> { data: subset, lastLoadedAt: number }
+
+// Projection tập trung cho getCachedGuild
+const GUILD_PROJECTION =
+  'logConfig onlyMediaConfig wordChainConfig statConfig confessionConfig ticketConfig werewolfConfig';
+
+function nowTs() {
+  return Date.now();
+}
+
+function cloneArray(arr) {
+  return Array.isArray(arr) ? arr.slice() : arr;
+}
 
 /**
  * Lấy guild config với cache
  * @param {string} guildId - Discord guild ID
  * @returns {Promise<Object|null>}
  */
-export async function getCachedGuildConfig(guildId) {
-  // Kiểm tra cache trước
-  if (guildConfigCache.has(guildId)) {
-    return guildConfigCache.get(guildId);
-  }
-
-  // Nếu chưa có, query DB và cache lại
-  const guild = await Guild.findOne({ guildId }, 'wordChainConfig').lean();
-  const config = guild?.wordChainConfig || null;
-
-  // Cache kết quả
-  guildConfigCache.set(guildId, config);
-
-  return config;
-}
+// Legacy getCachedGuildConfig removed (use getCachedGuild instead)
 
 /**
  * Lấy channelId log tin nhắn với cache
  * @param {string} guildId
  * @returns {Promise<string|null>}
  */
+// DEPRECATED: use commands/log/utils/getLogConfig
 export async function getCachedMessageLogChannelId(guildId) {
   const cached = guildCache.get(guildId);
-  if (cached) return cached?.logConfig?.message?.channelId ?? null;
-  const guild = await Guild.findOne(
-    { guildId },
-    'logConfig onlyMediaConfig wordChainConfig statConfig confessionConfig ticketConfig werewolfConfig'
-  ).lean();
+  if (cached) return cached.data?.logConfig?.message?.channelId ?? null;
+  const guild = await Guild.findOne({ guildId }, GUILD_PROJECTION).lean();
   const data = guild || {
     logConfig: {},
     onlyMediaConfig: {},
     wordChainConfig: {},
   };
-  guildCache.set(guildId, data);
+  guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
   return data?.logConfig?.message?.channelId ?? null;
 }
 
@@ -51,19 +46,17 @@ export async function getCachedMessageLogChannelId(guildId) {
  * @param {string} guildId
  * @returns {Promise<string|null>}
  */
+// DEPRECATED: use commands/log/utils/getLogConfig
 export async function getCachedModerationLogChannelId(guildId) {
   const cached = guildCache.get(guildId);
-  if (cached) return cached?.logConfig?.moderation?.channelId ?? null;
-  const guild = await Guild.findOne(
-    { guildId },
-    'logConfig onlyMediaConfig wordChainConfig statConfig confessionConfig ticketConfig werewolfConfig'
-  ).lean();
+  if (cached) return cached.data?.logConfig?.moderation?.channelId ?? null;
+  const guild = await Guild.findOne({ guildId }, GUILD_PROJECTION).lean();
   const data = guild || {
     logConfig: {},
     onlyMediaConfig: {},
     wordChainConfig: {},
   };
-  guildCache.set(guildId, data);
+  guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
   return data?.logConfig?.moderation?.channelId ?? null;
 }
 
@@ -72,20 +65,21 @@ export async function getCachedModerationLogChannelId(guildId) {
  * @param {string} guildId
  * @returns {Promise<string[]|null>}
  */
+// DEPRECATED: use commands/log/utils/getLogConfig
 export async function getCachedMessageLogSourceChannelIds(guildId) {
   const cached = guildCache.get(guildId);
-  if (cached) return cached?.logConfig?.message?.sourceChannelIds ?? null;
-  const guild = await Guild.findOne(
-    { guildId },
-    'logConfig onlyMediaConfig wordChainConfig statConfig confessionConfig ticketConfig werewolfConfig'
-  ).lean();
+  if (cached)
+    return cloneArray(
+      cached.data?.logConfig?.message?.sourceChannelIds ?? null
+    );
+  const guild = await Guild.findOne({ guildId }, GUILD_PROJECTION).lean();
   const data = guild || {
     logConfig: {},
     onlyMediaConfig: {},
     wordChainConfig: {},
   };
-  guildCache.set(guildId, data);
-  return data?.logConfig?.message?.sourceChannelIds ?? null;
+  guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
+  return cloneArray(data?.logConfig?.message?.sourceChannelIds ?? null);
 }
 
 /**
@@ -93,83 +87,104 @@ export async function getCachedMessageLogSourceChannelIds(guildId) {
  * @param {string} guildId
  * @returns {Promise<string[]|null>}
  */
+// DEPRECATED: use commands/log/utils/getLogConfig
 export async function getCachedModerationLogSourceChannelIds(guildId) {
   const cached = guildCache.get(guildId);
-  if (cached) return cached?.logConfig?.moderation?.sourceChannelIds ?? null;
-  const guild = await Guild.findOne(
-    { guildId },
-    'logConfig onlyMediaConfig wordChainConfig statConfig confessionConfig ticketConfig werewolfConfig'
-  ).lean();
+  if (cached)
+    return cloneArray(
+      cached.data?.logConfig?.moderation?.sourceChannelIds ?? null
+    );
+  const guild = await Guild.findOne({ guildId }, GUILD_PROJECTION).lean();
   const data = guild || {
     logConfig: {},
     onlyMediaConfig: {},
     wordChainConfig: {},
   };
-  guildCache.set(guildId, data);
-  return data?.logConfig?.moderation?.sourceChannelIds ?? null;
+  guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
+  return cloneArray(data?.logConfig?.moderation?.sourceChannelIds ?? null);
 }
 
 /**
  * Cập nhật cache ngay sau khi set config
  */
+// DEPRECATED: prefer invalidateGuildCache after DB update
 export function setCachedMessageLogChannelId(guildId, channelId) {
-  const g = guildCache.get(guildId) || {};
+  const entry = guildCache.get(guildId) || { data: { logConfig: {} } };
+  const data = entry.data;
   const next = {
-    ...g,
+    ...data,
     logConfig: {
-      ...(g.logConfig || {}),
+      ...(data.logConfig || {}),
       message: {
-        ...(g.logConfig?.message || {}),
+        ...(data.logConfig?.message || {}),
         channelId,
       },
     },
   };
-  guildCache.set(guildId, next);
+  guildCache.set(guildId, {
+    data: next,
+    lastLoadedAt: entry.lastLoadedAt ?? nowTs(),
+  });
 }
 
+// DEPRECATED: prefer invalidateGuildCache after DB update
 export function setCachedModerationLogChannelId(guildId, channelId) {
-  const g = guildCache.get(guildId) || {};
+  const entry = guildCache.get(guildId) || { data: { logConfig: {} } };
+  const data = entry.data;
   const next = {
-    ...g,
+    ...data,
     logConfig: {
-      ...(g.logConfig || {}),
+      ...(data.logConfig || {}),
       moderation: {
-        ...(g.logConfig?.moderation || {}),
+        ...(data.logConfig?.moderation || {}),
         channelId,
       },
     },
   };
-  guildCache.set(guildId, next);
+  guildCache.set(guildId, {
+    data: next,
+    lastLoadedAt: entry.lastLoadedAt ?? nowTs(),
+  });
 }
 
+// DEPRECATED: prefer invalidateGuildCache after DB update
 export function setCachedMessageLogSourceChannelIds(guildId, list) {
-  const g = guildCache.get(guildId) || {};
+  const entry = guildCache.get(guildId) || { data: { logConfig: {} } };
+  const data = entry.data;
   const next = {
-    ...g,
+    ...data,
     logConfig: {
-      ...(g.logConfig || {}),
+      ...(data.logConfig || {}),
       message: {
-        ...(g.logConfig?.message || {}),
-        sourceChannelIds: Array.isArray(list) ? list : null,
+        ...(data.logConfig?.message || {}),
+        sourceChannelIds: Array.isArray(list) ? list.slice() : null,
       },
     },
   };
-  guildCache.set(guildId, next);
+  guildCache.set(guildId, {
+    data: next,
+    lastLoadedAt: entry.lastLoadedAt ?? nowTs(),
+  });
 }
 
+// DEPRECATED: prefer invalidateGuildCache after DB update
 export function setCachedModerationLogSourceChannelIds(guildId, list) {
-  const g = guildCache.get(guildId) || {};
+  const entry = guildCache.get(guildId) || { data: { logConfig: {} } };
+  const data = entry.data;
   const next = {
-    ...g,
+    ...data,
     logConfig: {
-      ...(g.logConfig || {}),
+      ...(data.logConfig || {}),
       moderation: {
-        ...(g.logConfig?.moderation || {}),
-        sourceChannelIds: Array.isArray(list) ? list : null,
+        ...(data.logConfig?.moderation || {}),
+        sourceChannelIds: Array.isArray(list) ? list.slice() : null,
       },
     },
   };
-  guildCache.set(guildId, next);
+  guildCache.set(guildId, {
+    data: next,
+    lastLoadedAt: entry.lastLoadedAt ?? nowTs(),
+  });
 }
 
 /**
@@ -177,7 +192,7 @@ export function setCachedModerationLogSourceChannelIds(guildId, list) {
  * @param {string} guildId - Discord guild ID
  */
 export function invalidateGuildCache(guildId) {
-  guildConfigCache.delete(guildId);
+  guildCache.delete(guildId);
 }
 
 export function invalidateMessageLogCache(guildId) {
@@ -192,7 +207,6 @@ export function invalidateModerationLogCache(guildId) {
  * Clear toàn bộ cache
  */
 export function clearAllCache() {
-  guildConfigCache.clear();
   guildCache.clear();
 }
 
@@ -201,7 +215,40 @@ export function clearAllCache() {
  */
 export function getCacheStats() {
   return {
-    legacyGuildConfigs: guildConfigCache.size,
     guildEntries: guildCache.size,
   };
+}
+
+/**
+ * API công khai: lấy toàn bộ guild đã cache (subset)
+ */
+export async function getCachedGuild(guildId) {
+  const cached = guildCache.get(guildId);
+  if (cached) return cached.data;
+  const guild = await Guild.findOne({ guildId }, GUILD_PROJECTION).lean();
+  const data = guild || {
+    logConfig: {},
+    onlyMediaConfig: {},
+    wordChainConfig: {},
+  };
+  guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
+  return data;
+}
+
+/**
+ * Tùy chọn: refresh background (không dùng mặc định)
+ */
+export async function refreshGuildCache(guildId) {
+  try {
+    const guild = await Guild.findOne({ guildId }, GUILD_PROJECTION).lean();
+    const data = guild || {
+      logConfig: {},
+      onlyMediaConfig: {},
+      wordChainConfig: {},
+    };
+    guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
+    return true;
+  } catch {
+    return false;
+  }
 }

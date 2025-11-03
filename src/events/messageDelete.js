@@ -1,9 +1,9 @@
 import { createInfoEmbed } from '../utils/createEmbed.js';
 import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
 import {
-  getCachedMessageLogChannelId,
-  getCachedMessageLogSourceChannelIds,
-} from '../utils/cacheManager.js';
+  getMessageLogChannelId,
+  getMessageLogSourceChannelIds,
+} from '../commands/log/utils/getLogConfig.js';
 
 function truncate(text, max = 1900) {
   if (!text) return '';
@@ -23,13 +23,11 @@ export default {
       if (author?.bot || message.webhookId) return;
 
       // Lấy config kênh log từ cache
-      const channelId = await getCachedMessageLogChannelId(message.guild.id);
+      const channelId = await getMessageLogChannelId(message.guild.id);
       if (!channelId) return; // Chưa cấu hình → bỏ qua
 
       // Kiểm tra kênh nguồn (nếu có cấu hình)
-      const sourceIds = await getCachedMessageLogSourceChannelIds(
-        message.guild.id
-      );
+      const sourceIds = await getMessageLogSourceChannelIds(message.guild.id);
       if (Array.isArray(sourceIds) && sourceIds.length > 0) {
         if (!sourceIds.includes(message.channel.id)) return;
       }

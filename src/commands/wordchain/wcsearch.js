@@ -1,4 +1,4 @@
-import { getCachedGuildConfig } from '../../utils/cacheManager.js';
+import { getCachedGuild } from '../../utils/cacheManager.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -29,8 +29,9 @@ export default {
         });
       }
 
-      // Lấy config game từ cache
-      const config = await getCachedGuildConfig(message.guild.id);
+      // Lấy config game từ cache hợp nhất
+      const guild = await getCachedGuild(message.guild.id);
+      const config = guild?.wordChainConfig || null;
       const { playChannelId } = config || {};
 
       // Kiểm tra: Phải ở kênh game

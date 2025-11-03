@@ -1,29 +1,16 @@
-import { Guild } from '../../../database/models/Guild.js';
-
-// In-memory cache cho onlyMedia configs
-const onlyMediaConfigCache = new Map();
+import {
+  getCachedGuild,
+  invalidateGuildCache,
+} from '../../../utils/cacheManager.js';
 
 /**
- * Lấy onlyMedia config với cache
+ * Lấy onlyMedia config từ guild cache tập trung
  * @param {string} guildId - Discord guild ID
  * @returns {Promise<Object|null>} OnlyMedia config hoặc null
  */
 export async function getOnlyMediaConfig(guildId) {
-  // Kiểm tra cache trước
-  if (onlyMediaConfigCache.has(guildId)) {
-    return onlyMediaConfigCache.get(guildId);
-  }
-
-  // Nếu chưa có, query DB và cache lại
-  const guild = await Guild.findOne({ guildId }, 'onlyMediaConfig').lean();
-  const config = guild?.onlyMediaConfig || null;
-
-  // Cache kết quả
-  if (config) {
-    onlyMediaConfigCache.set(guildId, config);
-  }
-
-  return config;
+  const guild = await getCachedGuild(guildId);
+  return guild?.onlyMediaConfig || null;
 }
 
 /**
@@ -31,12 +18,13 @@ export async function getOnlyMediaConfig(guildId) {
  * @param {string} guildId - Discord guild ID
  */
 export function invalidateOnlyMediaCache(guildId) {
-  onlyMediaConfigCache.delete(guildId);
+  invalidateGuildCache(guildId);
 }
 
 /**
- * Clear toàn bộ onlyMedia cache
+ * Clear toàn bộ onlyMedia cache (ủy quyền cho cache tổng)
+ * Gọi clearAllCache() ở cacheManager nếu cần toàn cục
  */
 export function clearOnlyMediaCache() {
-  onlyMediaConfigCache.clear();
+  // no-op: dùng clearAllCache trong cacheManager khi cần
 }
