@@ -5,7 +5,7 @@ const guildCache = new Map(); // guildId -> { data: subset, lastLoadedAt: number
 
 // Projection tập trung cho getCachedGuild
 const GUILD_PROJECTION =
-  'logConfig onlyMediaConfig wordChainConfig statConfig confessionConfig ticketConfig werewolfConfig greetConfig';
+  'logConfig onlyMediaConfig wordChainConfig statConfig confessionConfig ticketConfig werewolfConfig greetConfig pinConfig';
 
 function nowTs() {
   return Date.now();

@@ -253,7 +253,7 @@ export const ADMIN_MESSAGES = {
     CONFIRMATION: {
       TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (channelName) =>
-        `Yêu cầu khóa kênh **${channelName}** đang chờ xác nhận. Kênh sẽ bị khóa và chỉ Quản trị viên mới có thể gửi tin nhắn.`,
+        `Yêu cầu khóa kênh **${channelName}** đang chờ xác nhận.`,
       CHANNEL_FIELD: 'Kênh',
       REASON_FIELD: 'Lý do',
     },
@@ -265,7 +265,7 @@ export const ADMIN_MESSAGES = {
     SUCCESS: {
       TITLE: 'ĐÃ KHÓA KÊNH',
       DESCRIPTION: (channelName) =>
-        `Kênh **${channelName}** đã bị khóa thành công. Chỉ Quản trị viên mới có thể gửi tin nhắn.`,
+        `Kênh **${channelName}** đã bị khóa thành công.`,
       CHANNEL_FIELD: 'Kênh',
       REASON_FIELD: 'Lý do',
     },

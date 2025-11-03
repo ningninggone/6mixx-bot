@@ -4,6 +4,7 @@ import { hasMediaAttachments } from '../commands/onlymedia/utils/onlyMediaHelper
 import { createWarningEmbed } from '../utils/createEmbed.js';
 import { MESSAGES } from '../messages/onlymedia.js';
 import { VALIDATION } from '../config/onlymedia.js';
+import { scheduleRefresh } from '../commands/pin/utils/pinRuntime.js';
 
 export default {
   name: 'messageCreate',
@@ -51,8 +52,15 @@ export default {
       console.error('❌ Lỗi khi xử lý onlyMedia:', error);
     }
 
-    // Xử lý word chain game (nếu không phải command)
+    // Auto Pin: lên lịch refresh nếu không phải command
     if (!message.content.startsWith(prefix)) {
+      try {
+        scheduleRefresh(message.channel);
+      } catch (error) {
+        console.error('❌ Lỗi auto pin:', error);
+      }
+
+      // Xử lý word chain game (nếu không phải command)
       try {
         await handleWordChainMessage(message);
       } catch (error) {
