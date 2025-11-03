@@ -12,53 +12,53 @@ export const MESSAGES = {
     INSUFFICIENT_PERMISSION: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể thực hiện hành động này. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể thực hiện hành động này. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_INFO: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ Admin mới có thể xem chi tiết confession. Vui lòng liên hệ Admin để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể xem chi tiết confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_LIST: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể xem danh sách confession. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể xem danh sách confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_SETUP: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể thiết lập hệ thống confession. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể thiết lập hệ thống confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_APPROVE: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể duyệt confession. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể duyệt confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_REJECT: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể từ chối confession. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể từ chối confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_EDIT_TITLE: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể sửa tiêu đề confession. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể sửa tiêu đề confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_EDIT_CONTENT: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể sửa nội dung confession. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể sửa nội dung confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_DELETE: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể xóa confession. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể xóa confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
 
     INVALID_ID: {
       title: 'ID CONFESSION KHÔNG HỢP LỆ',
       description:
-        'Không thể xác định ID confession. Vui lòng thử lại hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Không thể xác định ID confession. Vui lòng thử lại hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     INVALID_PAGE: {
       title: 'TRANG KHÔNG HỢP LỆ',
@@ -114,17 +114,17 @@ export const MESSAGES = {
     NOT_FOUND_THREAD: {
       title: 'KHÔNG TÌM THẤY BÀI ĐĂNG',
       description:
-        'Không tìm thấy bài đăng của confession này. Vui lòng liên hệ quản trị viên để kiểm tra.',
+        'Không tìm thấy bài đăng của confession này. Vui lòng liên hệ Quản trị viên để kiểm tra.',
     },
     NOT_FOUND_APPROVAL_CHANNEL: {
       title: 'KHÔNG TÌM THẤY KÊNH DUYỆT',
       description:
-        'Kênh duyệt không tồn tại hoặc bot không có quyền truy cập. Vui lòng liên hệ quản trị viên để kiểm tra cấu hình.',
+        'Kênh duyệt không tồn tại hoặc bot không có quyền truy cập. Vui lòng liên hệ Quản trị viên để kiểm tra cấu hình.',
     },
     NOT_FOUND_POST_CHANNEL: {
       title: 'KHÔNG TÌM THẤY KÊNH ĐĂNG',
       description:
-        'Không tìm thấy kênh để đăng confession. Vui lòng liên hệ quản trị viên để kiểm tra cấu hình.',
+        'Không tìm thấy kênh để đăng confession. Vui lòng liên hệ Quản trị viên để kiểm tra cấu hình.',
     },
 
     INVALID_CHANNEL_TYPE_THREAD: {
@@ -140,7 +140,7 @@ export const MESSAGES = {
     INVALID_CHANNEL_TYPE_POST: {
       title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
       description:
-        'Kênh đăng confession phải là kênh diễn đàn (Forum Channel). Vui lòng liên hệ quản trị viên để cấu hình lại.',
+        'Kênh đăng confession phải là kênh diễn đàn (Forum Channel). Vui lòng liên hệ Quản trị viên để cấu hình lại.',
     },
 
     MISSING_PERMISSIONS_THREAD: {
@@ -167,12 +167,12 @@ export const MESSAGES = {
     NOT_SETUP: {
       title: 'HỆ THỐNG CONFESSION CHƯA ĐƯỢC THIẾT LẬP',
       description:
-        'Hệ thống confession chưa được thiết lập. Vui lòng liên hệ quản trị viên để thiết lập hệ thống trước khi sử dụng.',
+        'Hệ thống confession chưa được thiết lập. Vui lòng liên hệ Quản trị viên để thiết lập hệ thống trước khi sử dụng.',
     },
     INVALID_CONFIG: {
       title: 'CẤU HÌNH KHÔNG HỢP LỆ',
       description:
-        'Không tìm thấy cấu hình kênh đăng confession. Vui lòng liên hệ quản trị viên để thiết lập lại hệ thống confession.',
+        'Không tìm thấy cấu hình kênh đăng confession. Vui lòng liên hệ Quản trị viên để thiết lập lại hệ thống confession.',
     },
 
     NOT_AUTHORIZED_USER: {
@@ -213,37 +213,37 @@ export const MESSAGES = {
     CANNOT_SUBMIT: {
       title: 'KHÔNG THỂ GỬI CONFESSION',
       description:
-        'Đã xảy ra lỗi khi gửi confession. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi gửi confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_APPROVE: {
       title: 'KHÔNG THỂ DUYỆT CONFESSION',
       description:
-        'Đã xảy ra lỗi khi duyệt confession. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi duyệt confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_REJECT: {
       title: 'KHÔNG THỂ TỪ CHỐI CONFESSION',
       description:
-        'Đã xảy ra lỗi khi từ chối confession. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi từ chối confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_UPDATE_TITLE: {
       title: 'KHÔNG THỂ CẬP NHẬT TIÊU ĐỀ',
       description:
-        'Đã xảy ra lỗi khi cập nhật tiêu đề confession. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi cập nhật tiêu đề confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_UPDATE_CONTENT: {
       title: 'KHÔNG THỂ CẬP NHẬT NỘI DUNG',
       description:
-        'Đã xảy ra lỗi khi cập nhật nội dung confession. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi cập nhật nội dung confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_DELETE: {
       title: 'KHÔNG THỂ XÓA CONFESSION',
       description:
-        'Đã xảy ra lỗi khi xóa confession. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi xóa confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_COMMENT: {
       title: 'KHÔNG THỂ GỬI BÌNH LUẬN',
       description:
-        'Đã xảy ra lỗi khi gửi bình luận. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi gửi bình luận. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_SHOW_DELETE_DIALOG: {
       title: 'KHÔNG THỂ HIỂN THỊ DIALOG XÁC NHẬN',
@@ -258,17 +258,17 @@ export const MESSAGES = {
     CANNOT_LOAD_INFO: {
       title: 'KHÔNG THỂ TẢI THÔNG TIN CONFESSION',
       description:
-        'Đã xảy ra lỗi khi truy vấn thông tin confession. Vui lòng thử lại sau hoặc liên hệ Admin nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi truy vấn thông tin confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_LOAD_LIST: {
       title: 'KHÔNG THỂ TẢI DANH SÁCH CONFESSIONS',
       description:
-        'Đã xảy ra lỗi khi truy vấn danh sách confessions. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi truy vấn danh sách confessions. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_UPDATE_LIST: {
       title: 'KHÔNG THỂ CẬP NHẬT DANH SÁCH',
       description:
-        'Đã xảy ra lỗi khi cập nhật danh sách confessions. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi cập nhật danh sách confessions. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_UPDATE_LIST_SIMPLE: {
       title: 'KHÔNG THỂ CẬP NHẬT DANH SÁCH',
@@ -278,12 +278,12 @@ export const MESSAGES = {
     CANNOT_SETUP: {
       title: 'KHÔNG THỂ THIẾT LẬP HỆ THỐNG CONFESSION',
       description:
-        'Đã xảy ra lỗi khi thiết lập hệ thống confession. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi thiết lập hệ thống confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_HANDLE_ACTION: {
       title: 'KHÔNG THỂ XỬ LÝ HÀNH ĐỘNG',
       description:
-        'Đã xảy ra lỗi khi xử lý hành động. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi xử lý hành động. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
   },
 

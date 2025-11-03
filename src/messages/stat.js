@@ -26,7 +26,7 @@ export const STAT_MESSAGES = {
     INSUFFICIENT_PERMISSION_SETUP: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể thiết lập hệ thống thống kê. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể thiết lập hệ thống thống kê. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     MISSING_PERMISSIONS_CHANNEL: {
       title: 'THIẾU QUYỀN',
@@ -36,7 +36,7 @@ export const STAT_MESSAGES = {
     CANNOT_CREATE_CHANNEL: {
       title: 'KHÔNG THỂ TẠO KÊNH',
       description:
-        'Đã xảy ra lỗi khi tạo voice channel. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi tạo voice channel. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_UPDATE_CHANNEL: {
       title: 'KHÔNG THỂ CẬP NHẬT KÊNH',
@@ -46,7 +46,7 @@ export const STAT_MESSAGES = {
     SYSTEM_ERROR: {
       title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
       description:
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ quản trị viên để được hỗ trợ.',
+        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.',
     },
   },
 

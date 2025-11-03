@@ -11,7 +11,7 @@ export const MESSAGES = {
     INSUFFICIENT_PERMISSION: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể thiết lập hệ thống chỉ được nhắn kèm ảnh/video. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể thiết lập hệ thống chỉ được nhắn kèm ảnh/video. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
 
     NOT_FOUND_CHANNEL: {
@@ -35,13 +35,13 @@ export const MESSAGES = {
     CANNOT_SETUP: {
       title: 'KHÔNG THỂ THIẾT LẬP HỆ THỐNG',
       description:
-        'Đã xảy ra lỗi khi thiết lập hệ thống chỉ được nhắn kèm ảnh/video. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi thiết lập hệ thống chỉ được nhắn kèm ảnh/video. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
 
     CANNOT_LOAD_LIST: {
       title: 'KHÔNG THỂ TẢI DANH SÁCH',
       description:
-        'Đã xảy ra lỗi khi truy vấn danh sách kênh. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi truy vấn danh sách kênh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
   },
 

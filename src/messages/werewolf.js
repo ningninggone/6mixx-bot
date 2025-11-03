@@ -10,12 +10,12 @@ export const WEREWOLF_MESSAGES = {
     ADMINISTRATOR: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
       DESCRIPTION:
-        'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
+        'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ Quản trị viên để được hỗ trợ.',
     },
     NOT_HOST_OR_ADMIN: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION:
-        'Chỉ chủ phòng hoặc quản trị viên mới có quyền thực hiện hành động này. Vui lòng kiểm tra lại quyền của bạn.',
+        'Chỉ chủ phòng hoặc Quản trị viên mới có quyền thực hiện hành động này. Vui lòng kiểm tra lại quyền của bạn.',
     },
     ONLY_HOST: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
@@ -39,7 +39,7 @@ export const WEREWOLF_MESSAGES = {
     ERROR: {
       TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
       DESCRIPTION:
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ quản trị viên để được hỗ trợ.',
+        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.',
     },
   },
 
@@ -151,8 +151,7 @@ export const WEREWOLF_MESSAGES = {
       },
       ALREADY_JOINED: {
         TITLE: 'ĐÃ THAM GIA',
-        DESCRIPTION:
-          'Bạn đã có mặt trong danh sách rồi. Hãy đợi game bắt đầu.',
+        DESCRIPTION: 'Bạn đã có mặt trong danh sách rồi. Hãy đợi game bắt đầu.',
       },
       ROOM_FULL: {
         TITLE: 'PHÒNG ĐÃ ĐẦY',
@@ -166,8 +165,7 @@ export const WEREWOLF_MESSAGES = {
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION:
-          'Đã xảy ra lỗi khi tham gia. Vui lòng thử lại sau.',
+        DESCRIPTION: 'Đã xảy ra lỗi khi tham gia. Vui lòng thử lại sau.',
       },
     },
     LEAVE: {
@@ -188,8 +186,7 @@ export const WEREWOLF_MESSAGES = {
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION:
-          'Đã xảy ra lỗi khi rời phòng. Vui lòng thử lại sau.',
+        DESCRIPTION: 'Đã xảy ra lỗi khi rời phòng. Vui lòng thử lại sau.',
       },
     },
     START: {
@@ -227,8 +224,7 @@ export const WEREWOLF_MESSAGES = {
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION:
-          'Không thể bắt đầu game. Vui lòng thử lại sau.',
+        DESCRIPTION: 'Không thể bắt đầu game. Vui lòng thử lại sau.',
       },
     },
     CANCEL: {
@@ -252,8 +248,7 @@ export const WEREWOLF_MESSAGES = {
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION:
-          'Đã xảy ra lỗi khi hủy phòng. Vui lòng thử lại sau.',
+        DESCRIPTION: 'Đã xảy ra lỗi khi hủy phòng. Vui lòng thử lại sau.',
       },
     },
   },
@@ -280,8 +275,7 @@ export const WEREWOLF_MESSAGES = {
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION:
-          'Có lỗi xảy ra khi xử lý phiếu bầu. Vui lòng thử lại sau.',
+        DESCRIPTION: 'Có lỗi xảy ra khi xử lý phiếu bầu. Vui lòng thử lại sau.',
       },
     },
     MAYOR_VOTE: {
@@ -307,8 +301,7 @@ export const WEREWOLF_MESSAGES = {
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION:
-          'Có lỗi xảy ra khi xử lý phiếu bầu. Vui lòng thử lại sau.',
+        DESCRIPTION: 'Có lỗi xảy ra khi xử lý phiếu bầu. Vui lòng thử lại sau.',
       },
     },
     MAYOR_DECIDE: {
@@ -329,8 +322,7 @@ export const WEREWOLF_MESSAGES = {
       },
       SKIP_DECISION: {
         TITLE: 'ĐÃ QUYẾT ĐỊNH',
-        DESCRIPTION:
-          'Bạn đã quyết định tha tất cả. Trò chơi sẽ tiếp tục.',
+        DESCRIPTION: 'Bạn đã quyết định tha tất cả. Trò chơi sẽ tiếp tục.',
       },
       TARGET_DECISION: {
         TITLE: 'ĐÃ QUYẾT ĐỊNH',
@@ -382,7 +374,8 @@ export const WEREWOLF_MESSAGES = {
       },
       SKIP: {
         TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION: '**Không bảo vệ ai đêm nay**\n\nHành động đã được ghi nhận.',
+        DESCRIPTION:
+          '**Không bảo vệ ai đêm nay**\n\nHành động đã được ghi nhận.',
       },
     },
     SEER: {
@@ -394,8 +387,9 @@ export const WEREWOLF_MESSAGES = {
       RESULT: {
         TITLE: 'KẾT QUẢ SOI',
         DESCRIPTION: (targetName, isWolf, role) =>
-          `**${targetName}** ${isWolf ? '**LÀ SÓI!** 🐺' : '**KHÔNG PHẢI SÓI** ✅'}\n\n` +
-          `Vai trò: **${role}**`,
+          `**${targetName}** ${
+            isWolf ? '**LÀ SÓI!** 🐺' : '**KHÔNG PHẢI SÓI** ✅'
+          }\n\n` + `Vai trò: **${role}**`,
       },
       SKIP: {
         TITLE: 'ĐÃ HOÀN THÀNH',
@@ -449,8 +443,7 @@ export const WEREWOLF_MESSAGES = {
       },
       NO_TARGET: {
         TITLE: 'KHÔNG CÓ MỤC TIÊU',
-        DESCRIPTION:
-          'Không có mục tiêu đêm nay. Hành động đã được ghi nhận.',
+        DESCRIPTION: 'Không có mục tiêu đêm nay. Hành động đã được ghi nhận.',
       },
     },
     WITCH: {
@@ -461,8 +454,7 @@ export const WEREWOLF_MESSAGES = {
       },
       SAVE_SKIP: {
         TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION:
-          '**Không dùng bình cứu**\n\nHành động đã được ghi nhận.',
+        DESCRIPTION: '**Không dùng bình cứu**\n\nHành động đã được ghi nhận.',
       },
       POISON: {
         TITLE: 'ĐÃ ĐỘC',
@@ -471,8 +463,7 @@ export const WEREWOLF_MESSAGES = {
       },
       POISON_SKIP: {
         TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION:
-          '**Không dùng bình độc**\n\nHành động đã được ghi nhận.',
+        DESCRIPTION: '**Không dùng bình độc**\n\nHành động đã được ghi nhận.',
       },
     },
     HUNTER: {
@@ -483,8 +474,7 @@ export const WEREWOLF_MESSAGES = {
       },
       SKIP: {
         TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION:
-          '**Không bắn ai**\n\nHành động đã được ghi nhận.',
+        DESCRIPTION: '**Không bắn ai**\n\nHành động đã được ghi nhận.',
       },
     },
   },
@@ -502,8 +492,7 @@ export const WEREWOLF_MESSAGES = {
       FOOTER: 'Hãy kiểm tra kênh riêng của bạn',
     },
     GUARD_WAKE: {
-      DESCRIPTION:
-        '_Bảo vệ ơi, hãy tỉnh dậy..._',
+      DESCRIPTION: '_Bảo vệ ơi, hãy tỉnh dậy..._',
     },
     GUARD_ACTION: {
       TITLE: 'BẢO VỆ HÀNH ĐỘNG',
@@ -515,8 +504,7 @@ export const WEREWOLF_MESSAGES = {
       },
     },
     SEER_WAKE: {
-      DESCRIPTION:
-        '_Tiên tri ơi, hãy tỉnh dậy..._',
+      DESCRIPTION: '_Tiên tri ơi, hãy tỉnh dậy..._',
     },
     SEER_ACTION: {
       TITLE: 'TIÊN TRI HÀNH ĐỘNG',
@@ -528,8 +516,7 @@ export const WEREWOLF_MESSAGES = {
       },
     },
     SLEEP_WOLF_WAKE: {
-      DESCRIPTION:
-        '_Sói Gây Mê ơi, hãy tỉnh dậy..._',
+      DESCRIPTION: '_Sói Gây Mê ơi, hãy tỉnh dậy..._',
     },
     SLEEP_WOLF_ACTION: {
       TITLE: 'SÓI GÂY MÊ HÀNH ĐỘNG',
@@ -541,8 +528,7 @@ export const WEREWOLF_MESSAGES = {
       },
     },
     WOLVES_WAKE: {
-      DESCRIPTION:
-        '_Đàn sói ơi, hãy tỉnh dậy..._',
+      DESCRIPTION: '_Đàn sói ơi, hãy tỉnh dậy..._',
     },
     WOLVES_ACTION: {
       TITLE: 'ĐÀN SÓI HÀNH ĐỘNG',
@@ -554,8 +540,7 @@ export const WEREWOLF_MESSAGES = {
       },
     },
     CURSE_WOLF_WAKE: {
-      DESCRIPTION:
-        '_Sói Nguyền ơi, hãy tỉnh dậy..._',
+      DESCRIPTION: '_Sói Nguyền ơi, hãy tỉnh dậy..._',
     },
     CURSE_WOLF_ACTION: {
       TITLE: 'SÓI NGUYỀN HÀNH ĐỘNG',
@@ -567,16 +552,14 @@ export const WEREWOLF_MESSAGES = {
         `**CHỈ CÓ 1 LẦN DUY NHẤT!** Hãy quyết định thật kỹ.`,
       NO_TARGET: {
         TITLE: 'KHÔNG CÓ MỤC TIÊU',
-        DESCRIPTION:
-          'Không có mục tiêu đêm nay. Hành động đã được ghi nhận.',
+        DESCRIPTION: 'Không có mục tiêu đêm nay. Hành động đã được ghi nhận.',
       },
       ACTION_COMPLETE: {
         DESCRIPTION: '_Sói nguyền đã quyết định, mời đi ngủ..._',
       },
     },
     WITCH_WAKE: {
-      DESCRIPTION:
-        '_Phù thủy ơi, hãy tỉnh dậy..._',
+      DESCRIPTION: '_Phù thủy ơi, hãy tỉnh dậy..._',
     },
     WITCH_SAVE_ACTION: {
       TITLE: 'PHÙ THỦY - BÌNH CỨU',
@@ -612,7 +595,9 @@ export const WEREWOLF_MESSAGES = {
       TITLE: 'HANG SÓI',
       DESCRIPTION: (wolves, getRoleInfo) => {
         const wolvesList = wolves
-          .map((p) => `<@${p.userId}> - **${getRoleInfo(p.role)?.name || p.role}**`)
+          .map(
+            (p) => `<@${p.userId}> - **${getRoleInfo(p.role)?.name || p.role}**`
+          )
           .join('\n');
         return (
           `_"Máu nóng sôi trong huyết quản, bản năng săn mồi thức tỉnh..."_\n\n` +
@@ -676,7 +661,7 @@ export const WEREWOLF_MESSAGES = {
       NO_PERMISSION: {
         TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
         DESCRIPTION:
-          'Chỉ chủ phòng hoặc quản trị viên mới có thể bắt đầu lại game. Vui lòng kiểm tra lại quyền của bạn.',
+          'Chỉ chủ phòng hoặc Quản trị viên mới có thể bắt đầu lại game. Vui lòng kiểm tra lại quyền của bạn.',
       },
       PREPARING: {
         TITLE: 'HỆ THỐNG ĐANG XỬ LÝ',
@@ -693,8 +678,7 @@ export const WEREWOLF_MESSAGES = {
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION:
-          'Có lỗi xảy ra khi xóa kênh. Vui lòng thử lại sau.',
+        DESCRIPTION: 'Có lỗi xảy ra khi xóa kênh. Vui lòng thử lại sau.',
       },
     },
     CLEANUP: {
@@ -706,12 +690,11 @@ export const WEREWOLF_MESSAGES = {
       NO_PERMISSION: {
         TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
         DESCRIPTION:
-          'Chỉ chủ phòng hoặc quản trị viên mới có thể xóa channels. Vui lòng kiểm tra lại quyền của bạn.',
+          'Chỉ chủ phòng hoặc Quản trị viên mới có thể xóa channels. Vui lòng kiểm tra lại quyền của bạn.',
       },
       PREPARING: {
         TITLE: 'HỆ THỐNG ĐANG XỬ LÝ',
-        DESCRIPTION:
-          '**Đang xóa channels...**\n\n_Vui lòng đợi..._',
+        DESCRIPTION: '**Đang xóa channels...**\n\n_Vui lòng đợi..._',
       },
       SUCCESS: {
         TITLE: 'ĐÃ HOÀN TẤT DỌN DẸP',
@@ -723,8 +706,7 @@ export const WEREWOLF_MESSAGES = {
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION:
-          'Có lỗi xảy ra khi xóa kênh. Vui lòng thử lại sau.',
+        DESCRIPTION: 'Có lỗi xảy ra khi xóa kênh. Vui lòng thử lại sau.',
       },
     },
   },

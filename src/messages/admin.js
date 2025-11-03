@@ -8,22 +8,22 @@ export const ADMIN_MESSAGES = {
     ADMINISTRATOR: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
       DESCRIPTION:
-        'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
+        'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ Quản trị viên để được hỗ trợ.',
     },
     MANAGE_MESSAGES: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
       DESCRIPTION:
-        'Bạn không có quyền quản lý tin nhắn. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
+        'Bạn không có quyền quản lý tin nhắn. Vui lòng liên hệ Quản trị viên để được hỗ trợ.',
     },
     KICK_MEMBERS: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
       DESCRIPTION:
-        'Bạn không có quyền quản lý thành viên. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
+        'Bạn không có quyền quản lý thành viên. Vui lòng liên hệ Quản trị viên để được hỗ trợ.',
     },
     BAN_MEMBERS: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
       DESCRIPTION:
-        'Bạn không có quyền cấm thành viên. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
+        'Bạn không có quyền cấm thành viên. Vui lòng liên hệ Quản trị viên để được hỗ trợ.',
     },
     BOT_KICK_PERMISSION: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
@@ -253,7 +253,7 @@ export const ADMIN_MESSAGES = {
     CONFIRMATION: {
       TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (channelName) =>
-        `Yêu cầu khóa kênh **${channelName}** đang chờ xác nhận. Kênh sẽ bị khóa và chỉ admin mới có thể gửi tin nhắn.`,
+        `Yêu cầu khóa kênh **${channelName}** đang chờ xác nhận. Kênh sẽ bị khóa và chỉ Quản trị viên mới có thể gửi tin nhắn.`,
       CHANNEL_FIELD: 'Kênh',
       REASON_FIELD: 'Lý do',
     },
@@ -265,7 +265,7 @@ export const ADMIN_MESSAGES = {
     SUCCESS: {
       TITLE: 'ĐÃ KHÓA KÊNH',
       DESCRIPTION: (channelName) =>
-        `Kênh **${channelName}** đã bị khóa thành công. Chỉ admin mới có thể gửi tin nhắn.`,
+        `Kênh **${channelName}** đã bị khóa thành công. Chỉ Quản trị viên mới có thể gửi tin nhắn.`,
       CHANNEL_FIELD: 'Kênh',
       REASON_FIELD: 'Lý do',
     },
@@ -356,7 +356,7 @@ export const ADMIN_MESSAGES = {
     ERROR: {
       TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
       DESCRIPTION:
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ quản trị viên để được hỗ trợ.',
+        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.',
     },
   },
 

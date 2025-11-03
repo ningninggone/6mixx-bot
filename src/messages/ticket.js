@@ -11,17 +11,17 @@ export const MESSAGES = {
     INSUFFICIENT_PERMISSION_SETUP: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể thiết lập hệ thống ticket. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể thiết lập hệ thống ticket. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_LIST: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể xem danh sách ticket. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể xem danh sách ticket. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_CLOSE: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ quản trị viên mới có thể đóng ticket. Vui lòng liên hệ quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể đóng ticket. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
 
     NOT_FOUND_CHANNEL: {
@@ -76,17 +76,17 @@ export const MESSAGES = {
     NOT_SETUP: {
       title: 'HỆ THỐNG TICKET CHƯA ĐƯỢC THIẾT LẬP',
       description:
-        'Hệ thống ticket chưa được thiết lập. Vui lòng liên hệ quản trị viên để thiết lập hệ thống trước khi sử dụng.',
+        'Hệ thống ticket chưa được thiết lập. Vui lòng liên hệ Quản trị viên để thiết lập hệ thống trước khi sử dụng.',
     },
     NOT_SETUP_REPORT: {
       title: 'HỆ THỐNG BÁO CÁO CHƯA ĐƯỢC THIẾT LẬP',
       description:
-        'Hệ thống báo cáo chưa được thiết lập. Vui lòng liên hệ quản trị viên để thiết lập hệ thống trước khi sử dụng.',
+        'Hệ thống báo cáo chưa được thiết lập. Vui lòng liên hệ Quản trị viên để thiết lập hệ thống trước khi sử dụng.',
     },
     NOT_SETUP_FEEDBACK: {
       title: 'HỆ THỐNG GÓP Ý CHƯA ĐƯỢC THIẾT LẬP',
       description:
-        'Hệ thống góp ý chưa được thiết lập. Vui lòng liên hệ quản trị viên để thiết lập hệ thống trước khi sử dụng.',
+        'Hệ thống góp ý chưa được thiết lập. Vui lòng liên hệ Quản trị viên để thiết lập hệ thống trước khi sử dụng.',
     },
 
     TICKET_ALREADY_CLOSED: {
@@ -97,27 +97,27 @@ export const MESSAGES = {
     CANNOT_CREATE_CHANNEL: {
       title: 'KHÔNG THỂ TẠO KÊNH',
       description:
-        'Đã xảy ra lỗi khi tạo kênh ticket. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi tạo kênh ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_CLOSE_TICKET: {
       title: 'KHÔNG THỂ ĐÓNG TICKET',
       description:
-        'Đã xảy ra lỗi khi đóng ticket. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi đóng ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_SETUP: {
       title: 'KHÔNG THỂ THIẾT LẬP HỆ THỐNG TICKET',
       description:
-        'Đã xảy ra lỗi khi thiết lập hệ thống ticket. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi thiết lập hệ thống ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_LOAD_LIST: {
       title: 'KHÔNG THỂ TẢI DANH SÁCH TICKET',
       description:
-        'Đã xảy ra lỗi khi truy vấn danh sách ticket. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi truy vấn danh sách ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_UPDATE_LIST: {
       title: 'KHÔNG THỂ CẬP NHẬT DANH SÁCH',
       description:
-        'Đã xảy ra lỗi khi cập nhật danh sách ticket. Vui lòng thử lại sau hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi cập nhật danh sách ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     NOT_AUTHORIZED_COMMAND: {
       title: 'KHÔNG PHẢI NGƯỜI GỬI LỆNH',

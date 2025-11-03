@@ -8,7 +8,7 @@ export const WORDCHAIN_MESSAGES = {
     PERMISSION_DENIED: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
       DESCRIPTION:
-        'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
+        'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ Quản trị viên để được hỗ trợ.',
     },
     GAME_ALREADY_RUNNING: {
       TITLE: 'KHÔNG THỂ BẮT ĐẦU GAME',
@@ -48,7 +48,7 @@ export const WORDCHAIN_MESSAGES = {
     SYSTEM_ERROR: {
       TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
       DESCRIPTION:
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ quản trị viên để được hỗ trợ.',
+        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.',
     },
   },
 

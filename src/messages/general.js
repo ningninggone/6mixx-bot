@@ -8,7 +8,7 @@ export const GENERAL_MESSAGES = {
     ERROR: {
       TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
       DESCRIPTION:
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ quản trị viên để được hỗ trợ.',
+        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.',
     },
   },
 
@@ -16,7 +16,8 @@ export const GENERAL_MESSAGES = {
   AVATAR: {
     DISPLAYED: {
       TITLE: 'AVATAR ĐANG ĐƯỢC HIỂN THỊ',
-      DESCRIPTION: (userTag) => `Avatar của **${userTag}** được hiển thị bên dưới.`,
+      DESCRIPTION: (userTag) =>
+        `Avatar của **${userTag}** được hiển thị bên dưới.`,
     },
   },
 
