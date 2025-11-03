@@ -1,0 +1,117 @@
+export const TV_MESSAGES = {
+  ERRORS: {
+    INSUFFICIENT_PERMISSION: {
+      title: 'KHÔNG ĐỦ QUYỀN',
+      description:
+        'Chỉ Quản trị viên mới có thể thiết lập hệ thống phòng voice tạm thời.',
+    },
+    INVALID_CHANNEL: {
+      title: 'KÊNH KHÔNG HỢP LỆ',
+      description: 'Vui lòng cung cấp kênh hợp lệ.',
+    },
+    INVALID_CATEGORY: {
+      title: 'DANH MỤC KHÔNG HỢP LỆ',
+      description: 'Vui lòng cung cấp danh mục hợp lệ.',
+    },
+    NOT_OWNER: {
+      title: 'KHÔNG PHẢI CHỦ PHÒNG',
+      description: 'Chỉ chủ phòng mới có thể cài đặt temp voice của mình.',
+    },
+    NOT_IN_VOICE: {
+      title: 'CHƯA Ở TRONG KÊNH THOẠI',
+      description: 'Bạn cần đang ở trong kênh thoại của mình để dùng lệnh này.',
+    },
+    LOAD_FAILED: {
+      title: 'KHÔNG THỂ TẢI',
+      description: 'Đã xảy ra lỗi. Vui lòng thử lại sau.',
+    },
+  },
+
+  WARNINGS: {
+    MISSING_ARGS: {
+      title: 'THIẾU THÔNG TIN',
+      description: 'Vui lòng cung cấp đủ tham số cho lệnh.',
+    },
+    INVALID_LIMIT: {
+      title: 'GIỚI HẠN KHÔNG HỢP LỆ',
+      description: 'Giới hạn người tham gia phải nằm trong khoảng 0..99.',
+    },
+    NOTHING_TO_UPDATE: {
+      title: 'KHÔNG CÓ GÌ THAY ĐỔI',
+      description: 'Cấu hình hiện tại đã giống như yêu cầu.',
+    },
+  },
+
+  SUCCESS: {
+    SETUP_DONE: {
+      title: 'THIẾT LẬP THÀNH CÔNG',
+      description:
+        'Đã lưu kênh tạo phòng và danh mục chứa phòng tạm thời cho server.',
+    },
+    RENAMED: {
+      title: 'ĐÃ ĐỔI TÊN PHÒNG',
+      description: 'Tên phòng đã được cập nhật.',
+    },
+    LIMIT_SET: {
+      title: 'ĐÃ CẬP NHẬT GIỚI HẠN',
+      description: 'Giới hạn người tham gia đã được cập nhật.',
+    },
+    LOCKED: {
+      title: 'ĐÃ KHÓA PHÒNG',
+      description:
+        'Phòng đã được khóa. Chỉ chủ phòng và danh sách Trusted có thể tham gia.',
+    },
+    UNLOCKED: {
+      title: 'ĐÃ MỞ KHÓA PHÒNG',
+      description: 'Phòng đã được mở khóa (công khai).',
+    },
+    TRUST_ADDED: {
+      title: 'ĐÃ THÊM TRUST',
+      description: 'Đã cho phép đối tượng được tham gia phòng khi khóa.',
+    },
+    TRUST_REMOVED: {
+      title: 'ĐÃ GỠ TRUST',
+      description: 'Đã gỡ quyền tham gia của đối tượng.',
+    },
+    RESET_DONE: {
+      title: 'ĐÃ RESET PHÒNG',
+      description:
+        'Phòng đã được đưa về mặc định (công khai, xóa trust, tên mới).',
+    },
+  },
+
+  INFO: {
+    HELP_TITLE: 'HỆ THỐNG PHÒNG VOICE TẠM THỜI',
+  },
+
+  HELP: {
+    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG PHÒNG VOICE TẠM THỜI',
+    MAIN_DESCRIPTION:
+      'Hệ thống phòng voice tạm thời cho phép mỗi thành viên tạo phòng riêng khi nhấn vào kênh tạo phòng.',
+    SECTIONS: {
+      SETUP: {
+        NAME: 'THIẾT LẬP',
+        VALUE:
+          '`.voicesetup <#danh_mục>` — Thiết lập danh mục chứa các phòng voice tạm thời. Bot sẽ tự tạo kênh "Ấn Để Tạo Phòng" trong danh mục đó.',
+      },
+      MANAGEMENT: {
+        NAME: 'QUẢN LÝ PHÒNG (chủ phòng)',
+        VALUE:
+          '`.voicerename <tên>` — Đổi tên phòng\n' +
+          '`.voicelimit <số>` — Giới hạn người (0..99)\n' +
+          '`.voicelock` / `.voiceunlock` — Khóa/Mở khóa phòng\n' +
+          '`.voicetrust <@người/@role...>` — Cho phép tham gia khi khóa\n' +
+          '`.voiceuntrust <@người/@role...>` — Gỡ quyền tham gia\n' +
+          '`.voiceinfo` — Xem thông tin phòng\n' +
+          '`.voicereset` — Reset về mặc định',
+      },
+      USAGE: {
+        NAME: 'CÁCH HOẠT ĐỘNG',
+        VALUE:
+          '1) Thành viên nhấn vào kênh "Ấn Để Tạo Phòng" để tạo phòng riêng\n' +
+          '2) Khi phòng trống sẽ tự xóa\n' +
+          '3) Khi khóa, Trusted (user/role) vẫn vào được',
+      },
+    },
+  },
+};

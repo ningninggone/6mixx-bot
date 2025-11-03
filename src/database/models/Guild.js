@@ -65,6 +65,10 @@ const guildSchema = new mongoose.Schema(
       helloMessage: { type: String, default: null },
       goodbyeMessage: { type: String, default: null },
     },
+    tempVoiceConfig: {
+      lobbyChannelId: { type: String, default: null },
+      categoryId: { type: String, default: null },
+    },
   },
   {
     timestamps: true,
