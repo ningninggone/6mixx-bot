@@ -226,8 +226,6 @@ export default {
 
       // Prepare timeout data
       const reason = args.slice(2).join(' ') || 'Không có lý do';
-      const displayName =
-        targetMember.nickname || targetUser.displayName || targetUser.username;
       const userMention = `<@${targetUser.id}>`;
       const durationText = formatDuration(duration);
 
@@ -277,7 +275,7 @@ export default {
             embeds: [
               createWarningEmbed({
                 title: 'ĐÃ HỦY',
-                description: `Đã hủy lệnh hạn chế **${displayName}**.`,
+                description: `Đã hủy lệnh hạn chế **${userMention}**.`,
               }),
             ],
             components: [],
@@ -346,7 +344,7 @@ export default {
             embeds: [
               createErrorEmbed({
                 title: 'LỖI',
-                description: `Không thể hạn chế **${displayName}**. Vui lòng thử lại sau.`,
+                description: `Không thể hạn chế **${userMention}**. Vui lòng thử lại sau.`,
               }),
             ],
             components: [],

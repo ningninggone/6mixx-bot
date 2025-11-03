@@ -7,9 +7,9 @@ import { getModerationLogChannelId } from './getLogConfig.js';
  * @param {'TIMEOUT'|'UNTIMEOUT'|'KICK'|'BAN'|'UNBAN'} action
  * @param {Object} payload
  * @param {string} payload.targetId
- * @param {string} payload.targetTag
+ * @param {string} payload.targetMention
  * @param {string} payload.moderatorId
- * @param {string} payload.moderatorTag
+ * @param {string} payload.moderatorMention
  * @param {string} [payload.reason]
  * @param {string} [payload.duration] // human readable for TIMEOUT
  */
@@ -20,7 +20,7 @@ export async function sendModerationLog(guild, action, payload) {
     const logChannel = guild.channels.cache.get(channelId);
     if (!logChannel) return;
 
-    const { targetId, moderatorId, reason, duration } = payload || {};
+    const { targetMention, moderatorMention, reason, duration } = payload || {};
 
     const titleMap = {
       TIMEOUT: 'ĐÃ TIMEOUT',
@@ -33,12 +33,12 @@ export async function sendModerationLog(guild, action, payload) {
     const fields = [
       {
         name: 'Thành viên',
-        value: targetId ? `<@${targetId}>` : 'N/A',
+        value: targetMention || 'N/A',
         inline: false,
       },
       {
         name: 'Người thực hiện',
-        value: moderatorId ? `<@${moderatorId}>` : 'Không xác định',
+        value: moderatorMention || 'Không xác định',
         inline: false,
       },
     ];

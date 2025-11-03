@@ -15,7 +15,7 @@ export const MESSAGE_LOG_MESSAGES = {
     NOT_FOUND_CHANNEL: {
       title: 'KHÔNG TÌM THẤY KÊNH',
       description: (channelId) =>
-        `Không tìm thấy kênh với ID: \`${channelId}\`. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`,
+        `Không tìm thấy kênh <#${channelId}>. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`,
     },
     NOT_CONFIGURED: {
       title: 'HỆ THỐNG CHƯA ĐƯỢC THIẾT LẬP',

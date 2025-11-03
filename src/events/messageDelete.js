@@ -57,8 +57,8 @@ export default {
       }
 
       // Chuẩn bị dữ liệu
-      const userTag = author
-        ? `${author.tag} (${author.id})`
+      const userMention = author
+        ? `<@${author.id}>`
         : 'Không xác định';
       const content = message.content ? truncate(message.content) : null;
 
@@ -72,7 +72,7 @@ export default {
       const fields = [
         {
           name: MESSAGE_LOG_MESSAGES.INFO.AUTHOR_FIELD,
-          value: author ? `<@${author.id}>` : userTag,
+          value: userMention,
           inline: true,
         },
         {

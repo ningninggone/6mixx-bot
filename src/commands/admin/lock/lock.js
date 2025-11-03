@@ -42,7 +42,7 @@ export default {
 
       const successEmbed = createSuccessEmbed({
         title: ADMIN_MESSAGES.LOCK.SUCCESS.TITLE,
-        description: ADMIN_MESSAGES.LOCK.SUCCESS.DESCRIPTION(targetChannel.name),
+        description: ADMIN_MESSAGES.LOCK.SUCCESS.DESCRIPTION(`<#${targetChannel.id}>`),
         fields: [
           {
             name: ADMIN_MESSAGES.LOCK.SUCCESS.REASON_FIELD,

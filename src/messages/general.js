@@ -16,8 +16,8 @@ export const GENERAL_MESSAGES = {
   AVATAR: {
     DISPLAYED: {
       TITLE: 'AVATAR ĐANG ĐƯỢC HIỂN THỊ',
-      DESCRIPTION: (userTag) =>
-        `Avatar của **${userTag}** được hiển thị bên dưới.`,
+      DESCRIPTION: (userId) =>
+        `Avatar của <@${userId}> được hiển thị bên dưới.`,
     },
   },
 

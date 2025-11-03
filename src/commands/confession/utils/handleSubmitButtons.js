@@ -145,8 +145,8 @@ export async function handleConfessionModal(interaction) {
     // Lấy confessionId tiếp theo
     const confessionId = await getNextConfessionId(guild.id);
 
-    // Lấy author name
-    const authorName = user.displayName || user.username;
+    // Lấy author mention
+    const authorName = `<@${user.id}>`;
 
     // Generate title trước khi lưu (dùng Gemini AI hoặc fallback)
     const title = await getContentTitle(content);

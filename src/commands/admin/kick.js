@@ -155,9 +155,7 @@ export default {
 
       // Prepare kick data
       const reason = args.slice(1).join(' ') || 'Không có lý do';
-      const displayName =
-        targetMember.nickname || targetUser.displayName || targetUser.username;
-      const userTag = `${displayName} (${targetUser.tag})`;
+      const userMention = `<@${targetUser.id}>`;
 
       // Get member info for confirmation
       const memberSince = targetMember.joinedAt
@@ -176,11 +174,11 @@ export default {
           createWarningEmbed({
             title: ADMIN_MESSAGES.KICK.CONFIRMATION.TITLE,
             description:
-              ADMIN_MESSAGES.KICK.CONFIRMATION.DESCRIPTION(displayName),
+              ADMIN_MESSAGES.KICK.CONFIRMATION.DESCRIPTION(userMention),
             fields: [
               {
                 name: ADMIN_MESSAGES.KICK.CONFIRMATION.MEMBER_FIELD,
-                value: userTag,
+                value: userMention,
                 inline: true,
               },
               {
@@ -245,7 +243,7 @@ export default {
               createWarningEmbed({
                 title: ADMIN_MESSAGES.KICK.CANCELLED.TITLE,
                 description:
-                  ADMIN_MESSAGES.KICK.CANCELLED.DESCRIPTION(displayName),
+                  ADMIN_MESSAGES.KICK.CANCELLED.DESCRIPTION(userMention),
               }),
             ],
             components: [],
@@ -317,11 +315,11 @@ export default {
               createSuccessEmbed({
                 title: ADMIN_MESSAGES.KICK.SUCCESS.TITLE,
                 description:
-                  ADMIN_MESSAGES.KICK.SUCCESS.DESCRIPTION(displayName),
+                  ADMIN_MESSAGES.KICK.SUCCESS.DESCRIPTION(userMention),
                 fields: [
                   {
                     name: ADMIN_MESSAGES.KICK.SUCCESS.MEMBER_FIELD,
-                    value: userTag,
+                    value: userMention,
                     inline: true,
                   },
                   {
@@ -357,7 +355,7 @@ export default {
               createErrorEmbed({
                 title: ADMIN_MESSAGES.KICK.EXECUTION_ERROR.TITLE,
                 description:
-                  ADMIN_MESSAGES.KICK.EXECUTION_ERROR.DESCRIPTION(displayName),
+                  ADMIN_MESSAGES.KICK.EXECUTION_ERROR.DESCRIPTION(userMention),
               }),
             ],
             components: [],

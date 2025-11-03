@@ -43,7 +43,7 @@ export default {
       // Tạo embed thông báo
       const successEmbed = createSuccessEmbed({
         title: ADMIN_MESSAGES.UNLOCK.SUCCESS.TITLE,
-        description: ADMIN_MESSAGES.UNLOCK.SUCCESS.DESCRIPTION(targetChannel.name),
+        description: ADMIN_MESSAGES.UNLOCK.SUCCESS.DESCRIPTION(`<#${targetChannel.id}>`),
         fields: [
           {
             name: ADMIN_MESSAGES.UNLOCK.SUCCESS.REASON_FIELD,

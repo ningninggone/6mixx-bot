@@ -169,10 +169,7 @@ export default {
 
       // Prepare ban data
       const reason = args.slice(1).join(' ') || 'Không có lý do';
-      const displayName = targetMember
-        ? targetMember.nickname || targetUser.displayName || targetUser.username
-        : targetUser.displayName || targetUser.username;
-      const userTag = `${displayName} (${targetUser.tag})`;
+      const userMention = `<@${targetUser.id}>`;
 
       // Get member info for confirmation (if in server)
       const memberSince = targetMember?.joinedAt
@@ -194,14 +191,14 @@ export default {
       // Send confirmation
       const confirmMsg = await message.reply({
         embeds: [
-          createWarningEmbed({
-            title: ADMIN_MESSAGES.BAN.CONFIRMATION.TITLE,
-            description:
-              ADMIN_MESSAGES.BAN.CONFIRMATION.DESCRIPTION(displayName),
+            createWarningEmbed({
+              title: ADMIN_MESSAGES.BAN.CONFIRMATION.TITLE,
+              description:
+                ADMIN_MESSAGES.BAN.CONFIRMATION.DESCRIPTION(userMention),
             fields: [
               {
                 name: ADMIN_MESSAGES.BAN.CONFIRMATION.MEMBER_FIELD,
-                value: userTag,
+                value: userMention,
                 inline: true,
               },
               { name: 'Trạng thái', value: memberStatus, inline: true },
@@ -267,7 +264,7 @@ export default {
               createWarningEmbed({
                 title: ADMIN_MESSAGES.BAN.CANCELLED.TITLE,
                 description:
-                  ADMIN_MESSAGES.BAN.CANCELLED.DESCRIPTION(displayName),
+                  ADMIN_MESSAGES.BAN.CANCELLED.DESCRIPTION(userMention),
               }),
             ],
             components: [],
@@ -337,11 +334,11 @@ export default {
               createSuccessEmbed({
                 title: ADMIN_MESSAGES.BAN.SUCCESS.TITLE,
                 description:
-                  ADMIN_MESSAGES.BAN.SUCCESS.DESCRIPTION(displayName),
+                  ADMIN_MESSAGES.BAN.SUCCESS.DESCRIPTION(userMention),
                 fields: [
                   {
                     name: ADMIN_MESSAGES.BAN.SUCCESS.MEMBER_FIELD,
-                    value: userTag,
+                    value: userMention,
                     inline: true,
                   },
                   {
@@ -377,7 +374,7 @@ export default {
               createErrorEmbed({
                 title: ADMIN_MESSAGES.BAN.EXECUTION_ERROR.TITLE,
                 description:
-                  ADMIN_MESSAGES.BAN.EXECUTION_ERROR.DESCRIPTION(displayName),
+                  ADMIN_MESSAGES.BAN.EXECUTION_ERROR.DESCRIPTION(userMention),
               }),
             ],
             components: [],

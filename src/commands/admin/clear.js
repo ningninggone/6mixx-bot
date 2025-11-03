@@ -100,12 +100,12 @@ export default {
       const fields = [];
 
       if (hasUserFilter) {
-        const userTags = Array.from(users.values())
-          .map((u) => u.tag)
+        const userMentions = Array.from(users.values())
+          .map((u) => `<@${u.id}>`)
           .join(', ');
         fields.push({
           name: ADMIN_MESSAGES.CLEAR.SUCCESS.USER_FIELD,
-          value: userTags,
+          value: userMentions,
           inline: false,
         });
       }

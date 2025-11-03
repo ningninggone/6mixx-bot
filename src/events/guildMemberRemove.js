@@ -27,14 +27,14 @@ export default {
           isKick = true;
 
           const moderatorId = entry.executor?.id || null;
-          const moderatorTag = entry.executor?.tag || null;
+          const moderatorMention = entry.executor ? `<@${entry.executor.id}>` : null;
           const reason = entry.reason || '';
 
           await sendModerationLog(guild, 'KICK', {
             targetId: member.id,
-            targetTag: member.user?.tag,
+            targetMention: `<@${member.id}>`,
             moderatorId,
-            moderatorTag,
+            moderatorMention,
             reason,
           });
         }

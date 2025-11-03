@@ -16,7 +16,7 @@ export const STAT_MESSAGES = {
     NOT_FOUND_ROLE: {
       title: 'KHÔNG TÌM THẤY ROLE',
       description: (roleId) =>
-        `Không tìm thấy role với ID: \`${roleId}\`. Vui lòng kiểm tra lại ID role và đảm bảo bot có quyền truy cập.`,
+        `Không tìm thấy role <@&${roleId}>. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`,
     },
     INVALID_CATEGORY_TYPE: {
       title: 'LOẠI DANH MỤC KHÔNG HỢP LỆ',

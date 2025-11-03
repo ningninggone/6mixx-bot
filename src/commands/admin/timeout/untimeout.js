@@ -161,8 +161,6 @@ export default {
 
       // Prepare untimeout data
       const reason = args.slice(1).join(' ') || 'Không có lý do';
-      const displayName =
-        targetMember.nickname || targetUser.displayName || targetUser.username;
       const userMention = `<@${targetUser.id}>`;
       const remainingTime = formatRemainingTime(
         targetMember.communicationDisabledUntilTimestamp
@@ -173,7 +171,7 @@ export default {
         embeds: [
           createWarningEmbed({
             title: 'XÁC NHẬN GỠ HẠN CHẾ',
-            description: `**${displayName}** sẽ được gỡ hạn chế và có thể gửi tin nhắn, phản ứng và tham gia kênh thoại trở lại.`,
+            description: `**${userMention}** sẽ được gỡ hạn chế và có thể gửi tin nhắn, phản ứng và tham gia kênh thoại trở lại.`,
             fields: [
               { name: 'Thành viên', value: userMention, inline: true },
               {
@@ -218,7 +216,7 @@ export default {
             embeds: [
               createWarningEmbed({
                 title: 'ĐÃ HỦY',
-                description: `Đã hủy lệnh gỡ hạn chế **${displayName}**.`,
+                description: `Đã hủy lệnh gỡ hạn chế **${userMention}**.`,
               }),
             ],
             components: [],
@@ -263,7 +261,7 @@ export default {
             embeds: [
               createSuccessEmbed({
                 title: 'ĐÃ GỠ HẠN CHẾ',
-                description: `**${displayName}** đã được gỡ hạn chế thành công.`,
+                description: `**${userMention}** đã được gỡ hạn chế thành công.`,
                 fields: [
                   { name: 'Thành viên', value: userMention, inline: true },
                   {
@@ -289,7 +287,7 @@ export default {
             embeds: [
               createErrorEmbed({
                 title: 'LỖI',
-                description: `Không thể gỡ hạn chế **${displayName}**. Vui lòng thử lại sau.`,
+                description: `Không thể gỡ hạn chế **${userMention}**. Vui lòng thử lại sau.`,
               }),
             ],
             components: [],

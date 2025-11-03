@@ -130,17 +130,16 @@ export default {
 
       // Prepare unban data
       const reason = args.slice(1).join(' ') || 'Không có lý do';
-      const displayName = bannedUser.displayName || bannedUser.username;
-      const userTag = `${displayName} (${bannedUser.tag})`;
+      const userMention = `<@${bannedUser.id}>`;
 
       // Send confirmation
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed({
             title: 'XÁC NHẬN GỠ BAN',
-            description: `**${displayName}** sẽ được gỡ ban và có thể tham gia lại máy chủ bằng link mời.`,
+            description: `**${userMention}** sẽ được gỡ ban và có thể tham gia lại máy chủ bằng link mời.`,
             fields: [
-              { name: 'Thành viên', value: userTag, inline: true },
+              { name: 'Thành viên', value: userMention, inline: true },
               { name: 'ID', value: bannedUser.id, inline: true },
               {
                 name: 'Lý do ban trước đó',
@@ -184,7 +183,7 @@ export default {
             embeds: [
               createWarningEmbed({
                 title: 'ĐÃ HỦY',
-                description: `Đã hủy lệnh gỡ ban **${displayName}**.`,
+                description: `Đã hủy lệnh gỡ ban **${userMention}**.`,
               }),
             ],
             components: [],
@@ -244,11 +243,11 @@ export default {
               createSuccessEmbed({
                 title: ADMIN_MESSAGES.UNBAN.SUCCESS.TITLE,
                 description:
-                  ADMIN_MESSAGES.UNBAN.SUCCESS.DESCRIPTION(displayName),
+                  ADMIN_MESSAGES.UNBAN.SUCCESS.DESCRIPTION(userMention),
                 fields: [
                   {
                     name: ADMIN_MESSAGES.UNBAN.SUCCESS.USER_FIELD,
-                    value: userTag,
+                    value: userMention,
                     inline: true,
                   },
                   {
@@ -286,7 +285,7 @@ export default {
               createErrorEmbed({
                 title: 'LỖI',
                 description:
-                  `Không thể gỡ ban **${displayName}**. Vui lòng thử lại sau.\n\n` +
+                  `Không thể gỡ ban **${userMention}**. Vui lòng thử lại sau.\n\n` +
                   `**Chi tiết lỗi:** ${err.message}`,
               }),
             ],

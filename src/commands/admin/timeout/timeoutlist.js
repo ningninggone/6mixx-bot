@@ -21,8 +21,7 @@ const ITEMS_PER_PAGE = 10;
  */
 const formatTimeoutEntry = (member, index) => {
   const user = member.user;
-  const username = user.tag || `${user.username}#${user.discriminator}`;
-  const displayName = member.nickname || user.displayName || user.username;
+  const userMention = `<@${user.id}>`;
 
   const expiresAt = Math.floor(
     member.communicationDisabledUntilTimestamp / 1000
@@ -47,7 +46,7 @@ const formatTimeoutEntry = (member, index) => {
   }
 
   return (
-    `**${index}.** ${displayName} (${username})\n` +
+    `**${index}.** ${userMention}\n` +
     `├ ID: \`${user.id}\`\n` +
     `├ Kết thúc: <t:${expiresAt}:R>\n` +
     `└ Còn lại: ${timeDisplay}\n`

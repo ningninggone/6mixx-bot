@@ -11,7 +11,7 @@ export default {
       if (!guild || !user) return;
 
       let moderatorId = null;
-      let moderatorTag = null;
+      let moderatorMention = null;
       let reason = ban.reason || '';
 
       try {
@@ -19,7 +19,7 @@ export default {
         const entry = logs.entries.find((e) => e?.target?.id === user.id);
         if (entry) {
           moderatorId = entry.executor?.id || null;
-          moderatorTag = entry.executor?.tag || null;
+          moderatorMention = entry.executor ? `<@${entry.executor.id}>` : null;
           reason = reason || entry.reason || '';
         }
       } catch {
@@ -28,9 +28,9 @@ export default {
 
       await sendModerationLog(guild, 'BAN', {
         targetId: user.id,
-        targetTag: user.tag,
+        targetMention: `<@${user.id}>`,
         moderatorId,
-        moderatorTag,
+        moderatorMention,
         reason,
       });
     } catch (error) {

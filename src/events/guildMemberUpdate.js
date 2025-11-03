@@ -35,7 +35,7 @@ export default {
         if (oldTs !== newTs) {
           const targetUser = newMember.user;
           let moderatorId = null;
-          let moderatorTag = null;
+          let moderatorMention = null;
           let reason = '';
 
           try {
@@ -48,7 +48,9 @@ export default {
             );
             if (entry) {
               moderatorId = entry.executor?.id || null;
-              moderatorTag = entry.executor?.tag || null;
+              moderatorMention = entry.executor
+                ? `<@${entry.executor.id}>`
+                : null;
               reason = entry.reason || '';
             }
           } catch {
@@ -59,9 +61,9 @@ export default {
             const durationMs = newTs - Date.now();
             await sendModerationLog(guild, 'TIMEOUT', {
               targetId: targetUser.id,
-              targetTag: targetUser.tag,
+              targetMention: `<@${targetUser.id}>`,
               moderatorId,
-              moderatorTag,
+              moderatorMention,
               reason,
               duration: formatDuration(durationMs),
             });
@@ -71,9 +73,9 @@ export default {
           ) {
             await sendModerationLog(guild, 'UNTIMEOUT', {
               targetId: targetUser.id,
-              targetTag: targetUser.tag,
+              targetMention: `<@${targetUser.id}>`,
               moderatorId,
-              moderatorTag,
+              moderatorMention,
               reason,
             });
           }

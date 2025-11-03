@@ -22,10 +22,10 @@ const ITEMS_PER_PAGE = 10;
 const formatBanEntry = (banEntry, index) => {
   const user = banEntry.user;
   const reason = banEntry.reason || 'Không có lý do';
-  const username = user.tag || `${user.username}#${user.discriminator}`;
+  const userMention = `<@${user.id}>`;
 
   return (
-    `**${index}.** ${username}\n` +
+    `**${index}.** ${userMention}\n` +
     `├ ID: \`${user.id}\`\n` +
     `└ Lý do: ${reason}\n`
   );

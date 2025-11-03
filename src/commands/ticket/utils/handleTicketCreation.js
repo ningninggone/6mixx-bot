@@ -59,8 +59,8 @@ export async function handleReportButton(interaction) {
     // Lấy ticketId tiếp theo
     const ticketId = await getNextTicketId(guild.id);
 
-    // Lấy author name
-    const authorName = user.displayName || user.username;
+    // Lấy author mention
+    const authorName = `<@${user.id}>`;
 
     // Tạo kênh ticket
     const ticketChannel = await guild.channels.create({
@@ -174,8 +174,8 @@ export async function handleFeedbackButton(interaction) {
     // Lấy ticketId tiếp theo
     const ticketId = await getNextTicketId(guild.id);
 
-    // Lấy author name
-    const authorName = user.displayName || user.username;
+    // Lấy author mention
+    const authorName = `<@${user.id}>`;
 
     // Tạo kênh ticket
     const ticketChannel = await guild.channels.create({
