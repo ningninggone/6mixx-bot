@@ -48,7 +48,8 @@ export default {
           embeds: [
             createErrorEmbed({
               title: 'THIẾU QUYỀN',
-              description: 'Bạn cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.',
+              description:
+                'Bạn cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.',
             }),
           ],
         });
@@ -60,7 +61,8 @@ export default {
           embeds: [
             createErrorEmbed({
               title: 'THIẾU QUYỀN',
-              description: 'Bot cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.',
+              description:
+                'Bot cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.',
             }),
           ],
         });
@@ -258,10 +260,7 @@ export default {
           }
 
           // Remove timeout by setting it to null
-          await freshMember.timeout(
-            null,
-            `${reason} | Bởi: ${message.author.tag}`
-          );
+          await freshMember.timeout(null, reason);
 
           await interaction.update({
             embeds: [
@@ -308,7 +307,8 @@ export default {
               embeds: [
                 createWarningEmbed({
                   title: 'HẾT THỜI GIAN',
-                  description: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.',
+                  description:
+                    'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.',
                 }),
               ],
               components: [],

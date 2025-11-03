@@ -311,10 +311,7 @@ export default {
             });
           }
 
-          await freshMember.timeout(
-            duration,
-            `${reason} | Bởi: ${message.author.tag}`
-          );
+          await freshMember.timeout(duration, reason);
 
           const expiresAt = Math.floor((Date.now() + duration) / 1000);
 

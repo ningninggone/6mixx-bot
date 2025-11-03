@@ -175,7 +175,8 @@ export default {
         embeds: [
           createWarningEmbed({
             title: ADMIN_MESSAGES.KICK.CONFIRMATION.TITLE,
-            description: ADMIN_MESSAGES.KICK.CONFIRMATION.DESCRIPTION(displayName),
+            description:
+              ADMIN_MESSAGES.KICK.CONFIRMATION.DESCRIPTION(displayName),
             fields: [
               {
                 name: ADMIN_MESSAGES.KICK.CONFIRMATION.MEMBER_FIELD,
@@ -243,7 +244,8 @@ export default {
             embeds: [
               createWarningEmbed({
                 title: ADMIN_MESSAGES.KICK.CANCELLED.TITLE,
-                description: ADMIN_MESSAGES.KICK.CANCELLED.DESCRIPTION(displayName),
+                description:
+                  ADMIN_MESSAGES.KICK.CANCELLED.DESCRIPTION(displayName),
               }),
             ],
             components: [],
@@ -270,7 +272,9 @@ export default {
             await targetUser.send({
               embeds: [
                 createWarningEmbed({
-                  title: ADMIN_MESSAGES.KICK.DM_MESSAGE.TITLE(message.guild.name),
+                  title: ADMIN_MESSAGES.KICK.DM_MESSAGE.TITLE(
+                    message.guild.name
+                  ),
                   description: ADMIN_MESSAGES.KICK.DM_MESSAGE.DESCRIPTION(
                     message.guild.name
                   ),
@@ -306,13 +310,14 @@ export default {
           }
 
           // Perform the kick
-          await freshMember.kick(`${reason} | Bởi: ${message.author.tag}`);
+          await freshMember.kick(reason);
 
           await interaction.update({
             embeds: [
               createSuccessEmbed({
                 title: ADMIN_MESSAGES.KICK.SUCCESS.TITLE,
-                description: ADMIN_MESSAGES.KICK.SUCCESS.DESCRIPTION(displayName),
+                description:
+                  ADMIN_MESSAGES.KICK.SUCCESS.DESCRIPTION(displayName),
                 fields: [
                   {
                     name: ADMIN_MESSAGES.KICK.SUCCESS.MEMBER_FIELD,

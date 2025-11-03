@@ -208,10 +208,7 @@ export default {
           }
 
           // Perform the unban
-          await message.guild.members.unban(
-            targetUserId,
-            `${reason} | Bởi: ${message.author.tag}`
-          );
+          await message.guild.members.unban(targetUserId, reason);
 
           // Try to DM user after unbanning
           try {
