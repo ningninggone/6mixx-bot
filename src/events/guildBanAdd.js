@@ -4,7 +4,7 @@ import { sendModerationLog } from '../commands/log/utils/sendModerationLog.js';
 export default {
   name: 'guildBanAdd',
 
-  async execute(ban, client) {
+  async execute(ban) {
     try {
       const guild = ban.guild;
       const user = ban.user;
@@ -22,7 +22,7 @@ export default {
           moderatorTag = entry.executor?.tag || null;
           reason = reason || entry.reason || '';
         }
-      } catch (err) {
+      } catch {
         // ignore audit failures
       }
 

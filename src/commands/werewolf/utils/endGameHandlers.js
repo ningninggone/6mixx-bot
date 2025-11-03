@@ -6,7 +6,6 @@ import {
   createWarningEmbed,
   createSuccessEmbed,
 } from '../../../utils/createEmbed.js';
-import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
 import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
 
 /**

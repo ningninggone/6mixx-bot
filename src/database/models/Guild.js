@@ -48,6 +48,12 @@ const guildSchema = new mongoose.Schema(
         sourceChannelIds: [{ type: String }],
       },
     },
+    greetConfig: {
+      helloChannelId: { type: String, default: null },
+      goodbyeChannelId: { type: String, default: null },
+      helloMessage: { type: String, default: null },
+      goodbyeMessage: { type: String, default: null },
+    },
   },
   {
     timestamps: true,

@@ -11,26 +11,14 @@ import {
   getStatusText,
   TICKET_TYPE,
 } from '../../../config/ticket.js';
-import {
-  buildTicketQuery,
-  createTicketListField,
-} from './ticketHelpers.js';
+import { buildTicketQuery, createTicketListField } from './ticketHelpers.js';
 import {
   createNavigationButtons,
   createFilterButtons,
 } from './buttonFactories.js';
 import { MESSAGES } from '../../../messages/ticket.js';
 
-/**
- * Determine ticket type from button customId context
- * @param {string} customId - Button customId
- * @returns {string} 'report' or 'feedback'
- */
-function getTicketTypeFromContext(customId) {
-  // Check if this is from reportlist or feedbacklist by checking message content or embed title
-  // For simplicity, we'll store type in customId or check embed title
-  return null; // Will be determined from message content
-}
+// Removed unused helper to satisfy lint rules
 
 /**
  * Handle pagination và filter buttons cho reportlist/feedbacklist
@@ -45,7 +33,9 @@ export async function handleListInteractions(interaction, ticketType) {
     const embedTitle = message.embeds[0]?.title || '';
     const type =
       ticketType ||
-      (embedTitle.includes('BÁO CÁO') ? TICKET_TYPE.REPORT : TICKET_TYPE.FEEDBACK);
+      (embedTitle.includes('BÁO CÁO')
+        ? TICKET_TYPE.REPORT
+        : TICKET_TYPE.FEEDBACK);
 
     // Parse customId: ticket_list_{action}_{filter}_{userId} hoặc ticket_filter_{filter}_{userId}
     const parts = customId.split('_');
@@ -192,9 +182,7 @@ export async function handleListInteractions(interaction, ticketType) {
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
     } else {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.CANNOT_UPDATE_LIST
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
       await interaction
         .followUp({
           embeds: [errorEmbed],
@@ -204,4 +192,3 @@ export async function handleListInteractions(interaction, ticketType) {
     }
   }
 }
-

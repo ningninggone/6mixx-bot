@@ -165,13 +165,7 @@ export async function handleSeerAction(interaction) {
     game.currentNightActions.seerVoted = true; // Đánh dấu đã bỏ phiếu
     await game.save();
 
-    const result = isWolf
-      ? `_"Bạn nhìn thấy nanh vuốt sắc bén ẩn sau nụ cười..."_\n\n` +
-        `**<@${target}> LÀ SÓI!**\n\n` +
-        `_Tội ác đã được phát hiện..._`
-      : `_"Đôi mắt trong sáng không che giấu điều gì..."_\n\n` +
-        `**<@${target}> KHÔNG PHẢI SÓI**\n\n` +
-        `_Người này là dân làng trong sạch._`;
+    // Removed unused 'result' string to satisfy lint rules; message is built via messages layer
 
     const targetPlayerName = game.players.find((p) => p.userId === target)
       ?.displayName || target;
