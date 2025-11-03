@@ -1,6 +1,9 @@
 import { createInfoEmbed } from '../utils/createEmbed.js';
 import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
-import { Guild } from '../database/models/Guild.js';
+import {
+  getCachedMessageLogChannelId,
+  getCachedMessageLogSourceChannelIds,
+} from '../utils/cacheManager.js';
 
 function truncate(text, max = 1900) {
   if (!text) return '';
@@ -19,19 +22,25 @@ export default {
       const author = message.author;
       if (author?.bot || message.webhookId) return;
 
-      // Lấy config kênh log
-      const guild = await Guild.findOne(
-        { guildId: message.guild.id },
-        'messageLogConfig'
-      ).lean();
-      const channelId = guild?.messageLogConfig?.channelId;
+      // Lấy config kênh log từ cache
+      const channelId = await getCachedMessageLogChannelId(message.guild.id);
       if (!channelId) return; // Chưa cấu hình → bỏ qua
+
+      // Kiểm tra kênh nguồn (nếu có cấu hình)
+      const sourceIds = await getCachedMessageLogSourceChannelIds(
+        message.guild.id
+      );
+      if (Array.isArray(sourceIds) && sourceIds.length > 0) {
+        if (!sourceIds.includes(message.channel.id)) return;
+      }
 
       const logChannel = message.guild.channels.cache.get(channelId);
       if (!logChannel) return;
 
       // Chuẩn bị dữ liệu
-      const userTag = author ? `${author.tag} (${author.id})` : 'Không xác định';
+      const userTag = author
+        ? `${author.tag} (${author.id})`
+        : 'Không xác định';
       const content = message.content ? truncate(message.content) : null;
 
       const attachmentInfo = message.attachments?.size
@@ -51,11 +60,6 @@ export default {
           name: MESSAGE_LOG_MESSAGES.INFO.CHANNEL_FIELD,
           value: `<#${message.channel.id}>`,
           inline: true,
-        },
-        {
-          name: MESSAGE_LOG_MESSAGES.INFO.ID_FIELD,
-          value: `User: ${author?.id ?? 'N/A'} | Message: ${message.id}`,
-          inline: false,
         },
       ];
 
@@ -87,5 +91,3 @@ export default {
     }
   },
 };
-
-

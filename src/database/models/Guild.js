@@ -38,8 +38,15 @@ const guildSchema = new mongoose.Schema(
     onlyMediaConfig: {
       channelIds: [{ type: String }], // Array channel IDs chỉ được nhắn text kèm media
     },
-    messageLogConfig: {
-      channelId: { type: String, default: null }, // Kênh để log chỉnh sửa/xóa tin nhắn
+    logConfig: {
+      message: {
+        channelId: { type: String, default: null },
+        sourceChannelIds: [{ type: String }],
+      },
+      moderation: {
+        channelId: { type: String, default: null },
+        sourceChannelIds: [{ type: String }],
+      },
     },
   },
   {

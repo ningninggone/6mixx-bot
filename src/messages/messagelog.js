@@ -35,6 +35,11 @@ export const MESSAGE_LOG_MESSAGES = {
       description: (channelMention) =>
         `Đã thiết lập kênh log tin nhắn: ${channelMention}. Hệ thống sẽ ghi lại các tin nhắn bị chỉnh sửa và xóa (trừ bot).`,
     },
+    CONFIGURED_MUTE: {
+      title: 'ĐÃ THIẾT LẬP KÊNH LOG',
+      description: (channelMention) =>
+        `Đã thiết lập kênh log mute/moderation: ${channelMention}. Hệ thống sẽ ghi lại timeout, untimeout, kick, ban, unban.`,
+    },
   },
 
   INFO: {
@@ -50,5 +55,3 @@ export const MESSAGE_LOG_MESSAGES = {
     ID_FIELD: 'ID',
   },
 };
-
-
