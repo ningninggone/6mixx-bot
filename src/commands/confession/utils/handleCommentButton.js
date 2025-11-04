@@ -180,9 +180,8 @@ export async function handleCommentModal(interaction) {
       .setColor(EMBED_COLORS.INFO)
       .setDescription(content)
       .setFooter({
-        text: isAuthor ? 'Bình luận bởi tác giả' : 'Bình luận ẩn danh',
-      })
-      .setTimestamp();
+        text: isAuthor ? confession.authorName : 'Ẩn danh',
+      });
 
     // Gửi comment vào thread
     await thread.send({ embeds: [commentEmbed] });
