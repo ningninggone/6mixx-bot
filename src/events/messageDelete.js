@@ -1,4 +1,3 @@
-import { AuditLogEvent } from 'discord.js';
 import { createErrorEmbed } from '../utils/createEmbed.js';
 import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
 import {
@@ -35,26 +34,6 @@ export default {
 
       const logChannel = message.guild.channels.cache.get(channelId);
       if (!logChannel) return;
-
-      // Bỏ qua nếu hành động xóa do bot thực hiện (qua Audit Logs)
-      try {
-        const logs = await message.guild.fetchAuditLogs({
-          type: AuditLogEvent.MessageDelete,
-          limit: 5,
-        });
-        const now = Date.now();
-        const recentEntry = logs.entries.find((e) => {
-          if (e?.target?.id !== author?.id) return false;
-          const created = e?.createdTimestamp ?? 0;
-          return Math.abs(now - created) <= 5000;
-        });
-        const executor = recentEntry?.executor || null;
-        if (executor?.bot || executor?.id === message.client?.user?.id) {
-          return; // do bot xóa → không log
-        }
-      } catch {
-        // Thiếu quyền audit hoặc không tìm thấy log gần đây → tiếp tục bình thường
-      }
 
       // Chuẩn bị dữ liệu
       const userMention = author
