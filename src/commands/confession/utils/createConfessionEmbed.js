@@ -95,7 +95,7 @@ export function createCreditEmbed(confession) {
   const { authorName, isAnonymous, createdAt } = confession;
 
   const embed = new EmbedBuilder().setColor(EMBED_COLORS.INFO).setFooter({
-    text: `Tác giả: ${isAnonymous ? 'Ẩn danh' : authorName}`,
+    text: isAnonymous ? 'Ẩn danh' : authorName,
   });
 
   // Set timestamp từ thời gian confession được gửi (createdAt)
