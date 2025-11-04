@@ -3,7 +3,7 @@ export const TV_MESSAGES = {
     INSUFFICIENT_PERMISSION: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ Quản trị viên mới có thể thiết lập hệ thống phòng voice tạm thời.',
+        'Chỉ Quản trị viên mới có thể thiết lập hệ thống kênh thoại tạm thời.',
     },
     INVALID_CHANNEL: {
       title: 'KÊNH KHÔNG HỢP LỆ',
@@ -81,18 +81,18 @@ export const TV_MESSAGES = {
   },
 
   INFO: {
-    HELP_TITLE: 'HỆ THỐNG PHÒNG THOẠI TẠM THỜI',
+    HELP_TITLE: 'HỆ THỐNG KÊNH THOẠI TẠM THỜI',
   },
 
   HELP: {
-    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG PHÒNG THOẠI TẠM THỜI',
+    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG KÊNH THOẠI TẠM THỜI',
     MAIN_DESCRIPTION:
-      'Hệ thống phòng thoại tạm thời cho phép mỗi thành viên tạo phòng riêng khi nhấn vào kênh tạo phòng.',
+      'Hệ thống kênh thoại tạm thời cho phép mỗi thành viên tạo phòng riêng khi nhấn vào kênh tạo phòng.',
     SECTIONS: {
       SETUP: {
         NAME: 'THIẾT LẬP',
         VALUE:
-          '`.voicesetup <#danh_mục>` — Thiết lập danh mục chứa các phòng thoại tạm thời. Bot sẽ tự tạo kênh "Ấn Để Tạo Phòng" trong danh mục đó.',
+          '`.voicesetup <#danh_mục>` — Thiết lập danh mục chứa các kênh thoại tạm thời. Bot sẽ tự tạo kênh "Ấn Để Tạo Kênh" trong danh mục đó.',
       },
       MANAGEMENT: {
         NAME: 'QUẢN LÝ PHÒNG (chủ phòng)',
