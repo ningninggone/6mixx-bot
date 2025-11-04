@@ -480,7 +480,7 @@ export const MESSAGES = {
   // ============================================
   EMBEDS: {
     GUIDE: {
-      title: 'HƯỚNG DẪN GỬI CONFESSION',
+      title: '💌 HƯỚNG DẪN GỬI CONFESSION 💌',
       description:
         'Chọn 1 trong 2 nút dưới để gửi confession.\nBot sẽ gửi tin nhắn riêng (DM) để thông báo khi confession của bạn được duyệt.',
       fields: [
