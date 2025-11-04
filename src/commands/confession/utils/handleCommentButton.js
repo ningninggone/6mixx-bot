@@ -17,10 +17,7 @@ import {
   VALIDATION,
   CONFESSION_STATUS,
 } from '../../../config/confession.js';
-import {
-  parseConfessionId,
-  getConfessionById,
-} from './confessionHelpers.js';
+import { parseConfessionId, getConfessionById } from './confessionHelpers.js';
 import { MESSAGES } from '../../../messages/confession.js';
 
 /**
@@ -32,10 +29,7 @@ export async function handleCommentButton(interaction) {
     const { customId, user, guild } = interaction;
 
     // Parse confessionId từ customId: cfs_comment_anonymous_{confessionId}
-    const confessionId = parseConfessionId(
-      customId,
-      BUTTON_PREFIXES.COMMENT
-    );
+    const confessionId = parseConfessionId(customId, BUTTON_PREFIXES.COMMENT);
     if (!confessionId) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
@@ -93,10 +87,12 @@ export async function handleCommentButton(interaction) {
 
     // Show modal
     await interaction.showModal(modal);
-    } catch (error) {
-      console.error('❌ Lỗi handleCommentButton:', error);
-      if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_COMMENT_FORM);
+  } catch (error) {
+    console.error('❌ Lỗi handleCommentButton:', error);
+    if (!interaction.replied && !interaction.deferred) {
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.CANNOT_OPEN_COMMENT_FORM
+      );
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -121,7 +117,9 @@ export async function handleCommentModal(interaction) {
 
     // Kiểm tra user ID khớp
     if (user.id !== userId) {
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_COMMENT);
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.NOT_AUTHORIZED_COMMENT
+      );
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -134,7 +132,9 @@ export async function handleCommentModal(interaction) {
 
     // Validation
     if (!content || content.length === 0) {
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_COMMENT_CONTENT);
+      const errorEmbed = createErrorEmbed(
+        MESSAGES.ERRORS.INVALID_COMMENT_CONTENT
+      );
       await interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -180,7 +180,7 @@ export async function handleCommentModal(interaction) {
       .setColor(EMBED_COLORS.INFO)
       .setDescription(content)
       .setFooter({
-        text: isAuthor ? confession.authorName : 'Ẩn danh',
+        text: isAuthor ? 'Tác giả' : 'Ẩn danh',
       });
 
     // Gửi comment vào thread
@@ -192,10 +192,10 @@ export async function handleCommentModal(interaction) {
       embeds: [successEmbed],
       flags: MessageFlags.Ephemeral,
     });
-    } catch (error) {
-      console.error('❌ Lỗi handleCommentModal:', error);
-      if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_COMMENT);
+  } catch (error) {
+    console.error('❌ Lỗi handleCommentModal:', error);
+    if (!interaction.replied && !interaction.deferred) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_COMMENT);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
