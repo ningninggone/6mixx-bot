@@ -159,9 +159,8 @@ export async function handleApproveButton(interaction, client) {
         }
       }
     } else {
-      // Confession ngắn: chỉ embed credit + button
+      // Confession ngắn: chỉ button bình luận
       await thread.send({
-        embeds: [creditEmbed],
         components: [commentButtonRow],
       });
     }
