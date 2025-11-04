@@ -1,5 +1,9 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { BUTTON_PREFIXES, CONFESSION_STATUS, FILTERS } from '../../../config/confession.js';
+import {
+  BUTTON_PREFIXES,
+  CONFESSION_STATUS,
+  FILTERS,
+} from '../../../config/confession.js';
 import { MESSAGES } from '../../../messages/confession.js';
 
 /**
@@ -18,16 +22,6 @@ export function createApprovalButtons(confessionId) {
       customId: `${BUTTON_PREFIXES.REJECT}${confessionId}`,
       label: MESSAGES.BUTTON_LABELS.REJECT,
       style: ButtonStyle.Danger,
-    }),
-    new ButtonBuilder({
-      customId: `${BUTTON_PREFIXES.EDIT_TITLE}${confessionId}`,
-      label: MESSAGES.BUTTON_LABELS.EDIT_TITLE,
-      style: ButtonStyle.Secondary,
-    }),
-    new ButtonBuilder({
-      customId: `${BUTTON_PREFIXES.EDIT_CONTENT}${confessionId}`,
-      label: MESSAGES.BUTTON_LABELS.EDIT_CONTENT,
-      style: ButtonStyle.Secondary,
     })
   );
 }
@@ -42,7 +36,7 @@ export function createInfoButtons(status, confessionId) {
   const buttonsRow = new ActionRowBuilder();
 
   if (status === CONFESSION_STATUS.PENDING) {
-    // Pending: [Duyệt, Không duyệt, Sửa tiêu đề, Sửa nội dung, Xóa]
+    // Pending: [Duyệt, Không duyệt, Xóa]
     buttonsRow.addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.INFO_APPROVE}${confessionId}`,
@@ -55,34 +49,14 @@ export function createInfoButtons(status, confessionId) {
         style: ButtonStyle.Danger,
       }),
       new ButtonBuilder({
-        customId: `${BUTTON_PREFIXES.INFO_EDIT_TITLE}${confessionId}`,
-        label: MESSAGES.BUTTON_LABELS.EDIT_TITLE,
-        style: ButtonStyle.Secondary,
-      }),
-      new ButtonBuilder({
-        customId: `${BUTTON_PREFIXES.INFO_EDIT_CONTENT}${confessionId}`,
-        label: MESSAGES.BUTTON_LABELS.EDIT_CONTENT,
-        style: ButtonStyle.Secondary,
-      }),
-      new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
         label: MESSAGES.BUTTON_LABELS.DELETE,
         style: ButtonStyle.Danger,
       })
     );
   } else if (status === CONFESSION_STATUS.APPROVED) {
-    // Approved: [Sửa tiêu đề, Sửa nội dung, Xóa]
+    // Approved: [Xóa]
     buttonsRow.addComponents(
-      new ButtonBuilder({
-        customId: `${BUTTON_PREFIXES.INFO_EDIT_TITLE}${confessionId}`,
-        label: MESSAGES.BUTTON_LABELS.EDIT_TITLE,
-        style: ButtonStyle.Secondary,
-      }),
-      new ButtonBuilder({
-        customId: `${BUTTON_PREFIXES.INFO_EDIT_CONTENT}${confessionId}`,
-        label: MESSAGES.BUTTON_LABELS.EDIT_CONTENT,
-        style: ButtonStyle.Secondary,
-      }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
         label: MESSAGES.BUTTON_LABELS.DELETE,

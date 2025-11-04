@@ -7,9 +7,9 @@ import {
 } from 'discord.js';
 import { Confession } from '../../../database/models/Confession.js';
 import { getConfessionConfig } from './getConfessionConfig.js';
-import { createPublishedConfessionEmbed } from './createConfessionEmbed.js';
+import { createCreditEmbed } from './createConfessionEmbed.js';
 import { sendDMNotification } from './sendDMNotification.js';
-import { getContentPreview } from './getContentPreview.js';
+import { splitForPosting } from './confessionHelpers.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -104,8 +104,11 @@ export async function handleApproveButton(interaction, client) {
       return;
     }
 
-    // Tạo embed cho confession được đăng
-    const publishedEmbed = createPublishedConfessionEmbed(confession);
+    // Chia confession thành posting và remaining
+    const { posting, remaining } = splitForPosting(confession.content, 1800);
+
+    // Tạo embed credit
+    const creditEmbed = createCreditEmbed(confession);
 
     // Tạo button bình luận ẩn danh
     const commentButtonRow = new ActionRowBuilder().addComponents(
@@ -115,20 +118,53 @@ export async function handleApproveButton(interaction, client) {
         .setStyle(ButtonStyle.Secondary)
     );
 
-    // Lấy title đã có sẵn từ DB (đã được generate khi submit)
-    const contentPreview =
-      confession.title || getContentPreview(confession.content, 15);
-
-    // Tạo thread trực tiếp trong Forum Channel
+    // Tạo thread với phần nội dung đăng
     const thread = await postChannel.threads.create({
       name: `Confession #${confessionId}`,
-      message: {
-        content: contentPreview,
-        embeds: [publishedEmbed],
-        components: [commentButtonRow],
-      },
+      message: remaining
+        ? { content: posting }
+        : { content: posting, embeds: [creditEmbed] },
       autoArchiveDuration: 4320, // 7 days
     });
+
+    // Gửi phần bình luận (luôn có button)
+    if (remaining) {
+      // Confession dài: split remaining thành chunks nếu quá dài
+      const remainingChunks = [];
+      let tempContent = remaining;
+
+      // Split remaining thành chunks max 1800 ký tự mỗi chunk
+      while (tempContent.length > 0) {
+        const chunk = tempContent.slice(0, 1800);
+        remainingChunks.push(chunk);
+        tempContent = tempContent.slice(1800);
+      }
+
+      // Gửi từng chunk
+      for (let i = 0; i < remainingChunks.length; i++) {
+        const isLastChunk = i === remainingChunks.length - 1;
+
+        if (isLastChunk) {
+          // Chunk cuối: content + embed credit + button
+          await thread.send({
+            content: remainingChunks[i],
+            embeds: [creditEmbed],
+            components: [commentButtonRow],
+          });
+        } else {
+          // Chunk giữa: chỉ content
+          await thread.send({
+            content: remainingChunks[i],
+          });
+        }
+      }
+    } else {
+      // Confession ngắn: chỉ embed credit + button
+      await thread.send({
+        embeds: [creditEmbed],
+        components: [commentButtonRow],
+      });
+    }
 
     // Update confession trong DB
     confession.status = 'approved';

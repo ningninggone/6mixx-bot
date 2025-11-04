@@ -4,7 +4,7 @@ import { getStatusText, VALIDATION } from '../../../config/confession.js';
 /**
  * Parse confessionId từ customId
  * @param {string} customId - Button/Modal customId
- * @param {string} prefix - Prefix pattern (e.g., 'cfs_approve_', 'cfs_info_edit_title_')
+ * @param {string} prefix - Prefix pattern (e.g., 'cfs_approve_', 'cfs_comment_anonymous_')
  * @returns {number|null} Confession ID hoặc null nếu không parse được
  */
 export function parseConfessionId(customId, prefix) {
@@ -216,6 +216,43 @@ export function parseFilter(args, defaultFilter = 'all') {
   const filter = args[1];
   const validFilters = ['all', 'pending', 'approved', 'deleted'];
   return validFilters.includes(filter) ? filter : defaultFilter;
+}
+
+/**
+ * Chia confession thành posting và remaining dựa trên paragraph/sentence boundaries
+ * @param {string} content - Nội dung confession
+ * @param {number} maxLen - Độ dài tối đa cho posting (default: 1800)
+ * @returns {Object} { posting: string, remaining: string }
+ */
+export function splitForPosting(content, maxLen = 1800) {
+  if (!content) return { posting: '', remaining: '' };
+
+  // 1) Paragraph-first: thử chia theo đoạn văn (double newline)
+  const paragraphs = content.split(/\n\s*\n/);
+  let posting = '';
+  for (const p of paragraphs) {
+    const candidate = posting ? posting + '\n\n' + p : p;
+    if (candidate.length <= maxLen) posting = candidate;
+    else break;
+  }
+
+  if (!posting) {
+    // 2) Sentence fallback: nếu không có paragraph hoặc paragraph quá dài
+    const sentences = content.split(/(?<=[.!?])\s+/);
+    for (const s of sentences) {
+      const candidate = posting ? posting + ' ' + s : s;
+      if (candidate.length <= maxLen) posting = candidate;
+      else break;
+    }
+
+    if (!posting) {
+      // 3) Hard-wrap fallback: nếu câu quá dài (edge case)
+      posting = content.slice(0, maxLen);
+    }
+  }
+
+  const remaining = content.slice(posting.length).replace(/^\s+/, '');
+  return { posting, remaining };
 }
 
 // Re-export status helpers từ constants để dễ dùng

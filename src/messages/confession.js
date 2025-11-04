@@ -39,16 +39,6 @@ export const MESSAGES = {
       description:
         'Chỉ Quản trị viên mới có thể từ chối confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
-    INSUFFICIENT_PERMISSION_EDIT_TITLE: {
-      title: 'KHÔNG ĐỦ QUYỀN',
-      description:
-        'Chỉ Quản trị viên mới có thể sửa tiêu đề confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
-    },
-    INSUFFICIENT_PERMISSION_EDIT_CONTENT: {
-      title: 'KHÔNG ĐỦ QUYỀN',
-      description:
-        'Chỉ Quản trị viên mới có thể sửa nội dung confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
-    },
     INSUFFICIENT_PERMISSION_DELETE: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
@@ -79,11 +69,6 @@ export const MESSAGES = {
       title: 'NỘI DUNG KHÔNG HỢP LỆ',
       description:
         'Nội dung bình luận không được để trống. Vui lòng nhập nội dung và thử lại.',
-    },
-    INVALID_TITLE: {
-      title: 'TIÊU ĐỀ KHÔNG HỢP LỆ',
-      description:
-        'Tiêu đề confession không được để trống. Vui lòng nhập tiêu đề và thử lại.',
     },
 
     NOT_FOUND: {
@@ -196,16 +181,6 @@ export const MESSAGES = {
       description:
         'Đã xảy ra lỗi khi mở form gửi confession. Vui lòng thử lại sau.',
     },
-    CANNOT_OPEN_EDIT_TITLE_FORM: {
-      title: 'KHÔNG THỂ MỞ FORM SỬA TIÊU ĐỀ',
-      description:
-        'Đã xảy ra lỗi khi mở form sửa tiêu đề confession. Vui lòng thử lại sau.',
-    },
-    CANNOT_OPEN_EDIT_CONTENT_FORM: {
-      title: 'KHÔNG THỂ MỞ FORM SỬA NỘI DUNG',
-      description:
-        'Đã xảy ra lỗi khi mở form sửa nội dung confession. Vui lòng thử lại sau.',
-    },
     CANNOT_OPEN_COMMENT_FORM: {
       title: 'KHÔNG THỂ MỞ FORM BÌNH LUẬN',
       description: 'Đã xảy ra lỗi khi mở form bình luận. Vui lòng thử lại sau.',
@@ -224,11 +199,6 @@ export const MESSAGES = {
       title: 'KHÔNG THỂ TỪ CHỐI CONFESSION',
       description:
         'Đã xảy ra lỗi khi từ chối confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
-    },
-    CANNOT_UPDATE_TITLE: {
-      title: 'KHÔNG THỂ CẬP NHẬT TIÊU ĐỀ',
-      description:
-        'Đã xảy ra lỗi khi cập nhật tiêu đề confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_UPDATE_CONTENT: {
       title: 'KHÔNG THỂ CẬP NHẬT NỘI DUNG',
@@ -327,9 +297,8 @@ export const MESSAGES = {
     },
     DELETE_CONFIRM: {
       title: 'XÁC NHẬN XÓA CONFESSION',
-      description: (confessionId, title, status) =>
+      description: (confessionId, status) =>
         `Bạn có chắc chắn muốn xóa **Confession #${confessionId}**?\n\n` +
-        `**Tiêu đề:** ${title || 'Không có'}\n` +
         `**Trạng thái:** ${status}\n\n` +
         `Hành động này sẽ:\n` +
         `• Xóa confession khỏi cơ sở dữ liệu\n` +
@@ -367,11 +336,6 @@ export const MESSAGES = {
       title: 'ĐÃ TỪ CHỐI CONFESSION',
       description: (confessionId) =>
         `Confession #${confessionId} đã được từ chối thành công. Người gửi đã nhận được thông báo qua tin nhắn riêng (DM).`,
-    },
-    TITLE_UPDATED: {
-      title: 'ĐÃ CẬP NHẬT TIÊU ĐỀ',
-      description: (confessionId) =>
-        `Tiêu đề của Confession #${confessionId} đã được cập nhật thành công. Các tin nhắn liên quan đã được cập nhật tự động.`,
     },
     CONTENT_UPDATED: {
       title: 'ĐÃ CẬP NHẬT NỘI DUNG',
@@ -446,8 +410,6 @@ export const MESSAGES = {
   // ============================================
   MODAL_TITLES: {
     SUBMIT: 'Gửi Confession',
-    EDIT_TITLE: 'Sửa tiêu đề confession',
-    EDIT_CONTENT: 'Sửa nội dung confession',
     COMMENT: 'Bình luận ẩn danh',
   },
 
@@ -459,8 +421,6 @@ export const MESSAGES = {
     SUBMIT_ANONYMOUS: 'Gửi Ẩn Danh',
     APPROVE: 'Duyệt',
     REJECT: 'Không duyệt',
-    EDIT_TITLE: 'Sửa tiêu đề',
-    EDIT_CONTENT: 'Sửa nội dung',
     DELETE: 'Xóa',
     DELETE_CONFIRM: 'Đồng ý',
     DELETE_CANCEL: 'Hủy',

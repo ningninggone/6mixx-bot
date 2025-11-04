@@ -39,8 +39,6 @@ export const BUTTON_PREFIXES = {
   SUBMIT: 'cfs_submit_',
   APPROVE: 'cfs_approve_',
   REJECT: 'cfs_reject_',
-  EDIT_TITLE: 'cfs_edit_title_',
-  EDIT_CONTENT: 'cfs_edit_content_',
   DELETE: 'cfs_info_delete_',
   DELETE_CONFIRM: 'cfs_info_delete_confirm_',
   DELETE_CANCEL: 'cfs_info_delete_cancel_',
@@ -48,8 +46,6 @@ export const BUTTON_PREFIXES = {
   // Info buttons (from cfsinfo command)
   INFO_APPROVE: 'cfs_info_approve_',
   INFO_REJECT: 'cfs_info_reject_',
-  INFO_EDIT_TITLE: 'cfs_info_edit_title_',
-  INFO_EDIT_CONTENT: 'cfs_info_edit_content_',
   // List buttons
   LIST_FIRST: 'cfs_list_first_',
   LIST_PREV: 'cfs_list_prev_',
@@ -67,8 +63,6 @@ export const BUTTON_PREFIXES = {
 export const MODAL_PREFIXES = {
   SUBMIT_NAMED: 'cfs_modal_named_',
   SUBMIT_ANONYMOUS: 'cfs_modal_anonymous_',
-  EDIT_TITLE: 'cfs_edit_title_modal_',
-  EDIT_CONTENT: 'cfs_info_edit_content_modal_',
   COMMENT: 'cfs_comment_modal_',
 };
 
@@ -77,12 +71,9 @@ export const MODAL_PREFIXES = {
 // ============================================
 export const VALIDATION = {
   CONTENT_MAX_LENGTH: 3800,
-  TITLE_MAX_LENGTH: 200,
   COMMENT_MAX_LENGTH: 1800,
   ITEMS_PER_PAGE: 10,
   CONTENT_PREVIEW_LENGTH: 100, // For list display
-  TITLE_WORD_COUNT: 15, // For Gemini AI title generation
-  CONTENT_MIN_LENGTH_FOR_AI: 50, // Minimum length để gọi Gemini API
 };
 
 // ============================================

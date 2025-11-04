@@ -37,14 +37,6 @@ import {
   handleCommentModal,
 } from '../commands/confession/utils/handleCommentButton.js';
 import {
-  handleEditTitleButton,
-  handleEditTitleModal,
-} from '../commands/confession/utils/handleEditTitleButton.js';
-import {
-  handleEditContentButton,
-  handleEditContentModal,
-} from '../commands/confession/utils/handleEditContentButton.js';
-import {
   handleDeleteConfirmButton,
   handleDeleteCancelButton,
 } from '../commands/confession/utils/handleDeleteConfessionButton.js';
@@ -73,7 +65,9 @@ export default {
 
         // Handle whsend slash command
         if (commandName === 'whsend') {
-          const { execute } = await import('../commands/interactions/whsend.js');
+          const { execute } = await import(
+            '../commands/interactions/whsend.js'
+          );
           await execute(interaction);
           return;
         }
@@ -91,7 +85,9 @@ export default {
 
         // Handle whsend autocomplete
         if (commandName === 'whsend') {
-          const { autocomplete } = await import('../commands/interactions/whsend.js');
+          const { autocomplete } = await import(
+            '../commands/interactions/whsend.js'
+          );
           await autocomplete(interaction);
           return;
         }
@@ -114,18 +110,6 @@ export default {
         // Comment modal submissions
         if (customId.startsWith('cfs_comment_modal_')) {
           await handleCommentModal(interaction);
-          return;
-        }
-
-        // Edit title modal submissions
-        if (customId.startsWith('cfs_edit_title_modal_')) {
-          await handleEditTitleModal(interaction);
-          return;
-        }
-
-        // Edit content modal submissions (from cfsinfo)
-        if (customId.startsWith('cfs_info_edit_content_modal_')) {
-          await handleEditContentModal(interaction);
           return;
         }
 
@@ -263,18 +247,6 @@ export default {
       // Comment button (show modal)
       if (customId.startsWith('cfs_comment_anonymous_')) {
         await handleCommentButton(interaction);
-        return;
-      }
-
-      // Edit title button (show modal)
-      if (customId.startsWith('cfs_edit_title_')) {
-        await handleEditTitleButton(interaction);
-        return;
-      }
-
-      // Edit content button (show modal) - từ approval channel hoặc cfsinfo
-      if (customId.startsWith('cfs_edit_content_')) {
-        await handleEditContentButton(interaction);
         return;
       }
 

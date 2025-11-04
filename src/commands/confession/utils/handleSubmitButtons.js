@@ -9,7 +9,6 @@ import { Confession } from '../../../database/models/Confession.js';
 import { getConfessionConfig } from './getConfessionConfig.js';
 import { getNextConfessionId } from './getNextConfessionId.js';
 import { createConfessionEmbed } from './createConfessionEmbed.js';
-import { getContentTitle } from './getContentTitle.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -145,11 +144,8 @@ export async function handleConfessionModal(interaction) {
     // Lấy confessionId tiếp theo
     const confessionId = await getNextConfessionId(guild.id);
 
-    // Lấy author mention
-    const authorName = `<@${user.id}>`;
-
-    // Generate title trước khi lưu (dùng Gemini AI hoặc fallback)
-    const title = await getContentTitle(content);
+    // Lấy author display name (tên hiển thị thật)
+    const authorName = user.displayName || user.username;
 
     // Tạo confession trong DB
     const confession = new Confession({
@@ -159,7 +155,6 @@ export async function handleConfessionModal(interaction) {
       authorName,
       isAnonymous,
       content,
-      title,
       status: CONFESSION_STATUS.PENDING,
       approvalChannelId: config.approvalChannelId,
     });

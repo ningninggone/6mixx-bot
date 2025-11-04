@@ -76,7 +76,6 @@ export async function handleDeleteConfessionButton(interaction) {
       title: MESSAGES.WARNINGS.DELETE_CONFIRM.title,
       description: MESSAGES.WARNINGS.DELETE_CONFIRM.description(
         confessionId,
-        confession.title || 'Không có',
         statusText
       ),
     });

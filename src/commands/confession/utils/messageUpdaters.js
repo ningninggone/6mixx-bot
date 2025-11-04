@@ -137,9 +137,8 @@ export async function updateThreadMessage(guild, confession) {
     const publishedEmbed = createPublishedConfessionEmbed(confession);
 
     // Update content của thread (dùng title làm tiêu đề bài đăng)
-    // Nếu không có title, dùng preview của content
-    const threadContent =
-      confession.title || getContentPreview(confession.content, 15);
+    // Dùng preview của content cho thread
+    const threadContent = getContentPreview(confession.content, 15);
 
     await threadMessage.edit({
       content: threadContent,
