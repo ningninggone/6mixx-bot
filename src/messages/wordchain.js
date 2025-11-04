@@ -11,29 +11,29 @@ export const WORDCHAIN_MESSAGES = {
         'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ Quản trị viên để được hỗ trợ.',
     },
     GAME_ALREADY_RUNNING: {
-      TITLE: 'KHÔNG THỂ BẮT ĐẦU GAME',
+      TITLE: 'KHÔNG THỂ BẮT ĐẦU VÁN CHƠI',
       DESCRIPTION:
-        'Trò chơi nối từ đang diễn ra ở kênh này. Vui lòng dùng kênh khác hoặc reset game hiện tại.',
+        'Trò chơi nối từ đang diễn ra ở kênh này. Vui lòng dùng kênh khác hoặc reset ván chơi hiện tại.',
     },
     CANNOT_RESET: {
-      TITLE: 'KHÔNG THỂ KHỞI TẠO LẠI GAME',
+      TITLE: 'KHÔNG THỂ KHỞI TẠO LẠI VÁN CHƠI',
       DESCRIPTION:
-        'Trò chơi nối từ chưa được thiết lập ở kênh này. Vui lòng dùng lệnh `.wcstart` để bắt đầu game trước.',
+        'Trò chơi nối từ chưa được thiết lập ở kênh này. Vui lòng dùng lệnh `.wcstart` để bắt đầu ván chơi trước.',
     },
     CANNOT_SEARCH: {
       TITLE: 'KHÔNG THỂ TÌM KIẾM TỪ',
       DESCRIPTION:
-        'Lệnh này chỉ có thể sử dụng ở kênh đang chơi nối từ. Vui lòng chuyển đến kênh game để sử dụng.',
+        'Lệnh này chỉ có thể sử dụng ở kênh đang chơi nối từ. Vui lòng chuyển đến kênh ván chơi để sử dụng.',
     },
     NO_GAME_RUNNING: {
-      TITLE: 'KHÔNG THỂ TÌM THẤY GAME',
+      TITLE: 'KHÔNG THỂ TÌM THẤY VÁN CHƠI',
       DESCRIPTION:
-        'Không có game nào đang diễn ra ở kênh này. Vui lòng dùng lệnh `.wcstart` để bắt đầu game.',
+        'Không có ván chơi nào đang diễn ra ở kênh này. Vui lòng dùng lệnh `.wcstart` để bắt đầu ván chơi.',
     },
     SEARCH_LIMIT_EXCEEDED: {
       TITLE: 'KHÔNG THỂ TÌM KIẾM',
       DESCRIPTION: (maxSearches) =>
-        `Bạn đã sử dụng hết ${maxSearches} lượt tìm kiếm trong lần chơi này. Vui lòng đợi game tiếp theo để tiếp tục sử dụng tính năng này.`,
+        `Bạn đã sử dụng hết ${maxSearches} lượt tìm kiếm trong lần chơi này. Vui lòng đợi ván chơi tiếp theo để tiếp tục sử dụng tính năng này.`,
     },
     SEARCH_NOT_FOUND: {
       TITLE: 'KHÔNG THỂ TÌM THẤY TỪ',
@@ -55,15 +55,15 @@ export const WORDCHAIN_MESSAGES = {
   // Success messages - Format: ĐÃ + [verb] + [object]
   SUCCESS: {
     GAME_STARTED: {
-      TITLE: 'ĐÃ BẮT ĐẦU GAME',
+      TITLE: 'ĐÃ BẮT ĐẦU VÁN CHƠI',
       DESCRIPTION:
         'Trò chơi nối từ đã được khởi động ở kênh này. Bạn có thể bắt đầu chơi ngay.',
       START_WORD_FIELD: 'Từ bắt đầu',
     },
     GAME_RESET: {
-      TITLE: 'ĐÃ KHỞI TẠO LẠI GAME',
+      TITLE: 'ĐÃ KHỞI TẠO LẠI VÁN CHƠI',
       DESCRIPTION:
-        'Trò chơi nối từ đã được làm mới. Game mới đã sẵn sàng để bắt đầu.',
+        'Trò chơi nối từ đã được làm mới. Ván chơi mới đã sẵn sàng để bắt đầu.',
       START_WORD_FIELD: 'Từ bắt đầu mới',
     },
     SEARCH_RESULTS: {
@@ -72,7 +72,7 @@ export const WORDCHAIN_MESSAGES = {
       REMAINING_SEARCHES: 'Lượt tìm kiếm còn lại',
     },
     NEW_GAME_AUTO_STARTED: {
-      TITLE: 'ĐÃ KHỞI TẠO GAME MỚI',
+      TITLE: 'ĐÃ KHỞI TẠO VÁN CHƠI MỚI',
       DESCRIPTION:
         'Trò chơi nối từ mới đã được tự động khởi động. Bạn có thể tiếp tục chơi ngay.',
       START_WORD_FIELD: 'Từ bắt đầu',
@@ -92,7 +92,7 @@ export const WORDCHAIN_MESSAGES = {
   // Info messages - Format: [noun/event] + [đang/đã được + action]
   INFO: {
     GAME_ENDED: {
-      TITLE: 'GAME ĐÃ KẾT THÚC',
+      TITLE: 'VÁN CHƠI ĐÃ KẾT THÚC',
       WINNER_DESCRIPTION: (winnerUserId, finalWord) =>
         `Chúc mừng <@${winnerUserId}> đã chiến thắng! Không còn từ nào có thể nối tiếp từ \`${finalWord}\`.`,
       TOTAL_WORDS_FIELD: 'Tổng số từ',
@@ -110,7 +110,7 @@ export const WORDCHAIN_MESSAGES = {
   // Game transfer messages
   GAME_TRANSFER: {
     CANCELLED: {
-      TITLE: 'GAME ĐÃ ĐƯỢC CHUYỂN KÊNH',
+      TITLE: 'VÁN CHƠI ĐÃ ĐƯỢC CHUYỂN KÊNH',
       DESCRIPTION: (newChannelId) =>
         `Trò chơi nối từ đã được chuyển sang kênh <#${newChannelId}>. Vui lòng tiếp tục chơi ở kênh mới.`,
     },
@@ -132,7 +132,7 @@ export const WORDCHAIN_MESSAGES = {
       HELP_COMMANDS: {
         NAME: 'TRỢ GIÚP',
         VALUE: (maxSearches) =>
-          `\`.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa ${maxSearches} lần/game)\n` +
+          `\`.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa ${maxSearches} lần/ván chơi)\n` +
           '`.wchelp` (`wch`) - Hiển thị hướng dẫn này',
       },
       RULES: {

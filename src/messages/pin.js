@@ -12,7 +12,7 @@ export const PIN_MESSAGES = {
     MISSING_PERMISSIONS: {
       title: 'THIẾU QUYỀN',
       description:
-        'Bot cần các quyền: Quản Lý Tin Nhắn, Gửi Tin Nhắn và Xem Kênh. Vui lòng cấp quyền cho bot và thử lại.',
+        'Bot cần các quyền: Quản Lý Tin Nhắn, Gửi Tin Nhắn và Xem Kênh. Vui lòng cấp quyền cho Bot và thử lại.',
     },
     MISSING_CONTENT: {
       title: 'THIẾU NỘI DUNG',
@@ -81,7 +81,7 @@ export const PIN_MESSAGES = {
   HELP: {
     MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG GHIM TỰ ĐỘNG',
     MAIN_DESCRIPTION:
-      'Hệ thống ghim tự động sẽ giữ 1 tin nhắn ghim cho mỗi kênh. Sau mỗi tin nhắn mới, bot sẽ chờ ~5s và gửi lại tin ghim để đảm bảo nằm ở cuối kênh.',
+      'Hệ thống ghim tự động sẽ giữ 1 tin nhắn ghim cho mỗi kênh. Sau mỗi tin nhắn mới, Bot sẽ chờ ~5s và gửi lại tin ghim để đảm bảo nằm ở cuối kênh.',
     SECTIONS: {
       SETUP: {
         NAME: 'THIẾT LẬP',
@@ -94,13 +94,13 @@ export const PIN_MESSAGES = {
         VALUE:
           '`.pinstop` — Tạm dừng cập nhật ghim (không xóa tin nhắn hiện tại)\n' +
           '`.pinstart` — Bật lại cập nhật ghim\n' +
-          '`.pinlist` — Xem danh sách ghim trong toàn server',
+          '`.pinlist` — Xem danh sách ghim trong toàn máy chủ',
       },
       USAGE: {
         NAME: 'CÁCH HOẠT ĐỘNG',
         VALUE:
           '1. Mỗi kênh chỉ có tối đa 1 ghim tự động\n' +
-          '2. Sau mỗi tin nhắn mới (không phải lệnh), bot chờ khoảng 5s rồi xoá tin ghim cũ và gửi lại để tin ghim luôn ở cuối kênh\n' +
+          '2. Sau mỗi tin nhắn mới (không phải lệnh), Bot chờ khoảng 5s rồi xoá tin ghim cũ và gửi lại để tin ghim luôn ở cuối kênh\n' +
           '3. `pinstop` dừng việc cập nhật (giữ nguyên tin hiện tại), `pinstart` bật lại',
       },
     },

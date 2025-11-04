@@ -1,51 +1,51 @@
 export const HELP_MESSAGES = {
   TITLES: {
-    PUBLIC: 'HƯỚNG DẪN LỆNH (PUBLIC)',
-    ADMIN: 'HƯỚNG DẪN LỆNH (ADMIN)',
+    PUBLIC: 'HƯỚNG DẪN LỆNH (CÔNG KHAI)',
+    ADMIN: 'HƯỚNG DẪN LỆNH (QUẢN TRỊ)',
   },
   SECTIONS: {
     GENERAL: {
       name: 'GENERAL',
       value:
         '- `help` — Hiển thị danh sách lệnh public\n' +
-        '- `avatar @user` — Xem avatar\n' +
+        '- `avatar @user` — Xem ảnh đại diện\n' +
         '- `kiss @user`, `airkiss`\n' +
         '- `..` — Gõ dấu chấm',
     },
     GREET: {
-      name: 'GREET',
+      name: 'CHÀO MỪNG',
       value:
-        '- `greethelp` — Hướng dẫn greet\n' +
+        '- `greethelp` — Hướng dẫn chào mừng\n' +
         '- `greet hello <#kênh> <message>`\n' +
         '- `greet goodbye <#kênh> <message>`',
     },
     LOG: {
-      name: 'LOG TIN NHẮN',
+      name: 'NHẮT KÝ TIN NHẮN',
       value:
-        '- `loghelp` — Hướng dẫn log\n' +
+        '- `loghelp` — Hướng dẫn nhật ký\n' +
         '- `log message <#kênh> <kênh1> <kênh2>,...`\n' +
         '- `log moderation <#kênh>`',
     },
     ONLYMEDIA: {
-      name: 'ONLYMEDIA',
+      name: 'CHỈ ẢNH/VIDEO',
       value:
-        '- `onlymediahelp` — Hướng dẫn chế độ chỉ media\n' +
+        '- `onlymediahelp` — Hướng dẫn chế độ chỉ ảnh/video\n' +
         '- `onlymedialist` — Danh sách kênh',
     },
     TICKET: {
-      name: 'TICKET',
+      name: 'PHIẾU',
       value:
-        '- `tickethelp` — Hướng dẫn ticket\n' +
+        '- `tickethelp` — Hướng dẫn phiếu\n' +
         '- `reportlist`, `feedbacklist`',
     },
     WORDCHAIN: {
-      name: 'WORDCHAIN',
+      name: 'NỐI TỪ',
       value:
         '- `wchelp` — Hướng dẫn nối từ\n' +
         '- `wcsearch <chữ>` — Gợi ý từ',
     },
     ADMIN_CORE: {
-      name: 'ADMIN (CORE)',
+      name: 'QUẢN TRỊ (CƠ BẢN)',
       value:
         '- `clear <số>` — Xoá tin nhắn\n' +
         '- `kick @user [lý do]`\n' +
@@ -54,12 +54,12 @@ export const HELP_MESSAGES = {
         '- `lock` / `unlock`',
     },
     ADMIN_SETUP: {
-      name: 'ADMIN (SETUP)',
+      name: 'QUẢN TRỊ (THIẾT LẬP)',
       value:
-        '- `log message|moderation ...` — Thiết lập log\n' +
-        '- `greet hello|goodbye ...` — Thiết lập greet\n' +
-        '- `statsetup ...` — Thiết lập stat\n' +
-        '- `reportsetup ...`, `feedbacksetup ...` — Thiết lập ticket',
+        '- `log message|moderation ...` — Thiết lập nhật ký\n' +
+        '- `greet hello|goodbye ...` — Thiết lập chào mừng\n' +
+        '- `statsetup ...` — Thiết lập thống kê\n' +
+        '- `reportsetup ...`, `feedbacksetup ...` — Thiết lập phiếu',
     },
   },
 };

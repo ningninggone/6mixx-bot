@@ -109,7 +109,7 @@ export const MESSAGES = {
     NOT_FOUND_CHANNEL: {
       title: 'KHÔNG TÌM THẤY KÊNH',
       description: (channelId) =>
-        `Không tìm thấy kênh <#${channelId}>. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`,
+        `Không tìm thấy kênh <#${channelId}>. Vui lòng kiểm tra lại và đảm bảo Bot có quyền truy cập.`,
     },
     NOT_FOUND_THREAD: {
       title: 'KHÔNG TÌM THẤY BÀI ĐĂNG',
@@ -119,7 +119,7 @@ export const MESSAGES = {
     NOT_FOUND_APPROVAL_CHANNEL: {
       title: 'KHÔNG TÌM THẤY KÊNH DUYỆT',
       description:
-        'Kênh duyệt không tồn tại hoặc bot không có quyền truy cập. Vui lòng liên hệ Quản trị viên để kiểm tra cấu hình.',
+        'Kênh duyệt không tồn tại hoặc Bot không có quyền truy cập. Vui lòng liên hệ Quản trị viên để kiểm tra cấu hình.',
     },
     NOT_FOUND_POST_CHANNEL: {
       title: 'KHÔNG TÌM THẤY KÊNH ĐĂNG',
@@ -130,7 +130,7 @@ export const MESSAGES = {
     INVALID_CHANNEL_TYPE_THREAD: {
       title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
       description:
-        'Kênh bài đăng phải là kênh diễn đàn (Forum Channel). Vui lòng chọn đúng loại kênh và thử lại.',
+        'Kênh bài đăng phải là kênh diễn đàn. Vui lòng chọn đúng loại kênh và thử lại.',
     },
     INVALID_CHANNEL_TYPE_APPROVAL: {
       title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
@@ -140,18 +140,18 @@ export const MESSAGES = {
     INVALID_CHANNEL_TYPE_POST: {
       title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
       description:
-        'Kênh đăng confession phải là kênh diễn đàn (Forum Channel). Vui lòng liên hệ Quản trị viên để cấu hình lại.',
+        'Kênh đăng confession phải là kênh diễn đàn. Vui lòng liên hệ Quản trị viên để cấu hình lại.',
     },
 
     MISSING_PERMISSIONS_THREAD: {
       title: 'THIẾU QUYỀN',
       description:
-        'Bot cần các quyền: Tạo Bài Đăng Công Khai, Gửi Tin Nhắn Trong Bài Đăng và Xem Kênh trong kênh diễn đàn. Vui lòng cấp quyền cho bot và thử lại.',
+        'Bot cần các quyền: Tạo Bài Đăng Công Khai, Gửi Tin Nhắn Trong Bài Đăng và Xem Kênh trong kênh diễn đàn. Vui lòng cấp quyền cho Bot và thử lại.',
     },
     MISSING_PERMISSIONS_APPROVAL: {
       title: 'THIẾU QUYỀN',
       description:
-        'Bot cần các quyền: Gửi Tin Nhắn và Xem Kênh trong kênh duyệt. Vui lòng cấp quyền cho bot và thử lại.',
+        'Bot cần các quyền: Gửi Tin Nhắn và Xem Kênh trong kênh duyệt. Vui lòng cấp quyền cho Bot và thử lại.',
     },
 
     MISSING_ARGS_INFO: {
@@ -351,7 +351,7 @@ export const MESSAGES = {
     SUBMITTED: {
       title: 'ĐÃ GỬI CONFESSION THÀNH CÔNG',
       description:
-        'Confession của bạn đã được gửi và đang chờ duyệt. Bot sẽ gửi tin nhắn riêng khi confession được duyệt hoặc từ chối.',
+        'Confession của bạn đã được gửi và đang chờ duyệt. Bot sẽ gửi tin nhắn riêng (DM) khi confession được duyệt hoặc từ chối.',
     },
     APPROVED: {
       title: 'ĐÃ DUYỆT CONFESSION',
@@ -366,7 +366,7 @@ export const MESSAGES = {
     REJECTED: {
       title: 'ĐÃ TỪ CHỐI CONFESSION',
       description: (confessionId) =>
-        `Confession #${confessionId} đã được từ chối thành công. Người gửi đã nhận được thông báo qua tin nhắn riêng.`,
+        `Confession #${confessionId} đã được từ chối thành công. Người gửi đã nhận được thông báo qua tin nhắn riêng (DM).`,
     },
     TITLE_UPDATED: {
       title: 'ĐÃ CẬP NHẬT TIÊU ĐỀ',
@@ -419,7 +419,7 @@ export const MESSAGES = {
         NAME: 'THIẾT LẬP',
         VALUE:
           '`.cfssetup <thread_channel_id> <approval_channel_id>` (`cfscaidat`) - Thiết lập kênh confession và kênh duyệt\n' +
-          'Lưu ý: Kênh thread phải là Forum Channel',
+          'Lưu ý: Kênh bài đăng phải là Kênh diễn đàn',
       },
       MANAGEMENT: {
         NAME: 'QUẢN LÝ (CHỈ QUẢN TRỊ VIÊN)',
@@ -431,12 +431,12 @@ export const MESSAGES = {
         NAME: 'CÁCH SỬ DỤNG',
         VALUE:
           '1. **Quản trị viên** thiết lập hệ thống bằng `.cfssetup`\n' +
-          '2. Bot tạo thread hướng dẫn trong Forum Channel\n' +
-          '3. **Người dùng** vào thread và nhấn nút "Gửi Hiện Tên" hoặc "Gửi Ẩn Danh"\n' +
+          '2. Bot tạo bài đăng hướng dẫn trong Kênh diễn đàn\n' +
+          '3. **Người dùng** vào bài đăng và nhấn nút "Gửi Hiện Tên" hoặc "Gửi Ẩn Danh"\n' +
           '4. Điền form và gửi confession\n' +
           '5. **Quản trị viên** duyệt/từ chối confession trong kênh duyệt\n' +
-          '6. Confession được duyệt sẽ được đăng công khai vào Forum Channel\n' +
-          '7. Người dùng nhận thông báo qua DM khi confession được duyệt/từ chối',
+          '6. Confession được duyệt sẽ được đăng công khai vào Kênh diễn đàn\n' +
+          '7. Người dùng nhận thông báo qua tin nhắn riêng (DM) khi confession được duyệt/từ chối',
       },
     },
   },
@@ -522,7 +522,7 @@ export const MESSAGES = {
     GUIDE: {
       title: 'HƯỚNG DẪN GỬI CONFESSION',
       description:
-        'Chọn 1 trong 2 nút dưới để gửi confession.\nBot sẽ gửi tin nhắn riêng qua DM để thông báo khi confession của bạn được duyệt.',
+        'Chọn 1 trong 2 nút dưới để gửi confession.\nBot sẽ gửi tin nhắn riêng (DM) để thông báo khi confession của bạn được duyệt.',
       fields: [
         {
           name: 'Gửi hiện tên',

@@ -14,9 +14,9 @@ export const STAT_MESSAGES = {
         `Không tìm thấy danh mục với ID: \`${categoryId}\`. Vui lòng kiểm tra lại ID danh mục và đảm bảo bot có quyền truy cập.`,
     },
     NOT_FOUND_ROLE: {
-      title: 'KHÔNG TÌM THẤY ROLE',
+      title: 'KHÔNG TÌM THẤY VAI TRÒ',
       description: (roleId) =>
-        `Không tìm thấy role <@&${roleId}>. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`,
+        `Không tìm thấy vai trò <@&${roleId}>. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`,
     },
     INVALID_CATEGORY_TYPE: {
       title: 'LOẠI DANH MỤC KHÔNG HỢP LỆ',
@@ -31,17 +31,17 @@ export const STAT_MESSAGES = {
     MISSING_PERMISSIONS_CHANNEL: {
       title: 'THIẾU QUYỀN',
       description:
-        'Bot cần quyền Quản Lý Kênh trong danh mục này để tạo/cập nhật voice channel thống kê. Vui lòng cấp quyền cho bot và thử lại.',
+        'Bot cần quyền Quản Lý Kênh trong danh mục này để tạo/cập nhật kênh thoại thống kê. Vui lòng cấp quyền cho bot và thử lại.',
     },
     CANNOT_CREATE_CHANNEL: {
       title: 'KHÔNG THỂ TẠO KÊNH',
       description:
-        'Đã xảy ra lỗi khi tạo voice channel. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi tạo kênh thoại. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_UPDATE_CHANNEL: {
       title: 'KHÔNG THỂ CẬP NHẬT KÊNH',
       description:
-        'Đã xảy ra lỗi khi cập nhật tên voice channel. Kênh có thể đã bị xóa hoặc bot không có quyền chỉnh sửa.',
+        'Đã xảy ra lỗi khi cập nhật tên kênh thoại. Kênh có thể đã bị xóa hoặc bot không có quyền chỉnh sửa.',
     },
     SYSTEM_ERROR: {
       title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
@@ -62,12 +62,12 @@ export const STAT_MESSAGES = {
     NOT_SETUP: {
       title: 'HỆ THỐNG THỐNG KÊ CHƯA ĐƯỢC THIẾT LẬP',
       description:
-        'Hệ thống thống kê chưa được thiết lập. Vui lòng dùng lệnh `.statsetup <category_id>` để thiết lập danh mục chứa các voice channel thống kê trước.',
+        'Hệ thống thống kê chưa được thiết lập. Vui lòng dùng lệnh `.statsetup <category_id>` để thiết lập danh mục chứa các kênh thoại thống kê trước.',
     },
     MISSING_ARGS_ROLE: {
       title: 'THIẾU THÔNG TIN',
       description:
-        'Cần cung cấp ID hoặc mention của role để tạo voice channel thống kê.',
+        'Cần cung cấp ID hoặc mention của vai trò để tạo kênh thoại thống kê.',
       fields: [
         {
           name: 'Cách dùng',
@@ -82,9 +82,9 @@ export const STAT_MESSAGES = {
       ],
     },
     NO_VOICE_CHANNELS: {
-      title: 'KHÔNG CÓ VOICE CHANNELS',
+      title: 'KHÔNG CÓ KÊNH THOẠI',
       description: (categoryName) =>
-        `Danh mục \`${categoryName}\` không chứa voice channels nào.`,
+        `Danh mục \`${categoryName}\` không chứa kênh thoại nào.`,
     },
     INVALID_SUBCOMMAND: {
       title: 'LỆNH KHÔNG HỢP LỆ',
@@ -100,16 +100,16 @@ export const STAT_MESSAGES = {
     SETUP_COMPLETE: {
       title: 'ĐÃ THIẾT LẬP HỆ THỐNG THỐNG KÊ',
       description:
-        'Đã thiết lập danh mục chứa các voice channel thống kê thành công. Bạn có thể bắt đầu sử dụng ngay.',
+        'Đã thiết lập danh mục chứa các kênh thoại thống kê thành công. Bạn có thể bắt đầu sử dụng ngay.',
     },
     CHANNEL_CREATED: {
-      title: 'ĐÃ TẠO VOICE CHANNEL THỐNG KÊ',
+      title: 'ĐÃ TẠO KÊNH THOẠI THỐNG KÊ',
       description:
-        'Voice channel đã được tạo thành công. Bot sẽ tự động cập nhật số lượng khi có thay đổi.',
+        'Kênh thoại đã được tạo thành công. Bot sẽ tự động cập nhật số lượng khi có thay đổi.',
     },
     CHANNEL_UPDATED: {
-      title: 'ĐÃ CẬP NHẬT VOICE CHANNEL',
-      description: 'Tên voice channel đã được cập nhật với số lượng mới nhất.',
+      title: 'ĐÃ CẬP NHẬT KÊNH THOẠI',
+      description: 'Tên kênh thoại đã được cập nhật với số lượng mới nhất.',
     },
   },
 
@@ -117,11 +117,11 @@ export const STAT_MESSAGES = {
   // INFO MESSAGES
   // ============================================
   INFO: {
-    MEMBER_STAT_TITLE: 'THỐNG KÊ VOICE CHANNELS',
-    ROLE_STAT_TITLE: 'THỐNG KÊ ROLE',
+    MEMBER_STAT_TITLE: 'THỐNG KÊ KÊNH THOẠI',
+    ROLE_STAT_TITLE: 'THỐNG KÊ VAI TRÒ',
     TOTAL_MEMBERS: 'Tổng thành viên',
     TOTAL_BOTS: 'Tổng bots',
-    MEMBERS_IN_ROLE: 'Thành viên trong role',
+    MEMBERS_IN_ROLE: 'Thành viên trong vai trò',
     MEMBERS_EXCLUDING_BOTS: 'Thành viên (không tính bots)',
   },
 
@@ -137,29 +137,29 @@ export const STAT_MESSAGES = {
       SETUP: {
         NAME: 'THIẾT LẬP',
         VALUE:
-          '`.statsetup <category_id>` - Thiết lập danh mục chứa các voice channel thống kê\n' +
-          '**Lưu ý:** Khi setup lại sẽ **xóa tất cả** kênh stat và config đã tạo trước đó.',
+          '`.statsetup <category_id>` - Thiết lập danh mục chứa các kênh thoại thống kê\n' +
+          '**Lưu ý:** Khi thiết lập lại sẽ **xóa tất cả** kênh thống kê và cấu hình đã tạo trước đó.',
       },
       MEMBER_STAT: {
         NAME: 'THỐNG KÊ THÀNH VIÊN',
         VALUE:
-          '`.stat member` - Tạo voice channel hiển thị tổng số thành viên (không tính bots)\n' +
+          '`.stat member` - Tạo kênh thoại hiển thị tổng số thành viên (không tính bots)\n' +
           'Bạn có thể đổi tên kênh, bot sẽ tự động cập nhật số lượng.',
       },
       ROLE_STAT: {
-        NAME: 'THỐNG KÊ ROLE',
+        NAME: 'THỐNG KÊ VAI TRÒ',
         VALUE:
-          '`.stat role <role_id>` hoặc `.stat role @Role` - Tạo voice channel hiển thị số lượng thành viên có role đó\n' +
-          '**Có thể tạo nhiều role stats:** Mỗi lần chạy lệnh với role khác nhau sẽ tạo một kênh riêng\n' +
+          '`.stat role <role_id>` hoặc `.stat role @Role` - Tạo kênh thoại hiển thị số lượng thành viên có vai trò đó\n' +
+          '**Có thể tạo nhiều thống kê vai trò:** Mỗi lần chạy lệnh với vai trò khác nhau sẽ tạo một kênh riêng\n' +
           'Bạn có thể đổi tên kênh, bot sẽ tự động cập nhật số lượng.',
       },
       AUTO_UPDATE: {
         NAME: 'TỰ ĐỘNG CẬP NHẬT',
         VALUE:
-          'Tên voice channel sẽ tự động cập nhật số lượng khi:\n' +
-          '• Có thành viên mới tham gia server\n' +
-          '• Có thành viên boost server\n' +
-          '• Có thành viên được thêm/xóa role\n\n' +
+          'Tên kênh thoại sẽ tự động cập nhật số lượng khi:\n' +
+          '• Có thành viên mới tham gia máy chủ\n' +
+          '• Có thành viên nâng cấp máy chủ\n' +
+          '• Có thành viên được thêm/xóa vai trò\n\n' +
           'Bot tự động tìm số trong tên kênh và cập nhật, giữ nguyên phần text phía trước.',
       },
     },

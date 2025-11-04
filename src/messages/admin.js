@@ -28,12 +28,12 @@ export const ADMIN_MESSAGES = {
     BOT_KICK_PERMISSION: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION:
-        'Bot không có quyền kick thành viên. Vui lòng cấp quyền cho bot và thử lại.',
+        'Bot không có quyền đuổi thành viên. Vui lòng cấp quyền cho Bot và thử lại.',
     },
     BOT_BAN_PERMISSION: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION:
-        'Bot không có quyền cấm thành viên. Vui lòng cấp quyền cho bot và thử lại.',
+        'Bot không có quyền cấm thành viên. Vui lòng cấp quyền cho Bot và thử lại.',
     },
   },
 
@@ -56,7 +56,7 @@ export const ADMIN_MESSAGES = {
     ALREADY_BANNED: {
       TITLE: 'KHÔNG THỂ XỬ LÝ ĐỐI TƯỢNG',
       DESCRIPTION:
-        'Thành viên này đã bị cấm vĩnh viễn trước đó. Vui lòng kiểm tra danh sách ban.',
+        'Thành viên này đã bị cấm vĩnh viễn trước đó. Vui lòng kiểm tra danh sách cấm.',
     },
     NOT_FOUND: {
       TITLE: 'KHÔNG THỂ TÌM THẤY THÀNH VIÊN',
@@ -71,12 +71,12 @@ export const ADMIN_MESSAGES = {
     BOT_ROLE_HIERARCHY: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (target) =>
-        `Bot không thể ${target} thành viên có vai trò cao hơn hoặc bằng bot. Vui lòng điều chỉnh vai trò của bot.`,
+        `Bot không thể ${target} thành viên có vai trò cao hơn hoặc bằng Bot. Vui lòng điều chỉnh vai trò của Bot.`,
     },
     BOT_CANNOT_TARGET: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (target) =>
-        `Bot không thể ${target} thành viên này. Vui lòng kiểm tra lại quyền của bot.`,
+        `Bot không thể ${target} thành viên này. Vui lòng kiểm tra lại quyền của Bot.`,
     },
   },
 
@@ -84,11 +84,11 @@ export const ADMIN_MESSAGES = {
   PING: {
     CHECKING: {
       TITLE: 'HỆ THỐNG ĐANG XỬ LÝ',
-      DESCRIPTION: 'Đang kiểm tra độ trễ của bot. Vui lòng đợi trong giây lát.',
+      DESCRIPTION: 'Đang kiểm tra độ trễ của Bot. Vui lòng đợi trong giây lát.',
     },
     RESULT: {
       TITLE: 'THÔNG TIN ĐANG ĐƯỢC HIỂN THỊ',
-      DESCRIPTION: 'Kết quả kiểm tra độ trễ của bot.',
+      DESCRIPTION: 'Kết quả kiểm tra độ trễ của Bot.',
       MESSAGE_LATENCY: 'Độ trễ tin nhắn',
       API_LATENCY: 'Độ trễ API',
     },
@@ -109,7 +109,7 @@ export const ADMIN_MESSAGES = {
     CONFIRMATION: {
       TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (displayName) =>
-        `Yêu cầu kick **${displayName}** đang chờ xác nhận. Thành viên sẽ bị kick khỏi máy chủ và có thể tham gia lại bằng link mời.`,
+        `Yêu cầu đuổi **${displayName}** đang chờ xác nhận. Thành viên sẽ bị đuổi khỏi máy chủ và có thể tham gia lại bằng liên kết mời.`,
       MEMBER_FIELD: 'Thành viên',
       JOINED_FIELD: 'Tham gia',
       TOP_ROLE_FIELD: 'Vai trò cao nhất',
@@ -120,12 +120,12 @@ export const ADMIN_MESSAGES = {
     CANCELLED: {
       TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
       DESCRIPTION: (displayName) =>
-        `Lệnh kick **${displayName}** đã được hủy. Không có thao tác nào được thực hiện.`,
+        `Lệnh đuổi **${displayName}** đã được hủy. Không có thao tác nào được thực hiện.`,
     },
     SUCCESS: {
       TITLE: 'ĐÃ KICK',
       DESCRIPTION: (displayName) =>
-        `**${displayName}** đã bị kick khỏi máy chủ thành công. Thành viên có thể tham gia lại bằng link mời.`,
+        `**${displayName}** đã bị đuổi khỏi máy chủ thành công. Thành viên có thể tham gia lại bằng liên kết mời.`,
       MEMBER_FIELD: 'Thành viên',
       ID_FIELD: 'ID',
       JOINED_FIELD: 'Đã tham gia',
@@ -134,7 +134,7 @@ export const ADMIN_MESSAGES = {
     EXECUTION_ERROR: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (displayName) =>
-        `Không thể kick **${displayName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
+        `Không thể đuổi **${displayName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
     TIMEOUT: {
       TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
@@ -144,12 +144,12 @@ export const ADMIN_MESSAGES = {
     DM_MESSAGE: {
       TITLE: (guildName) => `BẠN ĐÃ BỊ KICK KHỎI ${guildName.toUpperCase()}`,
       DESCRIPTION: (guildName) =>
-        `Bạn đã bị kick khỏi **${guildName}**. Bạn có thể tham gia lại máy chủ nếu có link mời.`,
+        `Bạn đã bị đuổi khỏi **${guildName}**. Bạn có thể tham gia lại máy chủ nếu có liên kết mời.`,
       GUILD_FIELD: 'Máy chủ',
-      MODERATOR_FIELD: 'Moderator',
+      MODERATOR_FIELD: 'Người điều hành',
       REASON_FIELD: 'Lý do',
       REJOIN_FIELD: 'Tham gia lại',
-      REJOIN_VALUE: 'Bạn có thể tham gia lại máy chủ nếu có link mời.',
+      REJOIN_VALUE: 'Bạn có thể tham gia lại máy chủ nếu có liên kết mời.',
     },
   },
 
@@ -158,7 +158,7 @@ export const ADMIN_MESSAGES = {
     CONFIRMATION: {
       TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (displayName) =>
-        `Yêu cầu ban **${displayName}** đang chờ xác nhận. Thành viên sẽ bị cấm vĩnh viễn khỏi máy chủ.`,
+        `Yêu cầu cấm **${displayName}** đang chờ xác nhận. Thành viên sẽ bị cấm vĩnh viễn khỏi máy chủ.`,
       MEMBER_FIELD: 'Thành viên',
       JOINED_FIELD: 'Tham gia',
       TOP_ROLE_FIELD: 'Vai trò cao nhất',
@@ -169,7 +169,7 @@ export const ADMIN_MESSAGES = {
     CANCELLED: {
       TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
       DESCRIPTION: (displayName) =>
-        `Lệnh ban **${displayName}** đã được hủy. Không có thao tác nào được thực hiện.`,
+        `Lệnh cấm **${displayName}** đã được hủy. Không có thao tác nào được thực hiện.`,
     },
     SUCCESS: {
       TITLE: 'ĐÃ BAN',
@@ -183,7 +183,7 @@ export const ADMIN_MESSAGES = {
     EXECUTION_ERROR: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (displayName) =>
-        `Không thể ban **${displayName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
+        `Không thể cấm **${displayName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
     TIMEOUT: {
       TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
@@ -193,9 +193,9 @@ export const ADMIN_MESSAGES = {
     DM_MESSAGE: {
       TITLE: (guildName) => `BẠN ĐÃ BỊ BAN KHỎI ${guildName.toUpperCase()}`,
       DESCRIPTION: (guildName) =>
-        `Bạn đã bị cấm vĩnh viễn khỏi **${guildName}** bởi moderator. Bạn không thể tham gia lại máy chủ này.`,
+        `Bạn đã bị cấm vĩnh viễn khỏi **${guildName}** bởi người điều hành. Bạn không thể tham gia lại máy chủ này.`,
       GUILD_FIELD: 'Máy chủ',
-      MODERATOR_FIELD: 'Moderator',
+      MODERATOR_FIELD: 'Người điều hành',
       REASON_FIELD: 'Lý do',
       APPEAL_FIELD: 'Kháng cáo',
       APPEAL_VALUE: 'Không thể kháng cáo lệnh cấm vĩnh viễn.',
@@ -207,7 +207,7 @@ export const ADMIN_MESSAGES = {
     CONFIRMATION: {
       TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
       DESCRIPTION: (displayName, duration) =>
-        `Yêu cầu timeout **${displayName}** trong **${duration}** đang chờ xác nhận.`,
+        `Yêu cầu hạn chế **${displayName}** trong **${duration}** đang chờ xác nhận.`,
       MEMBER_FIELD: 'Thành viên',
       DURATION_FIELD: 'Thời gian',
       REASON_FIELD: 'Lý do',
@@ -215,12 +215,12 @@ export const ADMIN_MESSAGES = {
     CANCELLED: {
       TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
       DESCRIPTION: (displayName) =>
-        `Lệnh timeout **${displayName}** đã được hủy. Không có thao tác nào được thực hiện.`,
+        `Lệnh hạn chế **${displayName}** đã được hủy. Không có thao tác nào được thực hiện.`,
     },
     SUCCESS: {
       TITLE: 'ĐÃ TIMEOUT',
       DESCRIPTION: (displayName, duration) =>
-        `**${displayName}** đã bị timeout trong **${duration}**. Lệnh đã được thực hiện thành công.`,
+        `**${displayName}** đã bị hạn chế trong **${duration}**. Lệnh đã được thực hiện thành công.`,
       MEMBER_FIELD: 'Thành viên',
       DURATION_FIELD: 'Thời gian',
       REASON_FIELD: 'Lý do',
@@ -229,7 +229,7 @@ export const ADMIN_MESSAGES = {
     EXECUTION_ERROR: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (displayName) =>
-        `Không thể timeout **${displayName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
+        `Không thể hạn chế **${displayName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
     TIMEOUT: {
       TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
@@ -237,11 +237,11 @@ export const ADMIN_MESSAGES = {
         'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy tự động.',
     },
     DM_MESSAGE: {
-      TITLE: (guildName) => `BẠN ĐÃ BỊ TIMEOUT TẠI ${guildName.toUpperCase()}`,
+      TITLE: (guildName) => `BẠN ĐÃ BỊ HẠN CHẾ TẠI ${guildName.toUpperCase()}`,
       DESCRIPTION: (guildName, duration) =>
-        `Bạn đã bị timeout tại **${guildName}** trong **${duration}**. Bạn sẽ không thể tham gia hoạt động trong khoảng thời gian này.`,
+        `Bạn đã bị hạn chế tại **${guildName}** trong **${duration}**. Bạn sẽ không thể tham gia hoạt động trong khoảng thời gian này.`,
       GUILD_FIELD: 'Máy chủ',
-      MODERATOR_FIELD: 'Moderator',
+      MODERATOR_FIELD: 'Người điều hành',
       DURATION_FIELD: 'Thời gian',
       REASON_FIELD: 'Lý do',
       EXPIRES_FIELD: 'Hết hạn',
@@ -317,24 +317,24 @@ export const ADMIN_MESSAGES = {
   BANLIST: {
     EMPTY: {
       TITLE: 'DANH SÁCH ĐANG ĐƯỢC HIỂN THỊ',
-      DESCRIPTION: 'Máy chủ này chưa có ai bị ban. Danh sách hiện tại trống.',
+      DESCRIPTION: 'Máy chủ này chưa có ai bị cấm. Danh sách hiện tại trống.',
     },
     LIST: {
       TITLE: 'DANH SÁCH ĐANG ĐƯỢC HIỂN THỊ',
       DESCRIPTION: (count) =>
-        `Có **${count}** thành viên bị ban trong máy chủ. Danh sách được hiển thị bên dưới.`,
+        `Có **${count}** thành viên bị cấm trong máy chủ. Danh sách được hiển thị bên dưới.`,
       USER_FIELD: 'Người dùng',
       REASON_FIELD: 'Lý do',
-      DATE_FIELD: 'Ngày ban',
+      DATE_FIELD: 'Ngày cấm',
     },
   },
 
   // Unban command
   UNBAN: {
     SUCCESS: {
-      TITLE: 'ĐÃ UNBAN',
+      TITLE: 'ĐÃ BỎ CẤM',
       DESCRIPTION: (userTag) =>
-        `**${userTag}** đã được bỏ ban thành công. Thành viên có thể tham gia lại máy chủ.`,
+        `**${userTag}** đã được bỏ cấm thành công. Thành viên có thể tham gia lại máy chủ.`,
       USER_FIELD: 'Người dùng',
       ID_FIELD: 'ID',
       REASON_FIELD: 'Lý do',
@@ -342,12 +342,12 @@ export const ADMIN_MESSAGES = {
     NOT_BANNED: {
       TITLE: 'KHÔNG THỂ XỬ LÝ ĐỐI TƯỢNG',
       DESCRIPTION: (userTag) =>
-        `**${userTag}** không có trong danh sách ban. Vui lòng kiểm tra lại.`,
+        `**${userTag}** không có trong danh sách cấm. Vui lòng kiểm tra lại.`,
     },
     EXECUTION_ERROR: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: (userTag) =>
-        `Không thể unban **${userTag}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
+        `Không thể bỏ cấm **${userTag}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`,
     },
   },
 
@@ -365,12 +365,12 @@ export const ADMIN_MESSAGES = {
     EMPTY: {
       TITLE: 'DANH SÁCH ĐANG ĐƯỢC HIỂN THỊ',
       DESCRIPTION:
-        'Hiện tại không có thành viên nào đang bị timeout. Danh sách trống.',
+        'Hiện tại không có thành viên nào đang bị hạn chế. Danh sách trống.',
     },
     LIST: {
       TITLE: 'DANH SÁCH ĐANG ĐƯỢC HIỂN THỊ',
       DESCRIPTION: (count) =>
-        `Có **${count}** thành viên đang bị timeout. Danh sách được hiển thị bên dưới.`,
+        `Có **${count}** thành viên đang bị hạn chế. Danh sách được hiển thị bên dưới.`,
       USER_FIELD: 'Người dùng',
       REASON_FIELD: 'Lý do',
       EXPIRES_FIELD: 'Hết hạn',
@@ -378,7 +378,7 @@ export const ADMIN_MESSAGES = {
     NOT_FOUND: {
       TITLE: 'KHÔNG THỂ TÌM THẤY THÀNH VIÊN',
       DESCRIPTION:
-        'Không tìm thấy thành viên bị timeout. Vui lòng kiểm tra lại.',
+        'Không tìm thấy thành viên bị hạn chế. Vui lòng kiểm tra lại.',
     },
     INVALID_SYNTAX: {
       TITLE: 'KHÔNG THỂ XỬ LÝ LỆNH',

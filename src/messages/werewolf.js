@@ -48,27 +48,27 @@ export const WEREWOLF_MESSAGES = {
     MISSING_ARGS: {
       TITLE: 'KHÔNG THỂ XỬ LÝ LỆNH',
       DESCRIPTION:
-        'Cú pháp lệnh không đúng. Vui lòng cung cấp ID của category.\n\n' +
+        'Cú pháp lệnh không đúng. Vui lòng cung cấp ID của danh mục.\n\n' +
         '**Cách dùng:** `wwsetup <category_id>`\n' +
         '**Ví dụ:** `wwsetup 1234567890`\n\n' +
-        '**Lưu ý:** Bật Developer Mode trong Discord để copy ID category',
+        '**Lưu ý:** Bật Chế độ nhà phát triển trong Discord để sao chép ID danh mục',
     },
     CATEGORY_NOT_FOUND: {
-      TITLE: 'KHÔNG THỂ TÌM THẤY CATEGORY',
+      TITLE: 'KHÔNG THỂ TÌM THẤY DANH MỤC',
       DESCRIPTION:
-        'Không tìm thấy category với ID này. Vui lòng kiểm tra lại.\n\n' +
+        'Không tìm thấy danh mục với ID này. Vui lòng kiểm tra lại.\n\n' +
         'Đảm bảo rằng:\n' +
         '• ID là ID của một **kênh danh mục** (không phải kênh)\n' +
         '• Kênh danh mục tồn tại trong máy chủ này\n' +
-        '• Bot có quyền xem category',
+        '• Bot có quyền xem danh mục',
     },
     SUCCESS: {
-      TITLE: 'ĐÃ CÀI ĐẶT CATEGORY',
+      TITLE: 'ĐÃ CÀI ĐẶT DANH MỤC',
       DESCRIPTION: (categoryName, categoryId) =>
-        `**Đã cài đặt category cho game Ma Sói thành công!**\n\n` +
-        `**Category:** ${categoryName}\n` +
+        `**Đã cài đặt danh mục cho ván chơi Ma Sói thành công!**\n\n` +
+        `**Danh mục:** ${categoryName}\n` +
         `**ID:** \`${categoryId}\`\n\n` +
-        `Các kênh game Ma Sói sẽ được tạo trong category này khi bắt đầu trò chơi.`,
+        `Các kênh ván chơi Ma Sói sẽ được tạo trong danh mục này khi bắt đầu trò chơi.`,
       FOOTER: 'Dùng lệnh wwstart để tạo phòng chơi mới',
     },
   },
@@ -76,19 +76,19 @@ export const WEREWOLF_MESSAGES = {
   // Wwcancel command
   WWCANCEL: {
     NO_ACTIVE_GAME: {
-      TITLE: 'KHÔNG TÌM THẤY GAME ĐANG HOẠT ĐỘNG',
+      TITLE: 'KHÔNG TÌM THẤY VÁN CHƠI ĐANG HOẠT ĐỘNG',
       DESCRIPTION:
-        'Hiện tại không có game Ma Sói nào đang hoạt động trong server này. Vui lòng kiểm tra lại.',
+        'Hiện tại không có ván chơi Ma Sói nào đang hoạt động trong máy chủ này. Vui lòng kiểm tra lại.',
     },
     SUCCESS: {
-      TITLE: 'ĐÃ HỦY GAME',
+      TITLE: 'ĐÃ HỦY VÁN CHƠI',
       DESCRIPTION: (deletedChannelsCount, hostId) =>
         `Trò chơi Ma Sói đã được hủy thành công.\n\n` +
         `**Thống kê:**\n` +
         `• Đã xóa **${deletedChannelsCount}** kênh\n` +
         `• Chủ phòng: <@${hostId}>`,
       NEXT_STEP_FIELD: {
-        NAME: 'Để tạo game mới',
+        NAME: 'Để tạo ván chơi mới',
         VALUE: 'Dùng lệnh `wwstart` để tạo phòng chờ mới.',
       },
     },
@@ -97,16 +97,16 @@ export const WEREWOLF_MESSAGES = {
   // Wwstart command
   WWSTART: {
     NO_CATEGORY_SETUP: {
-      TITLE: 'KHÔNG THỂ TẠO GAME',
+      TITLE: 'KHÔNG THỂ TẠO VÁN CHƠI',
       DESCRIPTION:
-        '**Chưa cài đặt category cho game Ma Sói!**\n\n' +
+        '**Chưa cài đặt danh mục cho ván chơi Ma Sói!**\n\n' +
         'Quản trị viên vui lòng dùng lệnh `wwsetup <category_id>` để cài đặt trước.',
     },
     GAME_ALREADY_RUNNING: {
-      TITLE: 'KHÔNG THỂ BẮT ĐẦU GAME',
+      TITLE: 'KHÔNG THỂ BẮT ĐẦU VÁN CHƠI',
       DESCRIPTION:
-        '**Đã có game Ma Sói đang chạy!**\n\n' +
-        'Bot chỉ hỗ trợ 1 game cùng lúc. Vui lòng chờ game hiện tại kết thúc hoặc hủy game trước đó.',
+        '**Đã có ván chơi Ma Sói đang chạy!**\n\n' +
+        'Bot chỉ hỗ trợ 1 ván chơi cùng lúc. Vui lòng chờ ván chơi hiện tại kết thúc hoặc hủy ván chơi trước đó.',
     },
     LOBBY: {
       TITLE: 'PHÒNG CHỜ ĐANG ĐƯỢC HIỂN THỊ',
@@ -147,11 +147,12 @@ export const WEREWOLF_MESSAGES = {
       GAME_NOT_AVAILABLE: {
         TITLE: 'KHÔNG THỂ THAM GIA',
         DESCRIPTION:
-          'Game không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại trạng thái game.',
+          'Ván chơi không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại trạng thái ván chơi.',
       },
       ALREADY_JOINED: {
         TITLE: 'ĐÃ THAM GIA',
-        DESCRIPTION: 'Bạn đã có mặt trong danh sách rồi. Hãy đợi game bắt đầu.',
+        DESCRIPTION:
+          'Bạn đã có mặt trong danh sách rồi. Hãy đợi ván chơi bắt đầu.',
       },
       ROOM_FULL: {
         TITLE: 'PHÒNG ĐÃ ĐẦY',
@@ -172,7 +173,7 @@ export const WEREWOLF_MESSAGES = {
       GAME_NOT_AVAILABLE: {
         TITLE: 'KHÔNG THỂ RỜI',
         DESCRIPTION:
-          'Game không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại.',
+          'Ván chơi không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại.',
       },
       NOT_JOINED: {
         TITLE: 'CHƯA THAM GIA',
@@ -224,19 +225,19 @@ export const WEREWOLF_MESSAGES = {
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Không thể bắt đầu game. Vui lòng thử lại sau.',
+        DESCRIPTION: 'Không thể bắt đầu ván chơi. Vui lòng thử lại sau.',
       },
     },
     CANCEL: {
       GAME_NOT_AVAILABLE: {
         TITLE: 'KHÔNG THỂ HỦY',
         DESCRIPTION:
-          'Game không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại.',
+          'Ván chơi không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại.',
       },
       ONLY_HOST: {
         TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
         DESCRIPTION:
-          'Chỉ chủ phòng mới có quyền hủy game. Vui lòng liên hệ chủ phòng.',
+          'Chỉ chủ phòng mới có quyền hủy ván chơi. Vui lòng liên hệ chủ phòng.',
       },
       SUCCESS_EMBED_TITLE: 'PHÒNG CHỜ ĐÃ ĐƯỢC HỦY',
       SUCCESS_EMBED_DESC:

@@ -46,7 +46,7 @@ export const TV_MESSAGES = {
     SETUP_DONE: {
       title: 'THIẾT LẬP THÀNH CÔNG',
       description:
-        'Đã lưu kênh tạo phòng và danh mục chứa phòng tạm thời cho server.',
+        'Đã lưu kênh tạo phòng và danh mục chứa phòng tạm thời cho máy chủ.',
     },
     RENAMED: {
       title: 'ĐÃ ĐỔI TÊN PHÒNG',
@@ -59,40 +59,40 @@ export const TV_MESSAGES = {
     LOCKED: {
       title: 'ĐÃ KHÓA PHÒNG',
       description:
-        'Phòng đã được khóa. Chỉ chủ phòng và danh sách Trusted có thể tham gia.',
+        'Phòng đã được khóa. Chỉ chủ phòng và danh sách được phép vào có thể tham gia.',
     },
     UNLOCKED: {
       title: 'ĐÃ MỞ KHÓA PHÒNG',
       description: 'Phòng đã được mở khóa (công khai).',
     },
     TRUST_ADDED: {
-      title: 'ĐÃ THÊM TRUST',
+      title: 'ĐÃ THÊM ĐƯỢC PHÉP VÀO',
       description: 'Đã cho phép đối tượng được tham gia phòng khi khóa.',
     },
     TRUST_REMOVED: {
-      title: 'ĐÃ GỠ TRUST',
+      title: 'ĐÃ GỠ ĐƯỢC PHÉP VÀO',
       description: 'Đã gỡ quyền tham gia của đối tượng.',
     },
     RESET_DONE: {
       title: 'ĐÃ RESET PHÒNG',
       description:
-        'Phòng đã được đưa về mặc định (công khai, xóa trust, tên mới).',
+        'Phòng đã được đưa về mặc định (công khai, xóa được phép vào, tên mới).',
     },
   },
 
   INFO: {
-    HELP_TITLE: 'HỆ THỐNG PHÒNG VOICE TẠM THỜI',
+    HELP_TITLE: 'HỆ THỐNG PHÒNG THOẠI TẠM THỜI',
   },
 
   HELP: {
-    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG PHÒNG VOICE TẠM THỜI',
+    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG PHÒNG THOẠI TẠM THỜI',
     MAIN_DESCRIPTION:
-      'Hệ thống phòng voice tạm thời cho phép mỗi thành viên tạo phòng riêng khi nhấn vào kênh tạo phòng.',
+      'Hệ thống phòng thoại tạm thời cho phép mỗi thành viên tạo phòng riêng khi nhấn vào kênh tạo phòng.',
     SECTIONS: {
       SETUP: {
         NAME: 'THIẾT LẬP',
         VALUE:
-          '`.voicesetup <#danh_mục>` — Thiết lập danh mục chứa các phòng voice tạm thời. Bot sẽ tự tạo kênh "Ấn Để Tạo Phòng" trong danh mục đó.',
+          '`.voicesetup <#danh_mục>` — Thiết lập danh mục chứa các phòng thoại tạm thời. Bot sẽ tự tạo kênh "Ấn Để Tạo Phòng" trong danh mục đó.',
       },
       MANAGEMENT: {
         NAME: 'QUẢN LÝ PHÒNG (chủ phòng)',
@@ -110,7 +110,7 @@ export const TV_MESSAGES = {
         VALUE:
           '1) Thành viên nhấn vào kênh "Ấn Để Tạo Phòng" để tạo phòng riêng\n' +
           '2) Khi phòng trống sẽ tự xóa\n' +
-          '3) Khi khóa, Trusted (user/role) vẫn vào được',
+          '3) Khi khóa, được phép vào (người dùng/vai trò) vẫn vào được',
       },
     },
   },

@@ -8,7 +8,7 @@ export const GREET_MESSAGES = {
     INVALID_CHANNEL: {
       title: 'KHÔNG THỂ THIẾT LẬP',
       description:
-        'Kênh không hợp lệ. Vui lòng chọn kênh văn bản/announcement và thử lại.',
+        'Kênh không hợp lệ. Vui lòng chọn kênh văn bản/thông báo và thử lại.',
     },
     NOT_FOUND_CHANNEL: (id) => ({
       title: 'KHÔNG TÌM THẤY KÊNH',

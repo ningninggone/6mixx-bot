@@ -11,17 +11,17 @@ export const MESSAGES = {
     INSUFFICIENT_PERMISSION_SETUP: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ Quản trị viên mới có thể thiết lập hệ thống ticket. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể thiết lập hệ thống phiếu. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_LIST: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ Quản trị viên mới có thể xem danh sách ticket. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể xem danh sách phiếu. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
     INSUFFICIENT_PERMISSION_CLOSE: {
       title: 'KHÔNG ĐỦ QUYỀN',
       description:
-        'Chỉ Quản trị viên mới có thể đóng ticket. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
+        'Chỉ Quản trị viên mới có thể đóng phiếu. Vui lòng liên hệ Quản trị viên để được cấp quyền.',
     },
 
     NOT_FOUND_CHANNEL: {
@@ -37,12 +37,12 @@ export const MESSAGES = {
     NOT_FOUND_TICKET: {
       title: 'KHÔNG TÌM THẤY TICKET',
       description:
-        'Không tìm thấy ticket trong kênh này. Vui lòng đảm bảo bạn đang sử dụng lệnh trong kênh ticket hợp lệ.',
+        'Không tìm thấy phiếu trong kênh này. Vui lòng đảm bảo bạn đang sử dụng lệnh trong kênh phiếu hợp lệ.',
     },
     NOT_FOUND_TICKET_CHANNEL: {
       title: 'KHÔNG PHẢI KÊNH TICKET',
       description:
-        'Kênh này không phải là kênh ticket. Lệnh này chỉ hoạt động trong các kênh ticket.',
+        'Kênh này không phải là kênh phiếu. Lệnh này chỉ hoạt động trong các kênh phiếu.',
     },
 
     INVALID_CHANNEL_TYPE: {
@@ -64,19 +64,19 @@ export const MESSAGES = {
     MISSING_PERMISSIONS_CATEGORY: {
       title: 'THIẾU QUYỀN',
       description:
-        'Bot cần quyền Quản Lý Kênh trong danh mục này để tạo kênh ticket. Vui lòng cấp quyền cho bot và thử lại.',
+        'Bot cần quyền Quản Lý Kênh trong danh mục này để tạo kênh phiếu. Vui lòng cấp quyền cho bot và thử lại.',
     },
 
     MISSING_ARGS_SETUP: {
       title: 'THIẾU THÔNG TIN',
       description:
-        'Cần cung cấp ID của kênh gửi ticket và danh mục chứa kênh ticket để thiết lập hệ thống.',
+        'Cần cung cấp ID của kênh gửi phiếu và danh mục chứa kênh phiếu để thiết lập hệ thống.',
     },
 
     NOT_SETUP: {
       title: 'HỆ THỐNG TICKET CHƯA ĐƯỢC THIẾT LẬP',
       description:
-        'Hệ thống ticket chưa được thiết lập. Vui lòng liên hệ Quản trị viên để thiết lập hệ thống trước khi sử dụng.',
+        'Hệ thống phiếu chưa được thiết lập. Vui lòng liên hệ Quản trị viên để thiết lập hệ thống trước khi sử dụng.',
     },
     NOT_SETUP_REPORT: {
       title: 'HỆ THỐNG BÁO CÁO CHƯA ĐƯỢC THIẾT LẬP',
@@ -97,32 +97,32 @@ export const MESSAGES = {
     CANNOT_CREATE_CHANNEL: {
       title: 'KHÔNG THỂ TẠO KÊNH',
       description:
-        'Đã xảy ra lỗi khi tạo kênh ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi tạo kênh phiếu. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_CLOSE_TICKET: {
       title: 'KHÔNG THỂ ĐÓNG TICKET',
       description:
-        'Đã xảy ra lỗi khi đóng ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi đóng phiếu. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_SETUP: {
       title: 'KHÔNG THỂ THIẾT LẬP HỆ THỐNG TICKET',
       description:
-        'Đã xảy ra lỗi khi thiết lập hệ thống ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi thiết lập hệ thống phiếu. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_LOAD_LIST: {
       title: 'KHÔNG THỂ TẢI DANH SÁCH TICKET',
       description:
-        'Đã xảy ra lỗi khi truy vấn danh sách ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi truy vấn danh sách phiếu. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     CANNOT_UPDATE_LIST: {
       title: 'KHÔNG THỂ CẬP NHẬT DANH SÁCH',
       description:
-        'Đã xảy ra lỗi khi cập nhật danh sách ticket. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
+        'Đã xảy ra lỗi khi cập nhật danh sách phiếu. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.',
     },
     NOT_AUTHORIZED_COMMAND: {
       title: 'KHÔNG PHẢI NGƯỜI GỬI LỆNH',
       description:
-        'Bạn không phải người gửi lệnh này. Vui lòng sử dụng lệnh riêng của bạn để xem danh sách tickets.',
+        'Bạn không phải người gửi lệnh này. Vui lòng sử dụng lệnh riêng của bạn để xem danh sách phiếus.',
     },
   },
 
@@ -133,7 +133,7 @@ export const MESSAGES = {
     MISSING_ARGS_SETUP: {
       title: 'THIẾU THÔNG TIN',
       description:
-        'Cần cung cấp ID của kênh gửi ticket và danh mục chứa kênh ticket để thiết lập hệ thống.',
+        'Cần cung cấp ID của kênh gửi phiếu và danh mục chứa kênh phiếu để thiết lập hệ thống.',
     },
     INVALID_PAGE: {
       title: 'TRANG KHÔNG HỢP LỆ',
@@ -148,12 +148,12 @@ export const MESSAGES = {
     NO_TICKETS: {
       title: 'KHÔNG CÓ TICKET NÀO',
       description:
-        'Chưa có ticket nào trong hệ thống. Hãy bắt đầu tạo ticket đầu tiên.',
+        'Chưa có phiếu nào trong hệ thống. Hãy bắt đầu tạo phiếu đầu tiên.',
     },
     NO_TICKETS_FILTER: {
       title: 'KHÔNG CÓ TICKET NÀO',
       description:
-        'Chưa có ticket nào với bộ lọc này. Hãy thử bộ lọc khác hoặc chờ tickets mới được tạo.',
+        'Chưa có phiếu nào với bộ lọc này. Hãy thử bộ lọc khác hoặc chờ phiếus mới được tạo.',
     },
   },
 
@@ -164,17 +164,17 @@ export const MESSAGES = {
     SETUP_COMPLETE: {
       title: 'ĐÃ THIẾT LẬP HỆ THỐNG TICKET',
       description:
-        'Đã tạo embed và cấu hình hệ thống ticket thành công. Bạn có thể bắt đầu sử dụng ngay.',
+        'Đã tạo embed và cấu hình hệ thống phiếu thành công. Bạn có thể bắt đầu sử dụng ngay.',
     },
     TICKET_CREATED: {
       title: 'ĐÃ TẠO TICKET THÀNH CÔNG',
-      description: (ticketId) =>
-        `Ticket #${ticketId} đã được tạo thành công. Vui lòng kiểm tra kênh ticket để gửi thông tin.`,
+      description: (phiếuId) =>
+        `Ticket #${phiếuId} đã được tạo thành công. Vui lòng kiểm tra kênh phiếu để gửi thông tin.`,
     },
     TICKET_CLOSED: {
       title: 'ĐÃ ĐÓNG TICKET',
-      description: (ticketId) =>
-        `Ticket #${ticketId} đã được đóng thành công. Kênh ticket đã được xóa.`,
+      description: (phiếuId) =>
+        `Ticket #${phiếuId} đã được đóng thành công. Kênh phiếu đã được xóa.`,
     },
   },
 
@@ -192,31 +192,31 @@ export const MESSAGES = {
   HELP: {
     MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG TICKET',
     MAIN_DESCRIPTION:
-      'Hệ thống ticket giúp quản lý báo cáo vi phạm và góp ý một cách có tổ chức.',
+      'Hệ thống phiếu giúp quản lý báo cáo vi phạm và góp ý một cách có tổ chức.',
 
     SECTIONS: {
       SETUP: {
         NAME: 'THIẾT LẬP',
         VALUE:
-          '`.reportsetup <channel_id> <category_id>` - Thiết lập kênh báo cáo và danh mục chứa ticket\n' +
-          '`.feedbacksetup <channel_id> <category_id>` - Thiết lập kênh góp ý và danh mục chứa ticket',
+          '`.reportsetup <channel_id> <category_id>` - Thiết lập kênh báo cáo và danh mục chứa phiếu\n' +
+          '`.feedbacksetup <channel_id> <category_id>` - Thiết lập kênh góp ý và danh mục chứa phiếu',
       },
       MANAGEMENT: {
         NAME: 'QUẢN LÝ',
         VALUE:
           '`.reportlist [page] [filter]` - Xem danh sách báo cáo (filter: all/open/closed)\n' +
           '`.feedbacklist [page] [filter]` - Xem danh sách góp ý (filter: all/open/closed)\n' +
-          '`.closeticket [ghi chú]` - Đóng ticket và xóa kênh (chỉ dùng trong kênh ticket)',
+          '`.closephiếu [ghi chú]` - Đóng phiếu và xóa kênh (chỉ dùng trong kênh phiếu)',
       },
       USAGE: {
         NAME: 'CÁCH SỬ DỤNG',
         VALUE:
           '1. **Quản trị viên** thiết lập hệ thống bằng `.reportsetup` và `.feedbacksetup`\n' +
-          '2. **Người dùng** nhấn nút "Báo cáo" hoặc "Góp ý" trong kênh setup\n' +
-          '3. Bot tự động tạo kênh ticket riêng cho từng người\n' +
-          '4. **Người dùng** nhắn tin trong kênh ticket để mô tả vấn đề/góp ý\n' +
+          '2. **Người dùng** nhấn nút "Báo cáo" hoặc "Góp ý" trong kênh được thiết lập\n' +
+          '3. Bot tự động tạo kênh phiếu riêng cho từng người\n' +
+          '4. **Người dùng** nhắn tin trong kênh phiếu để mô tả vấn đề/góp ý\n' +
           '5. **Quản trị viên** xem danh sách bằng `.reportlist` hoặc `.feedbacklist`\n' +
-          '6. **Quản trị viên** đóng ticket bằng `.closeticket` khi đã xử lý xong',
+          '6. **Quản trị viên** đóng phiếu bằng `.closeticket` khi đã xử lý xong',
       },
     },
   },

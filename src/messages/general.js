@@ -15,9 +15,9 @@ export const GENERAL_MESSAGES = {
   // Avatar command - Format: INFO
   AVATAR: {
     DISPLAYED: {
-      TITLE: 'AVATAR ĐANG ĐƯỢC HIỂN THỊ',
+      TITLE: 'ẢNH ĐẠI DIỆN ĐANG ĐƯỢC HIỂN THỊ',
       DESCRIPTION: (userId) =>
-        `Avatar của <@${userId}> được hiển thị bên dưới.`,
+        `Ảnh đại diện của <@${userId}> được hiển thị bên dưới.`,
     },
   },
 
