@@ -32,6 +32,7 @@ const client = new Client({
 
 // Khởi tạo Collections
 client.commands = new Collection();
+client.slashCommands = new Collection(); // Slash commands
 client.games = {
   wordchain: new Map(), // Lưu các game đang chạy
 };

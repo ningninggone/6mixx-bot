@@ -66,6 +66,40 @@ export default {
   async execute(interaction, client) {
     try {
       // ============================================
+      // SLASH COMMAND INTERACTIONS
+      // ============================================
+      if (interaction.isChatInputCommand()) {
+        const commandName = interaction.commandName;
+
+        // Handle whsend slash command
+        if (commandName === 'whsend') {
+          const { execute } = await import('../commands/interactions/whsend.js');
+          await execute(interaction);
+          return;
+        }
+
+        // Unknown slash command
+        console.warn(`⚠️ Unknown slash command: ${commandName}`);
+        return;
+      }
+
+      // ============================================
+      // AUTOCOMPLETE INTERACTIONS
+      // ============================================
+      if (interaction.isAutocomplete()) {
+        const commandName = interaction.commandName;
+
+        // Handle whsend autocomplete
+        if (commandName === 'whsend') {
+          const { autocomplete } = await import('../commands/interactions/whsend.js');
+          await autocomplete(interaction);
+          return;
+        }
+
+        return; // Ignore other autocomplete
+      }
+
+      // ============================================
       // MODAL SUBMISSIONS
       // ============================================
       if (interaction.isModalSubmit()) {

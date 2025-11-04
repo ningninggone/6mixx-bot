@@ -115,3 +115,8 @@ export const hasAdministratorPermission = (member) => {
 export const hasManageChannelsPermission = (member) => {
   return member.permissions.has(PermissionsBitField.Flags.ManageChannels);
 };
+
+// Quản lý webhooks
+export const hasManageWebhooksPermission = (member) => {
+  return member.permissions.has(PermissionsBitField.Flags.ManageWebhooks);
+};
