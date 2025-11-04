@@ -125,7 +125,7 @@ export default {
 
       // Tạo thread trực tiếp trong Forum Channel
       const thread = await threadChannel.threads.create({
-        name: 'HƯỚNG DẪN CHI TIẾT CÁCH GỬI CONFESSION',
+        name: '💌 HƯỚNG DẪN CHI TIẾT CÁCH GỬI CONFESSION 💌',
         message: {
           embeds: [guideEmbed],
           components: [buttonsRow],
