@@ -1,5 +1,6 @@
 import { WerewolfGame } from '../../database/models/WerewolfGame.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
+import { cleanupGameThreads } from './utils/channelManager.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
@@ -9,12 +10,11 @@ import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
 
 /**
  * Command: wwcancel
- * Hủy toàn bộ game Ma Sói đang diễn ra và xóa hết kênh (chỉ admin)
+ * Hủy toàn bộ game Ma Sói đang diễn ra (chỉ admin)
  */
 export default {
   name: 'wwcancel',
-  description:
-    'Hủy toàn bộ game Ma Sói đang diễn ra và xóa hết kênh (chỉ admin)',
+  description: 'Hủy toàn bộ game Ma Sói đang diễn ra (chỉ admin)',
   usage: 'wwcancel',
 
   async execute(message) {
@@ -23,7 +23,7 @@ export default {
       if (!hasAdministratorPermission(message.member)) {
         const errorEmbed = createErrorEmbed({
           title: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
-          description: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
+          description: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION,
         });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -42,7 +42,7 @@ export default {
       if (!activeGame) {
         const embed = createWarningEmbed({
           title: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.TITLE,
-          description: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.DESCRIPTION
+          description: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.DESCRIPTION,
         });
 
         const errorMsg = await message.reply({ embeds: [embed] });
@@ -50,31 +50,9 @@ export default {
         return;
       }
 
-      // Thu thập tất cả kênh cần xóa
-      const channelsToDelete = [];
-      const { createdChannels } = activeGame;
-
-      // Thêm tất cả kênh đã tạo vào danh sách xóa
-      Object.values(createdChannels).forEach((channelId) => {
-        if (channelId) {
-          channelsToDelete.push(channelId);
-        }
-      });
-
-      // Xóa các kênh đã tạo
-      let deletedChannelsCount = 0;
-      for (const channelId of channelsToDelete) {
-        try {
-          const channel = await message.guild.channels.fetch(channelId);
-          if (channel) {
-            await channel.delete('Trò chơi bị hủy bởi quản trị viên');
-            deletedChannelsCount++;
-            console.log(`🗑️ Đã xóa kênh ${channel.name} (${channelId})`);
-          }
-        } catch (error) {
-          console.error(`❌ Lỗi khi xóa kênh ${channelId}:`, error);
-        }
-      }
+      // Cleanup threads (archive)
+      await cleanupGameThreads(message.guild, activeGame.createdThreads, true);
+      console.log(`🗑️ Đã archive threads của game Ma Sói`);
 
       // Xóa game khỏi database
       await WerewolfGame.deleteOne({ _id: activeGame._id });
@@ -84,7 +62,7 @@ export default {
       const successEmbed = createSuccessEmbed({
         title: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.TITLE,
         description: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.DESCRIPTION(
-          deletedChannelsCount,
+          0, // Không còn channels để xóa
           activeGame.hostId
         ),
         fields: [
@@ -93,7 +71,7 @@ export default {
             value: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.VALUE,
             inline: false,
           },
-        ]
+        ],
       });
 
       await message.reply({ embeds: [successEmbed] });
@@ -105,7 +83,7 @@ export default {
 
       const errorEmbed = createErrorEmbed({
         title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
       });
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });

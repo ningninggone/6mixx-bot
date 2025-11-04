@@ -43,36 +43,6 @@ export const WEREWOLF_MESSAGES = {
     },
   },
 
-  // Wwsetup command
-  WWSETUP: {
-    MISSING_ARGS: {
-      TITLE: 'KHÔNG THỂ XỬ LÝ LỆNH',
-      DESCRIPTION:
-        'Cú pháp lệnh không đúng. Vui lòng cung cấp ID của danh mục.\n\n' +
-        '**Cách dùng:** `wwsetup <category_id>`\n' +
-        '**Ví dụ:** `wwsetup 1234567890`\n\n' +
-        '**Lưu ý:** Bật Chế độ nhà phát triển trong Discord để sao chép ID danh mục',
-    },
-    CATEGORY_NOT_FOUND: {
-      TITLE: 'KHÔNG THỂ TÌM THẤY DANH MỤC',
-      DESCRIPTION:
-        'Không tìm thấy danh mục với ID này. Vui lòng kiểm tra lại.\n\n' +
-        'Đảm bảo rằng:\n' +
-        '• ID là ID của một **kênh danh mục** (không phải kênh)\n' +
-        '• Kênh danh mục tồn tại trong máy chủ này\n' +
-        '• Bot có quyền xem danh mục',
-    },
-    SUCCESS: {
-      TITLE: 'ĐÃ CÀI ĐẶT DANH MỤC',
-      DESCRIPTION: (categoryName, categoryId) =>
-        `**Đã cài đặt danh mục cho ván chơi Ma Sói thành công!**\n\n` +
-        `**Danh mục:** ${categoryName}\n` +
-        `**ID:** \`${categoryId}\`\n\n` +
-        `Các kênh ván chơi Ma Sói sẽ được tạo trong danh mục này khi bắt đầu trò chơi.`,
-      FOOTER: 'Dùng lệnh wwstart để tạo phòng chơi mới',
-    },
-  },
-
   // Wwcancel command
   WWCANCEL: {
     NO_ACTIVE_GAME: {
@@ -96,12 +66,6 @@ export const WEREWOLF_MESSAGES = {
 
   // Wwstart command
   WWSTART: {
-    NO_CATEGORY_SETUP: {
-      TITLE: 'KHÔNG THỂ TẠO VÁN CHƠI',
-      DESCRIPTION:
-        '**Chưa cài đặt danh mục cho ván chơi Ma Sói!**\n\n' +
-        'Quản trị viên vui lòng dùng lệnh `wwsetup <category_id>` để cài đặt trước.',
-    },
     GAME_ALREADY_RUNNING: {
       TITLE: 'KHÔNG THỂ BẮT ĐẦU VÁN CHƠI',
       DESCRIPTION:
@@ -131,7 +95,7 @@ export const WEREWOLF_MESSAGES = {
           `Thảo luận ban ngày: **${discussionTime}s**\n` +
           `Bỏ phiếu treo cổ: **${votingTime}s**`,
       },
-      FOOTER: `Nhấn "Tham gia" để bước vào làng, "Bắt đầu" khi đủ người (${WEREWOLF_CONFIG.MIN_PLAYERS}-${WEREWOLF_CONFIG.MAX_PLAYERS} người)`,
+      FOOTER: `Nhấn "Tham gia" để bước vào làng (cần bật DM), "Bắt đầu" khi đủ người (${WEREWOLF_CONFIG.MIN_PLAYERS}-${WEREWOLF_CONFIG.MAX_PLAYERS} người)`,
     },
     BUTTONS: {
       JOIN: 'Tham gia',
@@ -158,6 +122,11 @@ export const WEREWOLF_MESSAGES = {
         TITLE: 'PHÒNG ĐÃ ĐẦY',
         DESCRIPTION: (maxPlayers) =>
           `Phòng đã đạt tối đa ${maxPlayers} người chơi. Hãy chờ ván sau nhé!`,
+      },
+      DM_REQUIRED: {
+        TITLE: 'KHÔNG THỂ THAM GIA',
+        DESCRIPTION:
+          'Bạn cần bật DM (tin nhắn riêng tư) để tham gia game Ma Sói. Vui lòng bật DM và thử lại.',
       },
       SUCCESS: {
         TITLE: 'ĐÃ THAM GIA',

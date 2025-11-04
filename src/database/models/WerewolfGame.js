@@ -59,16 +59,18 @@ const werewolfGameSchema = new mongoose.Schema(
     },
     // Channels được tạo cho game này
     createdChannels: {
-      discussionText: { type: String, default: null },
-      discussionVoice: { type: String, default: null },
-      graveyard: { type: String, default: null },
-      wolfDen: { type: String, default: null },
-      seer: { type: String, default: null },
-      guard: { type: String, default: null },
-      witch: { type: String, default: null },
-      hunter: { type: String, default: null },
-      sleepWolf: { type: String, default: null },
-      curseWolf: { type: String, default: null },
+      discussionText: { type: String, default: null }, // Kênh thảo luận chính (kênh bắt đầu game)
+    },
+    // Private threads được tạo cho game này
+    createdThreads: {
+      graveyardThread: { type: String, default: null }, // Thread nghĩa địa
+      wolvesThread: { type: String, default: null }, // Thread hang sói
+    },
+    // Cache DM channels để tránh tạo lại
+    dmChannels: {
+      type: Map,
+      of: String, // userId -> dmChannelId
+      default: {},
     },
     // Game state tracking
     currentNightActions: {

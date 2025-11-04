@@ -3,6 +3,7 @@ import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
 import {
   formatRoleList,
   assignRoles,
+  getRoleInfo,
 } from '../../../database/data/werewolf.js';
 import { createGameChannels } from './channelManager.js';
 import { startNightPhase } from './gameLoop.js';
@@ -52,6 +53,22 @@ export async function handleJoinButton(interaction) {
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.TITLE,
             description:
               WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.DESCRIPTION,
+          }),
+        ],
+        flags: [MessageFlags.Ephemeral],
+      });
+      return;
+    }
+
+    // Kiểm tra DM có mở không
+    try {
+      await interaction.user.createDM();
+    } catch {
+      await interaction.reply({
+        embeds: [
+          createErrorEmbed({
+            title: 'Không thể tham gia!',
+            description: 'Bạn cần bật DM (tin nhắn riêng tư) để tham gia game Ma Sói. Vui lòng bật DM và thử lại.',
           }),
         ],
         flags: [MessageFlags.Ephemeral],
@@ -291,15 +308,37 @@ export async function handleStartButton(interaction, client) {
       player.role = roles[index];
     });
 
-    // Tạo các kênh cho game
-    const channels = await createGameChannels(interaction.guild, game);
-    game.createdChannels = channels;
+    // Tạo các threads cho game
+    const threads = await createGameChannels(interaction.guild, game, interaction.channelId);
+    game.createdThreads = threads;
+    game.createdChannels = { discussionText: interaction.channelId };
     game.status = 'night';
     game.phase = 'night-1';
     game.dayNumber = 1;
     game.startedAt = new Date();
 
     await game.save();
+
+    // Gửi role qua DM cho từng player
+    for (const player of game.players) {
+      try {
+        const dmChannel = await interaction.guild.members.cache.get(player.userId)?.user?.createDM();
+        if (dmChannel) {
+          const roleInfo = getRoleInfo(player.role);
+          await dmChannel.send({
+            embeds: [
+              createInfoEmbed({
+                title: '🎭 Vai trò của bạn',
+                description: `Bạn là **${roleInfo.name}**\n\n${roleInfo.description}`,
+                footer: { text: 'Chúc bạn chơi vui!' }
+              })
+            ]
+          });
+        }
+      } catch (error) {
+        console.error(`❌ Không thể gửi DM role cho ${player.userId}:`, error);
+      }
+    }
 
     // Gửi thông báo bắt đầu
     const channel = await client.channels.fetch(game.channelId);

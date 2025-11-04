@@ -149,8 +149,6 @@ async function handleGuardPhase(client, game, discussionChannel) {
     return;
   }
 
-  const guardChannel = await client.channels.fetch(game.createdChannels.guard);
-
   // Lấy danh sách người có thể bảo vệ (trừ người bảo vệ đêm trước)
   const alivePlayers = game.players.filter((p) => p.isAlive);
   const canProtect = alivePlayers.filter(
@@ -168,8 +166,9 @@ async function handleGuardPhase(client, game, discussionChannel) {
 
   const rows = createButtonRows(buttons);
 
-  await guardChannel.send({
-    content: `<@${guardPlayer.userId}>`,
+  // Gửi buttons qua DM cho Guard
+  const dmChannel = await guardPlayer.user.createDM();
+  const guardMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
         title: WEREWOLF_MESSAGES.GAME_LOOP.GUARD_ACTION.TITLE,
@@ -179,15 +178,14 @@ async function handleGuardPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi guard vote xong (với countdown trong kênh guard)
+  // Đợi action time hoặc cho đến khi guard vote xong
   await delayWithSkip(
     game.settings.nightActionTime *
       WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.guardVoted || false;
-    },
-    guardChannel
+    }
   );
 
   // Reload game
@@ -199,10 +197,13 @@ async function handleGuardPhase(client, game, discussionChannel) {
     updatedGame.currentNightActions.guardProtected || null;
   await game.save();
 
-  // Thông báo kết quả trong kênh guard
+  // Disable buttons và thông báo kết quả
+  await guardMessage.edit({ components: [] });
+
+  // Gửi kết quả qua DM cho Guard
   if (updatedGame.currentNightActions.guardProtected) {
     const protectedPlayer = `<@${updatedGame.currentNightActions.guardProtected}>`;
-    await guardChannel.send({
+    await dmChannel.send({
       embeds: [
         createInfoEmbed({
           title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.TITLE,
@@ -214,7 +215,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
       ],
     });
   } else {
-    await guardChannel.send({
+    await dmChannel.send({
       embeds: [
         createInfoEmbed({
           description:
@@ -264,7 +265,6 @@ async function handleSeerPhase(client, game, discussionChannel) {
     return;
   }
 
-  const seerChannel = await client.channels.fetch(game.createdChannels.seer);
   const alivePlayers = game.players.filter(
     (p) => p.isAlive && p.userId !== seerPlayer.userId
   );
@@ -279,8 +279,9 @@ async function handleSeerPhase(client, game, discussionChannel) {
 
   const rows = createButtonRows(buttons);
 
-  await seerChannel.send({
-    content: `<@${seerPlayer.userId}>`,
+  // Gửi buttons qua DM cho Seer
+  const dmChannel = await seerPlayer.user.createDM();
+  const seerMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
         title: WEREWOLF_MESSAGES.GAME_LOOP.SEER_ACTION.TITLE,
@@ -290,21 +291,22 @@ async function handleSeerPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi seer vote xong (với countdown trong kênh seer)
+  // Đợi action time hoặc cho đến khi seer vote xong
   await delayWithSkip(
     game.settings.nightActionTime *
       WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.seerVoted || false;
-    },
-    seerChannel
+    }
   );
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  // Thông báo kết quả trong kênh seer
+  // Disable buttons và thông báo kết quả
+  await seerMessage.edit({ components: [] });
+
   if (updatedGame.currentNightActions.seerChecked) {
     const targetPlayer = game.players.find(
       (p) => p.userId === updatedGame.currentNightActions.seerChecked
@@ -319,28 +321,26 @@ async function handleSeerPhase(client, game, discussionChannel) {
       getRoleInfo(targetPlayer?.role)?.name ||
       targetPlayer?.role ||
       'Không xác định';
-    await seerChannel.send({
-      embeds: [
-        createInfoEmbed({
-          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.TITLE,
-          description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.DESCRIPTION(
-              targetName,
-              isWolf,
-              roleName
-            ),
-        }),
-      ],
-    });
-  } else {
-    await seerChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION,
-        }),
-      ],
-    });
+
+    // Gửi kết quả qua DM thay vì kênh
+    try {
+      const dmChannel = await seerPlayer.user.createDM();
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.DESCRIPTION(
+                targetName,
+                isWolf,
+                roleName
+              ),
+          }),
+        ],
+      });
+    } catch (error) {
+      console.error('❌ Không thể gửi DM cho seer:', error);
+    }
   }
 
   await discussionChannel.send({
@@ -385,9 +385,6 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     return;
   }
 
-  const sleepWolfChannel = await client.channels.fetch(
-    game.createdChannels.sleepWolf
-  );
   const alivePlayers = game.players.filter((p) => p.isAlive);
   const canMute = alivePlayers.filter(
     (p) => p.userId !== game.currentNightActions.sleepWolfLastMuted
@@ -403,8 +400,9 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
 
   const rows = createButtonRows(buttons);
 
-  await sleepWolfChannel.send({
-    content: `<@${sleepWolfPlayer.userId}>`,
+  // Gửi buttons qua DM cho Sleep Wolf
+  const dmChannel = await sleepWolfPlayer.user.createDM();
+  const sleepWolfMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
         title: WEREWOLF_MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.TITLE,
@@ -414,15 +412,14 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi sleep wolf vote xong (với countdown)
+  // Đợi action time hoặc cho đến khi sleep wolf vote xong
   await delayWithSkip(
     game.settings.nightActionTime *
       WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.sleepWolfVoted || false;
-    },
-    sleepWolfChannel
+    }
   );
 
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -433,21 +430,30 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
     updatedGame.currentNightActions.sleepWolfMuted || null;
   await game.save();
 
-  // Thông báo kết quả trong kênh sleep wolf
+  // Disable buttons và thông báo kết quả qua DM
+  await sleepWolfMessage.edit({ components: [] });
+
   if (updatedGame.currentNightActions.sleepWolfMuted) {
     const muted = `<@${updatedGame.currentNightActions.sleepWolfMuted}>`;
-    await sleepWolfChannel.send({
-      embeds: [
-        createInfoEmbed({
-          title:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.TITLE,
-          description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.DESCRIPTION(
-              muted
-            ),
-        }),
-      ],
-    });
+
+    // Gửi kết quả qua DM thay vì kênh
+    try {
+      const dmChannel = await sleepWolfPlayer.user.createDM();
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.DESCRIPTION(
+                muted
+              ),
+          }),
+        ],
+      });
+    } catch (error) {
+      console.error('❌ Không thể gửi DM cho sleep wolf:', error);
+    }
   }
 
   await discussionChannel.send({
@@ -484,15 +490,15 @@ async function handleWolvesPhase(client, game, discussionChannel) {
     ],
   });
 
-  const wolfDen = await client.channels.fetch(game.createdChannels.wolfDen);
+  const wolvesThread = await client.channels.fetch(
+    game.createdThreads.wolvesThread
+  );
   const alivePlayers = game.players.filter((p) => p.isAlive);
 
   const buttons = createPlayerButtons(alivePlayers, 'ww_wolves', game._id);
-
   const rows = createButtonRows(buttons);
 
-  await wolfDen.send({
-    content: wolves.map((w) => `<@${w.userId}>`).join(' '),
+  await wolvesThread.send({
     embeds: [
       createInfoEmbed({
         title: WEREWOLF_MESSAGES.GAME_LOOP.WOLVES_ACTION.TITLE,
@@ -520,7 +526,8 @@ async function handleWolvesPhase(client, game, discussionChannel) {
       const voteCount =
         g.currentNightActions.wolvesVotes?.size || g.wolvesVotes?.size || 0;
       return voteCount >= totalWolves;
-    }
+    },
+    wolvesThread
   );
 
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -568,21 +575,9 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     return;
   }
 
-  const curseWolfChannel = await client.channels.fetch(
-    game.createdChannels.curseWolf
-  );
   const target = game.currentNightActions.wolvesTarget;
 
   if (!target) {
-    await curseWolfChannel.send({
-      embeds: [
-        createInfoEmbed({
-          title: WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.NO_TARGET.TITLE,
-          description:
-            WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.NO_TARGET.DESCRIPTION,
-        }),
-      ],
-    });
     await delay(10000);
     await discussionChannel.send({
       embeds: [
@@ -609,8 +604,9 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
       .setStyle(ButtonStyle.Secondary),
   ];
 
-  await curseWolfChannel.send({
-    content: `<@${curseWolfPlayer.userId}>`,
+  // Gửi buttons qua DM cho Curse Wolf
+  const dmChannel = await curseWolfPlayer.user.createDM();
+  const curseWolfMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
         title: WEREWOLF_MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.TITLE,
@@ -622,44 +618,43 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
     components: [new ActionRowBuilder().addComponents(buttons)],
   });
 
-  // Đợi action time hoặc cho đến khi curse wolf vote xong (với countdown)
+  // Đợi action time hoặc cho đến khi curse wolf vote xong
   await delayWithSkip(
     game.settings.nightActionTime *
       WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.curseWolfVoted || false;
-    },
-    curseWolfChannel
+    }
   );
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  // Thông báo kết quả trong kênh curse wolf
+  // Disable buttons và thông báo kết quả qua DM
+  await curseWolfMessage.edit({ components: [] });
+
   if (updatedGame.currentNightActions.cursed) {
     const cursed = `<@${updatedGame.currentNightActions.cursed}>`;
-    await curseWolfChannel.send({
-      embeds: [
-        createInfoEmbed({
-          title:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.TITLE,
-          description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.DESCRIPTION(
-              cursed
-            ),
-        }),
-      ],
-    });
-  } else {
-    await curseWolfChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.DESCRIPTION,
-        }),
-      ],
-    });
+
+    // Gửi kết quả qua DM thay vì kênh
+    try {
+      const dmChannel = await curseWolfPlayer.user.createDM();
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.DESCRIPTION(
+                cursed
+              ),
+          }),
+        ],
+      });
+    } catch (error) {
+      console.error('❌ Không thể gửi DM cho curse wolf:', error);
+    }
   }
 
   await discussionChannel.send({
@@ -704,9 +699,11 @@ async function handleWitchPhase(client, game, discussionChannel) {
     return;
   }
 
-  const witchChannel = await client.channels.fetch(game.createdChannels.witch);
   const target = game.currentNightActions.wolvesTarget;
   const cursedTarget = game.currentNightActions.curseWolfTarget;
+
+  // Tạo DM channel cho Witch để sử dụng trong cả save và poison
+  const dmChannel = await witchPlayer.user.createDM();
 
   // Bình cứu (nếu chưa dùng trong cả game)
   if (!game.witchSaveUsed) {
@@ -722,28 +719,14 @@ async function handleWitchPhase(client, game, discussionChannel) {
           .setStyle(ButtonStyle.Secondary),
       ];
 
-      // Không hiển thị người được guard bảo vệ - giữ bí mật
-
       // Nếu người bị cắn cũng bị nguyền, không cho cứu
       if (target === cursedTarget) {
-        await witchChannel.send({
-          content: `<@${witchPlayer.userId}>`,
-          embeds: [
-            createInfoEmbed({
-              title: WEREWOLF_MESSAGES.GAME_LOOP.WITCH_SAVE_CURSED.TITLE,
-              description:
-                WEREWOLF_MESSAGES.GAME_LOOP.WITCH_SAVE_CURSED.DESCRIPTION(
-                  `<@${target}>`
-                ),
-            }),
-          ],
-        });
         // Auto skip - không cho vote
         game.currentNightActions.witchSaveVoted = true;
         await game.save();
       } else {
-        await witchChannel.send({
-          content: `<@${witchPlayer.userId}>`,
+        // Gửi buttons qua DM cho Witch (save potion)
+        const witchSaveMessage = await dmChannel.send({
           embeds: [
             createInfoEmbed({
               title: WEREWOLF_MESSAGES.GAME_LOOP.WITCH_SAVE.TITLE,
@@ -755,45 +738,42 @@ async function handleWitchPhase(client, game, discussionChannel) {
           components: [new ActionRowBuilder().addComponents(buttons)],
         });
 
-        // Đợi action time hoặc cho đến khi witch save vote xong (với countdown)
+        // Đợi action time hoặc cho đến khi witch save vote xong
         await delayWithSkip(
           game.settings.nightActionTime *
             WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
           async () => {
             const g = await WerewolfGame.findById(game._id);
             return g?.currentNightActions?.witchSaveVoted || false;
-          },
-          witchChannel
+          }
         );
 
         // Reload game
         const updatedGame = await WerewolfGame.findById(game._id);
         Object.assign(game, updatedGame);
 
-        // Thông báo kết quả trong kênh witch
+        // Disable buttons và thông báo kết quả qua DM
+        await witchSaveMessage.edit({ components: [] });
+
         if (updatedGame.currentNightActions.witchSaved === true) {
-          await witchChannel.send({
-            embeds: [
-              createSuccessEmbed({
-                title:
-                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT
-                    .TITLE,
-                description:
-                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT
-                    .DESCRIPTION,
-              }),
-            ],
-          });
-        } else {
-          await witchChannel.send({
-            embeds: [
-              createInfoEmbed({
-                description:
-                  WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP
-                    .DESCRIPTION,
-              }),
-            ],
-          });
+          // Gửi kết quả qua DM thay vì kênh
+          try {
+            const dmChannel = await witchPlayer.user.createDM();
+            await dmChannel.send({
+              embeds: [
+                createSuccessEmbed({
+                  title:
+                    WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT
+                      .TITLE,
+                  description:
+                    WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_RESULT
+                      .DESCRIPTION,
+                }),
+              ],
+            });
+          } catch (error) {
+            console.error('❌ Không thể gửi DM cho witch:', error);
+          }
         }
       }
     }
@@ -819,8 +799,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
 
     const rows = createButtonRows(buttons);
 
-    await witchChannel.send({
-      content: `<@${witchPlayer.userId}>`,
+    // Gửi buttons qua DM cho Witch (poison potion)
+    const witchPoisonMessage = await dmChannel.send({
       embeds: [
         createInfoEmbed({
           title: WEREWOLF_MESSAGES.GAME_LOOP.WITCH_POISON.TITLE,
@@ -830,45 +810,44 @@ async function handleWitchPhase(client, game, discussionChannel) {
       components: rows,
     });
 
-    // Đợi action time hoặc cho đến khi witch poison vote xong (với countdown)
+    // Đợi action time hoặc cho đến khi witch poison vote xong
     await delayWithSkip(
       game.settings.nightActionTime *
         WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
       async () => {
         const g = await WerewolfGame.findById(game._id);
         return g?.currentNightActions?.witchPoisonVoted || false;
-      },
-      witchChannel
+      }
     );
 
     const updatedGame2 = await WerewolfGame.findById(game._id);
     Object.assign(game, updatedGame2);
 
-    // Thông báo kết quả trong kênh witch
+    // Disable buttons và thông báo kết quả qua DM
+    await witchPoisonMessage.edit({ components: [] });
+
     if (updatedGame2.currentNightActions.witchPoisoned) {
       const poisoned = `<@${updatedGame2.currentNightActions.witchPoisoned}>`;
-      await witchChannel.send({
-        embeds: [
-          createSuccessEmbed({
-            title:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_RESULT.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_RESULT.DESCRIPTION(
-                poisoned
-              ),
-          }),
-        ],
-      });
-    } else {
-      await witchChannel.send({
-        embeds: [
-          createInfoEmbed({
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP
-                .DESCRIPTION,
-          }),
-        ],
-      });
+
+      // Gửi kết quả qua DM thay vì kênh
+      try {
+        const dmChannel = await witchPlayer.user.createDM();
+        await dmChannel.send({
+          embeds: [
+            createSuccessEmbed({
+              title:
+                WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_RESULT
+                  .TITLE,
+              description:
+                WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_RESULT.DESCRIPTION(
+                  poisoned
+                ),
+            }),
+          ],
+        });
+      } catch (error) {
+        console.error('❌ Không thể gửi DM cho witch:', error);
+      }
     }
   }
 
@@ -890,12 +869,6 @@ export async function startDayPhase(client, game) {
     const discussionChannel = await client.channels.fetch(
       game.createdChannels.discussionText
     );
-    const discussionVoice = await client.channels.fetch(
-      game.createdChannels.discussionVoice
-    );
-    const graveyardChannel = await client.channels.fetch(
-      game.createdChannels.graveyard
-    );
 
     // Tính toán ai chết
     const deaths = calculateDeaths(game);
@@ -906,22 +879,19 @@ export async function startDayPhase(client, game) {
       if (player) {
         player.isAlive = false;
 
-        // Cấp quyền xem nghĩa địa
-        await graveyardChannel.permissionOverwrites.create(userId, {
-          ViewChannel: true,
-          SendMessages: true,
-        });
+        // Import the helper function
+        const { manageThreadMember } = await import('./channelManager.js');
 
-        // Xóa quyền thảo luận
-        await discussionChannel.permissionOverwrites.edit(userId, {
-          SendMessages: false,
-        });
+        // Thêm vào thread nghĩa-địa
+        await manageThreadMember(
+          client.guilds.cache.get(game.guildId),
+          game.createdThreads,
+          userId,
+          'add',
+          'graveyardThread'
+        );
 
-        await discussionVoice.permissionOverwrites.edit(userId, {
-          Speak: false,
-        });
-
-        // Nếu là sói thì mute khỏi kênh hang-sói
+        // Nếu là sói thì remove khỏi thread hang-sói
         if (
           [
             WEREWOLF_CONFIG.ROLES.WEREWOLF,
@@ -929,13 +899,13 @@ export async function startDayPhase(client, game) {
             WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
           ].includes(player.role)
         ) {
-          const wolfDen = await client.channels.fetch(
-            game.createdChannels.wolfDen
+          await manageThreadMember(
+            client.guilds.cache.get(game.guildId),
+            game.createdThreads,
+            userId,
+            'remove',
+            'wolvesThread'
           );
-          await wolfDen.permissionOverwrites.edit(userId, {
-            ViewChannel: true, // Vẫn thấy kênh
-            SendMessages: false, // Nhưng không gửi tin nhắn được
-          });
         }
       }
     }
@@ -964,10 +934,6 @@ export async function startDayPhase(client, game) {
     for (const player of alivePlayers) {
       await discussionChannel.permissionOverwrites.edit(player.userId, {
         SendMessages: true,
-      });
-
-      await discussionVoice.permissionOverwrites.edit(player.userId, {
-        Speak: true,
       });
     }
 
@@ -1024,7 +990,7 @@ export async function startDayPhase(client, game) {
     }
 
     // Kiểm tra thợ săn có chết không
-    await handleHunterDeath(client, game, deaths);
+    await handleHunterDeath(client, game, deaths, discussionChannel);
 
     // Reload game sau hunter
     const updatedGame = await WerewolfGame.findById(game._id);
@@ -1094,19 +1060,12 @@ function calculateDeaths(game) {
 /**
  * Xử lý trường hợp thợ săn chết
  */
-async function handleHunterDeath(client, game, deaths) {
+async function handleHunterDeath(client, game, deaths, discussionChannel) {
   const hunterPlayer = game.players.find(
     (p) => p.role === WEREWOLF_CONFIG.ROLES.HUNTER && deaths.includes(p.userId)
   );
 
   if (!hunterPlayer) return;
-
-  const discussionChannel = await client.channels.fetch(
-    game.createdChannels.discussionText
-  );
-  const hunterChannel = await client.channels.fetch(
-    game.createdChannels.hunter
-  );
 
   await discussionChannel.send({
     embeds: [
@@ -1130,8 +1089,9 @@ async function handleHunterDeath(client, game, deaths) {
 
   const rows = createButtonRows(buttons);
 
-  await hunterChannel.send({
-    content: `<@${hunterPlayer.userId}>`,
+  // Gửi buttons qua DM cho Hunter
+  const dmChannel = await hunterPlayer.user.createDM();
+  const hunterMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
         title: WEREWOLF_MESSAGES.GAME_LOOP.HUNTER_ACTION.TITLE,
@@ -1141,44 +1101,43 @@ async function handleHunterDeath(client, game, deaths) {
     components: rows,
   });
 
-  // Đợi action time hoặc cho đến khi hunter vote xong (với countdown)
+  // Đợi action time hoặc cho đến khi hunter vote xong
   await delayWithSkip(
     game.settings.nightActionTime *
       WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.currentNightActions?.hunterVoted || false;
-    },
-    hunterChannel
+    }
   );
 
   // Reload game để lấy hunter action
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
 
-  // Thông báo kết quả trong kênh hunter
+  // Disable buttons và thông báo kết quả qua DM
+  await hunterMessage.edit({ components: [] });
+
   if (updatedGame.currentNightActions.hunterShot) {
     const shot = `<@${updatedGame.currentNightActions.hunterShot}>`;
-    await hunterChannel.send({
-      embeds: [
-        createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.RESULT.TITLE,
-          description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.RESULT.DESCRIPTION(
-              shot
-            ),
-        }),
-      ],
-    });
-  } else {
-    await hunterChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SKIP.DESCRIPTION,
-        }),
-      ],
-    });
+
+    // Gửi kết quả qua DM thay vì kênh
+    try {
+      const dmChannel = await hunterPlayer.user.createDM();
+      await dmChannel.send({
+        embeds: [
+          createSuccessEmbed({
+            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.RESULT.TITLE,
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.RESULT.DESCRIPTION(
+                shot
+              ),
+          }),
+        ],
+      });
+    } catch (error) {
+      console.error('❌ Không thể gửi DM cho hunter:', error);
+    }
   }
 
   if (game.currentNightActions.hunterShot) {
@@ -1188,7 +1147,7 @@ async function handleHunterDeath(client, game, deaths) {
     if (shotPlayer) {
       shotPlayer.isAlive = false;
 
-      // Nếu là sói thì mute khỏi kênh hang-sói
+      // Nếu là sói thì remove khỏi thread hang-sói
       if (
         [
           WEREWOLF_CONFIG.ROLES.WEREWOLF,
@@ -1196,13 +1155,15 @@ async function handleHunterDeath(client, game, deaths) {
           WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
         ].includes(shotPlayer.role)
       ) {
-        const wolfDen = await client.channels.fetch(
-          game.createdChannels.wolfDen
+        // Import the helper function
+        const { manageThreadMember } = await import('./channelManager.js');
+        await manageThreadMember(
+          client.guilds.cache.get(game.guildId),
+          game.createdThreads,
+          shotPlayer.userId,
+          'remove',
+          'wolvesThread'
         );
-        await wolfDen.permissionOverwrites.edit(shotPlayer.userId, {
-          ViewChannel: true, // Vẫn thấy kênh
-          SendMessages: false, // Nhưng không gửi tin nhắn được
-        });
       }
 
       await discussionChannel.send({
@@ -1601,7 +1562,10 @@ async function executeHanging(client, game, userId) {
     ],
   });
 
-  // Nếu là sói thì mute khỏi kênh hang-sói
+  // Import the helper function
+  const { manageThreadMember } = await import('./channelManager.js');
+
+  // Nếu là sói thì remove khỏi thread hang-sói
   if (
     [
       WEREWOLF_CONFIG.ROLES.WEREWOLF,
@@ -1609,27 +1573,29 @@ async function executeHanging(client, game, userId) {
       WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
     ].includes(player.role)
   ) {
-    const wolfDen = await client.channels.fetch(game.createdChannels.wolfDen);
-    await wolfDen.permissionOverwrites.edit(userId, {
-      ViewChannel: true, // Vẫn thấy kênh
-      SendMessages: false, // Nhưng không gửi tin nhắn được
-    });
+    await manageThreadMember(
+      client.guilds.cache.get(game.guildId),
+      game.createdThreads,
+      userId,
+      'remove',
+      'wolvesThread'
+    );
   }
 
-  // Cấp quyền nghĩa địa
-  const graveyardChannel = await client.channels.fetch(
-    game.createdChannels.graveyard
+  // Thêm vào thread nghĩa-địa
+  await manageThreadMember(
+    client.guilds.cache.get(game.guildId),
+    game.createdThreads,
+    userId,
+    'add',
+    'graveyardThread'
   );
-  await graveyardChannel.permissionOverwrites.create(userId, {
-    ViewChannel: true,
-    SendMessages: true,
-  });
 
   await game.save();
 
   // Nếu là thợ săn
   if (player.role === WEREWOLF_CONFIG.ROLES.HUNTER) {
-    await handleHunterDeath(client, game, [userId]);
+    await handleHunterDeath(client, game, [userId], discussionChannel);
 
     const updatedGame = await WerewolfGame.findById(game._id);
     Object.assign(game, updatedGame);

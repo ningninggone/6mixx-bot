@@ -1,6 +1,6 @@
 import { MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
-import { deleteGameChannels } from './channelManager.js';
+import { cleanupGameThreads } from './channelManager.js';
 import {
   createErrorEmbed,
   createWarningEmbed,
@@ -60,8 +60,8 @@ export async function handleRestartButton(interaction, client) {
       ],
     });
 
-    // Xóa tất cả kênh
-    await deleteGameChannels(interaction.guild, game.createdChannels);
+    // Cleanup threads (archive)
+    await cleanupGameThreads(interaction.guild, game.createdThreads, true);
 
     // Xóa game khỏi database
     await WerewolfGame.deleteOne({ _id: gameId });
@@ -153,8 +153,8 @@ export async function handleCleanupButton(interaction, client) {
       ],
     });
 
-    // Xóa tất cả kênh
-    await deleteGameChannels(interaction.guild, game.createdChannels);
+    // Cleanup threads (archive)
+    await cleanupGameThreads(interaction.guild, game.createdThreads, true);
 
     // Xóa game khỏi database
     await WerewolfGame.deleteOne({ _id: gameId });

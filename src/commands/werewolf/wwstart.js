@@ -1,6 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
-import { Guild } from '../../database/models/Guild.js';
 import { WerewolfGame } from '../../database/models/WerewolfGame.js';
 import { formatRoleList } from '../../database/data/werewolf.js';
 import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
@@ -21,21 +20,7 @@ export default {
       const channelId = message.channel.id;
       const hostId = message.author.id;
 
-      // Validation 1: Kiểm tra category đã setup chưa
-      const guildData = await Guild.findOne({ guildId });
-
-      if (!guildData || !guildData.werewolfConfig?.categoryId) {
-        const errorEmbed = createErrorEmbed({
-          title: WEREWOLF_MESSAGES.WWSTART.NO_CATEGORY_SETUP.TITLE,
-          description: WEREWOLF_MESSAGES.WWSTART.NO_CATEGORY_SETUP.DESCRIPTION,
-        });
-
-        const errorMsg = await message.reply({ embeds: [errorEmbed] });
-        setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
-        return;
-      }
-
-      // Validation 2: Kiểm tra xem đã có game đang chạy (chỉ cho phép 1 game tồn tại)
+      // Validation 1: Kiểm tra xem đã có game đang chạy (chỉ cho phép 1 game tồn tại)
       const existingGame = await WerewolfGame.findOne({
         status: { $in: ['waiting', 'starting', 'night', 'day', 'voting'] },
       });
@@ -56,7 +41,6 @@ export default {
       const newGame = new WerewolfGame({
         guildId,
         channelId,
-        categoryId: guildData.werewolfConfig.categoryId,
         hostId,
         status: 'waiting',
         phase: 'lobby',
