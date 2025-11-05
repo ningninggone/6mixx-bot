@@ -19,7 +19,7 @@ export default {
             value:
               `\`${prefix}log message <kênh_log> <kênh1> <kênh2>,...\` - Log chỉnh sửa/xóa tin nhắn\n` +
               `\`${prefix}log moderation <kênh_log>\` - Log moderation toàn hệ thống (timeout, untimeout, kick, ban, unban)`,
-            inline: false,
+            inline: false
           },
           {
             name: 'CÁCH DÙNG',
@@ -28,16 +28,16 @@ export default {
               '2) `<kênh_log>` là kênh đích nhận log.\n' +
               '3) `message` có thể chỉ định danh sách kênh nguồn cần theo dõi (mention/ID, cho phép tách bằng dấu phẩy).\n' +
               '4) `moderation` luôn theo dõi toàn bộ hệ thống (không phân biệt kênh).',
-            inline: false,
+            inline: false
           },
           {
             name: 'VÍ DỤ',
             value:
               `• \`${prefix}log message #logs #general #memes,123456789012345678\`\n` +
               `• \`${prefix}log moderation 987654321098765432\``,
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
 
       await message.reply({ embeds: [embed] });
@@ -46,9 +46,9 @@ export default {
       const errorEmbed = createErrorEmbed({
         title: 'KHÔNG THỂ TẢI HƯỚNG DẪN',
         description:
-          'Đã xảy ra lỗi khi hiển thị hướng dẫn. Vui lòng thử lại sau hoặc liên hệ Quản trị viên.',
+          'Đã xảy ra lỗi khi hiển thị hướng dẫn. Vui lòng thử lại sau hoặc liên hệ Quản trị viên.'
       });
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

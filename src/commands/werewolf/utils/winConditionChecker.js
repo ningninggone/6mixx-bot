@@ -6,23 +6,23 @@ import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
  * @returns {string|null} 'villagers', 'werewolves', hoặc null nếu chưa có ai thắng
  */
 export function checkWinCondition(game) {
-  const alivePlayers = game.players.filter((p) => p.isAlive);
+  const alivePlayers = game.players.filter(p => p.isAlive);
 
   // Đếm số sói và dân làng còn sống
-  const aliveWolves = alivePlayers.filter((p) =>
+  const aliveWolves = alivePlayers.filter(p =>
     [
       WEREWOLF_CONFIG.ROLES.WEREWOLF,
       WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
-      WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+      WEREWOLF_CONFIG.ROLES.CURSE_WOLF
     ].includes(p.role)
   );
 
   const aliveVillagers = alivePlayers.filter(
-    (p) =>
+    p =>
       ![
         WEREWOLF_CONFIG.ROLES.WEREWOLF,
         WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
-        WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+        WEREWOLF_CONFIG.ROLES.CURSE_WOLF
       ].includes(p.role)
   );
 

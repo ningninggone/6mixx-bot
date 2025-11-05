@@ -13,8 +13,7 @@ export default {
       // Gợi ý dùng help admin chuyên dụng
       const embed = createInfoEmbed({
         title: HELP_MESSAGES.TITLES.ADMIN,
-        description:
-          'Dùng lệnh `helpadmin` để xem danh sách lệnh yêu cầu quyền hạn.',
+        description: 'Dùng lệnh `helpadmin` để xem danh sách lệnh yêu cầu quyền hạn.'
       });
       return message.reply({ embeds: [embed] });
     }
@@ -22,14 +21,9 @@ export default {
     const embed = createInfoEmbed({
       title: HELP_MESSAGES.TITLES.PUBLIC,
       description: 'Danh sách các lệnh mọi người có thể sử dụng.',
-      fields: [
-        HELP_MESSAGES.SECTIONS.GENERAL,
-        HELP_MESSAGES.SECTIONS.WORDCHAIN,
-      ],
+      fields: [HELP_MESSAGES.SECTIONS.GENERAL, HELP_MESSAGES.SECTIONS.WORDCHAIN]
     });
 
     await message.reply({ embeds: [embed] });
-  },
+  }
 };
-
-

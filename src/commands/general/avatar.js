@@ -17,12 +17,12 @@ export default {
         const avatarURL = user.displayAvatarURL({
           size: 4096,
           dynamic: true,
-          extension: 'png',
+          extension: 'png'
         });
 
         const baseEmbed = createInfoEmbed({
           title: GENERAL_MESSAGES.AVATAR.DISPLAYED.TITLE,
-          description: GENERAL_MESSAGES.AVATAR.DISPLAYED.DESCRIPTION(user.id),
+          description: GENERAL_MESSAGES.AVATAR.DISPLAYED.DESCRIPTION(user.id)
         });
 
         // Add image using EmbedBuilder method since createEmbed doesn't support image
@@ -36,9 +36,9 @@ export default {
       console.error('❌ Lỗi lệnh avatar:', error);
       const errorEmbed = createErrorEmbed({
         title: GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

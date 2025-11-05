@@ -8,7 +8,7 @@
 // ============================================
 export const TICKET_STATUS = {
   OPEN: 'open',
-  CLOSED: 'closed',
+  CLOSED: 'closed'
 };
 
 // ============================================
@@ -16,7 +16,7 @@ export const TICKET_STATUS = {
 // ============================================
 export const TICKET_TYPE = {
   REPORT: 'report',
-  FEEDBACK: 'feedback',
+  FEEDBACK: 'feedback'
 };
 
 // ============================================
@@ -24,7 +24,7 @@ export const TICKET_TYPE = {
 // ============================================
 export const STATUS_TEXT_MAP = {
   [TICKET_STATUS.OPEN]: 'Đang mở',
-  [TICKET_STATUS.CLOSED]: 'Đã đóng',
+  [TICKET_STATUS.CLOSED]: 'Đã đóng'
 };
 
 /**
@@ -49,14 +49,14 @@ export const BUTTON_PREFIXES = {
   LIST_LAST: 'ticket_list_last_',
   FILTER_ALL: 'ticket_filter_all_',
   FILTER_OPEN: 'ticket_filter_open_',
-  FILTER_CLOSED: 'ticket_filter_closed_',
+  FILTER_CLOSED: 'ticket_filter_closed_'
 };
 
 // ============================================
 // VALIDATION RULES
 // ============================================
 export const VALIDATION = {
-  ITEMS_PER_PAGE: 10,
+  ITEMS_PER_PAGE: 10
 };
 
 // ============================================
@@ -65,6 +65,5 @@ export const VALIDATION = {
 export const FILTERS = {
   ALL: 'all',
   OPEN: 'open',
-  CLOSED: 'closed',
+  CLOSED: 'closed'
 };
-

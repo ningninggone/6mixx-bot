@@ -1,4 +1,8 @@
-import { createErrorEmbed, createSuccessEmbed, createWarningEmbed } from '../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createWarningEmbed
+} from '../../utils/createEmbed.js';
 import { TV_MESSAGES } from '../../messages/tempvoice.js';
 import { TEMPVOICE_CONFIG } from '../../config/tempvoice.js';
 import { assertOwnerOrThrow } from './utils/helpers.js';
@@ -17,12 +21,18 @@ export default {
 
       const raw = args?.[0];
       const n = raw !== undefined ? parseInt(raw, 10) : NaN;
-      if (!Number.isInteger(n) || n < TEMPVOICE_CONFIG.MIN_LIMIT || n > TEMPVOICE_CONFIG.MAX_LIMIT) {
+      if (
+        !Number.isInteger(n) ||
+        n < TEMPVOICE_CONFIG.MIN_LIMIT ||
+        n > TEMPVOICE_CONFIG.MAX_LIMIT
+      ) {
         const embed = createWarningEmbed(TV_MESSAGES.WARNINGS.INVALID_LIMIT);
         return message.reply({ embeds: [embed] });
       }
 
-      const tv = await assertOwnerOrThrow(message.guild.id, message.member, channel.id).catch(() => null);
+      const tv = await assertOwnerOrThrow(message.guild.id, message.member, channel.id).catch(
+        () => null
+      );
       if (!tv) {
         const embed = createErrorEmbed(TV_MESSAGES.ERRORS.NOT_OWNER);
         return message.reply({ embeds: [embed] });
@@ -38,9 +48,9 @@ export default {
           {
             name: 'Giới hạn mới',
             value: n === 0 ? 'Không giới hạn' : `\`${n}\` người`,
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
       await message.reply({ embeds: [success] });
     } catch (error) {
@@ -48,5 +58,5 @@ export default {
       const embed = createErrorEmbed(TV_MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

@@ -32,7 +32,7 @@ export function createConfessionEmbed(confession, showStatus = true) {
     .addFields({
       name: 'Tác giả',
       value: isAnonymous ? 'Ẩn danh' : authorName,
-      inline: true,
+      inline: true
     });
 
   // Thêm status field nếu showStatus = true
@@ -40,7 +40,7 @@ export function createConfessionEmbed(confession, showStatus = true) {
     embed.addFields({
       name: 'Trạng thái',
       value: getStatusText(status || 'pending'),
-      inline: true,
+      inline: true
     });
   }
 
@@ -70,7 +70,7 @@ export function createPublishedConfessionEmbed(confession) {
     .setColor(EMBED_COLORS.INFO)
     .setDescription(content)
     .setFooter({
-      text: `Tác giả: ${isAnonymous ? 'Ẩn danh' : authorName}`,
+      text: `Tác giả: ${isAnonymous ? 'Ẩn danh' : authorName}`
     });
 
   // Set timestamp từ thời gian confession được gửi (createdAt)
@@ -95,7 +95,7 @@ export function createCreditEmbed(confession) {
   const { authorName, isAnonymous, createdAt } = confession;
 
   const embed = new EmbedBuilder().setColor(EMBED_COLORS.INFO).setFooter({
-    text: isAnonymous ? 'Ẩn danh' : authorName,
+    text: isAnonymous ? 'Ẩn danh' : authorName
   });
 
   // Set timestamp từ thời gian confession được gửi (createdAt)

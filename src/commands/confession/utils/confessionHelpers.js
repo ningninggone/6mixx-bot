@@ -43,12 +43,7 @@ export function parseConfessionIdMultiple(customId, prefixes) {
  * @param {boolean} lean - Use .lean() để return plain object
  * @returns {Promise<Object|null>} Confession object hoặc null
  */
-export async function getConfessionById(
-  guildId,
-  confessionId,
-  statusFilter = null,
-  lean = false
-) {
+export async function getConfessionById(guildId, confessionId, statusFilter = null, lean = false) {
   const query = { guildId, confessionId };
 
   // Add status filter nếu có
@@ -76,23 +71,17 @@ export async function getConfessionById(
  * @param {string|string[]|null} requiredStatus - Required status (null = any status)
  * @returns {Object} { valid: boolean, error?: string }
  */
-export function validateConfessionAccess(
-  confession,
-  user,
-  requiredStatus = null
-) {
+export function validateConfessionAccess(confession, user, requiredStatus = null) {
   if (!confession) {
     return { valid: false, error: 'Confession không tồn tại!' };
   }
 
   if (requiredStatus) {
-    const statuses = Array.isArray(requiredStatus)
-      ? requiredStatus
-      : [requiredStatus];
+    const statuses = Array.isArray(requiredStatus) ? requiredStatus : [requiredStatus];
     if (!statuses.includes(confession.status)) {
       return {
         valid: false,
-        error: `Confession này không ở trạng thái phù hợp.`,
+        error: `Confession này không ở trạng thái phù hợp.`
       };
     }
   }
@@ -106,10 +95,7 @@ export function validateConfessionAccess(
  * @param {number} maxLength - Maximum length (default: VALIDATION.CONTENT_PREVIEW_LENGTH)
  * @returns {string} Formatted preview text
  */
-export function formatConfessionPreview(
-  content,
-  maxLength = VALIDATION.CONTENT_PREVIEW_LENGTH
-) {
+export function formatConfessionPreview(content, maxLength = VALIDATION.CONTENT_PREVIEW_LENGTH) {
   if (!content) return '';
 
   if (content.length <= maxLength) {
@@ -167,7 +153,7 @@ export function createConfessionListField(confession) {
   return {
     name: `Confession #${confession.confessionId} - ${statusText}`,
     value: `**Tác giả:** ${author}\n**Thời gian:** ${createdAt}\n**Nội dung:** ${preview}`,
-    inline: false,
+    inline: false
   };
 }
 

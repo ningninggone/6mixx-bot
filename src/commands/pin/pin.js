@@ -2,7 +2,7 @@ import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { PIN_MESSAGES } from '../../messages/pin.js';
 import { PIN_CONFIG } from '../../config/pin.js';
@@ -16,9 +16,7 @@ export default {
     try {
       // Quyền admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          PIN_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION
-        );
+        const embed = createErrorEmbed(PIN_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
         await message.reply({ embeds: [embed] });
         return;
       }
@@ -47,21 +45,17 @@ export default {
       const channelId = message.channel.id;
 
       const result = await upsertPinEntry(guildId, channelId, content, {
-        isActive: true,
+        isActive: true
       });
 
       // Gửi tin nhắn pin ngay lập tức và lưu lại id
-      const sent = await message.channel
-        .send(`Tin nhắn được ghim:\n${content}`)
-        .catch(() => null);
+      const sent = await message.channel.send(`Tin nhắn được ghim:\n${content}`).catch(() => null);
       if (sent?.id) {
         await setLastMessageId(guildId, channelId, sent.id);
       }
 
       const successEmbed = createSuccessEmbed(
-        result.created
-          ? PIN_MESSAGES.SUCCESS.PIN_SET
-          : PIN_MESSAGES.SUCCESS.PIN_UPDATED
+        result.created ? PIN_MESSAGES.SUCCESS.PIN_SET : PIN_MESSAGES.SUCCESS.PIN_UPDATED
       );
       const reply = await message.reply({ embeds: [successEmbed] });
       setTimeout(() => {
@@ -72,9 +66,9 @@ export default {
       console.error('❌ Lỗi lệnh pin:', error);
       const embed = createErrorEmbed({
         title: 'LỖI',
-        description: 'Không thể thiết lập ghim. Vui lòng thử lại.',
+        description: 'Không thể thiết lập ghim. Vui lòng thử lại.'
       });
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

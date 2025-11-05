@@ -15,19 +15,19 @@ export default {
           {
             name: MESSAGES.HELP.SECTIONS.SETUP.NAME,
             value: MESSAGES.HELP.SECTIONS.SETUP.VALUE,
-            inline: false,
+            inline: false
           },
           {
             name: MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
             value: MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
-            inline: false,
+            inline: false
           },
           {
             name: MESSAGES.HELP.SECTIONS.USAGE.NAME,
             value: MESSAGES.HELP.SECTIONS.USAGE.VALUE,
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
 
       await message.reply({ embeds: [embed] });
@@ -36,6 +36,5 @@ export default {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_INFO);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };
-

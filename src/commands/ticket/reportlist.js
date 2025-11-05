@@ -1,26 +1,14 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createWarningEmbed,
-  createInfoEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createWarningEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
 import { Ticket } from '../../database/models/Ticket.js';
-import {
-  VALIDATION,
-  FILTERS,
-  getStatusText,
-  TICKET_TYPE,
-} from '../../config/ticket.js';
+import { VALIDATION, FILTERS, getStatusText, TICKET_TYPE } from '../../config/ticket.js';
 import {
   buildTicketQuery,
   parsePageNumber,
   parseFilter,
-  createTicketListField,
+  createTicketListField
 } from './utils/ticketHelpers.js';
-import {
-  createNavigationButtons,
-  createFilterButtons,
-} from './utils/buttonFactories.js';
+import { createNavigationButtons, createFilterButtons } from './utils/buttonFactories.js';
 import { MESSAGES } from '../../messages/ticket.js';
 
 export default {
@@ -31,9 +19,7 @@ export default {
     try {
       // Kiểm tra quyền Admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_LIST
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_LIST);
         return message.reply({ embeds: [embed] });
       }
 
@@ -47,11 +33,7 @@ export default {
       }
 
       // Build query
-      const query = buildTicketQuery(
-        message.guild.id,
-        TICKET_TYPE.REPORT,
-        filter
-      );
+      const query = buildTicketQuery(message.guild.id, TICKET_TYPE.REPORT, filter);
 
       // Count total
       const total = await Ticket.countDocuments(query);
@@ -66,8 +48,7 @@ export default {
       if (page > totalPages) {
         const embed = createWarningEmbed({
           title: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.title,
-          description:
-            MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.description(totalPages),
+          description: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.description(totalPages)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -87,9 +68,9 @@ export default {
         footer: {
           text: `Trang ${page}/${totalPages} | Tổng: ${total} ticket${
             filter !== FILTERS.ALL ? ` (${getStatusText(filter)})` : ''
-          }`,
+          }`
         },
-        hasTimestamp: true,
+        hasTimestamp: true
       });
 
       // Add fields cho mỗi ticket
@@ -97,22 +78,17 @@ export default {
       embed.addFields(fields);
 
       // Tạo buttons navigation và filter
-      const navRow = createNavigationButtons(
-        filter,
-        message.author.id,
-        page,
-        totalPages
-      );
+      const navRow = createNavigationButtons(filter, message.author.id, page, totalPages);
       const filterRow = createFilterButtons(filter, message.author.id);
 
       await message.reply({
         embeds: [embed],
-        components: [navRow, filterRow],
+        components: [navRow, filterRow]
       });
     } catch (error) {
       console.error('❌ Lỗi lệnh reportlist:', error);
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

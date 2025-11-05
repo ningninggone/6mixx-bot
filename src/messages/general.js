@@ -8,38 +8,35 @@ export const GENERAL_MESSAGES = {
     ERROR: {
       TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
       DESCRIPTION:
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.',
-    },
+        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.'
+    }
   },
 
   // Avatar command - Format: INFO
   AVATAR: {
     DISPLAYED: {
       TITLE: 'ẢNH ĐẠI DIỆN ĐANG ĐƯỢC HIỂN THỊ',
-      DESCRIPTION: (userId) =>
-        `Ảnh đại diện của <@${userId}> được hiển thị bên dưới.`,
-    },
+      DESCRIPTION: userId => `Ảnh đại diện của <@${userId}> được hiển thị bên dưới.`
+    }
   },
 
   // Kiss command - Format: SUCCESS
   KISS: {
     SUCCESS: {
       TITLE: 'ĐÃ GỬI NỤ HÔN',
-      DESCRIPTION_SELF: (authorId) =>
-        `<@${authorId}> đã tự trao cho chính mình một nụ hôn!`,
+      DESCRIPTION_SELF: authorId => `<@${authorId}> đã tự trao cho chính mình một nụ hôn!`,
       DESCRIPTION_TARGET: (authorId, targetId) =>
-        `<@${authorId}> đã trao một nụ hôn nồng cháy cho <@${targetId}>!`,
-    },
+        `<@${authorId}> đã trao một nụ hôn nồng cháy cho <@${targetId}>!`
+    }
   },
 
   // Airkiss command - Format: SUCCESS
   AIRKISS: {
     SUCCESS: {
       TITLE: 'ĐÃ GỬI NỤ HÔN GIÓ',
-      DESCRIPTION_SELF: (authorId) =>
-        `<@${authorId}> đã gửi một nụ hôn gió cho chính mình!`,
+      DESCRIPTION_SELF: authorId => `<@${authorId}> đã gửi một nụ hôn gió cho chính mình!`,
       DESCRIPTION_TARGET: (authorId, targetId) =>
-        `<@${authorId}> đã gửi một nụ hôn gió nhẹ nhàng tới <@${targetId}>!`,
-    },
-  },
+        `<@${authorId}> đã gửi một nụ hôn gió nhẹ nhàng tới <@${targetId}>!`
+    }
+  }
 };

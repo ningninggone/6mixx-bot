@@ -1,7 +1,7 @@
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { hasManageWebhooksPermission } from '../../utils/checkPermissions.js';
 import { Webhook } from '../../database/models/Webhook.js';
@@ -9,7 +9,7 @@ import {
   parseName,
   validateWebhookId,
   validateAvatarUrl,
-  invalidateWebhookAutocompleteCache,
+  invalidateWebhookAutocompleteCache
 } from './utils/webhookHelpers.js';
 import { MESSAGES } from '../../messages/webhook.js';
 
@@ -30,10 +30,7 @@ export default {
       if (args.length < 3) {
         const embed = createWarningEmbed({
           ...MESSAGES.WARNINGS.MISSING_ARGS_CREATE,
-          fields: [
-            MESSAGES.FIELDS.USAGE_CREATE,
-            MESSAGES.FIELDS.EXAMPLE_CREATE,
-          ],
+          fields: [MESSAGES.FIELDS.USAGE_CREATE, MESSAGES.FIELDS.EXAMPLE_CREATE]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -55,13 +52,13 @@ export default {
       // Validation 5: Check duplicate webhook ID trong guild
       const existingWebhook = await Webhook.findOne({
         webhookId: webhookId.trim(),
-        guildId: message.guild.id,
+        guildId: message.guild.id
       });
 
       if (existingWebhook) {
         const embed = createErrorEmbed({
           title: MESSAGES.ERRORS.WEBHOOK_ID_EXISTS.title,
-          description: MESSAGES.ERRORS.WEBHOOK_ID_EXISTS.description(webhookId),
+          description: MESSAGES.ERRORS.WEBHOOK_ID_EXISTS.description(webhookId)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -84,18 +81,20 @@ export default {
         webhook = await channel.createWebhook({
           name: parsedName,
           avatar: avatarUrl,
-          reason: `Webhook created by ${message.author.tag} via whcreate command`,
+          reason: `Webhook created by ${message.author.tag} via whcreate command`
         });
       } catch (webhookError) {
         console.error('❌ Lỗi tạo webhook Discord:', webhookError);
 
         // Handle specific Discord API errors
-        if (webhookError.code === 30007) { // Maximum webhooks per channel reached
+        if (webhookError.code === 30007) {
+          // Maximum webhooks per channel reached
           const embed = createErrorEmbed(MESSAGES.ERRORS.MAX_WEBHOOKS_REACHED);
           return message.reply({ embeds: [embed] });
         }
 
-        if (webhookError.code === 50013) { // Missing permissions
+        if (webhookError.code === 50013) {
+          // Missing permissions
           const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL);
           return message.reply({ embeds: [embed] });
         }
@@ -113,7 +112,7 @@ export default {
           name: parsedName,
           avatarUrl,
           guildId: message.guild.id,
-          createdBy: message.author.id,
+          createdBy: message.author.id
         });
 
         await webhookData.save();
@@ -128,25 +127,25 @@ export default {
             {
               name: 'ID Webhook',
               value: `\`${webhookId}\``,
-              inline: true,
+              inline: true
             },
             {
               name: 'Tên hiển thị',
               value: parsedName,
-              inline: true,
+              inline: true
             },
             {
               name: 'Kênh',
               value: `<#${channel.id}>`,
-              inline: true,
+              inline: true
             },
             {
               name: 'Người tạo',
               value: message.author.tag,
-              inline: true,
-            },
+              inline: true
+            }
           ],
-          thumbnail: avatarUrl,
+          thumbnail: avatarUrl
         });
 
         await message.reply({ embeds: [successEmbed] });
@@ -173,5 +172,5 @@ export default {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
-  },
+  }
 };

@@ -9,12 +9,7 @@ import { getStatusText, VALIDATION, TICKET_STATUS, FILTERS } from '../../../conf
  * @param {boolean} lean - Use .lean() để return plain object
  * @returns {Promise<Object|null>} Ticket object hoặc null
  */
-export async function getTicketById(
-  guildId,
-  ticketId,
-  statusFilter = null,
-  lean = false
-) {
+export async function getTicketById(guildId, ticketId, statusFilter = null, lean = false) {
   const query = { guildId, ticketId };
 
   // Add status filter nếu có
@@ -93,7 +88,7 @@ export function createTicketListField(ticket) {
   return {
     name: `Ticket #${ticket.ticketId} - ${typeText} - ${statusText}`,
     value: `**Tác giả:** ${ticket.authorName}\n**Ngày gửi:** ${createdAt}\n**Ngày đóng:** ${closedAt}\n**Ghi chú:** ${note}`,
-    inline: false,
+    inline: false
   };
 }
 
@@ -147,4 +142,3 @@ export function parseFilter(args, defaultFilter = FILTERS.ALL) {
 
 // Re-export status helpers từ constants để dễ dùng
 export { getStatusText, VALIDATION, TICKET_STATUS, FILTERS };
-

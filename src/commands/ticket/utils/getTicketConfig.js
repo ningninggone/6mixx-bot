@@ -24,4 +24,3 @@ export function invalidateTicketCache(guildId) {
 export function clearTicketCache() {
   // no-op: dùng clearAllCache trong cacheManager khi cần
 }
-

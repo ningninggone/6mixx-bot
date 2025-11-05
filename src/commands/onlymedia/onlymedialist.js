@@ -1,9 +1,5 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createWarningEmbed,
-  createInfoEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createWarningEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { MESSAGES } from '../../messages/onlymedia.js';
 import { formatChannelList } from './utils/onlyMediaHelpers.js';
@@ -22,10 +18,7 @@ export default {
       }
 
       // Query Guild để lấy danh sách channels
-      const guild = await Guild.findOne(
-        { guildId: message.guild.id },
-        'onlyMediaConfig'
-      ).lean();
+      const guild = await Guild.findOne({ guildId: message.guild.id }, 'onlyMediaConfig').lean();
 
       const channelIds = guild?.onlyMediaConfig?.channelIds || [];
 
@@ -38,7 +31,7 @@ export default {
       const embed = createInfoEmbed({
         title: MESSAGES.INFO.LIST_TITLE,
         description: formatChannelList(channelIds),
-        hasTimestamp: true,
+        hasTimestamp: true
       });
 
       await message.reply({ embeds: [embed] });
@@ -47,6 +40,5 @@ export default {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };
-

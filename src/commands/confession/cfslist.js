@@ -1,21 +1,14 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createWarningEmbed,
-  createInfoEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createWarningEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
 import { Confession } from '../../database/models/Confession.js';
 import { VALIDATION, FILTERS, getStatusText } from '../../config/confession.js';
 import {
   buildConfessionQuery,
   parsePageNumber,
   parseFilter,
-  createConfessionListField,
+  createConfessionListField
 } from './utils/confessionHelpers.js';
-import {
-  createNavigationButtons,
-  createFilterButtons,
-} from './utils/buttonFactories.js';
+import { createNavigationButtons, createFilterButtons } from './utils/buttonFactories.js';
 import { MESSAGES } from '../../messages/confession.js';
 
 export default {
@@ -27,9 +20,7 @@ export default {
     try {
       // Kiểm tra quyền Admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_LIST
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_LIST);
         return message.reply({ embeds: [embed] });
       }
 
@@ -58,8 +49,7 @@ export default {
       if (page > totalPages) {
         const embed = createWarningEmbed({
           title: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.title,
-          description:
-            MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.description(totalPages),
+          description: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.description(totalPages)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -79,9 +69,9 @@ export default {
         footer: {
           text: `Trang ${page}/${totalPages} | Tổng: ${total} confession${
             filter !== FILTERS.ALL ? ` (${getStatusText(filter)})` : ''
-          }`,
+          }`
         },
-        hasTimestamp: true,
+        hasTimestamp: true
       });
 
       // Add fields cho mỗi confession
@@ -89,22 +79,17 @@ export default {
       embed.addFields(fields);
 
       // Tạo buttons navigation và filter
-      const navRow = createNavigationButtons(
-        filter,
-        message.author.id,
-        page,
-        totalPages
-      );
+      const navRow = createNavigationButtons(filter, message.author.id, page, totalPages);
       const filterRow = createFilterButtons(filter, message.author.id);
 
       await message.reply({
         embeds: [embed],
-        components: [navRow, filterRow],
+        components: [navRow, filterRow]
       });
     } catch (error) {
       console.error('❌ Lỗi lệnh cfslist:', error);
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

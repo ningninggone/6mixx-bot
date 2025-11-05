@@ -4,7 +4,7 @@ import { cleanupGameThreads } from './utils/channelManager.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
 
@@ -23,7 +23,7 @@ export default {
       if (!hasAdministratorPermission(message.member)) {
         const errorEmbed = createErrorEmbed({
           title: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
-          description: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION,
+          description: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
         });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -36,13 +36,13 @@ export default {
       // Validation 2: Kiểm tra có game nào đang diễn ra không
       const activeGame = await WerewolfGame.findOne({
         guildId,
-        status: { $in: ['waiting', 'starting', 'night', 'day', 'voting'] },
+        status: { $in: ['waiting', 'starting', 'night', 'day', 'voting'] }
       });
 
       if (!activeGame) {
         const embed = createWarningEmbed({
           title: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.TITLE,
-          description: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.DESCRIPTION,
+          description: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.DESCRIPTION
         });
 
         const errorMsg = await message.reply({ embeds: [embed] });
@@ -69,9 +69,9 @@ export default {
           {
             name: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.NAME,
             value: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.VALUE,
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
 
       await message.reply({ embeds: [successEmbed] });
@@ -83,11 +83,11 @@ export default {
 
       const errorEmbed = createErrorEmbed({
         title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });
       setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
     }
-  },
+  }
 };

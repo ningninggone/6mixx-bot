@@ -1,7 +1,4 @@
-import {
-  getCachedGuild,
-  invalidateGuildCache,
-} from '../../../utils/cacheManager.js';
+import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
 
 /**
  * Get message log channelId from unified guild cache

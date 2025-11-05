@@ -20,9 +20,7 @@ export async function loadCommands(client) {
     const entries = readdirSync(currentDir, { withFileTypes: true });
     for (const entry of entries) {
       const absPath = join(currentDir, entry.name);
-      const relPath = relativeBase
-        ? `${relativeBase}/${entry.name}`
-        : entry.name;
+      const relPath = relativeBase ? `${relativeBase}/${entry.name}` : entry.name;
 
       if (entry.isDirectory()) {
         collectJsFiles(absPath, relPath);

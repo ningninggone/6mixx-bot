@@ -1,8 +1,4 @@
-import {
-  createErrorEmbed,
-  createInfoEmbed,
-  createWarningEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createInfoEmbed, createWarningEmbed } from '../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import { getGuildWebhooks, formatWebhookList } from './utils/webhookHelpers.js';
 import { MESSAGES } from '../../messages/webhook.js';
@@ -22,7 +18,7 @@ export default {
 
       // Query tất cả webhooks của guild
       const webhooks = await getGuildWebhooks(message.guild.id, {
-        sort: { createdAt: -1 }, // Mới nhất trước
+        sort: { createdAt: -1 } // Mới nhất trước
       });
 
       // Kiểm tra có webhook nào không
@@ -40,9 +36,9 @@ export default {
         description: `Server **${message.guild.name}** có tổng cộng **${webhooks.length}** webhook`,
         fields: [],
         footer: {
-          text: MESSAGES.INFO.USAGE_GUIDE,
+          text: MESSAGES.INFO.USAGE_GUIDE
         },
-        hasTimestamp: true,
+        hasTimestamp: true
       });
 
       // Chia thành các fields nếu cần (Discord limit 25 fields per embed)
@@ -54,7 +50,7 @@ export default {
         embed.addFields({
           name: fieldName,
           value: webhookChunks[i],
-          inline: false,
+          inline: false
         });
         fieldCount++;
       }
@@ -68,7 +64,7 @@ export default {
             `**Tên:** ${webhook.name}\n` +
             `**Người tạo:** <@${webhook.createdBy}>\n` +
             `**Ngày tạo:** <t:${Math.floor(new Date(webhook.createdAt).getTime() / 1000)}:R>`,
-          inline: true,
+          inline: true
         }));
 
         // Chỉ thêm nếu không vượt quá limit fields
@@ -88,5 +84,5 @@ export default {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
-  },
+  }
 };

@@ -8,7 +8,6 @@ import { WordChainGame } from '../../../database/models/WordChainGame.js';
 export async function getCurrentGame(channelId) {
   return WordChainGame.findOne({
     channelId,
-    endedAt: null,
+    endedAt: null
   }).lean();
 }
-

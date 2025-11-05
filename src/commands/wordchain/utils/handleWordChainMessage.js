@@ -1,22 +1,14 @@
 import { getCachedGuild } from '../../../utils/cacheManager.js';
-import {
-  createSuccessEmbed,
-  createInfoEmbed,
-} from '../../../utils/createEmbed.js';
+import { createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import {
   getOrLoadGame,
   getCachedGame,
   addWordToGame,
   removeGameCache,
   setGameCache,
-  withProcessingLock,
+  withProcessingLock
 } from './gameStateManager.js';
-import {
-  isWordInDictionary,
-  getLastChar,
-  getFirstChar,
-  hasNextWord,
-} from './validateWord.js';
+import { isWordInDictionary, getLastChar, getFirstChar, hasNextWord } from './validateWord.js';
 import { endGame } from './updateGameState.js';
 import { getRandomWord } from './getRandomWord.js';
 import { createAutoGame } from './createNewGame.js';
@@ -75,9 +67,7 @@ export async function handleWordChainMessage(message) {
       if (lastPlayerId && message.author.id === lastPlayerId) {
         await message.react(RED_TICK).catch(() => {});
 
-        const errorMsg = await message.reply(
-          WORDCHAIN_MESSAGES.WARNINGS.NOT_YOUR_TURN
-        );
+        const errorMsg = await message.reply(WORDCHAIN_MESSAGES.WARNINGS.NOT_YOUR_TURN);
         setTimeout(
           () => errorMsg.delete().catch(() => {}),
           WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -103,9 +93,7 @@ export async function handleWordChainMessage(message) {
       if (!isWordInDictionary(userWord, userWordParts)) {
         await message.react(RED_TICK).catch(() => {});
 
-        const errorMsg = await message.reply(
-          WORDCHAIN_MESSAGES.WARNINGS.WORD_NOT_IN_DICTIONARY
-        );
+        const errorMsg = await message.reply(WORDCHAIN_MESSAGES.WARNINGS.WORD_NOT_IN_DICTIONARY);
         setTimeout(
           () => errorMsg.delete().catch(() => {}),
           WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -118,9 +106,7 @@ export async function handleWordChainMessage(message) {
       if (usedWordsSet.has(userWord)) {
         await message.react(RED_TICK).catch(() => {});
 
-        const errorMsg = await message.reply(
-          WORDCHAIN_MESSAGES.WARNINGS.WORD_ALREADY_USED
-        );
+        const errorMsg = await message.reply(WORDCHAIN_MESSAGES.WARNINGS.WORD_ALREADY_USED);
         setTimeout(
           () => errorMsg.delete().catch(() => {}),
           WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -146,11 +132,7 @@ export async function handleWordChainMessage(message) {
         // Lấy game từ cache để tính stats
         const finalGameState = getCachedGame(message.channel.id);
 
-        const stats = await endGame(
-          finalGameState,
-          message.author.id,
-          message.author.username
-        );
+        const stats = await endGame(finalGameState, message.author.id, message.author.username);
 
         // Xóa game khỏi cache
         removeGameCache(message.channel.id);
@@ -176,7 +158,7 @@ export async function handleWordChainMessage(message) {
 
         // Format top players (tag users với searchCount)
         const topPlayersText = stats.topPlayers
-          .map((p) => `<@${p.userId}> - ${p.wordsCount}/${p.searchCount || 0}`)
+          .map(p => `<@${p.userId}> - ${p.wordsCount}/${p.searchCount || 0}`)
           .join('\n');
 
         // Tạo embed thống kê game
@@ -190,23 +172,23 @@ export async function handleWordChainMessage(message) {
             {
               name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TOTAL_WORDS_FIELD,
               value: `${stats.totalWords}`,
-              inline: true,
+              inline: true
             },
             {
               name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TOTAL_PLAYERS_FIELD,
               value: `${stats.totalPlayers}`,
-              inline: true,
+              inline: true
             },
             {
               name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.DURATION_FIELD,
               value: formattedDuration,
-              inline: true,
+              inline: true
             },
             {
               name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TOP_PLAYERS_FIELD,
-              value: topPlayersText || 'Không có',
-            },
-          ],
+              value: topPlayersText || 'Không có'
+            }
+          ]
         });
 
         // Tạo game mới tự động (game cũ đã bị xóa bởi endGame)
@@ -215,15 +197,13 @@ export async function handleWordChainMessage(message) {
 
         const newGameEmbed = createSuccessEmbed({
           title: WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.TITLE,
-          description:
-            WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.DESCRIPTION,
+          description: WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.DESCRIPTION,
           fields: [
             {
-              name: WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED
-                .START_WORD_FIELD,
-              value: `\`\`\`fix\n${newStartWord}\n\`\`\``,
-            },
-          ],
+              name: WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.START_WORD_FIELD,
+              value: `\`\`\`fix\n${newStartWord}\n\`\`\``
+            }
+          ]
         });
 
         // Save game mới vào DB
@@ -235,7 +215,7 @@ export async function handleWordChainMessage(message) {
         // Gửi embeds (song song)
         await Promise.all([
           message.channel.send({ embeds: [statsEmbed] }),
-          message.channel.send({ embeds: [newGameEmbed] }),
+          message.channel.send({ embeds: [newGameEmbed] })
         ]);
       }
     } catch (error) {

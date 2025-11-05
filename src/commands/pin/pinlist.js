@@ -20,17 +20,22 @@ export default {
       const channels = config?.channels || [];
 
       if (channels.length === 0) {
-        const embed = createInfoEmbed({ title: PIN_MESSAGES.INFO.LIST_TITLE, description: 'Chưa có ghim nào.' });
+        const embed = createInfoEmbed({
+          title: PIN_MESSAGES.INFO.LIST_TITLE,
+          description: 'Chưa có ghim nào.'
+        });
         return message.reply({ embeds: [embed] });
       }
 
-      const fields = channels.map((c) => {
+      const fields = channels.map(c => {
         const preview = (c.content || '').slice(0, PIN_CONFIG.LIST_PREVIEW_LENGTH);
-        const status = c.isActive ? PIN_MESSAGES.INFO.STATUS_RUNNING : PIN_MESSAGES.INFO.STATUS_STOPPED;
+        const status = c.isActive
+          ? PIN_MESSAGES.INFO.STATUS_RUNNING
+          : PIN_MESSAGES.INFO.STATUS_STOPPED;
         return {
           name: `<#${c.channelId}> • ${status}`,
           value: `\`\`\`\n${preview}\n\`\`\``,
-          inline: false,
+          inline: false
         };
       });
 
@@ -41,7 +46,5 @@ export default {
       const embed = createErrorEmbed(PIN_MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };
-
-

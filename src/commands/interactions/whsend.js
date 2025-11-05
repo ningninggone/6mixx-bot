@@ -13,43 +13,31 @@ import FormData from 'form-data';
 export const data = new SlashCommandBuilder()
   .setName('whsend')
   .setDescription('Gửi tin nhắn qua webhook với đính kèm files')
-  .addStringOption((option) =>
+  .addStringOption(option =>
     option
       .setName('webhook')
       .setDescription('ID của webhook')
       .setRequired(true)
       .setAutocomplete(true)
   )
-  .addStringOption((option) =>
+  .addStringOption(option =>
     option
       .setName('message')
       .setDescription('Nội dung tin nhắn')
       .setRequired(true)
       .setMaxLength(2000)
   )
-  .addAttachmentOption((option) =>
-    option
-      .setName('file1')
-      .setDescription('File đính kèm 1 (tùy chọn)')
-      .setRequired(false)
+  .addAttachmentOption(option =>
+    option.setName('file1').setDescription('File đính kèm 1 (tùy chọn)').setRequired(false)
   )
-  .addAttachmentOption((option) =>
-    option
-      .setName('file2')
-      .setDescription('File đính kèm 2 (tùy chọn)')
-      .setRequired(false)
+  .addAttachmentOption(option =>
+    option.setName('file2').setDescription('File đính kèm 2 (tùy chọn)').setRequired(false)
   )
-  .addAttachmentOption((option) =>
-    option
-      .setName('file3')
-      .setDescription('File đính kèm 3 (tùy chọn)')
-      .setRequired(false)
+  .addAttachmentOption(option =>
+    option.setName('file3').setDescription('File đính kèm 3 (tùy chọn)').setRequired(false)
   )
-  .addAttachmentOption((option) =>
-    option
-      .setName('file4')
-      .setDescription('File đính kèm 4 (tùy chọn)')
-      .setRequired(false)
+  .addAttachmentOption(option =>
+    option.setName('file4').setDescription('File đính kèm 4 (tùy chọn)').setRequired(false)
   );
 
 export async function execute(interaction) {
@@ -59,9 +47,7 @@ export async function execute(interaction) {
 
     // Kiểm tra quyền Administrator
     if (!hasAdministratorPermission(interaction.member)) {
-      const embed = createErrorEmbed(
-        MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SEND
-      );
+      const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SEND);
       return interaction.editReply({ embeds: [embed] });
     }
 
@@ -83,7 +69,7 @@ export async function execute(interaction) {
     if (!webhookData) {
       const embed = createErrorEmbed({
         title: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.title,
-        description: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.description(webhookId),
+        description: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.description(webhookId)
       });
       return interaction.editReply({ embeds: [embed] });
     }
@@ -98,7 +84,7 @@ export async function execute(interaction) {
         const payload = {
           username: webhookData.name,
           avatar_url: webhookData.avatarUrl,
-          content: content,
+          content: content
         };
         formData.append('payload_json', JSON.stringify(payload));
 
@@ -109,31 +95,31 @@ export async function execute(interaction) {
           // Download file từ Discord CDN
           const response = await axios.get(attachment.url, {
             responseType: 'arraybuffer',
-            timeout: 30000,
+            timeout: 30000
           });
 
           // Append file vào FormData với index
           formData.append(`files[${i}]`, Buffer.from(response.data), {
             filename: attachment.name,
-            contentType: attachment.contentType,
+            contentType: attachment.contentType
           });
         }
 
         webhookPayload = formData;
         requestConfig = {
           headers: { ...formData.getHeaders() },
-          timeout: Math.max(60000, attachments.length * 15000), // Dynamic timeout
+          timeout: Math.max(60000, attachments.length * 15000) // Dynamic timeout
         };
       } else {
         // Gửi text message bình thường
         webhookPayload = {
           content: content,
           username: webhookData.name,
-          avatar_url: webhookData.avatarUrl,
+          avatar_url: webhookData.avatarUrl
         };
         requestConfig = {
           headers: { 'Content-Type': 'application/json' },
-          timeout: 10000,
+          timeout: 10000
         };
       }
 
@@ -154,9 +140,7 @@ export async function execute(interaction) {
             interaction.user.tag
           } in ${interaction.guild.name}${
             attachments.length > 0
-              ? ` (with ${attachments.length} file${
-                  attachments.length > 1 ? 's' : ''
-                })`
+              ? ` (with ${attachments.length} file${attachments.length > 1 ? 's' : ''})`
               : ''
           }`
         );
@@ -183,24 +167,20 @@ export async function autocomplete(interaction) {
     const focusedValue = interaction.options.getFocused();
 
     // Import cached function
-    const { getCachedWebhooksForAutocomplete } = await import(
-      '../webhook/utils/webhookHelpers.js'
-    );
+    const { getCachedWebhooksForAutocomplete } = await import('../webhook/utils/webhookHelpers.js');
 
     // Lấy webhooks từ cache
-    const webhooks = await getCachedWebhooksForAutocomplete(
-      interaction.guild.id
-    );
+    const webhooks = await getCachedWebhooksForAutocomplete(interaction.guild.id);
 
     // Filter theo input user (case-insensitive)
-    const filtered = webhooks.filter((webhook) =>
+    const filtered = webhooks.filter(webhook =>
       webhook.webhookId.toLowerCase().includes(focusedValue.toLowerCase())
     );
 
     // Format và limit cho Discord (25 max)
-    const choices = filtered.slice(0, 25).map((webhook) => ({
+    const choices = filtered.slice(0, 25).map(webhook => ({
       name: `${webhook.webhookId} - ${webhook.name}`,
-      value: webhook.webhookId,
+      value: webhook.webhookId
     }));
 
     await interaction.respond(choices);

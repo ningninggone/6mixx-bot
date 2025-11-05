@@ -3,7 +3,7 @@ import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { STAT_MESSAGES } from '../../messages/stat.js';
 import { saveStatConfig } from './utils/statHelpers.js';
@@ -18,9 +18,7 @@ export default {
     try {
       // Kiểm tra quyền Admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          STAT_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SETUP
-        );
+        const embed = createErrorEmbed(STAT_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SETUP);
         return message.reply({ embeds: [embed] });
       }
 
@@ -32,14 +30,14 @@ export default {
             {
               name: 'Cách dùng',
               value: '`.statsetup <category_id>`',
-              inline: false,
+              inline: false
             },
             {
               name: 'Ví dụ',
               value: '`.statsetup 1234567890`',
-              inline: true,
-            },
-          ],
+              inline: true
+            }
+          ]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -51,18 +49,14 @@ export default {
       if (!category || category.type !== ChannelType.GuildCategory) {
         const embed = createErrorEmbed({
           title: STAT_MESSAGES.ERRORS.NOT_FOUND_CATEGORY.title,
-          description: STAT_MESSAGES.ERRORS.NOT_FOUND_CATEGORY.description(
-            categoryId
-          ),
+          description: STAT_MESSAGES.ERRORS.NOT_FOUND_CATEGORY.description(categoryId)
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Validation 3: Kiểm tra bot có quyền Manage Channels
       if (!category.permissionsFor(client.user).has(['ManageChannels'])) {
-        const embed = createErrorEmbed(
-          STAT_MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL
-        );
+        const embed = createErrorEmbed(STAT_MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL);
         return message.reply({ embeds: [embed] });
       }
 
@@ -91,18 +85,13 @@ export default {
       if (oldConfig?.roleStats && oldConfig.roleStats.length > 0) {
         for (const roleStat of oldConfig.roleStats) {
           try {
-            const channel = await client.channels
-              .fetch(roleStat.channelId)
-              .catch(() => null);
+            const channel = await client.channels.fetch(roleStat.channelId).catch(() => null);
             if (channel) {
               await channel.delete().catch(() => {});
               deletedChannels.push(`Role stat channel (${roleStat.roleId})`);
             }
           } catch (error) {
-            console.error(
-              `❌ Lỗi khi xóa role stat channel ${roleStat.channelId}:`,
-              error
-            );
+            console.error(`❌ Lỗi khi xóa role stat channel ${roleStat.channelId}:`, error);
           }
         }
       }
@@ -111,7 +100,7 @@ export default {
       await saveStatConfig(guildId, {
         categoryId,
         memberStatChannelId: null,
-        roleStats: [],
+        roleStats: []
       });
 
       // Success message
@@ -119,21 +108,21 @@ export default {
         {
           name: 'Danh mục thống kê',
           value: `<#${categoryId}>`,
-          inline: true,
-        },
+          inline: true
+        }
       ];
 
       if (deletedChannels.length > 0) {
         fields.push({
           name: 'Đã xóa',
           value: `${deletedChannels.length} kênh stat cũ`,
-          inline: true,
+          inline: true
         });
       }
 
       const successEmbed = createSuccessEmbed({
         ...STAT_MESSAGES.SUCCESS.SETUP_COMPLETE,
-        fields,
+        fields
       });
 
       await message.reply({ embeds: [successEmbed] });
@@ -142,6 +131,5 @@ export default {
       const errorEmbed = createErrorEmbed(STAT_MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };
-

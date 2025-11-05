@@ -1,9 +1,5 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createInfoEmbed,
-  createSuccessEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createInfoEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
 import { PIN_MESSAGES } from '../../messages/pin.js';
 import { PIN_CONFIG } from '../../config/pin.js';
 import { Guild } from '../../database/models/Guild.js';
@@ -17,9 +13,7 @@ export default {
   async execute(message) {
     try {
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          PIN_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION
-        );
+        const embed = createErrorEmbed(PIN_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
         await message.reply({ embeds: [embed] });
         return;
       }
@@ -40,9 +34,7 @@ export default {
         const lastMessageId = entry.lastMessageId;
         if (!channelId || !lastMessageId) continue;
         try {
-          const channel = await message.client.channels
-            .fetch(channelId)
-            .catch(() => null);
+          const channel = await message.client.channels.fetch(channelId).catch(() => null);
           if (!channel || !channel.isTextBased()) continue;
           await channel.messages.delete(lastMessageId).catch(() => {});
         } catch {
@@ -61,9 +53,9 @@ export default {
           {
             name: 'Số ghim đã xóa',
             value: String(entries.length),
-            inline: true,
-          },
-        ],
+            inline: true
+          }
+        ]
       });
       const reply = await message.reply({ embeds: [success] });
       setTimeout(() => {
@@ -74,9 +66,9 @@ export default {
       console.error('❌ Lỗi lệnh pincancel:', error);
       const embed = createErrorEmbed({
         title: 'LỖI',
-        description: 'Không thể xóa toàn bộ ghim. Vui lòng thử lại.',
+        description: 'Không thể xóa toàn bộ ghim. Vui lòng thử lại.'
       });
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

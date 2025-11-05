@@ -1,13 +1,6 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { hasModerateMembersPermission } from '../../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createInfoEmbed,
-} from '../../../utils/createEmbed.js';
+import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { ADMIN_MESSAGES } from '../../../messages/admin.js';
 
@@ -23,9 +16,7 @@ const formatTimeoutEntry = (member, index) => {
   const user = member.user;
   const userMention = `<@${user.id}>`;
 
-  const expiresAt = Math.floor(
-    member.communicationDisabledUntilTimestamp / 1000
-  );
+  const expiresAt = Math.floor(member.communicationDisabledUntilTimestamp / 1000);
   const now = Math.floor(Date.now() / 1000);
   const remaining = expiresAt - now;
 
@@ -85,16 +76,16 @@ const createTimeoutListEmbed = (timeoutArray, page, guild, author) => {
       {
         name: 'Tổng số hạn chế',
         value: `${timeoutArray.length} thành viên`,
-        inline: true,
+        inline: true
       },
-      { name: 'Trang', value: `${page + 1}/${totalPages}`, inline: true },
+      { name: 'Trang', value: `${page + 1}/${totalPages}`, inline: true }
     ],
     footer: {
       text: `Sử dụng ${DEFAULT_PREFIX}untimeout @user để gỡ hạn chế`,
-      iconURL: author.displayAvatarURL(),
+      iconURL: author.displayAvatarURL()
     },
     hasTimestamp: true,
-    thumbnail: guild.iconURL() || undefined,
+    thumbnail: guild.iconURL() || undefined
   });
 
   return embed;
@@ -148,10 +139,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.TITLE,
-              description:
-                ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION,
-            }),
-          ],
+              description: ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION
+            })
+          ]
         });
       }
 
@@ -161,10 +151,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
-              description:
-                ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION,
-            }),
-          ],
+              description: ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION
+            })
+          ]
         });
       }
 
@@ -178,17 +167,16 @@ export default {
           embeds: [
             createErrorEmbed({
               title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-              description:
-                'Không thể tải danh sách thành viên. Vui lòng thử lại sau.',
-            }),
-          ],
+              description: 'Không thể tải danh sách thành viên. Vui lòng thử lại sau.'
+            })
+          ]
         });
       }
 
       // Filter members who are currently timed out
       const now = Date.now();
       const timedOutMembers = members.filter(
-        (member) =>
+        member =>
           member.communicationDisabledUntilTimestamp &&
           member.communicationDisabledUntilTimestamp > now
       );
@@ -204,25 +192,22 @@ export default {
                 {
                   name: 'Không có hạn chế',
                   value: 'Không có thành viên nào đang bị hạn chế.',
-                  inline: false,
-                },
+                  inline: false
+                }
               ],
               footer: {
                 text: `Yêu cầu bởi ${message.author.tag}`,
-                iconURL: message.author.displayAvatarURL(),
+                iconURL: message.author.displayAvatarURL()
               },
-              thumbnail: message.guild.iconURL() || undefined,
-            }),
-          ],
+              thumbnail: message.guild.iconURL() || undefined
+            })
+          ]
         });
       }
 
       // Convert to array and sort by expiration time (soonest first)
       const timeoutArray = Array.from(timedOutMembers.values()).sort((a, b) => {
-        return (
-          a.communicationDisabledUntilTimestamp -
-          b.communicationDisabledUntilTimestamp
-        );
+        return a.communicationDisabledUntilTimestamp - b.communicationDisabledUntilTimestamp;
       });
 
       // Initial page
@@ -236,14 +221,11 @@ export default {
         message.guild,
         message.author
       );
-      const components =
-        totalPages > 1
-          ? [createNavigationButtons(currentPage, totalPages)]
-          : [];
+      const components = totalPages > 1 ? [createNavigationButtons(currentPage, totalPages)] : [];
 
       const timeoutListMsg = await message.reply({
         embeds: [initialEmbed],
-        components: components,
+        components: components
       });
 
       // If only one page, no need for collector
@@ -251,11 +233,11 @@ export default {
 
       // Create collector for pagination
       const collector = timeoutListMsg.createMessageComponentCollector({
-        filter: (i) => i.user.id === message.author.id,
-        time: 300_000, // 5 minutes
+        filter: i => i.user.id === message.author.id,
+        time: 300_000 // 5 minutes
       });
 
-      collector.on('collect', async (interaction) => {
+      collector.on('collect', async interaction => {
         // Update page based on button
         switch (interaction.customId) {
           case 'timeoutlist_first':
@@ -283,7 +265,7 @@ export default {
 
         await interaction.update({
           embeds: [updatedEmbed],
-          components: [updatedButtons],
+          components: [updatedButtons]
         });
       });
 
@@ -318,8 +300,8 @@ export default {
                   .setEmoji('⏭️')
                   .setStyle(ButtonStyle.Secondary)
                   .setDisabled(true)
-              ),
-            ],
+              )
+            ]
           });
         } catch (err) {
           // Message might be deleted
@@ -329,16 +311,15 @@ export default {
     } catch (err) {
       console.error('[TIMEOUTLIST] Command error:', err);
 
-      const replyMethod =
-        message.replied || message.deferred ? 'followUp' : 'reply';
+      const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
             title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
-          }),
-        ],
+            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          })
+        ]
       }).catch(() => {});
     }
-  },
+  }
 };

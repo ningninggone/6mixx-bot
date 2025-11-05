@@ -59,7 +59,7 @@ export async function getWebhookById(webhookId, guildId) {
   try {
     return await Webhook.findOne({
       webhookId: webhookId.trim(),
-      guildId,
+      guildId
     }).lean();
   } catch (error) {
     console.error('❌ Lỗi khi query webhook:', error);
@@ -114,7 +114,7 @@ export async function deleteDiscordWebhook(webhookUrl) {
     const deleteUrl = `${DISCORD_API.WEBHOOK_DELETE_ENDPOINT}/${webhookId}/${webhookToken}`;
 
     const response = await fetch(deleteUrl, {
-      method: 'DELETE',
+      method: 'DELETE'
     });
 
     // Discord returns 204 on success, 404 if webhook doesn't exist
@@ -125,9 +125,7 @@ export async function deleteDiscordWebhook(webhookUrl) {
 
     // Log other error codes but don't throw
     if (!response.ok) {
-      console.warn(
-        `⚠️ Không thể xóa webhook từ Discord API: HTTP ${response.status}`
-      );
+      console.warn(`⚠️ Không thể xóa webhook từ Discord API: HTTP ${response.status}`);
     }
 
     return false;
@@ -152,15 +150,13 @@ export async function sendWebhookMessage(webhookData, payload) {
     const response = await fetch(webhookData.webhookUrl, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
-      console.error(
-        `❌ Webhook send failed: HTTP ${response.status}: ${response.statusText}`
-      );
+      console.error(`❌ Webhook send failed: HTTP ${response.status}: ${response.statusText}`);
       return false;
     }
 
@@ -181,9 +177,7 @@ export function formatWebhookList(webhooks) {
     return ['Không có webhook nào.'];
   }
 
-  const lines = webhooks.map(
-    (webhook) => `\`${webhook.webhookId}\` - ${webhook.name}`
-  );
+  const lines = webhooks.map(webhook => `\`${webhook.webhookId}\` - ${webhook.name}`);
 
   // Split into chunks if too many (Discord embed field limit is 1024 chars)
   const chunks = [];
@@ -234,7 +228,7 @@ export async function getCachedWebhooksForAutocomplete(guildId) {
     // Update cache
     webhookAutocompleteCache.set(guildId, {
       webhooks,
-      lastLoadedAt: now,
+      lastLoadedAt: now
     });
 
     return webhooks;
@@ -266,13 +260,11 @@ export function clearWebhookAutocompleteCache() {
 export function getWebhookCacheStats() {
   return {
     entries: webhookAutocompleteCache.size,
-    cache: Array.from(webhookAutocompleteCache.entries()).map(
-      ([guildId, data]) => ({
-        guildId,
-        webhookCount: data.webhooks.length,
-        lastLoadedAt: new Date(data.lastLoadedAt).toISOString(),
-        age: Math.floor((Date.now() - data.lastLoadedAt) / 1000 / 60), // Tuổi cache (phút)
-      })
-    ),
+    cache: Array.from(webhookAutocompleteCache.entries()).map(([guildId, data]) => ({
+      guildId,
+      webhookCount: data.webhooks.length,
+      lastLoadedAt: new Date(data.lastLoadedAt).toISOString(),
+      age: Math.floor((Date.now() - data.lastLoadedAt) / 1000 / 60) // Tuổi cache (phút)
+    }))
   };
 }

@@ -3,7 +3,7 @@ import { ADMIN_CONFIG } from '../../config/admin.js';
 import {
   createErrorEmbed,
   createWarningEmbed,
-  createSuccessEmbed,
+  createSuccessEmbed
 } from '../../utils/createEmbed.js';
 import { ADMIN_MESSAGES } from '../../messages/admin.js';
 
@@ -69,17 +69,14 @@ export default {
             }
           }
         } else {
-          filtered = Array.from(fetched.values()).slice(
-            0,
-            amount - deletedCount
-          );
+          filtered = Array.from(fetched.values()).slice(0, amount - deletedCount);
         }
 
         if (filtered.length === 0) {
           lastId = fetched.last().id;
           emptyFetchCount++;
           if (emptyFetchCount >= 3) break;
-          await new Promise((r) => setTimeout(r, 500));
+          await new Promise(r => setTimeout(r, 500));
           continue;
         }
 
@@ -91,22 +88,21 @@ export default {
         if (deleted.size === 0) break;
 
         const delay = deleted.size >= 10 ? 500 : 1000;
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(r => setTimeout(r, delay));
       }
 
       // Tạo embed kết quả
-      const baseDescription =
-        ADMIN_MESSAGES.CLEAR.SUCCESS.DESCRIPTION(deletedCount);
+      const baseDescription = ADMIN_MESSAGES.CLEAR.SUCCESS.DESCRIPTION(deletedCount);
       const fields = [];
 
       if (hasUserFilter) {
         const userMentions = Array.from(users.values())
-          .map((u) => `<@${u.id}>`)
+          .map(u => `<@${u.id}>`)
           .join(', ');
         fields.push({
           name: ADMIN_MESSAGES.CLEAR.SUCCESS.USER_FIELD,
           value: userMentions,
-          inline: false,
+          inline: false
         });
       }
 
@@ -117,10 +113,7 @@ export default {
       });
 
       const infoMessage = await message.channel.send({ embeds: [resultEmbed] });
-      setTimeout(
-        () => infoMessage.delete().catch(() => {}),
-        ADMIN_CONFIG.CLEAR_INFO_MESSAGE_DELAY
-      );
+      setTimeout(() => infoMessage.delete().catch(() => {}), ADMIN_CONFIG.CLEAR_INFO_MESSAGE_DELAY);
     } catch (error) {
       console.error('Lỗi lệnh clear:', error);
       await message.reply({
@@ -128,9 +121,9 @@ export default {
           createErrorEmbed({
             title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
             description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-          }),
-        ],
+          })
+        ]
       });
     }
-  },
+  }
 };

@@ -1,9 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import {
-  BUTTON_PREFIXES,
-  CONFESSION_STATUS,
-  FILTERS,
-} from '../../../config/confession.js';
+import { BUTTON_PREFIXES, CONFESSION_STATUS, FILTERS } from '../../../config/confession.js';
 import { MESSAGES } from '../../../messages/confession.js';
 
 /**
@@ -16,12 +12,12 @@ export function createApprovalButtons(confessionId) {
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.APPROVE}${confessionId}`,
       label: MESSAGES.BUTTON_LABELS.APPROVE,
-      style: ButtonStyle.Success,
+      style: ButtonStyle.Success
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.REJECT}${confessionId}`,
       label: MESSAGES.BUTTON_LABELS.REJECT,
-      style: ButtonStyle.Danger,
+      style: ButtonStyle.Danger
     })
   );
 }
@@ -41,17 +37,17 @@ export function createInfoButtons(status, confessionId) {
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.INFO_APPROVE}${confessionId}`,
         label: MESSAGES.BUTTON_LABELS.APPROVE,
-        style: ButtonStyle.Success,
+        style: ButtonStyle.Success
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.INFO_REJECT}${confessionId}`,
         label: MESSAGES.BUTTON_LABELS.REJECT,
-        style: ButtonStyle.Danger,
+        style: ButtonStyle.Danger
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
         label: MESSAGES.BUTTON_LABELS.DELETE,
-        style: ButtonStyle.Danger,
+        style: ButtonStyle.Danger
       })
     );
   } else if (status === CONFESSION_STATUS.APPROVED) {
@@ -60,7 +56,7 @@ export function createInfoButtons(status, confessionId) {
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
         label: MESSAGES.BUTTON_LABELS.DELETE,
-        style: ButtonStyle.Danger,
+        style: ButtonStyle.Danger
       })
     );
   }
@@ -77,36 +73,31 @@ export function createInfoButtons(status, confessionId) {
  * @param {number} totalPages - Total pages
  * @returns {ActionRowBuilder} Row với navigation buttons
  */
-export function createNavigationButtons(
-  filter,
-  userId,
-  currentPage,
-  totalPages
-) {
+export function createNavigationButtons(filter, userId, currentPage, totalPages) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.LIST_FIRST}${filter}_${userId}`,
       label: MESSAGES.BUTTON_LABELS.FIRST,
       style: ButtonStyle.Secondary,
-      disabled: currentPage === 1,
+      disabled: currentPage === 1
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.LIST_PREV}${filter}_${userId}`,
       label: MESSAGES.BUTTON_LABELS.PREV,
       style: ButtonStyle.Secondary,
-      disabled: currentPage === 1,
+      disabled: currentPage === 1
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.LIST_NEXT}${filter}_${userId}`,
       label: MESSAGES.BUTTON_LABELS.NEXT,
       style: ButtonStyle.Secondary,
-      disabled: currentPage >= totalPages,
+      disabled: currentPage >= totalPages
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.LIST_LAST}${filter}_${userId}`,
       label: MESSAGES.BUTTON_LABELS.LAST,
       style: ButtonStyle.Secondary,
-      disabled: currentPage >= totalPages,
+      disabled: currentPage >= totalPages
     })
   );
 }
@@ -123,25 +114,25 @@ export function createFilterButtons(currentFilter, userId) {
       customId: `${BUTTON_PREFIXES.FILTER_ALL}${userId}`,
       label: MESSAGES.BUTTON_LABELS.FILTER_ALL,
       style: ButtonStyle.Secondary,
-      disabled: currentFilter === FILTERS.ALL,
+      disabled: currentFilter === FILTERS.ALL
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_APPROVED}${userId}`,
       label: MESSAGES.BUTTON_LABELS.FILTER_APPROVED,
       style: ButtonStyle.Success,
-      disabled: currentFilter === FILTERS.APPROVED,
+      disabled: currentFilter === FILTERS.APPROVED
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_PENDING}${userId}`,
       label: MESSAGES.BUTTON_LABELS.FILTER_PENDING,
       style: ButtonStyle.Primary,
-      disabled: currentFilter === FILTERS.PENDING,
+      disabled: currentFilter === FILTERS.PENDING
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_DELETED}${userId}`,
       label: MESSAGES.BUTTON_LABELS.FILTER_DELETED,
       style: ButtonStyle.Danger,
-      disabled: currentFilter === FILTERS.DELETED,
+      disabled: currentFilter === FILTERS.DELETED
     })
   );
 }
@@ -156,12 +147,12 @@ export function createDeleteConfirmButtons(confessionId) {
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.DELETE_CONFIRM}${confessionId}`,
       label: MESSAGES.BUTTON_LABELS.DELETE_CONFIRM,
-      style: ButtonStyle.Success,
+      style: ButtonStyle.Success
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.DELETE_CANCEL}${confessionId}`,
       label: MESSAGES.BUTTON_LABELS.DELETE_CANCEL,
-      style: ButtonStyle.Danger,
+      style: ButtonStyle.Danger
     })
   );
 }
@@ -175,12 +166,12 @@ export function createSubmitButtons() {
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.SUBMIT}named`,
       label: MESSAGES.BUTTON_LABELS.SUBMIT_NAMED,
-      style: ButtonStyle.Primary,
+      style: ButtonStyle.Primary
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.SUBMIT}anonymous`,
       label: MESSAGES.BUTTON_LABELS.SUBMIT_ANONYMOUS,
-      style: ButtonStyle.Secondary,
+      style: ButtonStyle.Secondary
     })
   );
 }
@@ -195,7 +186,7 @@ export function createCommentButton(confessionId) {
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.COMMENT}${confessionId}`,
       label: MESSAGES.BUTTON_LABELS.COMMENT_ANONYMOUS,
-      style: ButtonStyle.Secondary,
+      style: ButtonStyle.Secondary
     })
   );
 }

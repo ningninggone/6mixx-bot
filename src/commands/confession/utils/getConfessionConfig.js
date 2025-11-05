@@ -24,4 +24,3 @@ export function invalidateConfessionCache(guildId) {
 export function clearConfessionCache() {
   // no-op: dùng clearAllCache trong cacheManager khi cần
 }
-

@@ -11,7 +11,7 @@ export const WEREWOLF_CONFIG = {
     discussionTime: 100, // Thảo luận ban ngày
     votingTime: 30, // Vote treo cổ
     nightActionTime: 20, // Vote các role ban đêm
-    wolvesDiscussionTime: 60, // Sói thảo luận
+    wolvesDiscussionTime: 60 // Sói thảo luận
   },
 
   // Action timing (in milliseconds)
@@ -35,7 +35,7 @@ export const WEREWOLF_CONFIG = {
     DISCUSSION_WARNING_10S: 10, // Warn at 10s remaining
 
     // Check intervals
-    STATUS_CHECK_INTERVAL: 1000, // Check every 1 second for countdown
+    STATUS_CHECK_INTERVAL: 1000 // Check every 1 second for countdown
   },
 
   // Role IDs
@@ -48,7 +48,7 @@ export const WEREWOLF_CONFIG = {
     CURSE_WOLF: 'curse_wolf',
     WITCH: 'witch',
     HUNTER: 'hunter',
-    MAYOR: 'mayor',
+    MAYOR: 'mayor'
   },
 
   // Game phases
@@ -57,7 +57,7 @@ export const WEREWOLF_CONFIG = {
     NIGHT: 'night',
     DAY: 'day',
     VOTING: 'voting',
-    ENDED: 'ended',
+    ENDED: 'ended'
   },
 
   // Game statuses
@@ -67,7 +67,7 @@ export const WEREWOLF_CONFIG = {
     NIGHT: 'night',
     DAY: 'day',
     VOTING: 'voting',
-    ENDED: 'ended',
+    ENDED: 'ended'
   },
 
   // Channel names (templates)
@@ -81,7 +81,7 @@ export const WEREWOLF_CONFIG = {
     WITCH: 'phù-thủy',
     HUNTER: 'thợ-săn',
     SLEEP_WOLF: 'sói-gây-mê',
-    CURSE_WOLF: 'sói-nguyền',
+    CURSE_WOLF: 'sói-nguyền'
   },
 
   // Permission overwrites for channels
@@ -89,32 +89,32 @@ export const WEREWOLF_CONFIG = {
     // Dead players can view but not send in graveyard
     GRAVEYARD_DEAD: {
       ViewChannel: true,
-      SendMessages: false,
+      SendMessages: false
     },
 
     // Alive players can speak in discussion
     DISCUSSION_ALIVE: {
       SendMessages: true,
-      Speak: true,
+      Speak: true
     },
 
     // Dead players cannot speak in discussion
     DISCUSSION_DEAD: {
       SendMessages: false,
-      Speak: false,
+      Speak: false
     },
 
     // Wolves can speak in wolf den
     WOLF_DEN_ALIVE: {
       ViewChannel: true,
-      SendMessages: true,
+      SendMessages: true
     },
 
     // Dead wolves cannot speak in wolf den
     WOLF_DEN_DEAD: {
       ViewChannel: true,
-      SendMessages: false,
-    },
+      SendMessages: false
+    }
   },
 
   // Button custom IDs prefix
@@ -135,24 +135,24 @@ export const WEREWOLF_CONFIG = {
     DAY_VOTE: 'ww_dayvote',
     MAYOR_DECIDE: 'ww_mayordecide',
     RESTART: 'ww_restart',
-    CLEANUP: 'ww_cleanup',
+    CLEANUP: 'ww_cleanup'
   },
 
   // Vote counts
   VOTE_COUNTS: {
     NORMAL_PLAYER: 1,
-    MAYOR: 2,
+    MAYOR: 2
   },
 
   // Win conditions
   WIN_CONDITIONS: {
     VILLAGERS: 'villagers',
-    WOLVES: 'wolves',
-  },
+    WOLVES: 'wolves'
+  }
 };
 
 // Helper functions for config
-export const getRoleDisplayName = (roleId) => {
+export const getRoleDisplayName = roleId => {
   const roleNames = {
     villager: 'Dân Làng',
     guard: 'Bảo Vệ',
@@ -161,19 +161,18 @@ export const getRoleDisplayName = (roleId) => {
     sleep_wolf: 'Sói Gây Mê',
     curse_wolf: 'Sói Nguyền',
     witch: 'Phù Thủy',
-    hunter: 'Thợ Săn',
+    hunter: 'Thợ Săn'
   };
   return roleNames[roleId] || 'Không xác định';
 };
 
-export const isWolfRole = (roleId) => {
+export const isWolfRole = roleId => {
   return ['werewolf', 'sleep_wolf', 'curse_wolf'].includes(roleId);
 };
 
-export const getPhaseDisplayName = (phase) => {
+export const getPhaseDisplayName = phase => {
   if (phase === 'lobby') return 'Phòng Chờ';
   if (phase.startsWith('night-')) return `Đêm ${phase.split('-')[1]}`;
   if (phase.startsWith('day-')) return `Ngày ${phase.split('-')[1]}`;
   return phase;
 };
-

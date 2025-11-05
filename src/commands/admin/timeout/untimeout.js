@@ -4,7 +4,7 @@ import { getMemberById } from '../../../utils/findMember.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { ADMIN_CONFIG } from '../../../config/admin.js';
@@ -14,7 +14,7 @@ import { ADMIN_CONFIG } from '../../../config/admin.js';
  * @param {number} timestamp - Timestamp kết thúc timeout
  * @returns {string} - Chuỗi đã format
  */
-const formatRemainingTime = (timestamp) => {
+const formatRemainingTime = timestamp => {
   const now = Date.now();
   const remaining = timestamp - now;
 
@@ -30,8 +30,7 @@ const formatRemainingTime = (timestamp) => {
   if (days > 0) parts.push(`${days} ngày`);
   if (hours % 24 > 0) parts.push(`${hours % 24} giờ`);
   if (minutes % 60 > 0) parts.push(`${minutes % 60} phút`);
-  if (seconds % 60 > 0 && parts.length === 0)
-    parts.push(`${seconds % 60} giây`);
+  if (seconds % 60 > 0 && parts.length === 0) parts.push(`${seconds % 60} giây`);
 
   return parts.join(' ') || '0 giây';
 };
@@ -48,10 +47,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: 'THIẾU QUYỀN',
-              description:
-                'Bạn cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.',
-            }),
-          ],
+              description: 'Bạn cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
+            })
+          ]
         });
       }
 
@@ -61,10 +59,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: 'THIẾU QUYỀN',
-              description:
-                'Bot cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.',
-            }),
-          ],
+              description: 'Bot cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
+            })
+          ]
         });
       }
 
@@ -77,9 +74,9 @@ export default {
               title: 'SAI CÚ PHÁP',
               description:
                 `**Cách dùng:** \`${DEFAULT_PREFIX}untimeout @user [lý_do]\`\n\n` +
-                `**Ví dụ:** \`${DEFAULT_PREFIX}untimeout @user Đã nhận lỗi\``,
-            }),
-          ],
+                `**Ví dụ:** \`${DEFAULT_PREFIX}untimeout @user Đã nhận lỗi\``
+            })
+          ]
         });
       }
 
@@ -88,9 +85,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: 'KHÔNG HỢP LỆ',
-              description: 'Bot không thể bị hạn chế.',
-            }),
-          ],
+              description: 'Bot không thể bị hạn chế.'
+            })
+          ]
         });
       }
 
@@ -99,9 +96,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: 'KHÔNG HỢP LỆ',
-              description: 'Không thể gỡ hạn chế chính mình.',
-            }),
-          ],
+              description: 'Không thể gỡ hạn chế chính mình.'
+            })
+          ]
         });
       }
 
@@ -111,9 +108,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: 'KHÔNG TÌM THẤY',
-              description: 'Thành viên không tồn tại trong máy chủ.',
-            }),
-          ],
+              description: 'Thành viên không tồn tại trong máy chủ.'
+            })
+          ]
         });
       }
 
@@ -126,25 +123,21 @@ export default {
           embeds: [
             createErrorEmbed({
               title: 'KHÔNG HỢP LỆ',
-              description: 'Thành viên này không bị hạn chế.',
-            }),
-          ],
+              description: 'Thành viên này không bị hạn chế.'
+            })
+          ]
         });
       }
 
       // Role hierarchy validation
-      if (
-        targetMember.roles.highest.position >=
-        message.member.roles.highest.position
-      ) {
+      if (targetMember.roles.highest.position >= message.member.roles.highest.position) {
         return message.reply({
           embeds: [
             createErrorEmbed({
               title: 'THIẾU QUYỀN',
-              description:
-                'Không thể gỡ hạn chế thành viên có vai trò cao hơn hoặc bằng bạn.',
-            }),
-          ],
+              description: 'Không thể gỡ hạn chế thành viên có vai trò cao hơn hoặc bằng bạn.'
+            })
+          ]
         });
       }
 
@@ -153,18 +146,16 @@ export default {
           embeds: [
             createErrorEmbed({
               title: 'THIẾU QUYỀN',
-              description: 'Bot không thể gỡ hạn chế thành viên này.',
-            }),
-          ],
+              description: 'Bot không thể gỡ hạn chế thành viên này.'
+            })
+          ]
         });
       }
 
       // Prepare untimeout data
       const reason = args.slice(1).join(' ') || 'Không có lý do';
       const userMention = `<@${targetUser.id}>`;
-      const remainingTime = formatRemainingTime(
-        targetMember.communicationDisabledUntilTimestamp
-      );
+      const remainingTime = formatRemainingTime(targetMember.communicationDisabledUntilTimestamp);
 
       // Send confirmation
       const confirmMsg = await message.reply({
@@ -177,17 +168,17 @@ export default {
               {
                 name: 'Thời gian còn lại',
                 value: `${remainingTime}`,
-                inline: true,
+                inline: true
               },
-              { name: 'Lý do gỡ', value: reason, inline: false },
+              { name: 'Lý do gỡ', value: reason, inline: false }
             ],
             footer: {
               text: `Yêu cầu bởi ${message.author.tag}`,
-              iconURL: message.author.displayAvatarURL(),
+              iconURL: message.author.displayAvatarURL()
             },
             hasTimestamp: true,
-            thumbnail: targetUser.displayAvatarURL(),
-          }),
+            thumbnail: targetUser.displayAvatarURL()
+          })
         ],
         components: [
           new ActionRowBuilder().addComponents(
@@ -199,27 +190,27 @@ export default {
               .setCustomId('untimeout_cancel')
               .setLabel('Hủy')
               .setStyle(ButtonStyle.Secondary)
-          ),
-        ],
+          )
+        ]
       });
 
       // Handle user interaction
       const collector = confirmMsg.createMessageComponentCollector({
-        filter: (i) => i.user.id === message.author.id,
+        filter: i => i.user.id === message.author.id,
         time: ADMIN_CONFIG.CONFIRMATION_TIMEOUT,
-        max: 1,
+        max: 1
       });
 
-      collector.on('collect', async (interaction) => {
+      collector.on('collect', async interaction => {
         if (interaction.customId === 'untimeout_cancel') {
           return interaction.update({
             embeds: [
               createWarningEmbed({
                 title: 'ĐÃ HỦY',
-                description: `Đã hủy lệnh gỡ hạn chế **${userMention}**.`,
-              }),
+                description: `Đã hủy lệnh gỡ hạn chế **${userMention}**.`
+              })
             ],
-            components: [],
+            components: []
           });
         }
 
@@ -231,10 +222,10 @@ export default {
               embeds: [
                 createErrorEmbed({
                   title: 'KHÔNG TÌM THẤY',
-                  description: 'Thành viên không tồn tại trong máy chủ.',
-                }),
+                  description: 'Thành viên không tồn tại trong máy chủ.'
+                })
               ],
-              components: [],
+              components: []
             });
           }
 
@@ -247,10 +238,10 @@ export default {
               embeds: [
                 createErrorEmbed({
                   title: 'KHÔNG HỢP LỆ',
-                  description: 'Thành viên này không còn bị hạn chế.',
-                }),
+                  description: 'Thành viên này không còn bị hạn chế.'
+                })
               ],
-              components: [],
+              components: []
             });
           }
 
@@ -267,19 +258,19 @@ export default {
                   {
                     name: 'Thời gian đã hạn chế',
                     value: remainingTime,
-                    inline: true,
+                    inline: true
                   },
-                  { name: 'Lý do gỡ', value: reason, inline: false },
+                  { name: 'Lý do gỡ', value: reason, inline: false }
                 ],
                 footer: {
                   text: `Bởi ${message.author.tag}`,
-                  iconURL: message.author.displayAvatarURL(),
+                  iconURL: message.author.displayAvatarURL()
                 },
                 hasTimestamp: true,
-                thumbnail: targetUser.displayAvatarURL(),
-              }),
+                thumbnail: targetUser.displayAvatarURL()
+              })
             ],
-            components: [],
+            components: []
           });
         } catch (err) {
           console.error('[UNTIMEOUT] Execution error:', err);
@@ -287,10 +278,10 @@ export default {
             embeds: [
               createErrorEmbed({
                 title: 'LỖI',
-                description: `Không thể gỡ hạn chế **${userMention}**. Vui lòng thử lại sau.`,
-              }),
+                description: `Không thể gỡ hạn chế **${userMention}**. Vui lòng thử lại sau.`
+              })
             ],
-            components: [],
+            components: []
           });
         }
       });
@@ -302,11 +293,10 @@ export default {
               embeds: [
                 createWarningEmbed({
                   title: 'HẾT THỜI GIAN',
-                  description:
-                    'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.',
-                }),
+                  description: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.'
+                })
               ],
-              components: [],
+              components: []
             })
             .catch(() => {});
         }
@@ -314,17 +304,16 @@ export default {
     } catch (err) {
       console.error('[UNTIMEOUT] Command error:', err);
 
-      const replyMethod =
-        message.replied || message.deferred ? 'followUp' : 'reply';
+      const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
             title: 'LỖI HỆ THỐNG',
             description:
-              'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ *Quản trị viên* để được hỗ trợ.',
-          }),
-        ],
+              'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ *Quản trị viên* để được hỗ trợ.'
+          })
+        ]
       }).catch(() => {});
     }
-  },
+  }
 };

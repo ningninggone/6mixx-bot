@@ -10,7 +10,7 @@ export const EMBED_COLORS = {
   ERROR: '#FF0000',
   WARNING: '#FFD700',
   INFO: '#00D9FF',
-  GAME_END: '#FFD700',
+  GAME_END: '#FFD700'
 };
 
 // Werewolf-specific colors (also available in werewolf config)
@@ -31,6 +31,5 @@ export const WEREWOLF_EMBED_COLORS = {
   NEUTRAL: '#808080', // Gray for neutral/unknown
   ORANGE: '#FFA500', // Orange for warnings
   FIRE: '#FF4500', // Red-orange for fire
-  PURPLE_DARK: '#800080', // Dark purple
+  PURPLE_DARK: '#800080' // Dark purple
 };
-

@@ -8,6 +8,5 @@ export const ADMIN_CONFIG = {
   CONFIRMATION_TIMEOUT: 30_000, // 30 seconds
 
   // Thời gian tự động xóa tin nhắn thông báo clear (ms)
-  CLEAR_INFO_MESSAGE_DELAY: 3000,
+  CLEAR_INFO_MESSAGE_DELAY: 3000
 };
-

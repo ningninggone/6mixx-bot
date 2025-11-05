@@ -1,13 +1,6 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { hasBanMembersPermission } from '../../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createInfoEmbed,
-} from '../../../utils/createEmbed.js';
+import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { ADMIN_MESSAGES } from '../../../messages/admin.js';
 
@@ -24,11 +17,7 @@ const formatBanEntry = (banEntry, index) => {
   const reason = banEntry.reason || 'Không có lý do';
   const userMention = `<@${user.id}>`;
 
-  return (
-    `**${index}.** ${userMention}\n` +
-    `├ ID: \`${user.id}\`\n` +
-    `└ Lý do: ${reason}\n`
-  );
+  return `**${index}.** ${userMention}\n` + `├ ID: \`${user.id}\`\n` + `└ Lý do: ${reason}\n`;
 };
 
 /**
@@ -63,16 +52,16 @@ const createBanListEmbed = (banArray, page, guild, author) => {
       {
         name: ADMIN_MESSAGES.BANLIST.LIST.USER_FIELD,
         value: `${banArray.length} thành viên`,
-        inline: true,
+        inline: true
       },
-      { name: 'Trang', value: `${page + 1}/${totalPages}`, inline: true },
+      { name: 'Trang', value: `${page + 1}/${totalPages}`, inline: true }
     ],
     footer: {
       text: `Sử dụng ${DEFAULT_PREFIX}unban <user_id> để gỡ ban`,
-      iconURL: author.displayAvatarURL(),
+      iconURL: author.displayAvatarURL()
     },
     hasTimestamp: true,
-    thumbnail: guild.iconURL() || undefined,
+    thumbnail: guild.iconURL() || undefined
   });
 
   return embed;
@@ -126,9 +115,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION,
-            }),
-          ],
+              description: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
+            })
+          ]
         });
       }
 
@@ -138,10 +127,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              description:
-                ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION,
-            }),
-          ],
+              description: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
+            })
+          ]
         });
       }
 
@@ -155,10 +143,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-              description:
-                'Không thể tải danh sách ban. Vui lòng thử lại sau.',
-            }),
-          ],
+              description: 'Không thể tải danh sách ban. Vui lòng thử lại sau.'
+            })
+          ]
         });
       }
 
@@ -173,16 +160,16 @@ export default {
                 {
                   name: '✅ Máy chủ sạch',
                   value: 'Không có thành viên nào trong danh sách ban.',
-                  inline: false,
-                },
+                  inline: false
+                }
               ],
               footer: {
                 text: `Yêu cầu bởi ${message.author.tag}`,
-                iconURL: message.author.displayAvatarURL(),
+                iconURL: message.author.displayAvatarURL()
               },
-              thumbnail: message.guild.iconURL() || undefined,
-            }),
-          ],
+              thumbnail: message.guild.iconURL() || undefined
+            })
+          ]
         });
       }
 
@@ -198,20 +185,12 @@ export default {
       const totalPages = Math.ceil(banArray.length / ITEMS_PER_PAGE);
 
       // Send initial message
-      const initialEmbed = createBanListEmbed(
-        banArray,
-        currentPage,
-        message.guild,
-        message.author
-      );
-      const components =
-        totalPages > 1
-          ? [createNavigationButtons(currentPage, totalPages)]
-          : [];
+      const initialEmbed = createBanListEmbed(banArray, currentPage, message.guild, message.author);
+      const components = totalPages > 1 ? [createNavigationButtons(currentPage, totalPages)] : [];
 
       const banListMsg = await message.reply({
         embeds: [initialEmbed],
-        components: components,
+        components: components
       });
 
       // If only one page, no need for collector
@@ -219,11 +198,11 @@ export default {
 
       // Create collector for pagination
       const collector = banListMsg.createMessageComponentCollector({
-        filter: (i) => i.user.id === message.author.id,
-        time: 300_000, // 5 minutes
+        filter: i => i.user.id === message.author.id,
+        time: 300_000 // 5 minutes
       });
 
-      collector.on('collect', async (interaction) => {
+      collector.on('collect', async interaction => {
         // Update page based on button
         switch (interaction.customId) {
           case 'banlist_first':
@@ -251,7 +230,7 @@ export default {
 
         await interaction.update({
           embeds: [updatedEmbed],
-          components: [updatedButtons],
+          components: [updatedButtons]
         });
       });
 
@@ -286,8 +265,8 @@ export default {
                   .setEmoji('⏭️')
                   .setStyle(ButtonStyle.Secondary)
                   .setDisabled(true)
-              ),
-            ],
+              )
+            ]
           });
         } catch (err) {
           // Message might be deleted
@@ -297,16 +276,15 @@ export default {
     } catch (err) {
       console.error('[BANLIST] Command error:', err);
 
-      const replyMethod =
-        message.replied || message.deferred ? 'followUp' : 'reply';
+      const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
             title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
-          }),
-        ],
+            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          })
+        ]
       }).catch(() => {});
     }
-  },
+  }
 };

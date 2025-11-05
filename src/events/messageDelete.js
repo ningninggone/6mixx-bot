@@ -2,7 +2,7 @@ import { createErrorEmbed } from '../utils/createEmbed.js';
 import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
 import {
   getMessageLogChannelId,
-  getMessageLogSourceChannelIds,
+  getMessageLogSourceChannelIds
 } from '../commands/log/utils/getLogConfig.js';
 
 function truncate(text, max = 1900) {
@@ -36,15 +36,13 @@ export default {
       if (!logChannel) return;
 
       // Chuẩn bị dữ liệu
-      const userMention = author
-        ? `<@${author.id}>`
-        : 'Không xác định';
+      const userMention = author ? `<@${author.id}>` : 'Không xác định';
       const content = message.content ? truncate(message.content) : null;
 
       const attachmentInfo = message.attachments?.size
         ? Array.from(message.attachments.values())
             .slice(0, 5)
-            .map((a) => `- ${a.name} (${a.url})`)
+            .map(a => `- ${a.name} (${a.url})`)
             .join('\n')
         : null;
 
@@ -52,20 +50,20 @@ export default {
         {
           name: MESSAGE_LOG_MESSAGES.INFO.AUTHOR_FIELD,
           value: userMention,
-          inline: true,
+          inline: true
         },
         {
           name: MESSAGE_LOG_MESSAGES.INFO.CHANNEL_FIELD,
           value: `<#${message.channel.id}>`,
-          inline: true,
-        },
+          inline: true
+        }
       ];
 
       if (content) {
         fields.push({
           name: MESSAGE_LOG_MESSAGES.INFO.CONTENT_FIELD,
           value: content,
-          inline: false,
+          inline: false
         });
       }
 
@@ -73,19 +71,19 @@ export default {
         fields.push({
           name: MESSAGE_LOG_MESSAGES.INFO.ATTACHMENTS_FIELD,
           value: attachmentInfo,
-          inline: false,
+          inline: false
         });
       }
 
       const embed = createErrorEmbed({
         title: MESSAGE_LOG_MESSAGES.INFO.DELETE_TITLE,
         fields,
-        hasTimestamp: true,
+        hasTimestamp: true
       });
 
       await logChannel.send({ embeds: [embed] }).catch(() => {});
     } catch (error) {
       console.error('❌ Lỗi xử lý messageDelete:', error);
     }
-  },
+  }
 };

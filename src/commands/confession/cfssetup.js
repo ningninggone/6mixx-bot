@@ -1,15 +1,10 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ChannelType,
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } from 'discord.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
   createWarningEmbed,
-  createInfoEmbed,
+  createInfoEmbed
 } from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { invalidateConfessionCache } from './utils/getConfessionConfig.js';
@@ -24,9 +19,7 @@ export default {
     try {
       // Kiểm tra quyền Admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SETUP
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SETUP);
         return message.reply({ embeds: [embed] });
       }
 
@@ -34,7 +27,7 @@ export default {
       if (args.length < 2) {
         const embed = createWarningEmbed({
           ...MESSAGES.WARNINGS.MISSING_ARGS_SETUP,
-          fields: [MESSAGES.FIELDS.USAGE_SETUP, MESSAGES.FIELDS.EXAMPLE_SETUP],
+          fields: [MESSAGES.FIELDS.USAGE_SETUP, MESSAGES.FIELDS.EXAMPLE_SETUP]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -42,46 +35,33 @@ export default {
       const [threadChannelId, approvalChannelId] = args;
 
       // Validation 2: Validate channels tồn tại và đúng loại
-      const threadChannel = await client.channels
-        .fetch(threadChannelId)
-        .catch(() => null);
+      const threadChannel = await client.channels.fetch(threadChannelId).catch(() => null);
       if (!threadChannel) {
         const embed = createErrorEmbed({
           title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.title,
-          description:
-            MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(threadChannelId),
+          description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(threadChannelId)
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Kiểm tra threadChannel CHỈ là Forum Channel
       if (threadChannel.type !== ChannelType.GuildForum) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_THREAD
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_THREAD);
         return message.reply({ embeds: [embed] });
       }
 
-      const approvalChannel = await client.channels
-        .fetch(approvalChannelId)
-        .catch(() => null);
+      const approvalChannel = await client.channels.fetch(approvalChannelId).catch(() => null);
       if (!approvalChannel) {
         const embed = createErrorEmbed({
           title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.title,
-          description:
-            MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(approvalChannelId),
+          description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(approvalChannelId)
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Kiểm tra approvalChannel có thể gửi message
-      if (
-        !approvalChannel.isTextBased() ||
-        approvalChannel.type === ChannelType.DM
-      ) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_APPROVAL
-        );
+      if (!approvalChannel.isTextBased() || approvalChannel.type === ChannelType.DM) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_APPROVAL);
         return message.reply({ embeds: [embed] });
       }
 
@@ -91,20 +71,12 @@ export default {
           .permissionsFor(client.user)
           .has(['CreatePublicThreads', 'SendMessagesInThreads', 'ViewChannel'])
       ) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD);
         return message.reply({ embeds: [embed] });
       }
 
-      if (
-        !approvalChannel
-          .permissionsFor(client.user)
-          .has(['SendMessages', 'ViewChannel'])
-      ) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL
-        );
+      if (!approvalChannel.permissionsFor(client.user).has(['SendMessages', 'ViewChannel'])) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL);
         return message.reply({ embeds: [embed] });
       }
 
@@ -128,9 +100,9 @@ export default {
         name: '💌 HƯỚNG DẪN CHI TIẾT CÁCH GỬI CONFESSION 💌',
         message: {
           embeds: [guideEmbed],
-          components: [buttonsRow],
+          components: [buttonsRow]
         },
-        autoArchiveDuration: 1440, // 24 hours
+        autoArchiveDuration: 1440 // 24 hours
       });
 
       // Lưu config vào Guild model
@@ -143,15 +115,15 @@ export default {
           confessionConfig: {
             guideThreadId: thread.id,
             approvalChannelId,
-            postThreadChannelId: threadChannelId,
-          },
+            postThreadChannelId: threadChannelId
+          }
         });
         await guild.save();
       } else {
         guild.confessionConfig = {
           guideThreadId: thread.id,
           approvalChannelId,
-          postThreadChannelId: threadChannelId,
+          postThreadChannelId: threadChannelId
         };
         await guild.save();
       }
@@ -166,14 +138,14 @@ export default {
           {
             name: 'Thread hướng dẫn',
             value: `<#${thread.id}>`,
-            inline: true,
+            inline: true
           },
           {
             name: 'Kênh duyệt',
             value: `<#${approvalChannelId}>`,
-            inline: true,
-          },
-        ],
+            inline: true
+          }
+        ]
       });
 
       await message.reply({ embeds: [successEmbed] });
@@ -182,5 +154,5 @@ export default {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

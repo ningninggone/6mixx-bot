@@ -5,33 +5,33 @@ const webhookSchema = new mongoose.Schema(
     webhookId: {
       type: String,
       required: true,
-      index: true,
+      index: true
     },
     webhookUrl: {
       type: String,
-      required: true,
+      required: true
     },
     name: {
       type: String,
       required: true,
-      trim: true,
+      trim: true
     },
     avatarUrl: {
       type: String,
-      required: true,
+      required: true
     },
     guildId: {
       type: String,
       required: true,
-      index: true,
+      index: true
     },
     createdBy: {
       type: String,
-      required: true,
-    },
+      required: true
+    }
   },
   {
-    timestamps: true,
+    timestamps: true
   }
 );
 

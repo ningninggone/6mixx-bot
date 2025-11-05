@@ -3,7 +3,7 @@ import {
   ButtonBuilder,
   ButtonStyle,
   ChannelType,
-  MessageFlags,
+  MessageFlags
 } from 'discord.js';
 import { Confession } from '../../../database/models/Confession.js';
 import { getConfessionConfig } from './getConfessionConfig.js';
@@ -13,7 +13,7 @@ import { splitForPosting } from './confessionHelpers.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { MESSAGES } from '../../../messages/confession.js';
@@ -33,19 +33,17 @@ export async function handleApproveButton(interaction, client) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_APPROVE
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_APPROVE);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -54,14 +52,14 @@ export async function handleApproveButton(interaction, client) {
     const confession = await Confession.findOne({
       confessionId,
       guildId: guild.id,
-      status: 'pending',
+      status: 'pending'
     });
 
     if (!confession) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -72,34 +70,28 @@ export async function handleApproveButton(interaction, client) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CONFIG);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
 
     // Lấy post channel
-    const postChannel = await guild.channels
-      .fetch(config.postThreadChannelId)
-      .catch(() => null);
+    const postChannel = await guild.channels.fetch(config.postThreadChannelId).catch(() => null);
     if (!postChannel) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.NOT_FOUND_POST_CHANNEL
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_POST_CHANNEL);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
 
     // Kiểm tra postChannel phải là Forum Channel
     if (postChannel.type !== ChannelType.GuildForum) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_POST
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_POST);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -121,10 +113,8 @@ export async function handleApproveButton(interaction, client) {
     // Tạo thread với phần nội dung đăng
     const thread = await postChannel.threads.create({
       name: `Confession #${confessionId}`,
-      message: remaining
-        ? { content: posting }
-        : { content: posting, embeds: [creditEmbed] },
-      autoArchiveDuration: 4320, // 7 days
+      message: remaining ? { content: posting } : { content: posting, embeds: [creditEmbed] },
+      autoArchiveDuration: 4320 // 7 days
     });
 
     // Gửi phần bình luận (luôn có button)
@@ -149,19 +139,19 @@ export async function handleApproveButton(interaction, client) {
           await thread.send({
             content: remainingChunks[i],
             embeds: [creditEmbed],
-            components: [commentButtonRow],
+            components: [commentButtonRow]
           });
         } else {
           // Chunk giữa: chỉ content
           await thread.send({
-            content: remainingChunks[i],
+            content: remainingChunks[i]
           });
         }
       }
     } else {
       // Confession ngắn: chỉ button bình luận
       await thread.send({
-        components: [commentButtonRow],
+        components: [commentButtonRow]
       });
     }
 
@@ -174,13 +164,11 @@ export async function handleApproveButton(interaction, client) {
     await confession.save();
 
     // Gửi DM cho author
-    const author = await client.users
-      .fetch(confession.authorId)
-      .catch(() => null);
+    const author = await client.users.fetch(confession.authorId).catch(() => null);
     if (author) {
       const dmEmbed = createSuccessEmbed({
         title: MESSAGES.SUCCESS.APPROVED_DM.title,
-        description: MESSAGES.SUCCESS.APPROVED_DM.description(confessionId),
+        description: MESSAGES.SUCCESS.APPROVED_DM.description(confessionId)
       });
       await sendDMNotification(author, dmEmbed);
     }
@@ -188,16 +176,13 @@ export async function handleApproveButton(interaction, client) {
     // Edit message trong approval channel để hiển thị thông tin thành công
     const successEmbed = createSuccessEmbed({
       title: MESSAGES.SUCCESS.APPROVED.title,
-      description: MESSAGES.SUCCESS.APPROVED.description(
-        confessionId,
-        thread.id
-      ),
+      description: MESSAGES.SUCCESS.APPROVED.description(confessionId, thread.id)
     });
 
     await message
       .edit({
         embeds: [successEmbed],
-        components: [], // Xóa buttons
+        components: [] // Xóa buttons
       })
       .catch(() => {});
   } catch (error) {
@@ -226,19 +211,17 @@ export async function handleRejectButton(interaction, client) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REJECT
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REJECT);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -247,14 +230,14 @@ export async function handleRejectButton(interaction, client) {
     const confession = await Confession.findOne({
       confessionId,
       guildId: guild.id,
-      status: 'pending',
+      status: 'pending'
     });
 
     if (!confession) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -264,13 +247,11 @@ export async function handleRejectButton(interaction, client) {
     await confession.save();
 
     // Gửi DM cho author
-    const author = await client.users
-      .fetch(confession.authorId)
-      .catch(() => null);
+    const author = await client.users.fetch(confession.authorId).catch(() => null);
     if (author) {
       const dmEmbed = createWarningEmbed({
         title: MESSAGES.WARNINGS.REJECTED_DM.title,
-        description: MESSAGES.WARNINGS.REJECTED_DM.description(confessionId),
+        description: MESSAGES.WARNINGS.REJECTED_DM.description(confessionId)
       });
       await sendDMNotification(author, dmEmbed);
     }
@@ -278,13 +259,13 @@ export async function handleRejectButton(interaction, client) {
     // Edit message trong approval channel để hiển thị thông tin từ chối
     const rejectedEmbed = createSuccessEmbed({
       title: MESSAGES.SUCCESS.REJECTED.title,
-      description: MESSAGES.SUCCESS.REJECTED.description(confessionId),
+      description: MESSAGES.SUCCESS.REJECTED.description(confessionId)
     });
 
     await message
       .edit({
         embeds: [rejectedEmbed],
-        components: [], // Xóa buttons
+        components: [] // Xóa buttons
       })
       .catch(() => {});
   } catch (error) {

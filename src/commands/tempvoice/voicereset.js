@@ -1,15 +1,11 @@
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
 import { TV_MESSAGES } from '../../messages/tempvoice.js';
 import { assertOwnerOrThrow } from './utils/helpers.js';
 import { applyUnlockState } from './utils/permissions.js';
 
 export default {
   name: 'voicereset',
-  description:
-    'Reset temp voice về mặc định (tên = tên bạn, công khai, xóa trust)',
+  description: 'Reset temp voice về mặc định (tên = tên bạn, công khai, xóa trust)',
 
   async execute(message) {
     try {
@@ -19,18 +15,15 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      const tv = await assertOwnerOrThrow(
-        message.guild.id,
-        message.member,
-        channel.id
-      ).catch(() => null);
+      const tv = await assertOwnerOrThrow(message.guild.id, message.member, channel.id).catch(
+        () => null
+      );
       if (!tv) {
         const embed = createErrorEmbed(TV_MESSAGES.ERRORS.NOT_OWNER);
         return message.reply({ embeds: [embed] });
       }
 
-      const defaultName =
-        message.member.displayName || message.member.user.username;
+      const defaultName = message.member.displayName || message.member.user.username;
       await channel.setName(defaultName).catch(() => {});
       await channel.setUserLimit(0).catch(() => {});
       await applyUnlockState(channel);
@@ -49,5 +42,5 @@ export default {
       const embed = createErrorEmbed(TV_MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

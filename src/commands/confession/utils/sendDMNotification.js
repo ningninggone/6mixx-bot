@@ -24,9 +24,7 @@ export async function sendDMNotification(user, content) {
       const embedData = content.toJSON();
       // Kiểm tra embed có hợp lệ không (có ít nhất title hoặc description)
       if (!embedData.title && !embedData.description) {
-        console.error(
-          '❌ Không thể gửi DM: Embed rỗng (không có title hoặc description)'
-        );
+        console.error('❌ Không thể gửi DM: Embed rỗng (không có title hoặc description)');
         return false;
       }
       await user.send({ embeds: [content] });
@@ -42,9 +40,7 @@ export async function sendDMNotification(user, content) {
     // User có thể đã block bot hoặc disable DMs
     if (error.code === 50007) {
       // Cannot send messages to this user
-      console.error(
-        `⚠️ Không thể gửi DM cho ${user.username}: User đã block bot hoặc tắt DMs`
-      );
+      console.error(`⚠️ Không thể gửi DM cho ${user.username}: User đã block bot hoặc tắt DMs`);
     } else {
       console.error(`❌ Lỗi khi gửi DM cho ${user.username}:`, error);
     }

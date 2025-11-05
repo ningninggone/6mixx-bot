@@ -1,7 +1,7 @@
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { TV_MESSAGES } from '../../messages/tempvoice.js';
 import { TEMPVOICE_CONFIG } from '../../config/tempvoice.js';
@@ -29,11 +29,9 @@ export default {
       }
 
       // Guard: must be owner
-      const tv = await assertOwnerOrThrow(
-        message.guild.id,
-        message.member,
-        channel.id
-      ).catch(() => null);
+      const tv = await assertOwnerOrThrow(message.guild.id, message.member, channel.id).catch(
+        () => null
+      );
       if (!tv) {
         const embed = createErrorEmbed(TV_MESSAGES.ERRORS.NOT_OWNER);
         return message.reply({ embeds: [embed] });
@@ -45,7 +43,7 @@ export default {
 
       const success = createSuccessEmbed({
         ...TV_MESSAGES.SUCCESS.RENAMED,
-        fields: [{ name: 'Tên mới', value: `\`${newName}\``, inline: false }],
+        fields: [{ name: 'Tên mới', value: `\`${newName}\``, inline: false }]
       });
       await message.reply({ embeds: [success] });
     } catch (error) {
@@ -53,5 +51,5 @@ export default {
       const embed = createErrorEmbed(TV_MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

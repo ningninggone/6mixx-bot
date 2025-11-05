@@ -27,20 +27,20 @@ export async function sendModerationLog(guild, action, payload) {
       UNTIMEOUT: 'ĐÃ GỠ TIMEOUT',
       KICK: 'ĐÃ KICK',
       BAN: 'ĐÃ BAN',
-      UNBAN: 'ĐÃ UNBAN',
+      UNBAN: 'ĐÃ UNBAN'
     };
 
     const fields = [
       {
         name: 'Thành viên',
         value: targetMention || 'N/A',
-        inline: false,
+        inline: false
       },
       {
         name: 'Người thực hiện',
         value: moderatorMention || 'Không xác định',
-        inline: false,
-      },
+        inline: false
+      }
     ];
 
     if (duration && action === 'TIMEOUT') {
@@ -53,7 +53,7 @@ export async function sendModerationLog(guild, action, payload) {
     const embed = createInfoEmbed({
       title: `${titleMap[action] || 'HÀNH ĐỘNG MODERATION'}`,
       fields,
-      hasTimestamp: true,
+      hasTimestamp: true
     });
 
     await logChannel.send({ embeds: [embed] }).catch(() => {});

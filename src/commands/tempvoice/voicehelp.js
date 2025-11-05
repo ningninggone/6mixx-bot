@@ -15,14 +15,14 @@ export default {
           {
             name: TV_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
             value: TV_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
-            inline: false,
+            inline: false
           },
           {
             name: TV_MESSAGES.HELP.SECTIONS.USAGE.NAME,
             value: TV_MESSAGES.HELP.SECTIONS.USAGE.VALUE,
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
 
       await message.reply({ embeds: [embed] });
@@ -31,5 +31,5 @@ export default {
       const errorEmbed = createErrorEmbed(TV_MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

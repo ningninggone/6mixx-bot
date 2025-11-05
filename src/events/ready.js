@@ -6,9 +6,7 @@ export default {
 
   execute(client) {
     // Log bot info khi ready
-    console.log(
-      `Bot sẵn sàng | ${client.user.tag} | ${client.guilds.cache.size} servers`
-    );
+    console.log(`Bot sẵn sàng | ${client.user.tag} | ${client.guilds.cache.size} servers`);
 
     // Set bot presence/activity
     // Map string to ActivityType enum
@@ -17,7 +15,7 @@ export default {
       Listening: ActivityType.Listening,
       Watching: ActivityType.Watching,
       Competing: ActivityType.Competing,
-      Streaming: ActivityType.Streaming,
+      Streaming: ActivityType.Streaming
     };
     const activityType = activityTypeMap[BOT_ACTIVITY.TYPE] || ActivityType.Listening;
 
@@ -28,7 +26,7 @@ export default {
           type: activityType
         }
       ],
-      status: 'online',
+      status: 'online'
     });
-  },
+  }
 };

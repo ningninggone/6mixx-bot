@@ -1,11 +1,15 @@
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import { Webhook } from '../../database/models/Webhook.js';
-import { getWebhookById, deleteDiscordWebhook, invalidateWebhookAutocompleteCache } from './utils/webhookHelpers.js';
+import {
+  getWebhookById,
+  deleteDiscordWebhook,
+  invalidateWebhookAutocompleteCache
+} from './utils/webhookHelpers.js';
 import { MESSAGES } from '../../messages/webhook.js';
 
 export default {
@@ -25,10 +29,7 @@ export default {
       if (args.length < 1) {
         const embed = createWarningEmbed({
           ...MESSAGES.WARNINGS.MISSING_ARGS_REMOVE,
-          fields: [
-            MESSAGES.FIELDS.USAGE_REMOVE,
-            MESSAGES.FIELDS.EXAMPLE_REMOVE,
-          ],
+          fields: [MESSAGES.FIELDS.USAGE_REMOVE, MESSAGES.FIELDS.EXAMPLE_REMOVE]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -40,7 +41,7 @@ export default {
       if (!webhookData) {
         const embed = createErrorEmbed({
           title: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.title,
-          description: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.description(webhookId),
+          description: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.description(webhookId)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -71,20 +72,20 @@ export default {
             {
               name: 'ID Webhook',
               value: `\`${webhookId}\``,
-              inline: true,
+              inline: true
             },
             {
               name: 'Tên webhook',
               value: webhookData.name,
-              inline: true,
+              inline: true
             },
             {
               name: 'Người xóa',
               value: message.author.tag,
-              inline: true,
-            },
+              inline: true
+            }
           ],
-          thumbnail: webhookData.avatarUrl,
+          thumbnail: webhookData.avatarUrl
         });
 
         await message.reply({ embeds: [successEmbed] });
@@ -96,7 +97,9 @@ export default {
 
         // Warning nếu không xóa được từ Discord
         if (!discordDeleteSuccess) {
-          console.warn(`⚠️ Webhook ${webhookId} was removed from DB but may still exist in Discord`);
+          console.warn(
+            `⚠️ Webhook ${webhookId} was removed from DB but may still exist in Discord`
+          );
         }
       } catch (dbError) {
         console.error('❌ Lỗi xóa webhook khỏi DB:', dbError);
@@ -106,7 +109,7 @@ export default {
           const embed = createErrorEmbed({
             title: 'XÓA WEBHOOK KHÔNG HOÀN CHỈNH',
             description:
-              'Webhook đã được xóa khỏi Discord nhưng chưa được xóa khỏi hệ thống. Vui lòng thử lại hoặc liên hệ Quản trị viên.',
+              'Webhook đã được xóa khỏi Discord nhưng chưa được xóa khỏi hệ thống. Vui lòng thử lại hoặc liên hệ Quản trị viên.'
           });
           return message.reply({ embeds: [embed] });
         }
@@ -119,5 +122,5 @@ export default {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
-  },
+  }
 };

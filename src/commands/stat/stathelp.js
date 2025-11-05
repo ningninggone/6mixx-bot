@@ -15,24 +15,24 @@ export default {
           {
             name: STAT_MESSAGES.HELP.SECTIONS.SETUP.NAME,
             value: STAT_MESSAGES.HELP.SECTIONS.SETUP.VALUE,
-            inline: false,
+            inline: false
           },
           {
             name: STAT_MESSAGES.HELP.SECTIONS.MEMBER_STAT.NAME,
             value: STAT_MESSAGES.HELP.SECTIONS.MEMBER_STAT.VALUE,
-            inline: false,
+            inline: false
           },
           {
             name: STAT_MESSAGES.HELP.SECTIONS.ROLE_STAT.NAME,
             value: STAT_MESSAGES.HELP.SECTIONS.ROLE_STAT.VALUE,
-            inline: false,
+            inline: false
           },
           {
             name: STAT_MESSAGES.HELP.SECTIONS.AUTO_UPDATE.NAME,
             value: STAT_MESSAGES.HELP.SECTIONS.AUTO_UPDATE.VALUE,
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
 
       await message.reply({ embeds: [embed] });
@@ -41,5 +41,5 @@ export default {
       const errorEmbed = createErrorEmbed(STAT_MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

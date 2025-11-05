@@ -2,7 +2,7 @@ import { createWarningEmbed } from '../utils/createEmbed.js';
 import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
 import {
   getMessageLogChannelId,
-  getMessageLogSourceChannelIds,
+  getMessageLogSourceChannelIds
 } from '../commands/log/utils/getLogConfig.js';
 
 function truncate(text, max = 950) {
@@ -48,27 +48,27 @@ export default {
         {
           name: MESSAGE_LOG_MESSAGES.INFO.AUTHOR_FIELD,
           value: `<@${author.id}>`,
-          inline: true,
+          inline: true
         },
         {
           name: MESSAGE_LOG_MESSAGES.INFO.CHANNEL_FIELD,
           value: `<#${msg.channel.id}>`,
-          inline: true,
-        },
+          inline: true
+        }
       ];
 
       const link = `https://discord.com/channels/${msg.guild.id}/${msg.channel.id}/${msg.id}`;
       fields.push({
         name: MESSAGE_LOG_MESSAGES.INFO.MESSAGE_LINK_FIELD,
         value: link,
-        inline: false,
+        inline: false
       });
 
       if (before) {
         fields.push({
           name: MESSAGE_LOG_MESSAGES.INFO.BEFORE_FIELD,
           value: truncate(before),
-          inline: false,
+          inline: false
         });
       }
 
@@ -76,19 +76,19 @@ export default {
         fields.push({
           name: MESSAGE_LOG_MESSAGES.INFO.AFTER_FIELD,
           value: truncate(after),
-          inline: false,
+          inline: false
         });
       }
 
       const embed = createWarningEmbed({
         title: MESSAGE_LOG_MESSAGES.INFO.EDIT_TITLE,
         fields,
-        hasTimestamp: true,
+        hasTimestamp: true
       });
 
       await logChannel.send({ embeds: [embed] }).catch(() => {});
     } catch (error) {
       console.error('❌ Lỗi xử lý messageUpdate:', error);
     }
-  },
+  }
 };

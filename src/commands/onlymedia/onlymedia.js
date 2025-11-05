@@ -2,7 +2,7 @@ import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { invalidateOnlyMediaCache } from './utils/getOnlyMediaConfig.js';
@@ -12,8 +12,7 @@ import { parseChannelIds, validateChannels } from './utils/onlyMediaHelpers.js';
 export default {
   name: 'onlymedia',
   aliases: ['om'],
-  description:
-    'Thêm hoặc xóa kênh khỏi danh sách kênh chỉ được nhắn kèm ảnh/video',
+  description: 'Thêm hoặc xóa kênh khỏi danh sách kênh chỉ được nhắn kèm ảnh/video',
 
   async execute(message, args, client) {
     try {
@@ -31,8 +30,8 @@ export default {
             MESSAGES.FIELDS.USAGE_ADD,
             MESSAGES.FIELDS.EXAMPLE_ADD,
             MESSAGES.FIELDS.USAGE_REMOVE,
-            MESSAGES.FIELDS.EXAMPLE_REMOVE,
-          ],
+            MESSAGES.FIELDS.EXAMPLE_REMOVE
+          ]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -64,9 +63,7 @@ export default {
       if (!valid) {
         const embed = createErrorEmbed({
           title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.title,
-          description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(
-            invalidIds.join(', ')
-          ),
+          description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(invalidIds.join(', '))
         });
         return message.reply({ embeds: [embed] });
       }
@@ -78,9 +75,7 @@ export default {
       for (const channel of channels) {
         const botPermissions = channel.permissionsFor(client.user);
 
-        if (
-          !botPermissions.has(['ManageMessages', 'SendMessages', 'ViewChannel'])
-        ) {
+        if (!botPermissions.has(['ManageMessages', 'SendMessages', 'ViewChannel'])) {
           hasAllPermissions = false;
           missingPermsChannels.push(`<#${channel.id}>`);
         }
@@ -91,7 +86,7 @@ export default {
           ...MESSAGES.ERRORS.MISSING_PERMISSIONS,
           description: `${
             MESSAGES.ERRORS.MISSING_PERMISSIONS.description
-          }\n\nKênh cần quyền: ${missingPermsChannels.join(', ')}`,
+          }\n\nKênh cần quyền: ${missingPermsChannels.join(', ')}`
         });
         return message.reply({ embeds: [embed] });
       }
@@ -120,7 +115,7 @@ export default {
       if (subcommand === 'add') {
         // Thêm channels, loại bỏ duplicates
         const existingIds = guild.onlyMediaConfig.channelIds || [];
-        const newIds = channelIds.filter((id) => !existingIds.includes(id));
+        const newIds = channelIds.filter(id => !existingIds.includes(id));
 
         guild.onlyMediaConfig.channelIds = [...existingIds, ...newIds];
         updatedChannelIds = newIds;
@@ -128,9 +123,7 @@ export default {
       } else {
         // Remove channels
         const existingIds = guild.onlyMediaConfig.channelIds || [];
-        guild.onlyMediaConfig.channelIds = existingIds.filter(
-          (id) => !channelIds.includes(id)
-        );
+        guild.onlyMediaConfig.channelIds = existingIds.filter(id => !channelIds.includes(id));
         updatedChannelIds = channelIds;
         successMessage = MESSAGES.SUCCESS.REMOVED_CHANNELS;
       }
@@ -149,11 +142,11 @@ export default {
             name: subcommand === 'add' ? 'Đã thêm' : 'Đã xóa',
             value:
               updatedChannelIds.length > 0
-                ? updatedChannelIds.map((id) => `<#${id}>`).join('\n')
+                ? updatedChannelIds.map(id => `<#${id}>`).join('\n')
                 : 'Đã thực hiện',
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
 
       await message.reply({ embeds: [successEmbed] });
@@ -162,5 +155,5 @@ export default {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

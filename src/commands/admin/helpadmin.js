@@ -11,7 +11,7 @@ export default {
     if (!hasAdministratorPermission(message.member)) {
       const e = createErrorEmbed({
         title: 'KHÔNG THỂ THỰC HIỆN LỆNH',
-        description: 'Bạn không có quyền xem danh sách lệnh admin.',
+        description: 'Bạn không có quyền xem danh sách lệnh admin.'
       });
       return message.reply({ embeds: [e] });
     }
@@ -25,12 +25,10 @@ export default {
         HELP_MESSAGES.SECTIONS.GREET,
         HELP_MESSAGES.SECTIONS.LOG,
         HELP_MESSAGES.SECTIONS.ONLYMEDIA,
-        HELP_MESSAGES.SECTIONS.TICKET,
-      ],
+        HELP_MESSAGES.SECTIONS.TICKET
+      ]
     });
 
     await message.reply({ embeds: [embed] });
-  },
+  }
 };
-
-

@@ -7,5 +7,5 @@
 // VALIDATION
 // ============================================
 export const VALIDATION = {
-  DELETE_WARNING_TIMEOUT: 3000, // 5 seconds
+  DELETE_WARNING_TIMEOUT: 3000 // 5 seconds
 };

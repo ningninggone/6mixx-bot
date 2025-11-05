@@ -11,8 +11,8 @@ export async function createTempVoiceChannel(guild, name, categoryId, ownerId, u
     userLimit: typeof userLimit === 'number' ? userLimit : 0,
     permissionOverwrites: [
       // Owner luôn có toàn quyền quản lý kênh của mình
-      { id: ownerId, allow: [PermissionFlagsBits.Connect, PermissionFlagsBits.ManageChannels] },
-    ],
+      { id: ownerId, allow: [PermissionFlagsBits.Connect, PermissionFlagsBits.ManageChannels] }
+    ]
   });
   return channel;
 }

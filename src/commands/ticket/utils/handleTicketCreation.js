@@ -5,7 +5,7 @@ import { getNextTicketId } from './getNextTicketId.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createInfoEmbed,
+  createInfoEmbed
 } from '../../../utils/createEmbed.js';
 import { TICKET_STATUS, TICKET_TYPE } from '../../../config/ticket.js';
 import { MESSAGES } from '../../../messages/ticket.js';
@@ -30,15 +30,11 @@ export async function handleReportButton(interaction) {
     }
 
     // Lấy category
-    const category = await guild.channels
-      .fetch(config.reportCategoryId)
-      .catch(() => null);
+    const category = await guild.channels.fetch(config.reportCategoryId).catch(() => null);
     if (!category || category.type !== ChannelType.GuildCategory) {
       const errorEmbed = createErrorEmbed({
         title: MESSAGES.ERRORS.NOT_FOUND_CATEGORY.title,
-        description: MESSAGES.ERRORS.NOT_FOUND_CATEGORY.description(
-          config.reportCategoryId
-        ),
+        description: MESSAGES.ERRORS.NOT_FOUND_CATEGORY.description(config.reportCategoryId)
       });
       await interaction.editReply({ embeds: [errorEmbed] });
       return;
@@ -46,12 +42,8 @@ export async function handleReportButton(interaction) {
 
     // Kiểm tra bot có quyền tạo kênh trong category
     const botMember = await guild.members.fetch(guild.client.user.id);
-    if (
-      !category.permissionsFor(botMember).has(PermissionFlagsBits.ManageChannels)
-    ) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY
-      );
+    if (!category.permissionsFor(botMember).has(PermissionFlagsBits.ManageChannels)) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY);
       await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
@@ -70,17 +62,17 @@ export async function handleReportButton(interaction) {
       permissionOverwrites: [
         {
           id: guild.id, // @everyone - deny view
-          deny: [PermissionFlagsBits.ViewChannel],
+          deny: [PermissionFlagsBits.ViewChannel]
         },
         {
           id: user.id, // Ticket author - allow view
           allow: [
             PermissionFlagsBits.ViewChannel,
             PermissionFlagsBits.SendMessages,
-            PermissionFlagsBits.ReadMessageHistory,
-          ],
-        },
-      ],
+            PermissionFlagsBits.ReadMessageHistory
+          ]
+        }
+      ]
     });
 
     // Tạo welcome embed
@@ -97,27 +89,23 @@ export async function handleReportButton(interaction) {
       authorName,
       type: TICKET_TYPE.REPORT,
       channelId: ticketChannel.id,
-      status: TICKET_STATUS.OPEN,
+      status: TICKET_STATUS.OPEN
     });
     await ticket.save();
 
     // Reply success cho user
     const successEmbed = createSuccessEmbed({
       ...MESSAGES.SUCCESS.TICKET_CREATED,
-      description: MESSAGES.SUCCESS.TICKET_CREATED.description(ticketId),
+      description: MESSAGES.SUCCESS.TICKET_CREATED.description(ticketId)
     });
     await interaction.editReply({ embeds: [successEmbed] });
   } catch (error) {
     console.error('❌ Lỗi handleReportButton:', error);
     if (interaction.deferred) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
       await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
     } else if (!interaction.replied) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -145,15 +133,11 @@ export async function handleFeedbackButton(interaction) {
     }
 
     // Lấy category
-    const category = await guild.channels
-      .fetch(config.feedbackCategoryId)
-      .catch(() => null);
+    const category = await guild.channels.fetch(config.feedbackCategoryId).catch(() => null);
     if (!category || category.type !== ChannelType.GuildCategory) {
       const errorEmbed = createErrorEmbed({
         title: MESSAGES.ERRORS.NOT_FOUND_CATEGORY.title,
-        description: MESSAGES.ERRORS.NOT_FOUND_CATEGORY.description(
-          config.feedbackCategoryId
-        ),
+        description: MESSAGES.ERRORS.NOT_FOUND_CATEGORY.description(config.feedbackCategoryId)
       });
       await interaction.editReply({ embeds: [errorEmbed] });
       return;
@@ -161,12 +145,8 @@ export async function handleFeedbackButton(interaction) {
 
     // Kiểm tra bot có quyền tạo kênh trong category
     const botMember = await guild.members.fetch(guild.client.user.id);
-    if (
-      !category.permissionsFor(botMember).has(PermissionFlagsBits.ManageChannels)
-    ) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY
-      );
+    if (!category.permissionsFor(botMember).has(PermissionFlagsBits.ManageChannels)) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY);
       await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
@@ -185,17 +165,17 @@ export async function handleFeedbackButton(interaction) {
       permissionOverwrites: [
         {
           id: guild.id, // @everyone - deny view
-          deny: [PermissionFlagsBits.ViewChannel],
+          deny: [PermissionFlagsBits.ViewChannel]
         },
         {
           id: user.id, // Ticket author - allow view
           allow: [
             PermissionFlagsBits.ViewChannel,
             PermissionFlagsBits.SendMessages,
-            PermissionFlagsBits.ReadMessageHistory,
-          ],
-        },
-      ],
+            PermissionFlagsBits.ReadMessageHistory
+          ]
+        }
+      ]
     });
 
     // Tạo welcome embed
@@ -212,31 +192,26 @@ export async function handleFeedbackButton(interaction) {
       authorName,
       type: TICKET_TYPE.FEEDBACK,
       channelId: ticketChannel.id,
-      status: TICKET_STATUS.OPEN,
+      status: TICKET_STATUS.OPEN
     });
     await ticket.save();
 
     // Reply success cho user
     const successEmbed = createSuccessEmbed({
       ...MESSAGES.SUCCESS.TICKET_CREATED,
-      description: MESSAGES.SUCCESS.TICKET_CREATED.description(ticketId),
+      description: MESSAGES.SUCCESS.TICKET_CREATED.description(ticketId)
     });
     await interaction.editReply({ embeds: [successEmbed] });
   } catch (error) {
     console.error('❌ Lỗi handleFeedbackButton:', error);
     if (interaction.deferred) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
       await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
     } else if (!interaction.replied) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
     }
   }
 }
-

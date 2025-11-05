@@ -16,11 +16,11 @@ export async function createGameChannels(guild, game, discussionChannelId) {
 
   try {
     const discussionChannel = await guild.channels.fetch(discussionChannelId);
-    const wolves = game.players.filter((p) =>
+    const wolves = game.players.filter(p =>
       [
         WEREWOLF_CONFIG.ROLES.WEREWOLF,
         WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
-        WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+        WEREWOLF_CONFIG.ROLES.CURSE_WOLF
       ].includes(p.role)
     );
 
@@ -30,7 +30,7 @@ export async function createGameChannels(guild, game, discussionChannelId) {
     const graveyardThread = await discussionChannel.threads.create({
       name: WEREWOLF_CONFIG.CHANNEL_NAMES.GRAVEYARD,
       type: ChannelType.PrivateThread,
-      invitable: false,
+      invitable: false
     });
 
     threads.graveyardThread = graveyardThread.id;
@@ -41,7 +41,7 @@ export async function createGameChannels(guild, game, discussionChannelId) {
     const wolvesThread = await discussionChannel.threads.create({
       name: WEREWOLF_CONFIG.CHANNEL_NAMES.WOLF_DEN,
       type: ChannelType.PrivateThread,
-      invitable: false,
+      invitable: false
     });
 
     threads.wolvesThread = wolvesThread.id;
@@ -56,13 +56,10 @@ export async function createGameChannels(guild, game, discussionChannelId) {
       embeds: [
         createInfoEmbed({
           title: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WOLF_DEN.TITLE,
-          description: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WOLF_DEN.DESCRIPTION(
-            wolves,
-            getRoleInfo
-          ),
-          footer: { text: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WOLF_DEN.FOOTER },
-        }),
-      ],
+          description: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WOLF_DEN.DESCRIPTION(wolves, getRoleInfo),
+          footer: { text: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WOLF_DEN.FOOTER }
+        })
+      ]
     });
 
     return threads;
@@ -106,7 +103,7 @@ export async function manageThreadMember(guild, threadIds, userId, action, threa
  */
 export async function cleanupGameThreads(guild, threadIds, archiveOnly = true) {
   try {
-    const ids = Object.values(threadIds).filter((id) => id);
+    const ids = Object.values(threadIds).filter(id => id);
 
     for (const threadId of ids) {
       const thread = await guild.channels.fetch(threadId).catch(() => null);

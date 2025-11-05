@@ -16,7 +16,7 @@ export default {
 
       try {
         const logs = await guild.fetchAuditLogs({ type: AuditLogEvent.MemberBanRemove, limit: 3 });
-        const entry = logs.entries.find((e) => e?.target?.id === user.id);
+        const entry = logs.entries.find(e => e?.target?.id === user.id);
         if (entry) {
           moderatorId = entry.executor?.id || null;
           moderatorMention = entry.executor ? `<@${entry.executor.id}>` : null;
@@ -31,12 +31,10 @@ export default {
         targetMention: `<@${user.id}>`,
         moderatorId,
         moderatorMention,
-        reason,
+        reason
       });
     } catch (error) {
       console.error('❌ Lỗi guildBanRemove event:', error);
     }
-  },
+  }
 };
-
-

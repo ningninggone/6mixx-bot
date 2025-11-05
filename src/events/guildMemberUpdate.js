@@ -2,7 +2,7 @@ import { AuditLogEvent } from 'discord.js';
 import { sendModerationLog } from '../commands/log/utils/sendModerationLog.js';
 import {
   updateMemberStatChannel,
-  updateAllRoleStatChannels,
+  updateAllRoleStatChannels
 } from '../commands/stat/utils/updateStatChannels.js';
 import { getStatConfig } from '../commands/stat/utils/getStatConfig.js';
 
@@ -41,16 +41,12 @@ export default {
           try {
             const logs = await guild.fetchAuditLogs({
               type: AuditLogEvent.MemberUpdate,
-              limit: 5,
+              limit: 5
             });
-            const entry = logs.entries.find(
-              (e) => e?.target?.id === targetUser.id
-            );
+            const entry = logs.entries.find(e => e?.target?.id === targetUser.id);
             if (entry) {
               moderatorId = entry.executor?.id || null;
-              moderatorMention = entry.executor
-                ? `<@${entry.executor.id}>`
-                : null;
+              moderatorMention = entry.executor ? `<@${entry.executor.id}>` : null;
               reason = entry.reason || '';
             }
           } catch {
@@ -65,18 +61,15 @@ export default {
               moderatorId,
               moderatorMention,
               reason,
-              duration: formatDuration(durationMs),
+              duration: formatDuration(durationMs)
             });
-          } else if (
-            oldTs > Date.now() &&
-            (newTs <= Date.now() || newTs === 0)
-          ) {
+          } else if (oldTs > Date.now() && (newTs <= Date.now() || newTs === 0)) {
             await sendModerationLog(guild, 'UNTIMEOUT', {
               targetId: targetUser.id,
               targetMention: `<@${targetUser.id}>`,
               moderatorId,
               moderatorMention,
-              reason,
+              reason
             });
           }
         }
@@ -90,46 +83,42 @@ export default {
       const guildId = newMember.guild.id;
 
       const boostChanged =
-        oldMember.premiumSince !== newMember.premiumSince &&
-        newMember.premiumSince !== null;
+        oldMember.premiumSince !== newMember.premiumSince && newMember.premiumSince !== null;
 
       const oldRoleIds = Array.from(oldMember.roles.cache.keys());
       const newRoleIds = Array.from(newMember.roles.cache.keys());
       const rolesChanged =
         oldRoleIds.length !== newRoleIds.length ||
-        oldRoleIds.some((id) => !newRoleIds.includes(id)) ||
-        newRoleIds.some((id) => !oldRoleIds.includes(id));
+        oldRoleIds.some(id => !newRoleIds.includes(id)) ||
+        newRoleIds.some(id => !oldRoleIds.includes(id));
 
       const config = await getStatConfig(guildId);
-      const trackedRoleIds =
-        config?.roleStats?.map((rs) => rs.roleId).filter(Boolean) || [];
+      const trackedRoleIds = config?.roleStats?.map(rs => rs.roleId).filter(Boolean) || [];
 
       if (boostChanged || rolesChanged) {
-        await updateMemberStatChannel(guildId, client).catch((error) =>
+        await updateMemberStatChannel(guildId, client).catch(error =>
           console.error('❌ Lỗi update member stat khi member update:', error)
         );
       }
 
       if (rolesChanged && trackedRoleIds.length > 0) {
         const trackedRoleAffected =
-          oldRoleIds.some((id) => trackedRoleIds.includes(id)) !==
-            newRoleIds.some((id) => trackedRoleIds.includes(id)) ||
-          trackedRoleIds.some(
-            (id) => oldRoleIds.includes(id) !== newRoleIds.includes(id)
-          );
+          oldRoleIds.some(id => trackedRoleIds.includes(id)) !==
+            newRoleIds.some(id => trackedRoleIds.includes(id)) ||
+          trackedRoleIds.some(id => oldRoleIds.includes(id) !== newRoleIds.includes(id));
 
         if (trackedRoleAffected) {
-          await updateAllRoleStatChannels(guildId, client).catch((error) =>
+          await updateAllRoleStatChannels(guildId, client).catch(error =>
             console.error('❌ Lỗi update role stats khi role thay đổi:', error)
           );
         }
       } else if (boostChanged && trackedRoleIds.length > 0) {
-        await updateAllRoleStatChannels(guildId, client).catch((error) =>
+        await updateAllRoleStatChannels(guildId, client).catch(error =>
           console.error('❌ Lỗi update role stats khi boost thay đổi:', error)
         );
       }
     } catch (error) {
       console.error('❌ Lỗi guildMemberUpdate (stats):', error);
     }
-  },
+  }
 };

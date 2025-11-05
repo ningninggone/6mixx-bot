@@ -1,8 +1,5 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createWarningEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createWarningEmbed } from '../../utils/createEmbed.js';
 import { getConfessionById } from './utils/confessionHelpers.js';
 import { createConfessionEmbed } from './utils/createConfessionEmbed.js';
 import { createInfoButtons } from './utils/buttonFactories.js';
@@ -25,10 +22,7 @@ export default {
       if (args.length < 1) {
         const embed = createWarningEmbed({
           ...MESSAGES.WARNINGS.MISSING_ARGS_INFO,
-          fields: [
-            MESSAGES.FIELDS.USAGE_INFO,
-            MESSAGES.FIELDS.EXAMPLE_INFO,
-          ],
+          fields: [MESSAGES.FIELDS.USAGE_INFO, MESSAGES.FIELDS.EXAMPLE_INFO]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -37,23 +31,18 @@ export default {
       if (isNaN(confessionId) || confessionId < 1) {
         const embed = createWarningEmbed({
           ...MESSAGES.WARNINGS.INVALID_ID,
-          fields: [MESSAGES.FIELDS.EXAMPLE_INFO],
+          fields: [MESSAGES.FIELDS.EXAMPLE_INFO]
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Query confession từ DB
-      const confession = await getConfessionById(
-        message.guild.id,
-        confessionId,
-        null,
-        false
-      );
+      const confession = await getConfessionById(message.guild.id, confessionId, null, false);
 
       if (!confession) {
         const embed = createErrorEmbed({
           title: MESSAGES.ERRORS.NOT_FOUND_INFO.title,
-          description: MESSAGES.ERRORS.NOT_FOUND_INFO.description(confessionId),
+          description: MESSAGES.ERRORS.NOT_FOUND_INFO.description(confessionId)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -67,12 +56,12 @@ export default {
       // Gửi reply với embed và buttons
       await message.reply({
         embeds: [embed],
-        components: buttonsRow ? [buttonsRow] : [],
+        components: buttonsRow ? [buttonsRow] : []
       });
     } catch (error) {
       console.error('❌ Lỗi lệnh cfsinfo:', error);
       const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_INFO);
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

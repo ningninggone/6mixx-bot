@@ -12,12 +12,12 @@ import { EMBED_COLORS } from '../config/embeds.js';
  * @param {number|string} [options.color] - Mã màu custom (tùy chọn)
  * @returns {EmbedBuilder}
  */
-export const createSuccessEmbed = (options) =>
+export const createSuccessEmbed = options =>
   createEmbed({
     ...options,
     type: 'SUCCESS',
     // Không ghi đè color nếu user đã truyền vào (ưu tiên color custom)
-    color: options.color !== undefined ? options.color : EMBED_COLORS.SUCCESS,
+    color: options.color !== undefined ? options.color : EMBED_COLORS.SUCCESS
   });
 
 /**
@@ -31,11 +31,11 @@ export const createSuccessEmbed = (options) =>
  * @param {number|string} [options.color] - Mã màu custom (tùy chọn)
  * @returns {EmbedBuilder}
  */
-export const createErrorEmbed = (options) =>
+export const createErrorEmbed = options =>
   createEmbed({
     ...options,
     type: 'ERROR',
-    color: options.color !== undefined ? options.color : EMBED_COLORS.ERROR,
+    color: options.color !== undefined ? options.color : EMBED_COLORS.ERROR
   });
 
 /**
@@ -49,11 +49,11 @@ export const createErrorEmbed = (options) =>
  * @param {number|string} [options.color] - Mã màu custom (tùy chọn)
  * @returns {EmbedBuilder}
  */
-export const createWarningEmbed = (options) =>
+export const createWarningEmbed = options =>
   createEmbed({
     ...options,
     type: 'WARNING',
-    color: options.color !== undefined ? options.color : EMBED_COLORS.WARNING,
+    color: options.color !== undefined ? options.color : EMBED_COLORS.WARNING
   });
 
 /**
@@ -67,11 +67,11 @@ export const createWarningEmbed = (options) =>
  * @param {number|string} [options.color] - Mã màu custom (tùy chọn)
  * @returns {EmbedBuilder}
  */
-export const createInfoEmbed = (options) =>
+export const createInfoEmbed = options =>
   createEmbed({
     ...options,
     type: 'INFO',
-    color: options.color !== undefined ? options.color : EMBED_COLORS.INFO,
+    color: options.color !== undefined ? options.color : EMBED_COLORS.INFO
   });
 
 /**
@@ -96,12 +96,11 @@ export function createEmbed(options) {
     footer = null,
     hasTimestamp = false,
     thumbnail = null,
-    color,
+    color
   } = options;
 
   // Ưu tiên màu custom nếu có. Nếu không có thì mới lấy màu theo type
-  const embedColor =
-    color !== undefined ? color : EMBED_COLORS[type] || EMBED_COLORS.INFO;
+  const embedColor = color !== undefined ? color : EMBED_COLORS[type] || EMBED_COLORS.INFO;
 
   const embed = new EmbedBuilder().setColor(embedColor);
 
@@ -111,11 +110,7 @@ export function createEmbed(options) {
   }
 
   // Set description nếu có
-  if (
-    description &&
-    typeof description === 'string' &&
-    description.trim().length > 0
-  ) {
+  if (description && typeof description === 'string' && description.trim().length > 0) {
     embed.setDescription(description);
   }
 

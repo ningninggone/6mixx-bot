@@ -6,7 +6,7 @@ import {
   createErrorEmbed,
   createWarningEmbed,
   createSuccessEmbed,
-  createInfoEmbed,
+  createInfoEmbed
 } from '../../../utils/createEmbed.js';
 import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
 import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
@@ -24,34 +24,26 @@ export async function handleDayVote(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE
-                .DESCRIPTION,
-          }),
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.TITLE,
+            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
-    const player = game.players.find(
-      (p) => p.userId === interaction.user.id && p.isAlive
-    );
+    const player = game.players.find(p => p.userId === interaction.user.id && p.isAlive);
 
     if (!player) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION
-                .DESCRIPTION,
-          }),
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
+            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -60,7 +52,7 @@ export async function handleDayVote(interaction) {
     game.currentDayVotes.set(interaction.user.id, target);
 
     // Kiểm tra tất cả người còn sống đã bỏ phiếu chưa
-    const alivePlayers = game.players.filter((p) => p.isAlive);
+    const alivePlayers = game.players.filter(p => p.isAlive);
     const voteCount = game.currentDayVotes.size;
     if (voteCount >= alivePlayers.length) {
       game.dayAllVoted = true; // Tất cả đã bỏ phiếu
@@ -80,15 +72,11 @@ export async function handleDayVote(interaction) {
           title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.TITLE,
           description:
             target === 'skip'
-              ? WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_SKIP(
-                  messageText
-                )
-              : WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_TARGET(
-                  messageText
-                ),
-        }),
+              ? WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_SKIP(messageText)
+              : WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_TARGET(messageText)
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
 
     // Cập nhật hiển thị số phiếu hiện tại
@@ -96,7 +84,7 @@ export async function handleDayVote(interaction) {
     for (const [voter, candidate] of game.currentDayVotes.entries()) {
       if (candidate === 'skip') continue;
 
-      const voterPlayer = game.players.find((p) => p.userId === voter);
+      const voterPlayer = game.players.find(p => p.userId === voter);
       const voteWeight = voterPlayer?.voteCount || 1;
 
       voteCounts[candidate] = (voteCounts[candidate] || 0) + voteWeight;
@@ -116,9 +104,9 @@ export async function handleDayVote(interaction) {
           title: 'BỎ PHIẾU TREO CỔ',
           description:
             `Mọi người muốn treo cổ ai? Bạn có **${game.settings.votingTime} giây** để quyết định.\n\n` +
-            `**Kết quả hiện tại:**\n${voteDisplay}`,
-        }),
-      ],
+            `**Kết quả hiện tại:**\n${voteDisplay}`
+        })
+      ]
     });
   } catch (error) {
     console.error('❌ Lỗi handleDayVote:', error);
@@ -127,11 +115,10 @@ export async function handleDayVote(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.ERROR.TITLE,
-            description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.ERROR.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }
@@ -150,35 +137,26 @@ export async function handleMayorVote(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE
-                .TITLE,
-            description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE
-                .DESCRIPTION,
-          }),
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE.TITLE,
+            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
-    const player = game.players.find(
-      (p) => p.userId === interaction.user.id && p.isAlive
-    );
+    const player = game.players.find(p => p.userId === interaction.user.id && p.isAlive);
 
     if (!player) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION
-                .DESCRIPTION,
-          }),
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
+            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -187,7 +165,7 @@ export async function handleMayorVote(interaction) {
     game.mayorVotes.set(interaction.user.id, target);
 
     // Kiểm tra tất cả người còn sống đã bỏ phiếu chưa
-    const alivePlayers = game.players.filter((p) => p.isAlive);
+    const alivePlayers = game.players.filter(p => p.isAlive);
     const voteCount = game.mayorVotes.size;
     if (voteCount >= alivePlayers.length) {
       game.mayorAllVoted = true; // Tất cả đã bỏ phiếu
@@ -200,13 +178,10 @@ export async function handleMayorVote(interaction) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.SUCCESS.TITLE,
-          description:
-            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.SUCCESS.DESCRIPTION(
-              target
-            ),
-        }),
+          description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.SUCCESS.DESCRIPTION(target)
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
 
     // Update embed
@@ -229,9 +204,9 @@ export async function handleMayorVote(interaction) {
           title: 'BẦU THỊ TRƯỞNG',
           description:
             `Sáng nay, dân làng sẽ bầu ra Thị Trưởng – người có 2 phiếu biểu quyết.\n\nMọi người có 30 giây để bỏ phiếu.\n\n` +
-            `**Kết quả hiện tại:**\n${voteDisplay}`,
-        }),
-      ],
+            `**Kết quả hiện tại:**\n${voteDisplay}`
+        })
+      ]
     });
   } catch (error) {
     console.error('❌ Lỗi handleMayorVote:', error);
@@ -240,12 +215,10 @@ export async function handleMayorVote(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.ERROR.TITLE,
-            description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.ERROR
-                .DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }
@@ -267,36 +240,30 @@ export async function handleMayorDecision(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE
-                .TITLE,
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE.TITLE,
             description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE
-                .DESCRIPTION,
-          }),
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     const mayor = game.players.find(
-      (p) => p.userId === interaction.user.id && p.isMayor && p.isAlive
+      p => p.userId === interaction.user.id && p.isMayor && p.isAlive
     );
 
     if (!mayor) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION
-                .TITLE,
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION.TITLE,
             description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION
-                .DESCRIPTION,
-          }),
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -304,38 +271,31 @@ export async function handleMayorDecision(interaction, client) {
     await interaction.message.edit({ components: [] });
 
     if (target === 'skip') {
-      const discussionChannel = await client.channels.fetch(
-        game.createdChannels.discussionText
-      );
+      const discussionChannel = await client.channels.fetch(game.createdChannels.discussionText);
 
       game.mayorDecisionMade = true; // Đánh dấu đã quyết định
 
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE
-                .DECISION_ANNOUNCEMENT.TITLE,
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.DECISION_ANNOUNCEMENT.TITLE,
             description:
               WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.DECISION_ANNOUNCEMENT.DESCRIPTION(
                 'Tất cả được tha!'
-              ),
-          }),
-        ],
+              )
+          })
+        ]
       });
 
       await interaction.reply({
         embeds: [
           createSuccessEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION
-                .TITLE,
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.TITLE,
             description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION
-                .DESCRIPTION,
-          }),
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
 
       // Chuyển sang đêm tiếp theo
@@ -350,66 +310,52 @@ export async function handleMayorDecision(interaction, client) {
     }
 
     // Treo cổ người được chọn
-    const targetPlayer = game.players.find((p) => p.userId === target);
+    const targetPlayer = game.players.find(p => p.userId === target);
     if (!targetPlayer) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE
-                .PLAYER_NOT_FOUND.TITLE,
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.TITLE,
             description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE
-                .PLAYER_NOT_FOUND.DESCRIPTION,
-          }),
+              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     targetPlayer.isAlive = false;
 
-    const discussionChannel = await client.channels.fetch(
-      game.createdChannels.discussionText
-    );
-    const graveyardChannel = await client.channels.fetch(
-      game.createdChannels.graveyard
-    );
+    const discussionChannel = await client.channels.fetch(game.createdChannels.discussionText);
+    const graveyardChannel = await client.channels.fetch(game.createdChannels.graveyard);
 
     await discussionChannel.send({
       embeds: [
         createInfoEmbed({
-          title:
-            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT
-              .TITLE,
-          description:
-            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT.DESCRIPTION(
-              `<@${target}> sẽ bị treo cổ!`
-            ),
-        }),
-      ],
+          title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT.TITLE,
+          description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT.DESCRIPTION(
+            `<@${target}> sẽ bị treo cổ!`
+          )
+        })
+      ]
     });
 
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title:
-            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION
-              .TITLE,
+          title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION.TITLE,
           description:
-            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION.DESCRIPTION(
-              target
-            ),
-        }),
+            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION.DESCRIPTION(target)
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
 
     // Cấp quyền nghĩa địa
     await graveyardChannel.permissionOverwrites.create(target, {
       ViewChannel: true,
-      SendMessages: true,
+      SendMessages: true
     });
 
     await game.save();
@@ -440,14 +386,11 @@ export async function handleMayorDecision(interaction, client) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR.TITLE,
-            description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR
-                .DESCRIPTION,
-          }),
+            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR.TITLE,
+            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }

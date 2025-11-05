@@ -6,4 +6,3 @@
 export const GENERAL_CONFIG = {
   // Placeholder for future general command configs
 };
-

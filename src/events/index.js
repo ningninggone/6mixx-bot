@@ -14,7 +14,7 @@ export async function loadEvents(client) {
   let eventCount = 0;
 
   const eventFiles = readdirSync(__dirname).filter(
-    (file) => file.endsWith('.js') && file !== 'index.js'
+    file => file.endsWith('.js') && file !== 'index.js'
   );
 
   for (const file of eventFiles) {
@@ -23,9 +23,7 @@ export async function loadEvents(client) {
       const event = await import(filePath);
 
       if (event.default && event.default.name) {
-        client.on(event.default.name, (...args) =>
-          event.default.execute(...args, client)
-        );
+        client.on(event.default.name, (...args) => event.default.execute(...args, client));
 
         eventCount++;
         console.log(`  ✅ Đã tải sự kiện: ${event.default.name}`);

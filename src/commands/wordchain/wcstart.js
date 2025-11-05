@@ -3,7 +3,7 @@ import { getCachedGuild, invalidateGuildCache } from '../../utils/cacheManager.j
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
@@ -26,8 +26,8 @@ export default {
             createErrorEmbed({
               title: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
               description: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
-            }),
-          ],
+            })
+          ]
         });
       }
 
@@ -76,14 +76,16 @@ export default {
             createSuccessEmbed({
               title: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.TITLE,
               description: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.DESCRIPTION,
-              fields: [{
-                name: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.START_WORD_FIELD,
-                value: `\`\`\`fix\n${startWord}\n\`\`\``,
-              }]
-            }),
-          ],
+              fields: [
+                {
+                  name: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.START_WORD_FIELD,
+                  value: `\`\`\`fix\n${startWord}\n\`\`\``
+                }
+              ]
+            })
+          ]
         }),
-        updateGameStatus(message.guild.id, currentChannelId),
+        updateGameStatus(message.guild.id, currentChannelId)
       ];
 
       // Thông báo hủy game cũ (nếu có)
@@ -92,9 +94,7 @@ export default {
         if (oldChannel) {
           const cancelEmbed = createWarningEmbed({
             title: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.TITLE,
-            description: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.DESCRIPTION(
-              currentChannelId
-            ),
+            description: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.DESCRIPTION(currentChannelId)
           });
 
           tasks.push(oldChannel.send({ embeds: [cancelEmbed] }));
@@ -110,9 +110,9 @@ export default {
           createErrorEmbed({
             title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
             description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
-          }),
-        ],
+          })
+        ]
       });
     }
-  },
+  }
 };

@@ -26,15 +26,15 @@ const client = new Client({
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildMembers,
-    GatewayIntentBits.GuildVoiceStates,
-  ],
+    GatewayIntentBits.GuildVoiceStates
+  ]
 });
 
 // Khởi tạo Collections
 client.commands = new Collection();
 client.slashCommands = new Collection(); // Slash commands
 client.games = {
-  wordchain: new Map(), // Lưu các game đang chạy
+  wordchain: new Map() // Lưu các game đang chạy
 };
 
 // Khởi tạo Express server cho health check
@@ -48,9 +48,9 @@ app.get('/', (req, res) => {
     bot: {
       ready: client.isReady(),
       username: client.user?.tag || 'Not connected',
-      guilds: client.guilds.cache.size,
+      guilds: client.guilds.cache.size
     },
-    timestamp: new Date().toISOString(),
+    timestamp: new Date().toISOString()
   };
 
   res.json(status);
@@ -87,11 +87,11 @@ async function main() {
 main();
 
 // Error handling
-process.on('unhandledRejection', (error) => {
+process.on('unhandledRejection', error => {
   console.error('❌ Unhandled promise rejection:', error);
 });
 
-process.on('uncaughtException', (error) => {
+process.on('uncaughtException', error => {
   console.error('❌ Uncaught exception:', error);
   process.exit(1);
 });

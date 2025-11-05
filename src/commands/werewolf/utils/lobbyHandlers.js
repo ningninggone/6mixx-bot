@@ -1,17 +1,13 @@
 import { MessageFlags } from 'discord.js';
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
-import {
-  formatRoleList,
-  assignRoles,
-  getRoleInfo,
-} from '../../../database/data/werewolf.js';
+import { formatRoleList, assignRoles, getRoleInfo } from '../../../database/data/werewolf.js';
 import { createGameChannels } from './channelManager.js';
 import { startNightPhase } from './gameLoop.js';
 import {
   createErrorEmbed,
   createWarningEmbed,
   createSuccessEmbed,
-  createInfoEmbed,
+  createInfoEmbed
 } from '../../../utils/createEmbed.js';
 import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
 import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
@@ -32,30 +28,26 @@ export async function handleJoinButton(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE
-                .DESCRIPTION,
-          }),
+            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.TITLE,
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     // Kiểm tra đã tham gia chưa
-    const alreadyJoined = game.players.some((p) => p.userId === userId);
+    const alreadyJoined = game.players.some(p => p.userId === userId);
     if (alreadyJoined) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -72,10 +64,11 @@ export async function handleJoinButton(interaction) {
         embeds: [
           createErrorEmbed({
             title: 'Không thể tham gia!',
-            description: 'Bạn **chưa bật DM** nên **không thể tham gia** game Ma Sói. Vui lòng bật DM và thử lại.',
-          }),
+            description:
+              'Bạn **chưa bật DM** nên **không thể tham gia** game Ma Sói. Vui lòng bật DM và thử lại.'
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -86,13 +79,12 @@ export async function handleJoinButton(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.DESCRIPTION(
-                WEREWOLF_CONFIG.MAX_PLAYERS
-              ),
-          }),
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.DESCRIPTION(
+              WEREWOLF_CONFIG.MAX_PLAYERS
+            )
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -106,7 +98,7 @@ export async function handleJoinButton(interaction) {
       isAlive: true,
       isMuted: false,
       isMayor: false,
-      voteCount: 1,
+      voteCount: 1
     });
 
     await game.save();
@@ -118,11 +110,10 @@ export async function handleJoinButton(interaction) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.TITLE,
-          description:
-            WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.DESCRIPTION,
-        }),
+          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.DESCRIPTION
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
   } catch (error) {
     console.error('❌ Lỗi handleJoinButton:', error);
@@ -130,10 +121,10 @@ export async function handleJoinButton(interaction) {
       embeds: [
         createErrorEmbed({
           title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.DESCRIPTION,
-        }),
+          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.DESCRIPTION
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
   }
 }
@@ -153,30 +144,26 @@ export async function handleLeaveButton(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE
-                .DESCRIPTION,
-          }),
+            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.TITLE,
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     // Kiểm tra có trong phòng không
-    const playerIndex = game.players.findIndex((p) => p.userId === userId);
+    const playerIndex = game.players.findIndex(p => p.userId === userId);
     if (playerIndex === -1) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.NOT_JOINED.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.NOT_JOINED.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.NOT_JOINED.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -192,11 +179,10 @@ export async function handleLeaveButton(interaction) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.TITLE,
-          description:
-            WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.DESCRIPTION,
-        }),
+          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.DESCRIPTION
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
   } catch (error) {
     console.error('❌ Lỗi handleLeaveButton:', error);
@@ -204,10 +190,10 @@ export async function handleLeaveButton(interaction) {
       embeds: [
         createErrorEmbed({
           title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.DESCRIPTION,
-        }),
+          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.DESCRIPTION
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
   }
 }
@@ -229,11 +215,10 @@ export async function handleStartButton(interaction, client) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -244,11 +229,10 @@ export async function handleStartButton(interaction, client) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -259,16 +243,14 @@ export async function handleStartButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
-            title:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.DESCRIPTION(
-                WEREWOLF_CONFIG.MIN_PLAYERS,
-                playerCount
-              ),
-          }),
+            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.TITLE,
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.DESCRIPTION(
+              WEREWOLF_CONFIG.MIN_PLAYERS,
+              playerCount
+            )
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -277,16 +259,14 @@ export async function handleStartButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
-            title:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.DESCRIPTION(
-                WEREWOLF_CONFIG.MAX_PLAYERS,
-                playerCount
-              ),
-          }),
+            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.TITLE,
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.DESCRIPTION(
+              WEREWOLF_CONFIG.MAX_PLAYERS,
+              playerCount
+            )
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -296,10 +276,9 @@ export async function handleStartButton(interaction, client) {
       embeds: [
         createInfoEmbed({
           title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.PREPARING.TITLE,
-          description:
-            WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.PREPARING.DESCRIPTION,
-        }),
-      ],
+          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.PREPARING.DESCRIPTION
+        })
+      ]
     });
 
     // Cập nhật status
@@ -326,7 +305,9 @@ export async function handleStartButton(interaction, client) {
     // Gửi role qua DM cho từng player
     for (const player of game.players) {
       try {
-        const dmChannel = await interaction.guild.members.cache.get(player.userId)?.user?.createDM();
+        const dmChannel = await interaction.guild.members.cache
+          .get(player.userId)
+          ?.user?.createDM();
         if (dmChannel) {
           const roleInfo = getRoleInfo(player.role);
           await dmChannel.send({
@@ -350,11 +331,10 @@ export async function handleStartButton(interaction, client) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.TITLE,
-          description:
-            WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.DESCRIPTION,
-          footer: { text: 'Chúc các bạn may mắn!' },
-        }),
-      ],
+          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.DESCRIPTION,
+          footer: { text: 'Chúc các bạn may mắn!' }
+        })
+      ]
     });
 
     // Disable lobby buttons
@@ -372,11 +352,10 @@ export async function handleStartButton(interaction, client) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ERROR.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ERROR.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
     }
   }
@@ -397,14 +376,11 @@ export async function handleCancelButton(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE
-                .DESCRIPTION,
-          }),
+            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.TITLE,
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -415,11 +391,10 @@ export async function handleCancelButton(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.TITLE,
-            description:
-              WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -432,22 +407,20 @@ export async function handleCancelButton(interaction) {
       embeds: [
         createInfoEmbed({
           title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_EMBED_TITLE,
-          description:
-            WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_EMBED_DESC,
-        }),
+          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_EMBED_DESC
+        })
       ],
-      components: [],
+      components: []
     });
 
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.TITLE,
-          description:
-            WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.DESCRIPTION,
-        }),
+          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.DESCRIPTION
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
   } catch (error) {
     console.error('❌ Lỗi handleCancelButton:', error);
@@ -455,11 +428,10 @@ export async function handleCancelButton(interaction) {
       embeds: [
         createErrorEmbed({
           title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.TITLE,
-          description:
-            WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.DESCRIPTION,
-        }),
+          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.DESCRIPTION
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
   }
 }
@@ -475,15 +447,12 @@ async function updateLobbyEmbed(interaction, game) {
   // Danh sách người chơi
   let playerList = WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NO_PLAYERS;
   if (playerCount > 0) {
-    playerList = game.players.map((p) => `<@${p.userId}>`).join('\n');
+    playerList = game.players.map(p => `<@${p.userId}>`).join('\n');
   }
 
   // Danh sách vai trò
   let roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
-  if (
-    playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS &&
-    playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS
-  ) {
+  if (playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS && playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS) {
     roleList = formatRoleList(playerCount);
   } else if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
     roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;
@@ -491,22 +460,17 @@ async function updateLobbyEmbed(interaction, game) {
 
   const embed = createInfoEmbed({
     title: WEREWOLF_MESSAGES.WWSTART.LOBBY.TITLE,
-    description: WEREWOLF_MESSAGES.WWSTART.LOBBY.DESCRIPTION(
-      game.hostId,
-      playerCount
-    ),
+    description: WEREWOLF_MESSAGES.WWSTART.LOBBY.DESCRIPTION(game.hostId, playerCount),
     fields: [
       {
         name: WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NAME,
-        value:
-          playerList ||
-          WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.EMPTY_VALUE,
-        inline: false,
+        value: playerList || WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.EMPTY_VALUE,
+        inline: false
       },
       {
         name: WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NAME,
         value: roleList,
-        inline: false,
+        inline: false
       },
       {
         name: WEREWOLF_MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.NAME,
@@ -514,12 +478,12 @@ async function updateLobbyEmbed(interaction, game) {
           game.settings.discussionTime,
           game.settings.votingTime
         ),
-        inline: false,
-      },
+        inline: false
+      }
     ],
     footer: {
-      text: WEREWOLF_MESSAGES.WWSTART.LOBBY.FOOTER,
-    },
+      text: WEREWOLF_MESSAGES.WWSTART.LOBBY.FOOTER
+    }
   });
 
   await interaction.message.edit({ embeds: [embed] });

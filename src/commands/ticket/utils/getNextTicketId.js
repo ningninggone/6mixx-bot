@@ -20,4 +20,3 @@ export async function getNextTicketId(guildId) {
   // Return ID tiếp theo
   return lastTicket.ticketId + 1;
 }
-

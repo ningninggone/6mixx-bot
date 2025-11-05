@@ -29,19 +29,20 @@ export default {
             await message.delete().catch(() => {});
 
             // Gửi warning tạm thời
-            const warningEmbed = createWarningEmbed(
-              MESSAGES.WARNINGS.MISSING_MEDIA
-            );
+            const warningEmbed = createWarningEmbed(MESSAGES.WARNINGS.MISSING_MEDIA);
             const warningMsg = await message.channel
               .send({
                 content: `<@${message.author.id}>`,
-                embeds: [warningEmbed],
+                embeds: [warningEmbed]
               })
               .catch(() => null);
 
             // Tự xóa sau 5 giây
             if (warningMsg) {
-              setTimeout(() => warningMsg.delete().catch(() => {}), VALIDATION.DELETE_WARNING_TIMEOUT);
+              setTimeout(
+                () => warningMsg.delete().catch(() => {}),
+                VALIDATION.DELETE_WARNING_TIMEOUT
+              );
             }
 
             return;
@@ -70,10 +71,7 @@ export default {
     }
 
     // Parse command name và arguments
-    const [commandName, ...args] = message.content
-      .slice(prefix.length)
-      .trim()
-      .split(/\s+/);
+    const [commandName, ...args] = message.content.slice(prefix.length).trim().split(/\s+/);
 
     if (!commandName) return;
 
@@ -95,5 +93,5 @@ export default {
         await message.channel.send(EVENT_MESSAGES.MESSAGE_CREATE.COMMAND_EXECUTION_ERROR);
       }
     }
-  },
+  }
 };

@@ -14,9 +14,7 @@ export async function getCategoryFromConfig(guild, config, client) {
     return null;
   }
 
-  const category = await client.channels
-    .fetch(config.categoryId)
-    .catch(() => null);
+  const category = await client.channels.fetch(config.categoryId).catch(() => null);
 
   if (!category || category.type !== ChannelType.GuildCategory) {
     return null;
@@ -32,7 +30,7 @@ export async function getCategoryFromConfig(guild, config, client) {
  */
 export async function getTotalMembersCount(guild) {
   await guild.members.fetch().catch(() => {});
-  return guild.members.cache.filter((m) => !m.user.bot).size;
+  return guild.members.cache.filter(m => !m.user.bot).size;
 }
 
 /**
@@ -47,7 +45,7 @@ export async function saveStatConfig(guildId, updates) {
   if (!guildDoc) {
     guildDoc = new Guild({
       guildId,
-      statConfig: updates,
+      statConfig: updates
     });
   } else {
     if (!guildDoc.statConfig) {
@@ -74,8 +72,8 @@ export async function addRoleStatToConfig(guildId, roleId, channelId) {
     guildDoc = new Guild({
       guildId,
       statConfig: {
-        roleStats: [{ roleId, channelId }],
-      },
+        roleStats: [{ roleId, channelId }]
+      }
     });
     await guildDoc.save();
   } else {
@@ -87,9 +85,7 @@ export async function addRoleStatToConfig(guildId, roleId, channelId) {
     }
 
     // Kiểm tra role đã tồn tại chưa
-    const existingIndex = guildDoc.statConfig.roleStats.findIndex(
-      (rs) => rs.roleId === roleId
-    );
+    const existingIndex = guildDoc.statConfig.roleStats.findIndex(rs => rs.roleId === roleId);
 
     if (existingIndex !== -1) {
       // Update channel ID nếu role đã tồn tại
@@ -104,4 +100,3 @@ export async function addRoleStatToConfig(guildId, roleId, channelId) {
 
   invalidateStatCache(guildId);
 }
-

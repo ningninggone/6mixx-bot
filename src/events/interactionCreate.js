@@ -3,7 +3,7 @@ import {
   handleJoinButton,
   handleLeaveButton,
   handleStartButton,
-  handleCancelButton,
+  handleCancelButton
 } from '../commands/werewolf/utils/lobbyHandlers.js';
 import {
   handleGuardAction,
@@ -12,38 +12,38 @@ import {
   handleWolvesAction,
   handleCurseWolfAction,
   handleWitchAction,
-  handleHunterAction,
+  handleHunterAction
 } from '../commands/werewolf/utils/nightActionHandlers.js';
 import {
   handleDayVote,
   handleMayorVote,
-  handleMayorDecision,
+  handleMayorDecision
 } from '../commands/werewolf/utils/dayActionHandlers.js';
 import {
   handleRestartButton,
-  handleCleanupButton,
+  handleCleanupButton
 } from '../commands/werewolf/utils/endGameHandlers.js';
 import {
   handleSubmitButtons,
-  handleConfessionModal,
+  handleConfessionModal
 } from '../commands/confession/utils/handleSubmitButtons.js';
 import {
   handleApproveButton,
-  handleRejectButton,
+  handleRejectButton
 } from '../commands/confession/utils/handleApprovalButtons.js';
 import { handleListInteractions } from '../commands/confession/utils/handleListInteractions.js';
 import {
   handleCommentButton,
-  handleCommentModal,
+  handleCommentModal
 } from '../commands/confession/utils/handleCommentButton.js';
 import {
   handleDeleteConfirmButton,
-  handleDeleteCancelButton,
+  handleDeleteCancelButton
 } from '../commands/confession/utils/handleDeleteConfessionButton.js';
 import { handleInfoButtons } from '../commands/confession/utils/handleInfoButtons.js';
 import {
   handleReportButton,
-  handleFeedbackButton,
+  handleFeedbackButton
 } from '../commands/ticket/utils/handleTicketCreation.js';
 import { handleListInteractions as handleTicketListInteractions } from '../commands/ticket/utils/handleListInteractions.js';
 import { TICKET_TYPE } from '../config/ticket.js';
@@ -65,9 +65,7 @@ export default {
 
         // Handle whsend slash command
         if (commandName === 'whsend') {
-          const { execute } = await import(
-            '../commands/interactions/whsend.js'
-          );
+          const { execute } = await import('../commands/interactions/whsend.js');
           await execute(interaction);
           return;
         }
@@ -85,9 +83,7 @@ export default {
 
         // Handle whsend autocomplete
         if (commandName === 'whsend') {
-          const { autocomplete } = await import(
-            '../commands/interactions/whsend.js'
-          );
+          const { autocomplete } = await import('../commands/interactions/whsend.js');
           await autocomplete(interaction);
           return;
         }
@@ -236,10 +232,7 @@ export default {
       }
 
       // List pagination/filter buttons
-      if (
-        customId.startsWith('cfs_list_') ||
-        customId.startsWith('cfs_filter_')
-      ) {
+      if (customId.startsWith('cfs_list_') || customId.startsWith('cfs_filter_')) {
         await handleListInteractions(interaction);
         return;
       }
@@ -286,10 +279,7 @@ export default {
       }
 
       // List pagination/filter buttons
-      if (
-        customId.startsWith('ticket_list_') ||
-        customId.startsWith('ticket_filter_')
-      ) {
+      if (customId.startsWith('ticket_list_') || customId.startsWith('ticket_filter_')) {
         // Determine type from embed title
         const embedTitle = interaction.message.embeds[0]?.title || '';
         const ticketType = embedTitle.includes('BÁO CÁO')
@@ -312,10 +302,10 @@ export default {
         await interaction
           .reply({
             embeds: [errorEmbed],
-            flags: MessageFlags.Ephemeral,
+            flags: MessageFlags.Ephemeral
           })
           .catch(() => {});
       }
     }
-  },
+  }
 };

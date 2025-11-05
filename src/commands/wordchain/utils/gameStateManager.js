@@ -19,14 +19,14 @@ const processingLocks = new Map();
 export async function loadGameToCache(channelId) {
   const game = await WordChainGame.findOne({
     channelId,
-    endedAt: null,
+    endedAt: null
   }).lean();
 
   if (game) {
     // Convert _id to string để serialize được
     const gameState = {
       ...game,
-      _id: game._id.toString(),
+      _id: game._id.toString()
     };
     activeGames.set(channelId, gameState);
     return gameState;
@@ -73,10 +73,7 @@ export async function updateGameState(channelId, updates, saveToDb = false) {
 
   // Save vào DB nếu cần
   if (saveToDb) {
-    await WordChainGame.updateOne(
-      { channelId, endedAt: null },
-      { $set: updates }
-    );
+    await WordChainGame.updateOne({ channelId, endedAt: null }, { $set: updates });
   }
 }
 
@@ -94,12 +91,12 @@ export async function addWordToGame(channelId, word, author) {
   game.currentWord = word;
   game.lastPlayer = {
     userId: author.id,
-    username: author.username,
+    username: author.username
   };
   game.usedWords.push(word);
 
   // Update hoặc thêm player
-  const playerIndex = game.players.findIndex((p) => p.userId === author.id);
+  const playerIndex = game.players.findIndex(p => p.userId === author.id);
   if (playerIndex !== -1) {
     game.players[playerIndex].wordsCount += 1;
   } else {
@@ -107,7 +104,7 @@ export async function addWordToGame(channelId, word, author) {
       userId: author.id,
       username: author.username,
       wordsCount: 1,
-      searchCount: 0,
+      searchCount: 0
     });
   }
 
@@ -115,9 +112,9 @@ export async function addWordToGame(channelId, word, author) {
   const dbUpdate = {
     $set: {
       currentWord: word,
-      lastPlayer: game.lastPlayer,
+      lastPlayer: game.lastPlayer
     },
-    $push: { usedWords: word },
+    $push: { usedWords: word }
   };
 
   // Nếu player mới, thêm vào array; nếu đã có, increment wordsCount
@@ -126,15 +123,15 @@ export async function addWordToGame(channelId, word, author) {
       userId: author.id,
       username: author.username,
       wordsCount: 1,
-      searchCount: 0,
+      searchCount: 0
     };
   } else {
     dbUpdate.$inc = {
-      [`players.${playerIndex}.wordsCount`]: 1,
+      [`players.${playerIndex}.wordsCount`]: 1
     };
   }
 
-  WordChainGame.updateOne({ channelId, endedAt: null }, dbUpdate).catch((err) =>
+  WordChainGame.updateOne({ channelId, endedAt: null }, dbUpdate).catch(err =>
     console.error('Lỗi khi save game state:', err)
   );
 }
@@ -147,7 +144,7 @@ export async function addWordToGame(channelId, word, author) {
 export function setGameCache(channelId, gameState) {
   activeGames.set(channelId, {
     ...gameState,
-    _id: gameState._id?.toString(),
+    _id: gameState._id?.toString()
   });
 }
 
@@ -172,7 +169,7 @@ export function clearGameCache() {
 export function getGameCacheStats() {
   return {
     activeGames: activeGames.size,
-    channels: Array.from(activeGames.keys()),
+    channels: Array.from(activeGames.keys())
   };
 }
 

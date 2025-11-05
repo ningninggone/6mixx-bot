@@ -14,18 +14,18 @@ export function createNewGame(channelId, startWord, author) {
     currentWord: startWord,
     lastPlayer: {
       userId: author.id,
-      username: author.username,
+      username: author.username
     },
     usedWords: [startWord],
     players: [
       {
         userId: author.id,
         username: author.username,
-        wordsCount: 1,
-      },
+        wordsCount: 1
+      }
     ],
     startedAt: Date.now(),
-    endedAt: null,
+    endedAt: null
   });
 }
 
@@ -44,6 +44,6 @@ export function createAutoGame(channelId, startWord) {
     usedWords: [startWord],
     players: [],
     startedAt: Date.now(),
-    endedAt: null,
+    endedAt: null
   });
 }

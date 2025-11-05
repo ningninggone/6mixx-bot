@@ -31,9 +31,7 @@ export function scheduleRefresh(channel) {
         }
 
         // Gửi tin nhắn ghim mới
-        const sent = await channel
-          .send(`Tin nhắn được ghim:\n${entry.content}`)
-          .catch(() => null);
+        const sent = await channel.send(`Tin nhắn được ghim:\n${entry.content}`).catch(() => null);
         if (sent?.id) {
           await setLastMessageId(channel.guild.id, channelId, sent.id);
         }

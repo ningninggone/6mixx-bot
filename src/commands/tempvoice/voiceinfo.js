@@ -14,7 +14,9 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      const tv = await assertOwnerOrThrow(message.guild.id, message.member, channel.id).catch(() => null);
+      const tv = await assertOwnerOrThrow(message.guild.id, message.member, channel.id).catch(
+        () => null
+      );
       if (!tv) {
         const embed = createErrorEmbed(TV_MESSAGES.ERRORS.NOT_OWNER);
         return message.reply({ embeds: [embed] });
@@ -24,13 +26,21 @@ export default {
         { name: 'Tên phòng', value: tv.name || channel.name, inline: true },
         { name: 'Giới hạn', value: String(tv.userLimit ?? 0), inline: true },
         { name: 'Trạng thái', value: tv.isLocked ? 'Đã khóa' : 'Công khai', inline: true },
-        { name: 'Trusted Users', value: (tv.trustedUserIds || []).map((id) => `<@${id}>`).join(', ') || '—', inline: false },
-        { name: 'Trusted Roles', value: (tv.trustedRoleIds || []).map((id) => `<@&${id}>`).join(', ') || '—', inline: false },
+        {
+          name: 'Trusted Users',
+          value: (tv.trustedUserIds || []).map(id => `<@${id}>`).join(', ') || '—',
+          inline: false
+        },
+        {
+          name: 'Trusted Roles',
+          value: (tv.trustedRoleIds || []).map(id => `<@&${id}>`).join(', ') || '—',
+          inline: false
+        }
       ];
 
       const embed = createInfoEmbed({
         title: TV_MESSAGES.INFO.HELP_TITLE,
-        fields,
+        fields
       });
       await message.reply({ embeds: [embed] });
     } catch (error) {
@@ -38,5 +48,5 @@ export default {
       const embed = createErrorEmbed(TV_MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

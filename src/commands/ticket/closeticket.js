@@ -15,9 +15,7 @@ export default {
     try {
       // Kiểm tra quyền Admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_CLOSE
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_CLOSE);
         return message.reply({ embeds: [embed] });
       }
 
@@ -25,9 +23,7 @@ export default {
 
       // Validation 1: Kiểm tra channel là text channel
       if (!channel.isTextBased() || channel.type === ChannelType.DM) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL);
         return message.reply({ embeds: [embed] });
       }
 
@@ -39,15 +35,11 @@ export default {
       }
 
       const categoryId = channel.parentId;
-      const isReportCategory =
-        categoryId && categoryId === config.reportCategoryId;
-      const isFeedbackCategory =
-        categoryId && categoryId === config.feedbackCategoryId;
+      const isReportCategory = categoryId && categoryId === config.reportCategoryId;
+      const isFeedbackCategory = categoryId && categoryId === config.feedbackCategoryId;
 
       if (!isReportCategory && !isFeedbackCategory) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL);
         return message.reply({ embeds: [embed] });
       }
 
@@ -75,7 +67,7 @@ export default {
       await Ticket.updateOne({ _id: ticket._id }, ticket);
 
       // Delete channel
-      await channel.delete().catch((err) => {
+      await channel.delete().catch(err => {
         console.error('❌ Lỗi xóa channel:', err);
       });
     } catch (error) {
@@ -83,5 +75,5 @@ export default {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CLOSE_TICKET);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
-  },
+  }
 };

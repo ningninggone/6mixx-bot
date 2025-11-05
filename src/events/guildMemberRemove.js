@@ -18,9 +18,9 @@ export default {
       try {
         const logs = await guild.fetchAuditLogs({
           type: AuditLogEvent.MemberKick,
-          limit: 3,
+          limit: 3
         });
-        const entry = logs.entries.find((e) => e?.target?.id === member.id);
+        const entry = logs.entries.find(e => e?.target?.id === member.id);
         if (!entry) {
           isKick = false;
         } else {
@@ -35,7 +35,7 @@ export default {
             targetMention: `<@${member.id}>`,
             moderatorId,
             moderatorMention,
-            reason,
+            reason
           });
         }
       } catch {
@@ -59,5 +59,5 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi guildMemberRemove event:', error);
     }
-  },
+  }
 };

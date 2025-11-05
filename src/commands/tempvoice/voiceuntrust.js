@@ -1,18 +1,18 @@
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { TV_MESSAGES } from '../../messages/tempvoice.js';
 import { assertOwnerOrThrow } from './utils/helpers.js';
 import { removeTrusted } from './utils/permissions.js';
 
 function extractIds(message) {
-  const roleIds = message.mentions.roles.map((r) => r.id);
-  const userIds = message.mentions.users.map((u) => u.id);
+  const roleIds = message.mentions.roles.map(r => r.id);
+  const userIds = message.mentions.users.map(u => u.id);
   return {
     roleIds: Array.from(new Set(roleIds)),
-    userIds: Array.from(new Set(userIds)),
+    userIds: Array.from(new Set(userIds))
   };
 }
 
@@ -28,11 +28,9 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      const tv = await assertOwnerOrThrow(
-        message.guild.id,
-        message.member,
-        channel.id
-      ).catch(() => null);
+      const tv = await assertOwnerOrThrow(message.guild.id, message.member, channel.id).catch(
+        () => null
+      );
       if (!tv) {
         const embed = createErrorEmbed(TV_MESSAGES.ERRORS.NOT_OWNER);
         return message.reply({ embeds: [embed] });
@@ -56,19 +54,16 @@ export default {
       // Remove allows
       await removeTrusted(channel, [...roleIds, ...userIds]);
 
-      const list = [
-        ...roleIds.map((id) => `<@&${id}>`),
-        ...userIds.map((id) => `<@${id}>`),
-      ];
+      const list = [...roleIds.map(id => `<@&${id}>`), ...userIds.map(id => `<@${id}>`)];
       const success = createSuccessEmbed({
         ...TV_MESSAGES.SUCCESS.TRUST_REMOVED,
         fields: [
           {
             name: 'Đã gỡ',
             value: list.length ? list.join(', ') : '—',
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
       await message.reply({ embeds: [success] });
     } catch (error) {
@@ -76,5 +71,5 @@ export default {
       const embed = createErrorEmbed(TV_MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

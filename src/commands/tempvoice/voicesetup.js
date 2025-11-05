@@ -2,7 +2,7 @@ import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { TV_MESSAGES } from '../../messages/tempvoice.js';
 import { setTempConfig } from './utils/helpers.js';
@@ -10,15 +10,12 @@ import { ChannelType } from 'discord.js';
 
 export default {
   name: 'voicesetup',
-  description:
-    'Thiết lập danh mục chứa temp voice và tạo kênh "Ấn Để Tạo Phòng"',
+  description: 'Thiết lập danh mục chứa temp voice và tạo kênh "Ấn Để Tạo Phòng"',
 
   async execute(message, args, client) {
     try {
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          TV_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION
-        );
+        const embed = createErrorEmbed(TV_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
         return message.reply({ embeds: [embed] });
       }
 
@@ -30,9 +27,7 @@ export default {
       const categoryId = args[0];
 
       // Validate category exists and is category
-      const category = await client.channels
-        .fetch(categoryId)
-        .catch(() => null);
+      const category = await client.channels.fetch(categoryId).catch(() => null);
       if (!category || category.type !== 4) {
         // 4 = GuildCategory
         const embed = createErrorEmbed(TV_MESSAGES.ERRORS.INVALID_CATEGORY);
@@ -44,7 +39,7 @@ export default {
         .create({
           name: 'Ấn Để Tạo Phòng',
           type: ChannelType.GuildVoice,
-          parent: categoryId,
+          parent: categoryId
         })
         .catch(() => null);
 
@@ -59,8 +54,8 @@ export default {
         ...TV_MESSAGES.SUCCESS.SETUP_DONE,
         fields: [
           { name: 'Kênh tạo phòng', value: `<#${lobby.id}>`, inline: true },
-          { name: 'Danh mục', value: `<#${categoryId}>`, inline: true },
-        ],
+          { name: 'Danh mục', value: `<#${categoryId}>`, inline: true }
+        ]
       });
 
       await message.reply({ embeds: [success] });
@@ -69,5 +64,5 @@ export default {
       const embed = createErrorEmbed(TV_MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

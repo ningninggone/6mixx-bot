@@ -33,4 +33,3 @@ export async function getNextConfessionId(guildId) {
 // Note: Để optimize hơn với atomic operations, có thể tạo một Counter collection
 // riêng cho mỗi guild. Tuy nhiên, hiện tại approach này đã đủ tốt với index trên
 // (guildId, confessionId) và race condition ít xảy ra trong thực tế.
-

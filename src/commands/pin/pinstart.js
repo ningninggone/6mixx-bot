@@ -1,8 +1,5 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
 import { PIN_MESSAGES } from '../../messages/pin.js';
 import { getPinEntry, setPinActive } from './utils/getPinConfig.js';
 import { scheduleRefresh } from './utils/pinRuntime.js';
@@ -15,9 +12,7 @@ export default {
   async execute(message, args, client) {
     try {
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          PIN_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION
-        );
+        const embed = createErrorEmbed(PIN_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
         await message.reply({ embeds: [embed] });
         return;
       }
@@ -55,9 +50,9 @@ export default {
       console.error('❌ Lỗi lệnh pinstart:', error);
       const embed = createErrorEmbed({
         title: 'LỖI',
-        description: 'Không thể bật lại ghim. Vui lòng thử lại.',
+        description: 'Không thể bật lại ghim. Vui lòng thử lại.'
       });
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

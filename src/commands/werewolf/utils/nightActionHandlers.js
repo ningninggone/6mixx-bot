@@ -4,7 +4,7 @@ import {
   createErrorEmbed,
   createWarningEmbed,
   createSuccessEmbed,
-  createInfoEmbed,
+  createInfoEmbed
 } from '../../../utils/createEmbed.js';
 import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
 import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
@@ -23,21 +23,17 @@ export async function handleGuardAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     // Kiểm tra người dùng có phải Bảo Vệ không
     const player = game.players.find(
-      (p) =>
-        p.userId === interaction.user.id &&
-        p.role === WEREWOLF_CONFIG.ROLES.GUARD &&
-        p.isAlive
+      p => p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.GUARD && p.isAlive
     );
 
     if (!player) {
@@ -45,11 +41,10 @@ export async function handleGuardAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -68,12 +63,10 @@ export async function handleGuardAction(interaction) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SUCCESS.DESCRIPTION(
-            targetName
-          ),
-        }),
+          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SUCCESS.DESCRIPTION(targetName)
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
 
     // Disable buttons
@@ -85,10 +78,10 @@ export async function handleGuardAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }
@@ -108,20 +101,16 @@ export async function handleSeerAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     const player = game.players.find(
-      (p) =>
-        p.userId === interaction.user.id &&
-        p.role === WEREWOLF_CONFIG.ROLES.SEER &&
-        p.isAlive
+      p => p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive
     );
 
     if (!player) {
@@ -129,11 +118,10 @@ export async function handleSeerAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -143,10 +131,10 @@ export async function handleSeerAction(interaction) {
         embeds: [
           createSuccessEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
 
       await interaction.message.edit({ components: [] });
@@ -154,11 +142,11 @@ export async function handleSeerAction(interaction) {
     }
 
     // Kiểm tra target có phải sói không
-    const targetPlayer = game.players.find((p) => p.userId === target);
+    const targetPlayer = game.players.find(p => p.userId === target);
     const isWolf = [
       WEREWOLF_CONFIG.ROLES.WEREWOLF,
       WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
-      WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+      WEREWOLF_CONFIG.ROLES.CURSE_WOLF
     ].includes(targetPlayer.role);
 
     game.currentNightActions.seerChecked = target;
@@ -167,8 +155,7 @@ export async function handleSeerAction(interaction) {
 
     // Removed unused 'result' string to satisfy lint rules; message is built via messages layer
 
-    const targetPlayerName = game.players.find((p) => p.userId === target)
-      ?.displayName || target;
+    const targetPlayerName = game.players.find(p => p.userId === target)?.displayName || target;
 
     await interaction.reply({
       embeds: [
@@ -178,10 +165,10 @@ export async function handleSeerAction(interaction) {
             `<@${target}>`,
             isWolf,
             targetPlayerName
-          ),
-        }),
+          )
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
 
     await interaction.message.edit({ components: [] });
@@ -192,10 +179,10 @@ export async function handleSeerAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }
@@ -215,20 +202,17 @@ export async function handleSleepWolfAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     const player = game.players.find(
-      (p) =>
-        p.userId === interaction.user.id &&
-        p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF &&
-        p.isAlive
+      p =>
+        p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF && p.isAlive
     );
 
     if (!player) {
@@ -236,11 +220,10 @@ export async function handleSleepWolfAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -258,12 +241,11 @@ export async function handleSleepWolfAction(interaction) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SUCCESS.DESCRIPTION(
-            targetName
-          ),
-        }),
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SUCCESS.DESCRIPTION(targetName)
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
 
     await interaction.message.edit({ components: [] });
@@ -274,10 +256,10 @@ export async function handleSleepWolfAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }
@@ -297,22 +279,21 @@ export async function handleWolvesAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     const player = game.players.find(
-      (p) =>
+      p =>
         p.userId === interaction.user.id &&
         [
           WEREWOLF_CONFIG.ROLES.WEREWOLF,
           WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
-          WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+          WEREWOLF_CONFIG.ROLES.CURSE_WOLF
         ].includes(p.role) &&
         p.isAlive
     );
@@ -322,11 +303,10 @@ export async function handleWolvesAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -362,8 +342,7 @@ export async function handleWolvesAction(interaction) {
 
     if (topCandidates.length > 1) {
       // Nếu hòa, random 1 người trong số đó
-      targetUserId =
-        topCandidates[Math.floor(Math.random() * topCandidates.length)];
+      targetUserId = topCandidates[Math.floor(Math.random() * topCandidates.length)];
     }
 
     // Cập nhật mục tiêu = người có nhiều phiếu nhất (hoặc ngẫu nhiên nếu hòa)
@@ -372,15 +351,14 @@ export async function handleWolvesAction(interaction) {
 
     // Kiểm tra xem tất cả sói đã bỏ phiếu chưa
     const totalWolves = game.players.filter(
-      (p) =>
+      p =>
         [
           WEREWOLF_CONFIG.ROLES.WEREWOLF,
           WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
-          WEREWOLF_CONFIG.ROLES.CURSE_WOLF,
+          WEREWOLF_CONFIG.ROLES.CURSE_WOLF
         ].includes(p.role) && p.isAlive
     ).length;
-    const voteCount =
-      game.currentNightActions.wolvesVotes.size || game.wolvesVotes.size;
+    const voteCount = game.currentNightActions.wolvesVotes.size || game.wolvesVotes.size;
     if (voteCount >= totalWolves) {
       game.currentNightActions.wolvesAllVoted = true; // Tất cả đã bỏ phiếu
     }
@@ -393,12 +371,11 @@ export async function handleWolvesAction(interaction) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WOLVES.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WOLVES.SUCCESS.DESCRIPTION(
-            targetName
-          ),
-        }),
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WOLVES.SUCCESS.DESCRIPTION(targetName)
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
 
     // Tạo embed hiển thị tất cả phiếu (với số phiếu)
@@ -417,18 +394,16 @@ export async function handleWolvesAction(interaction) {
           title: 'ĐÀN SÓI ĐANG BỎ PHIẾU',
           description:
             `**Kết quả bỏ phiếu hiện tại:**\n\n` +
-            (voteLines.length > 0
-              ? voteLines.join('\n')
-              : '_Chưa có vote nào_') +
+            (voteLines.length > 0 ? voteLines.join('\n') : '_Chưa có vote nào_') +
             `\n\n` +
             `**Mục tiêu sẽ bị cắn:** <@${targetUserId}> (${maxVotes} ${
               maxVotes === 1 ? 'phiếu' : 'phiếu'
             })`,
           footer: {
-            text: 'Người có nhiều phiếu nhất sẽ bị cắn (nếu hòa sẽ ngẫu nhiên)',
-          },
-        }),
-      ],
+            text: 'Người có nhiều phiếu nhất sẽ bị cắn (nếu hòa sẽ ngẫu nhiên)'
+          }
+        })
+      ]
     });
   } catch (error) {
     console.error('❌ Lỗi handleWolvesAction:', error);
@@ -437,10 +412,10 @@ export async function handleWolvesAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }
@@ -460,20 +435,17 @@ export async function handleCurseWolfAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     const player = game.players.find(
-      (p) =>
-        p.userId === interaction.user.id &&
-        p.role === WEREWOLF_CONFIG.ROLES.CURSE_WOLF &&
-        p.isAlive
+      p =>
+        p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.CURSE_WOLF && p.isAlive
     );
 
     if (!player) {
@@ -481,18 +453,16 @@ export async function handleCurseWolfAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     if (decision === 'yes') {
-      game.currentNightActions.curseWolfTarget =
-        game.currentNightActions.wolvesTarget;
+      game.currentNightActions.curseWolfTarget = game.currentNightActions.wolvesTarget;
       game.currentNightActions.curseWolfUsed = true;
       game.currentNightActions.curseWolfVoted = true; // Đánh dấu đã bỏ phiếu
 
@@ -503,12 +473,11 @@ export async function handleCurseWolfAction(interaction) {
         embeds: [
           createSuccessEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SUCCESS.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SUCCESS.DESCRIPTION(
-              targetName
-            ),
-          }),
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SUCCESS.DESCRIPTION(targetName)
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
     } else {
       game.currentNightActions.curseWolfVoted = true; // Đánh dấu đã bỏ phiếu (chọn không dùng)
@@ -518,10 +487,10 @@ export async function handleCurseWolfAction(interaction) {
         embeds: [
           createSuccessEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
     }
 
@@ -533,10 +502,10 @@ export async function handleCurseWolfAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }
@@ -560,20 +529,16 @@ export async function handleWitchAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     const player = game.players.find(
-      (p) =>
-        p.userId === interaction.user.id &&
-        p.role === WEREWOLF_CONFIG.ROLES.WITCH &&
-        p.isAlive
+      p => p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.WITCH && p.isAlive
     );
 
     if (!player) {
@@ -581,11 +546,10 @@ export async function handleWitchAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -594,8 +558,7 @@ export async function handleWitchAction(interaction) {
       if (target === 'yes') {
         // Lưu mục tiêu và đánh dấu đã dùng bình (cả trò chơi)
         game.currentNightActions.witchSaved = true;
-        game.currentNightActions.witchSaveTarget =
-          game.currentNightActions.wolvesTarget;
+        game.currentNightActions.witchSaveTarget = game.currentNightActions.wolvesTarget;
         game.currentNightActions.witchSaveVoted = true; // Đánh dấu đã bỏ phiếu
         game.witchSaveUsed = true; // Đánh dấu đã dùng bình cứu (cả game)
 
@@ -606,12 +569,11 @@ export async function handleWitchAction(interaction) {
           embeds: [
             createSuccessEmbed({
               title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.TITLE,
-              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.DESCRIPTION(
-                saveTarget
-              ),
-            }),
+              description:
+                WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.DESCRIPTION(saveTarget)
+            })
           ],
-          flags: [MessageFlags.Ephemeral],
+          flags: [MessageFlags.Ephemeral]
         });
       } else {
         // No save - không đánh dấu đã dùng bình
@@ -623,10 +585,10 @@ export async function handleWitchAction(interaction) {
           embeds: [
             createSuccessEmbed({
               title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.TITLE,
-              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.DESCRIPTION,
-            }),
+              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.DESCRIPTION
+            })
           ],
-          flags: [MessageFlags.Ephemeral],
+          flags: [MessageFlags.Ephemeral]
         });
       }
 
@@ -640,10 +602,10 @@ export async function handleWitchAction(interaction) {
           embeds: [
             createSuccessEmbed({
               title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.TITLE,
-              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.DESCRIPTION,
-            }),
+              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.DESCRIPTION
+            })
           ],
-          flags: [MessageFlags.Ephemeral],
+          flags: [MessageFlags.Ephemeral]
         });
 
         await interaction.message.edit({ components: [] });
@@ -663,12 +625,11 @@ export async function handleWitchAction(interaction) {
         embeds: [
           createSuccessEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.DESCRIPTION(
-              poisonTarget
-            ),
-          }),
+            description:
+              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.DESCRIPTION(poisonTarget)
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
 
       await interaction.message.edit({ components: [] });
@@ -680,10 +641,10 @@ export async function handleWitchAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }
@@ -703,18 +664,16 @@ export async function handleHunterAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
 
     const player = game.players.find(
-      (p) =>
-        p.userId === interaction.user.id &&
-        p.role === WEREWOLF_CONFIG.ROLES.HUNTER
+      p => p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.HUNTER
     );
 
     if (!player) {
@@ -722,11 +681,10 @@ export async function handleHunterAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -743,12 +701,11 @@ export async function handleHunterAction(interaction) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SUCCESS.DESCRIPTION(
-            targetName
-          ),
-        }),
+          description:
+            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SUCCESS.DESCRIPTION(targetName)
+        })
       ],
-      flags: [MessageFlags.Ephemeral],
+      flags: [MessageFlags.Ephemeral]
     });
 
     await interaction.message.edit({ components: [] });
@@ -759,10 +716,10 @@ export async function handleHunterAction(interaction) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       })
       .catch(() => {});
   }

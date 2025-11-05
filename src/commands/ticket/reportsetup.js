@@ -1,15 +1,10 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ChannelType,
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } from 'discord.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
   createWarningEmbed,
-  createInfoEmbed,
+  createInfoEmbed
 } from '../../utils/createEmbed.js';
 import { Guild } from '../../database/models/Guild.js';
 import { invalidateTicketCache } from './utils/getTicketConfig.js';
@@ -24,9 +19,7 @@ export default {
     try {
       // Kiểm tra quyền Admin
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SETUP
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SETUP);
         return message.reply({ embeds: [embed] });
       }
 
@@ -34,10 +27,7 @@ export default {
       if (args.length < 2) {
         const embed = createWarningEmbed({
           ...MESSAGES.WARNINGS.MISSING_ARGS_SETUP,
-          fields: [
-            MESSAGES.FIELDS.USAGE_REPORT_SETUP,
-            MESSAGES.FIELDS.EXAMPLE_REPORT_SETUP,
-          ],
+          fields: [MESSAGES.FIELDS.USAGE_REPORT_SETUP, MESSAGES.FIELDS.EXAMPLE_REPORT_SETUP]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -49,7 +39,7 @@ export default {
       if (!channel) {
         const embed = createErrorEmbed({
           title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.title,
-          description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(channelId),
+          description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(channelId)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -61,34 +51,23 @@ export default {
       }
 
       // Validation 3: Validate category tồn tại và đúng loại
-      const category = await client.channels
-        .fetch(categoryId)
-        .catch(() => null);
+      const category = await client.channels.fetch(categoryId).catch(() => null);
       if (!category || category.type !== ChannelType.GuildCategory) {
         const embed = createErrorEmbed({
           title: MESSAGES.ERRORS.NOT_FOUND_CATEGORY.title,
-          description:
-            MESSAGES.ERRORS.NOT_FOUND_CATEGORY.description(categoryId),
+          description: MESSAGES.ERRORS.NOT_FOUND_CATEGORY.description(categoryId)
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Validation 4: Kiểm tra bot có quyền trong channels
-      if (
-        !channel
-          .permissionsFor(client.user)
-          .has(['SendMessages', 'ViewChannel'])
-      ) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL
-        );
+      if (!channel.permissionsFor(client.user).has(['SendMessages', 'ViewChannel'])) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL);
         return message.reply({ embeds: [embed] });
       }
 
       if (!category.permissionsFor(client.user).has(['ManageChannels'])) {
-        const embed = createErrorEmbed(
-          MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY
-        );
+        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY);
         return message.reply({ embeds: [embed] });
       }
 
@@ -106,7 +85,7 @@ export default {
       // Gửi embed vào channel
       await channel.send({
         embeds: [guideEmbed],
-        components: [buttonsRow],
+        components: [buttonsRow]
       });
 
       // Lưu config vào Guild model
@@ -118,8 +97,8 @@ export default {
           guildId,
           ticketConfig: {
             reportChannelId: channelId,
-            reportCategoryId: categoryId,
-          },
+            reportCategoryId: categoryId
+          }
         });
         await guild.save();
       } else {
@@ -141,14 +120,14 @@ export default {
           {
             name: 'Kênh báo cáo',
             value: `<#${channelId}>`,
-            inline: true,
+            inline: true
           },
           {
             name: 'Danh mục ticket',
             value: `<#${categoryId}>`,
-            inline: true,
-          },
-        ],
+            inline: true
+          }
+        ]
       });
 
       await message.reply({ embeds: [successEmbed] });
@@ -157,5 +136,5 @@ export default {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

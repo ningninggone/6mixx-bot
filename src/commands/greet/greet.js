@@ -1,9 +1,6 @@
 import { ChannelType } from 'discord.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
 import { GREET_MESSAGES } from '../../messages/greet.js';
 import { Guild } from '../../database/models/Guild.js';
 import { invalidateGuildCache } from '../../utils/cacheManager.js';
@@ -30,9 +27,7 @@ export default {
           title: GREET_MESSAGES.ERRORS.SYSTEM.title,
           description: `Cú pháp không đúng. Hãy dùng: \`${
             process.env.DEFAULT_PREFIX ?? '.'
-          }greet hello <#kênh>\` hoặc \`${
-            process.env.DEFAULT_PREFIX ?? '.'
-          }greet goodbye <#kênh>\``,
+          }greet hello <#kênh>\` hoặc \`${process.env.DEFAULT_PREFIX ?? '.'}greet goodbye <#kênh>\``
         });
         return message.reply({ embeds: [e] });
       }
@@ -41,20 +36,15 @@ export default {
       const targetChannel = mentioned
         ? mentioned
         : channelArg
-        ? message.guild.channels.cache.get(channelArg)
-        : null;
+          ? message.guild.channels.cache.get(channelArg)
+          : null;
 
       if (!targetChannel) {
-        const e = createErrorEmbed(
-          GREET_MESSAGES.ERRORS.NOT_FOUND_CHANNEL(channelArg || 'N/A')
-        );
+        const e = createErrorEmbed(GREET_MESSAGES.ERRORS.NOT_FOUND_CHANNEL(channelArg || 'N/A'));
         return message.reply({ embeds: [e] });
       }
 
-      const validTypes = new Set([
-        ChannelType.GuildText,
-        ChannelType.GuildAnnouncement,
-      ]);
+      const validTypes = new Set([ChannelType.GuildText, ChannelType.GuildAnnouncement]);
       if (!validTypes.has(targetChannel.type)) {
         const e = createErrorEmbed(GREET_MESSAGES.ERRORS.INVALID_CHANNEL);
         return message.reply({ embeds: [e] });
@@ -66,15 +56,13 @@ export default {
           {
             $set: {
               'greetConfig.helloChannelId': targetChannel.id,
-              'greetConfig.helloMessage': template || null,
-            },
+              'greetConfig.helloMessage': template || null
+            }
           },
           { upsert: true, new: true }
         );
         invalidateGuildCache(message.guild.id);
-        const ok = createSuccessEmbed(
-          GREET_MESSAGES.SUCCESS.HELLO_SET(`<#${targetChannel.id}>`)
-        );
+        const ok = createSuccessEmbed(GREET_MESSAGES.SUCCESS.HELLO_SET(`<#${targetChannel.id}>`));
         return message.reply({ embeds: [ok] });
       }
 
@@ -84,15 +72,13 @@ export default {
           {
             $set: {
               'greetConfig.goodbyeChannelId': targetChannel.id,
-              'greetConfig.goodbyeMessage': template || null,
-            },
+              'greetConfig.goodbyeMessage': template || null
+            }
           },
           { upsert: true, new: true }
         );
         invalidateGuildCache(message.guild.id);
-        const ok = createSuccessEmbed(
-          GREET_MESSAGES.SUCCESS.GOODBYE_SET(`<#${targetChannel.id}>`)
-        );
+        const ok = createSuccessEmbed(GREET_MESSAGES.SUCCESS.GOODBYE_SET(`<#${targetChannel.id}>`));
         return message.reply({ embeds: [ok] });
       }
     } catch (error) {
@@ -100,5 +86,5 @@ export default {
       const e = createErrorEmbed(GREET_MESSAGES.ERRORS.SYSTEM);
       await message.reply({ embeds: [e] });
     }
-  },
+  }
 };

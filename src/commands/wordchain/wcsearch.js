@@ -1,8 +1,5 @@
 import { getCachedGuild } from '../../utils/cacheManager.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
 import { getOrLoadGame } from './utils/gameStateManager.js';
 import { vietnameseDictionary } from '../../database/data/vietnamese-dictionary.js';
 import { WordChainGame } from '../../database/models/WordChainGame.js';
@@ -22,10 +19,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.TITLE,
-              description:
-                WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.DESCRIPTION,
-            }),
-          ],
+              description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.DESCRIPTION
+            })
+          ]
         });
       }
 
@@ -38,7 +34,7 @@ export default {
       if (!playChannelId || playChannelId !== message.channel.id) {
         const embed = createErrorEmbed({
           title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.DESCRIPTION,
+          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
@@ -50,27 +46,22 @@ export default {
           embeds: [
             createErrorEmbed({
               title: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.TITLE,
-              description:
-                WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.DESCRIPTION,
-            }),
-          ],
+              description: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.DESCRIPTION
+            })
+          ]
         });
       }
 
       // Kiểm tra số lần search của người dùng
       const userId = message.author.id;
-      const player = game.players.find((p) => p.userId === userId);
+      const player = game.players.find(p => p.userId === userId);
 
-      if (
-        player &&
-        player.searchCount >= WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
-      ) {
+      if (player && player.searchCount >= WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME) {
         const embed = createErrorEmbed({
           title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.TITLE,
-          description:
-            WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(
-              WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
-            ),
+          description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(
+            WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
+          )
         });
         return message.reply({ embeds: [embed] });
       }
@@ -83,8 +74,7 @@ export default {
       if (!results || results.length === 0) {
         const embed = createErrorEmbed({
           title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.TITLE,
-          description:
-            WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.DESCRIPTION(searchWord),
+          description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.DESCRIPTION(searchWord)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -102,7 +92,7 @@ export default {
           userId: userId,
           username: message.author.username,
           wordsCount: 0,
-          searchCount: 1,
+          searchCount: 1
         });
       }
 
@@ -113,18 +103,18 @@ export default {
           {
             channelId: message.channel.id,
             endedAt: null,
-            'players.userId': userId,
+            'players.userId': userId
           },
           {
-            $inc: { 'players.$.searchCount': 1 },
+            $inc: { 'players.$.searchCount': 1 }
           }
-        ).catch((err) => console.error('Lỗi khi update searchCount:', err));
+        ).catch(err => console.error('Lỗi khi update searchCount:', err));
       } else {
         // Player mới - push vào DB
         WordChainGame.updateOne(
           {
             channelId: message.channel.id,
-            endedAt: null,
+            endedAt: null
           },
           {
             $push: {
@@ -132,38 +122,28 @@ export default {
                 userId: userId,
                 username: message.author.username,
                 wordsCount: 0,
-                searchCount: 1,
-              },
-            },
+                searchCount: 1
+              }
+            }
           }
-        ).catch((err) => console.error('Lỗi khi push player:', err));
+        ).catch(err => console.error('Lỗi khi push player:', err));
       }
 
       // Tính số lần search còn lại
-      const remainingSearches =
-        WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME - currentSearchCount;
+      const remainingSearches = WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME - currentSearchCount;
 
       // Tạo embed kết quả
-      const displayResults = results.slice(
-        0,
-        WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY
-      );
-      const wordList = displayResults
-        .map((word) => `${searchWord} ${word}`)
-        .join('\n');
+      const displayResults = results.slice(0, WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY);
+      const wordList = displayResults.map(word => `${searchWord} ${word}`).join('\n');
 
       const fields = [];
 
       // Thêm các từ còn lại (nếu có)
       if (results.length > WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY) {
-        const remaining = results.slice(
-          WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY
-        );
+        const remaining = results.slice(WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY);
         fields.push({
-          name: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.ADDITIONAL_RESULTS(
-            remaining.length
-          ),
-          value: remaining.join(', '),
+          name: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.ADDITIONAL_RESULTS(remaining.length),
+          value: remaining.join(', ')
         });
       }
 
@@ -171,13 +151,13 @@ export default {
       fields.push({
         name: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.REMAINING_SEARCHES,
         value: `${remainingSearches}/${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME}`,
-        inline: true,
+        inline: true
       });
 
       const embed = createSuccessEmbed({
         title: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.TITLE,
         description: `Tìm thấy các từ bắt đầu bằng "${searchWord}":\n${wordList}`,
-        fields: fields,
+        fields: fields
       });
 
       await message.reply({ embeds: [embed] });
@@ -187,10 +167,10 @@ export default {
         embeds: [
           createErrorEmbed({
             title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION,
-          }),
-        ],
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+          })
+        ]
       });
     }
-  },
+  }
 };

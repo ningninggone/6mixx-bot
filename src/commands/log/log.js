@@ -1,9 +1,6 @@
 import { ChannelType } from 'discord.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
 import { ADMIN_MESSAGES } from '../../messages/admin.js';
 import { MESSAGE_LOG_MESSAGES } from '../../messages/messagelog.js';
 import { Guild } from '../../database/models/Guild.js';
@@ -21,7 +18,7 @@ export default {
       if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed({
           title: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
-          description: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION,
+          description: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
@@ -37,7 +34,7 @@ export default {
             process.env.DEFAULT_PREFIX ?? '.'
           }log message <#kênh>\` hoặc \`${
             process.env.DEFAULT_PREFIX ?? '.'
-          }log moderation <#kênh>\``,
+          }log moderation <#kênh>\``
         });
         return message.reply({ embeds: [embed] });
       }
@@ -47,8 +44,8 @@ export default {
       const targetChannel = mentioned
         ? mentioned
         : channelArg
-        ? message.guild.channels.cache.get(channelArg)
-        : null;
+          ? message.guild.channels.cache.get(channelArg)
+          : null;
 
       if (!targetChannel) {
         const embed = createErrorEmbed(
@@ -58,24 +55,19 @@ export default {
       }
 
       // Chỉ chấp nhận Text hoặc Announcement
-      const validTypes = new Set([
-        ChannelType.GuildText,
-        ChannelType.GuildAnnouncement,
-      ]);
+      const validTypes = new Set([ChannelType.GuildText, ChannelType.GuildAnnouncement]);
       if (!validTypes.has(targetChannel.type)) {
-        const embed = createErrorEmbed(
-          MESSAGE_LOG_MESSAGES.ERRORS.INVALID_CHANNEL_TYPE
-        );
+        const embed = createErrorEmbed(MESSAGE_LOG_MESSAGES.ERRORS.INVALID_CHANNEL_TYPE);
         return message.reply({ embeds: [embed] });
       }
 
       // Parse danh sách kênh nguồn: hỗ trợ mention, ID, và tách dấu phẩy
       const mentionedChannels = message.mentions.channels;
-      const mentionedIds = new Set(mentionedChannels.map((c) => c.id));
+      const mentionedIds = new Set(mentionedChannels.map(c => c.id));
       // Thu thập từ sourceArgs (có thể có dạng "123,456" hoặc "123" "456")
       const flatTokens = sourceArgs
-        .flatMap((token) => token.split(',').map((t) => t.trim()))
-        .filter((t) => t.length > 0);
+        .flatMap(token => token.split(',').map(t => t.trim()))
+        .filter(t => t.length > 0);
       const resolvedSourceIds = new Set();
       for (const token of flatTokens) {
         if (mentionedIds.has(token)) {
@@ -94,8 +86,8 @@ export default {
             $set: {
               'logConfig.message.channelId': targetChannel.id,
               'logConfig.message.sourceChannelIds':
-                resolvedSourceIds.size > 0 ? Array.from(resolvedSourceIds) : [],
-            },
+                resolvedSourceIds.size > 0 ? Array.from(resolvedSourceIds) : []
+            }
           },
           { upsert: true, new: true }
         );
@@ -105,9 +97,7 @@ export default {
 
         const success = createSuccessEmbed({
           title: MESSAGE_LOG_MESSAGES.SUCCESS.CONFIGURED.title,
-          description: MESSAGE_LOG_MESSAGES.SUCCESS.CONFIGURED.description(
-            `<#${targetChannel.id}>`
-          ),
+          description: MESSAGE_LOG_MESSAGES.SUCCESS.CONFIGURED.description(`<#${targetChannel.id}>`)
         });
         return message.reply({ embeds: [success] });
       }
@@ -119,8 +109,8 @@ export default {
             $set: {
               'logConfig.moderation.channelId': targetChannel.id,
               // Moderation log áp dụng toàn hệ thống → không lưu nguồn
-              'logConfig.moderation.sourceChannelIds': [],
-            },
+              'logConfig.moderation.sourceChannelIds': []
+            }
           },
           { upsert: true, new: true }
         );
@@ -132,7 +122,7 @@ export default {
           title: MESSAGE_LOG_MESSAGES.SUCCESS.CONFIGURED_MUTE.title,
           description: MESSAGE_LOG_MESSAGES.SUCCESS.CONFIGURED_MUTE.description(
             `<#${targetChannel.id}>`
-          ),
+          )
         });
         return message.reply({ embeds: [success] });
       }
@@ -141,5 +131,5 @@ export default {
       const embed = createErrorEmbed(MESSAGE_LOG_MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

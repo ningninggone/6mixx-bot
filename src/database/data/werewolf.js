@@ -15,17 +15,16 @@ export const WEREWOLF_ROLES = {
     description: 'Mỗi đêm sói sẽ chọn 1 người để giết',
     emoji: '🐺',
     hasNightAction: true,
-    actionOrder: 4, // Đàn sói hành động thứ 4
+    actionOrder: 4 // Đàn sói hành động thứ 4
   },
   SLEEP_WOLF: {
     id: 'sleep_wolf',
     name: 'Sói Gây Mê',
     team: 'werewolves',
-    description:
-      'Mỗi đêm chọn 1 người để gây mê, người đó không nói được vào sáng hôm sau',
+    description: 'Mỗi đêm chọn 1 người để gây mê, người đó không nói được vào sáng hôm sau',
     emoji: '😴',
     hasNightAction: true,
-    actionOrder: 3,
+    actionOrder: 3
   },
   CURSE_WOLF: {
     id: 'curse_wolf',
@@ -34,7 +33,7 @@ export const WEREWOLF_ROLES = {
     description: 'Có 1 lần nguyền biến người bị sói cắn thành sói',
     emoji: '🌙',
     hasNightAction: true,
-    actionOrder: 5,
+    actionOrder: 5
   },
 
   // Phe Dân làng
@@ -44,7 +43,7 @@ export const WEREWOLF_ROLES = {
     team: 'villagers',
     description: 'Không có kỹ năng đặc biệt',
     emoji: '👤',
-    hasNightAction: false,
+    hasNightAction: false
   },
   SEER: {
     id: 'seer',
@@ -53,17 +52,16 @@ export const WEREWOLF_ROLES = {
     description: 'Mỗi đêm có thể soi 1 người để biết họ có phải sói hay không',
     emoji: '🔮',
     hasNightAction: true,
-    actionOrder: 2,
+    actionOrder: 2
   },
   GUARD: {
     id: 'guard',
     name: 'Bảo Vệ',
     team: 'villagers',
-    description:
-      'Mỗi đêm bảo vệ 1 người khỏi sói cắn (không thể bảo vệ 1 người 2 đêm liên tiếp)',
+    description: 'Mỗi đêm bảo vệ 1 người khỏi sói cắn (không thể bảo vệ 1 người 2 đêm liên tiếp)',
     emoji: '🛡️',
     hasNightAction: true,
-    actionOrder: 1,
+    actionOrder: 1
   },
   WITCH: {
     id: 'witch',
@@ -72,7 +70,7 @@ export const WEREWOLF_ROLES = {
     description: 'Có 1 bình cứu và 1 bình độc (mỗi loại dùng 1 lần)',
     emoji: '🧙',
     hasNightAction: true,
-    actionOrder: 6,
+    actionOrder: 6
   },
   HUNTER: {
     id: 'hunter',
@@ -81,8 +79,8 @@ export const WEREWOLF_ROLES = {
     description: 'Khi chết có thể bắn 1 người',
     emoji: '🏹',
     hasNightAction: false, // Action khi chết, không phải night action
-    actionOrder: 7,
-  },
+    actionOrder: 7
+  }
 };
 
 // ============================================
@@ -102,7 +100,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 0,
     witch: 0,
     hunter: 0,
-    villager: 3,
+    villager: 3
   },
   6: {
     werewolf: 2,
@@ -112,7 +110,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 0,
     hunter: 0,
-    villager: 2,
+    villager: 2
   },
   7: {
     werewolf: 2,
@@ -122,7 +120,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 0,
     hunter: 0,
-    villager: 3,
+    villager: 3
   },
   8: {
     werewolf: 1,
@@ -132,7 +130,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 0,
-    villager: 3,
+    villager: 3
   },
   9: {
     werewolf: 2,
@@ -142,7 +140,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 0,
-    villager: 3,
+    villager: 3
   },
   10: {
     werewolf: 2,
@@ -152,7 +150,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 3,
+    villager: 3
   },
   11: {
     werewolf: 2,
@@ -162,7 +160,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 4,
+    villager: 4
   },
   12: {
     werewolf: 1,
@@ -172,7 +170,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 5,
+    villager: 5
   },
   13: {
     werewolf: 1,
@@ -182,7 +180,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 6,
+    villager: 6
   },
   14: {
     werewolf: 1,
@@ -192,7 +190,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 7,
+    villager: 7
   },
   15: {
     werewolf: 2,
@@ -202,7 +200,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 7,
+    villager: 7
   },
   16: {
     werewolf: 2,
@@ -212,7 +210,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 8,
+    villager: 8
   },
   17: {
     werewolf: 2,
@@ -222,7 +220,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 9,
+    villager: 9
   },
   18: {
     werewolf: 3,
@@ -232,7 +230,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 9,
+    villager: 9
   },
   19: {
     werewolf: 3,
@@ -242,7 +240,7 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 10,
+    villager: 10
   },
   20: {
     werewolf: 4,
@@ -252,8 +250,8 @@ export const ROLE_DISTRIBUTION = {
     guard: 1,
     witch: 1,
     hunter: 1,
-    villager: 10,
-  },
+    villager: 10
+  }
 };
 
 // ============================================
@@ -316,7 +314,7 @@ export function assignRoles(playerCount) {
  * @returns {Object|null} Role info hoặc null nếu không tìm thấy
  */
 export function getRoleInfo(roleId) {
-  const role = Object.values(WEREWOLF_ROLES).find((r) => r.id === roleId);
+  const role = Object.values(WEREWOLF_ROLES).find(r => r.id === roleId);
   return role || null;
 }
 

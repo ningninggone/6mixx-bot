@@ -9,7 +9,6 @@ export async function deleteOldGames(channelIds) {
 
   return WordChainGame.deleteMany({
     channelId: { $in: channelIds },
-    endedAt: null,
+    endedAt: null
   });
 }
-

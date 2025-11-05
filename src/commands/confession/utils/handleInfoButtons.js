@@ -1,14 +1,6 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  MessageFlags,
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { Confession } from '../../../database/models/Confession.js';
-import {
-  handleApproveButton,
-  handleRejectButton,
-} from './handleApprovalButtons.js';
+import { handleApproveButton, handleRejectButton } from './handleApprovalButtons.js';
 import { handleDeleteConfessionButton } from './handleDeleteConfessionButton.js';
 import { createConfessionEmbed } from './createConfessionEmbed.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
@@ -85,7 +77,7 @@ async function updateInfoMessage(interaction, confessionId) {
     // Lấy confession mới nhất từ DB
     const confession = await Confession.findOne({
       guildId: guild.id,
-      confessionId,
+      confessionId
     });
 
     if (!confession) return;
@@ -101,17 +93,17 @@ async function updateInfoMessage(interaction, confessionId) {
         new ButtonBuilder({
           customId: `cfs_info_approve_${confessionId}`,
           label: MESSAGES.BUTTON_LABELS.APPROVE,
-          style: ButtonStyle.Success,
+          style: ButtonStyle.Success
         }),
         new ButtonBuilder({
           customId: `cfs_info_reject_${confessionId}`,
           label: MESSAGES.BUTTON_LABELS.REJECT,
-          style: ButtonStyle.Danger,
+          style: ButtonStyle.Danger
         }),
         new ButtonBuilder({
           customId: `cfs_info_delete_${confessionId}`,
           label: MESSAGES.BUTTON_LABELS.DELETE,
-          style: ButtonStyle.Danger,
+          style: ButtonStyle.Danger
         })
       );
     } else if (confession.status === 'approved') {
@@ -119,7 +111,7 @@ async function updateInfoMessage(interaction, confessionId) {
         new ButtonBuilder({
           customId: `cfs_info_delete_${confessionId}`,
           label: MESSAGES.BUTTON_LABELS.DELETE,
-          style: ButtonStyle.Danger,
+          style: ButtonStyle.Danger
         })
       );
     }
@@ -127,7 +119,7 @@ async function updateInfoMessage(interaction, confessionId) {
     // Update message trong channel hiện tại
     await message.edit({
       embeds: [updatedEmbed],
-      components: buttonsRow.components.length > 0 ? [buttonsRow] : [],
+      components: buttonsRow.components.length > 0 ? [buttonsRow] : []
     });
   } catch (error) {
     console.error('❌ Lỗi updateInfoMessage:', error);

@@ -1,7 +1,4 @@
-import {
-  getCachedGuild,
-  invalidateGuildCache,
-} from '../../../utils/cacheManager.js';
+import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
 
 /**
  * Lấy onlyMedia config từ guild cache tập trung

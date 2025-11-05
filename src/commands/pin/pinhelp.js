@@ -15,19 +15,19 @@ export default {
           {
             name: PIN_MESSAGES.HELP.SECTIONS.SETUP.NAME,
             value: PIN_MESSAGES.HELP.SECTIONS.SETUP.VALUE,
-            inline: false,
+            inline: false
           },
           {
             name: PIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
             value: PIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
-            inline: false,
+            inline: false
           },
           {
             name: PIN_MESSAGES.HELP.SECTIONS.USAGE.NAME,
             value: PIN_MESSAGES.HELP.SECTIONS.USAGE.VALUE,
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
 
       await message.reply({ embeds: [embed] });
@@ -36,7 +36,5 @@ export default {
       const errorEmbed = createErrorEmbed(PIN_MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };
-
-

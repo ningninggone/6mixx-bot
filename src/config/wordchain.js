@@ -20,6 +20,5 @@ export const WORDCHAIN_CONFIG = {
   ERROR_MESSAGE_DELETE_DELAY: 1500,
 
   // Thời gian xóa tin nhắn lệnh help (ms)
-  HELP_MESSAGE_DELETE_DELAY: 2000,
+  HELP_MESSAGE_DELETE_DELAY: 2000
 };
-

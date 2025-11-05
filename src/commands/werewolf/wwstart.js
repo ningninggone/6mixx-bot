@@ -22,14 +22,13 @@ export default {
 
       // Validation 1: Kiểm tra xem đã có game đang chạy (chỉ cho phép 1 game tồn tại)
       const existingGame = await WerewolfGame.findOne({
-        status: { $in: ['waiting', 'starting', 'night', 'day', 'voting'] },
+        status: { $in: ['waiting', 'starting', 'night', 'day', 'voting'] }
       });
 
       if (existingGame) {
         const errorEmbed = createErrorEmbed({
           title: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.TITLE,
-          description:
-            WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION,
+          description: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION
         });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -44,7 +43,7 @@ export default {
         hostId,
         status: 'waiting',
         phase: 'lobby',
-        players: [],
+        players: []
       });
 
       await newGame.save();
@@ -74,7 +73,7 @@ export default {
 
       const lobbyMessage = await message.channel.send({
         embeds: [lobbyEmbed],
-        components: [buttons],
+        components: [buttons]
       });
 
       // Lưu message ID để update sau
@@ -88,13 +87,13 @@ export default {
 
       const errorEmbed = createErrorEmbed({
         title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });
       setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
     }
-  },
+  }
 };
 
 /**
@@ -109,15 +108,12 @@ function createLobbyEmbed(host, game) {
   // Danh sách người chơi
   let playerList = WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NO_PLAYERS;
   if (playerCount > 0) {
-    playerList = game.players.map((p) => `<@${p.userId}>`).join('\n');
+    playerList = game.players.map(p => `<@${p.userId}>`).join('\n');
   }
 
   // Danh sách vai trò (tự động hiện theo số người)
   let roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
-  if (
-    playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS &&
-    playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS
-  ) {
+  if (playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS && playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS) {
     roleList = formatRoleList(playerCount);
   } else if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
     roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;
@@ -125,22 +121,17 @@ function createLobbyEmbed(host, game) {
 
   const embed = createInfoEmbed({
     title: WEREWOLF_MESSAGES.WWSTART.LOBBY.TITLE,
-    description: WEREWOLF_MESSAGES.WWSTART.LOBBY.DESCRIPTION(
-      host.id,
-      playerCount
-    ),
+    description: WEREWOLF_MESSAGES.WWSTART.LOBBY.DESCRIPTION(host.id, playerCount),
     fields: [
       {
         name: WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NAME,
-        value:
-          playerList ||
-          WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.EMPTY_VALUE,
-        inline: false,
+        value: playerList || WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.EMPTY_VALUE,
+        inline: false
       },
       {
         name: WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NAME,
         value: roleList,
-        inline: false,
+        inline: false
       },
       {
         name: WEREWOLF_MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.NAME,
@@ -148,12 +139,12 @@ function createLobbyEmbed(host, game) {
           game.settings.discussionTime,
           game.settings.votingTime
         ),
-        inline: false,
-      },
+        inline: false
+      }
     ],
     footer: {
-      text: WEREWOLF_MESSAGES.WWSTART.LOBBY.FOOTER,
-    },
+      text: WEREWOLF_MESSAGES.WWSTART.LOBBY.FOOTER
+    }
   });
 
   return embed;

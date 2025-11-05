@@ -4,7 +4,7 @@ import { cleanupGameThreads } from './channelManager.js';
 import {
   createErrorEmbed,
   createWarningEmbed,
-  createSuccessEmbed,
+  createSuccessEmbed
 } from '../../../utils/createEmbed.js';
 import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
 
@@ -23,11 +23,10 @@ export async function handleRestartButton(interaction, client) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.TITLE,
-            description:
-              WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -41,11 +40,10 @@ export async function handleRestartButton(interaction, client) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -54,10 +52,9 @@ export async function handleRestartButton(interaction, client) {
       embeds: [
         createWarningEmbed({
           title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.TITLE,
-          description:
-            WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.DESCRIPTION,
-        }),
-      ],
+          description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.DESCRIPTION
+        })
+      ]
     });
 
     // Cleanup threads (archive)
@@ -75,11 +72,10 @@ export async function handleRestartButton(interaction, client) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.TITLE,
-          description:
-            WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.DESCRIPTION,
-          footer: { text: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.FOOTER },
-        }),
-      ],
+          description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.DESCRIPTION,
+          footer: { text: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.FOOTER }
+        })
+      ]
     });
   } catch (error) {
     console.error('❌ Lỗi handleRestartButton:', error);
@@ -90,11 +86,10 @@ export async function handleRestartButton(interaction, client) {
           embeds: [
             createErrorEmbed({
               title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.TITLE,
-              description:
-                WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.DESCRIPTION,
-            }),
+              description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.DESCRIPTION
+            })
           ],
-          flags: [MessageFlags.Ephemeral],
+          flags: [MessageFlags.Ephemeral]
         })
         .catch(() => {});
     }
@@ -116,11 +111,10 @@ export async function handleCleanupButton(interaction, client) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.TITLE,
-            description:
-              WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -134,11 +128,10 @@ export async function handleCleanupButton(interaction, client) {
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.TITLE,
-            description:
-              WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.DESCRIPTION,
-          }),
+            description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.DESCRIPTION
+          })
         ],
-        flags: [MessageFlags.Ephemeral],
+        flags: [MessageFlags.Ephemeral]
       });
       return;
     }
@@ -147,10 +140,9 @@ export async function handleCleanupButton(interaction, client) {
       embeds: [
         createWarningEmbed({
           title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.TITLE,
-          description:
-            WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.DESCRIPTION,
-        }),
-      ],
+          description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.DESCRIPTION
+        })
+      ]
     });
 
     // Cleanup threads (archive)
@@ -168,11 +160,10 @@ export async function handleCleanupButton(interaction, client) {
       embeds: [
         createSuccessEmbed({
           title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.TITLE,
-          description:
-            WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.DESCRIPTION,
-          footer: { text: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.FOOTER },
-        }),
-      ],
+          description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.DESCRIPTION,
+          footer: { text: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.FOOTER }
+        })
+      ]
     });
   } catch (error) {
     console.error('❌ Lỗi handleCleanupButton:', error);
@@ -183,11 +174,10 @@ export async function handleCleanupButton(interaction, client) {
           embeds: [
             createErrorEmbed({
               title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.TITLE,
-              description:
-                WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.DESCRIPTION,
-            }),
+              description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.DESCRIPTION
+            })
           ],
-          flags: [MessageFlags.Ephemeral],
+          flags: [MessageFlags.Ephemeral]
         })
         .catch(() => {});
     }

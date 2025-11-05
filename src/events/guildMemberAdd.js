@@ -2,7 +2,7 @@ import { getCachedGuild } from '../utils/cacheManager.js';
 import { GREET_MESSAGES } from '../messages/greet.js';
 import {
   updateMemberStatChannel,
-  updateAllRoleStatChannels,
+  updateAllRoleStatChannels
 } from '../commands/stat/utils/updateStatChannels.js';
 
 export default {
@@ -37,14 +37,14 @@ export default {
     // 2) Stats updates
     try {
       const guildId = member.guild.id;
-      await updateMemberStatChannel(guildId, client).catch((error) =>
+      await updateMemberStatChannel(guildId, client).catch(error =>
         console.error('❌ Lỗi update member stat khi member join:', error)
       );
-      await updateAllRoleStatChannels(guildId, client).catch((error) =>
+      await updateAllRoleStatChannels(guildId, client).catch(error =>
         console.error('❌ Lỗi update role stats khi member join:', error)
       );
     } catch (error) {
       console.error('❌ Lỗi guildMemberAdd (stats):', error);
     }
-  },
+  }
 };

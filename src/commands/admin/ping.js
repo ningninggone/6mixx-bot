@@ -2,7 +2,7 @@ import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { ADMIN_MESSAGES } from '../../messages/admin.js';
 
@@ -16,7 +16,7 @@ export default {
       if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed({
           title: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
-          description: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION,
+          description: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
@@ -24,7 +24,7 @@ export default {
       // Tạo embed ban đầu để hiển thị đang kiểm tra
       const checkingEmbed = createWarningEmbed({
         title: ADMIN_MESSAGES.PING.CHECKING.TITLE,
-        description: ADMIN_MESSAGES.PING.CHECKING.DESCRIPTION,
+        description: ADMIN_MESSAGES.PING.CHECKING.DESCRIPTION
       });
 
       // Gửi tin nhắn để tính latency
@@ -42,14 +42,14 @@ export default {
           {
             name: ADMIN_MESSAGES.PING.RESULT.MESSAGE_LATENCY,
             value: `\`${messageLatency}ms\``,
-            inline: true,
+            inline: true
           },
           {
             name: ADMIN_MESSAGES.PING.RESULT.API_LATENCY,
             value: `\`${apiLatency}ms\``,
-            inline: true,
-          },
-        ],
+            inline: true
+          }
+        ]
       });
 
       // Cập nhật tin nhắn với embed kết quả
@@ -58,9 +58,9 @@ export default {
       console.error('Lỗi lệnh ping:', error);
       const errorEmbed = createErrorEmbed({
         title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+        description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

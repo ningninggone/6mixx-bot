@@ -35,7 +35,7 @@ export async function getCachedMessageLogChannelId(guildId) {
   const data = guild || {
     logConfig: {},
     onlyMediaConfig: {},
-    wordChainConfig: {},
+    wordChainConfig: {}
   };
   guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
   return data?.logConfig?.message?.channelId ?? null;
@@ -54,7 +54,7 @@ export async function getCachedModerationLogChannelId(guildId) {
   const data = guild || {
     logConfig: {},
     onlyMediaConfig: {},
-    wordChainConfig: {},
+    wordChainConfig: {}
   };
   guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
   return data?.logConfig?.moderation?.channelId ?? null;
@@ -68,15 +68,12 @@ export async function getCachedModerationLogChannelId(guildId) {
 // DEPRECATED: use commands/log/utils/getLogConfig
 export async function getCachedMessageLogSourceChannelIds(guildId) {
   const cached = guildCache.get(guildId);
-  if (cached)
-    return cloneArray(
-      cached.data?.logConfig?.message?.sourceChannelIds ?? null
-    );
+  if (cached) return cloneArray(cached.data?.logConfig?.message?.sourceChannelIds ?? null);
   const guild = await Guild.findOne({ guildId }, GUILD_PROJECTION).lean();
   const data = guild || {
     logConfig: {},
     onlyMediaConfig: {},
-    wordChainConfig: {},
+    wordChainConfig: {}
   };
   guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
   return cloneArray(data?.logConfig?.message?.sourceChannelIds ?? null);
@@ -90,15 +87,12 @@ export async function getCachedMessageLogSourceChannelIds(guildId) {
 // DEPRECATED: use commands/log/utils/getLogConfig
 export async function getCachedModerationLogSourceChannelIds(guildId) {
   const cached = guildCache.get(guildId);
-  if (cached)
-    return cloneArray(
-      cached.data?.logConfig?.moderation?.sourceChannelIds ?? null
-    );
+  if (cached) return cloneArray(cached.data?.logConfig?.moderation?.sourceChannelIds ?? null);
   const guild = await Guild.findOne({ guildId }, GUILD_PROJECTION).lean();
   const data = guild || {
     logConfig: {},
     onlyMediaConfig: {},
-    wordChainConfig: {},
+    wordChainConfig: {}
   };
   guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
   return cloneArray(data?.logConfig?.moderation?.sourceChannelIds ?? null);
@@ -117,13 +111,13 @@ export function setCachedMessageLogChannelId(guildId, channelId) {
       ...(data.logConfig || {}),
       message: {
         ...(data.logConfig?.message || {}),
-        channelId,
-      },
-    },
+        channelId
+      }
+    }
   };
   guildCache.set(guildId, {
     data: next,
-    lastLoadedAt: entry.lastLoadedAt ?? nowTs(),
+    lastLoadedAt: entry.lastLoadedAt ?? nowTs()
   });
 }
 
@@ -137,13 +131,13 @@ export function setCachedModerationLogChannelId(guildId, channelId) {
       ...(data.logConfig || {}),
       moderation: {
         ...(data.logConfig?.moderation || {}),
-        channelId,
-      },
-    },
+        channelId
+      }
+    }
   };
   guildCache.set(guildId, {
     data: next,
-    lastLoadedAt: entry.lastLoadedAt ?? nowTs(),
+    lastLoadedAt: entry.lastLoadedAt ?? nowTs()
   });
 }
 
@@ -157,13 +151,13 @@ export function setCachedMessageLogSourceChannelIds(guildId, list) {
       ...(data.logConfig || {}),
       message: {
         ...(data.logConfig?.message || {}),
-        sourceChannelIds: Array.isArray(list) ? list.slice() : null,
-      },
-    },
+        sourceChannelIds: Array.isArray(list) ? list.slice() : null
+      }
+    }
   };
   guildCache.set(guildId, {
     data: next,
-    lastLoadedAt: entry.lastLoadedAt ?? nowTs(),
+    lastLoadedAt: entry.lastLoadedAt ?? nowTs()
   });
 }
 
@@ -177,13 +171,13 @@ export function setCachedModerationLogSourceChannelIds(guildId, list) {
       ...(data.logConfig || {}),
       moderation: {
         ...(data.logConfig?.moderation || {}),
-        sourceChannelIds: Array.isArray(list) ? list.slice() : null,
-      },
-    },
+        sourceChannelIds: Array.isArray(list) ? list.slice() : null
+      }
+    }
   };
   guildCache.set(guildId, {
     data: next,
-    lastLoadedAt: entry.lastLoadedAt ?? nowTs(),
+    lastLoadedAt: entry.lastLoadedAt ?? nowTs()
   });
 }
 
@@ -215,7 +209,7 @@ export function clearAllCache() {
  */
 export function getCacheStats() {
   return {
-    guildEntries: guildCache.size,
+    guildEntries: guildCache.size
   };
 }
 
@@ -229,7 +223,7 @@ export async function getCachedGuild(guildId) {
   const data = guild || {
     logConfig: {},
     onlyMediaConfig: {},
-    wordChainConfig: {},
+    wordChainConfig: {}
   };
   guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
   return data;
@@ -244,7 +238,7 @@ export async function refreshGuildCache(guildId) {
     const data = guild || {
       logConfig: {},
       onlyMediaConfig: {},
-      wordChainConfig: {},
+      wordChainConfig: {}
     };
     guildCache.set(guildId, { data, lastLoadedAt: nowTs() });
     return true;

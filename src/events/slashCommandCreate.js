@@ -17,9 +17,9 @@ export async function registerSlashCommands(client) {
     const commands = [];
 
     // Load slash commands từ src/commands/interactions/
-    const interactionFiles = readdirSync(
-      join(__dirname, '../commands/interactions')
-    ).filter((file) => file.endsWith('.js'));
+    const interactionFiles = readdirSync(join(__dirname, '../commands/interactions')).filter(file =>
+      file.endsWith('.js')
+    );
 
     for (const file of interactionFiles) {
       try {
@@ -32,10 +32,7 @@ export async function registerSlashCommands(client) {
           console.log(`  ✅ Đã load slash command: ${commandModule.data.name}`);
         }
       } catch (error) {
-        console.error(
-          `  ❌ Lỗi khi load slash command ${file}:`,
-          error.message
-        );
+        console.error(`  ❌ Lỗi khi load slash command ${file}:`, error.message);
       }
     }
 
@@ -45,20 +42,16 @@ export async function registerSlashCommands(client) {
     }
 
     // Register commands với Discord API
-    const rest = new REST({ version: '10' }).setToken(
-      process.env.DISCORD_TOKEN
-    );
+    const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
 
-    console.log(
-      `📤 Đang gửi ${commands.length} slash command(s) đến Discord...`
-    );
+    console.log(`📤 Đang gửi ${commands.length} slash command(s) đến Discord...`);
 
     // Register globally (có thể mất đến 1 giờ để update)
     // Để test nhanh, có thể register cho 1 guild cụ thể:
     // Routes.applicationGuildCommands(client.user.id, 'GUILD_ID')
 
     const data = await rest.put(Routes.applicationCommands(client.user.id), {
-      body: commands,
+      body: commands
     });
 
     console.log(`✅ Đã đăng ký ${data.length} slash command(s) thành công!`);
@@ -78,5 +71,5 @@ export default {
     setTimeout(() => {
       registerSlashCommands(client);
     }, 5000);
-  },
+  }
 };

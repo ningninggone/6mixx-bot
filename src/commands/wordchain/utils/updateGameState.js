@@ -8,9 +8,7 @@ import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
  * @deprecated
  */
 export async function updateGameState() {
-  console.warn(
-    '⚠️ updateGameState() is deprecated, use addWordToGame() instead'
-  );
+  console.warn('⚠️ updateGameState() is deprecated, use addWordToGame() instead');
 }
 
 /**
@@ -28,31 +26,27 @@ export async function endGame(gameCache, winnerId, winnerUsername) {
   const duration = endedAt - gameCache.startedAt;
 
   // Sắp xếp players theo wordsCount giảm dần (filter null/undefined trước)
-  const validPlayers = gameCache.players.filter(
-    (p) => p && typeof p.wordsCount === 'number'
-  );
-  const sortedPlayers = validPlayers.sort(
-    (a, b) => b.wordsCount - a.wordsCount
-  );
+  const validPlayers = gameCache.players.filter(p => p && typeof p.wordsCount === 'number');
+  const sortedPlayers = validPlayers.sort((a, b) => b.wordsCount - a.wordsCount);
 
   // Tạo stats object
   const stats = {
     winner: {
       userId: winnerId,
-      username: winnerUsername,
+      username: winnerUsername
     },
     startWord: gameCache.startWord,
     finalWord: gameCache.currentWord,
     totalWords: gameCache.usedWords.length,
     totalPlayers: validPlayers.length,
     topPlayers: sortedPlayers.slice(0, WORDCHAIN_CONFIG.TOP_PLAYERS_COUNT),
-    duration: duration,
+    duration: duration
   };
 
   // XÓA bản ghi game từ DB
   await WordChainGame.deleteOne({
     channelId: gameCache.channelId,
-    endedAt: null,
+    endedAt: null
   });
 
   return stats;

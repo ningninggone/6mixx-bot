@@ -5,67 +5,67 @@ const confessionSchema = new mongoose.Schema(
     confessionId: {
       type: Number,
       required: true,
-      index: true,
+      index: true
     },
     guildId: {
       type: String,
       required: true,
-      index: true,
+      index: true
     },
     authorId: {
       type: String,
       required: true,
-      index: true,
+      index: true
     },
     authorName: {
       type: String,
-      required: true,
+      required: true
     },
     isAnonymous: {
       type: Boolean,
       required: true,
-      default: false,
+      default: false
     },
     content: {
       type: String,
       required: true,
       maxlength: 4000,
-      trim: true,
+      trim: true
     },
     status: {
       type: String,
       enum: ['pending', 'approved', 'rejected', 'deleted'],
       default: 'pending',
-      index: true,
+      index: true
     },
     threadId: {
       type: String,
       default: null,
-      index: true,
+      index: true
     },
     threadMessageId: {
       type: String,
-      default: null,
+      default: null
     },
     approvalChannelId: {
       type: String,
-      required: true,
+      required: true
     },
     approvalMessageId: {
       type: String,
-      default: null,
+      default: null
     },
     approvedBy: {
       type: String,
-      default: null,
+      default: null
     },
     approvedAt: {
       type: Date,
-      default: null,
-    },
+      default: null
+    }
   },
   {
-    timestamps: true,
+    timestamps: true
   }
 );
 

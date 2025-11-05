@@ -1,8 +1,5 @@
 import { Guild } from '../../../database/models/Guild.js';
-import {
-  getCachedGuild,
-  invalidateGuildCache,
-} from '../../../utils/cacheManager.js';
+import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
 
 /**
  * Lấy toàn bộ pinConfig từ cache
@@ -18,7 +15,7 @@ export async function getPinConfig(guildId) {
  */
 export async function getPinEntry(guildId, channelId) {
   const config = await getPinConfig(guildId);
-  return config.channels?.find((c) => c.channelId === channelId) || null;
+  return config.channels?.find(c => c.channelId === channelId) || null;
 }
 
 /**
@@ -36,7 +33,7 @@ export async function upsertPinEntry(guildId, channelId, content, fields = {}) {
       isActive: true,
       lastMessageId: null,
       lastUpdatedAt: now,
-      ...fields,
+      ...fields
     });
     await doc.save();
     invalidateGuildCache(guildId);
@@ -46,9 +43,7 @@ export async function upsertPinEntry(guildId, channelId, content, fields = {}) {
   if (!guild.pinConfig) guild.pinConfig = { channels: [] };
   if (!Array.isArray(guild.pinConfig.channels)) guild.pinConfig.channels = [];
 
-  const idx = guild.pinConfig.channels.findIndex(
-    (c) => c.channelId === channelId
-  );
+  const idx = guild.pinConfig.channels.findIndex(c => c.channelId === channelId);
   if (idx === -1) {
     guild.pinConfig.channels.push({
       channelId,
@@ -56,7 +51,7 @@ export async function upsertPinEntry(guildId, channelId, content, fields = {}) {
       isActive: true,
       lastMessageId: null,
       lastUpdatedAt: now,
-      ...fields,
+      ...fields
     });
   } else {
     const current = guild.pinConfig.channels[idx];
@@ -64,7 +59,7 @@ export async function upsertPinEntry(guildId, channelId, content, fields = {}) {
       ...current,
       content,
       lastUpdatedAt: now,
-      ...(fields || {}),
+      ...(fields || {})
     };
   }
 
@@ -80,9 +75,7 @@ export async function removePinEntry(guildId, channelId) {
   const guild = await Guild.findOne({ guildId });
   if (!guild?.pinConfig?.channels) return false;
   const before = guild.pinConfig.channels.length;
-  guild.pinConfig.channels = guild.pinConfig.channels.filter(
-    (c) => c.channelId !== channelId
-  );
+  guild.pinConfig.channels = guild.pinConfig.channels.filter(c => c.channelId !== channelId);
   await guild.save();
   invalidateGuildCache(guildId);
   return guild.pinConfig.channels.length < before;
@@ -95,9 +88,7 @@ export async function setPinActive(guildId, channelId, isActive) {
   const guild = await Guild.findOne({ guildId });
   if (!guild) return false;
   if (!guild.pinConfig) guild.pinConfig = { channels: [] };
-  const idx = guild.pinConfig.channels.findIndex(
-    (c) => c.channelId === channelId
-  );
+  const idx = guild.pinConfig.channels.findIndex(c => c.channelId === channelId);
   if (idx === -1) return false;
   guild.pinConfig.channels[idx].isActive = isActive;
   await guild.save();
@@ -111,9 +102,7 @@ export async function setPinActive(guildId, channelId, isActive) {
 export async function setLastMessageId(guildId, channelId, messageId) {
   const guild = await Guild.findOne({ guildId });
   if (!guild) return false;
-  const idx =
-    guild.pinConfig?.channels?.findIndex((c) => c.channelId === channelId) ??
-    -1;
+  const idx = guild.pinConfig?.channels?.findIndex(c => c.channelId === channelId) ?? -1;
   if (idx === -1) return false;
   guild.pinConfig.channels[idx].lastMessageId = messageId;
   guild.pinConfig.channels[idx].lastUpdatedAt = new Date();

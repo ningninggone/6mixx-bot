@@ -10,7 +10,7 @@ export const CONFESSION_STATUS = {
   PENDING: 'pending',
   APPROVED: 'approved',
   REJECTED: 'rejected',
-  DELETED: 'deleted',
+  DELETED: 'deleted'
 };
 
 // ============================================
@@ -20,7 +20,7 @@ export const STATUS_TEXT_MAP = {
   [CONFESSION_STATUS.PENDING]: 'Chờ duyệt',
   [CONFESSION_STATUS.APPROVED]: 'Đã duyệt',
   [CONFESSION_STATUS.REJECTED]: 'Từ chối',
-  [CONFESSION_STATUS.DELETED]: 'Đã xóa',
+  [CONFESSION_STATUS.DELETED]: 'Đã xóa'
 };
 
 /**
@@ -54,7 +54,7 @@ export const BUTTON_PREFIXES = {
   FILTER_ALL: 'cfs_filter_all_',
   FILTER_APPROVED: 'cfs_filter_approved_',
   FILTER_PENDING: 'cfs_filter_pending_',
-  FILTER_DELETED: 'cfs_filter_deleted_',
+  FILTER_DELETED: 'cfs_filter_deleted_'
 };
 
 // ============================================
@@ -63,7 +63,7 @@ export const BUTTON_PREFIXES = {
 export const MODAL_PREFIXES = {
   SUBMIT_NAMED: 'cfs_modal_named_',
   SUBMIT_ANONYMOUS: 'cfs_modal_anonymous_',
-  COMMENT: 'cfs_comment_modal_',
+  COMMENT: 'cfs_comment_modal_'
 };
 
 // ============================================
@@ -73,7 +73,7 @@ export const VALIDATION = {
   CONTENT_MAX_LENGTH: 3800,
   COMMENT_MAX_LENGTH: 1800,
   ITEMS_PER_PAGE: 10,
-  CONTENT_PREVIEW_LENGTH: 100, // For list display
+  CONTENT_PREVIEW_LENGTH: 100 // For list display
 };
 
 // ============================================
@@ -83,6 +83,5 @@ export const FILTERS = {
   ALL: 'all',
   PENDING: 'pending',
   APPROVED: 'approved',
-  DELETED: 'deleted',
+  DELETED: 'deleted'
 };
-

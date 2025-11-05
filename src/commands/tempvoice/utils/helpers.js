@@ -1,7 +1,4 @@
-import {
-  getCachedGuild,
-  invalidateGuildCache,
-} from '../../../utils/cacheManager.js';
+import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
 import { Guild } from '../../../database/models/Guild.js';
 import { TempVoice } from '../../../database/models/TempVoice.js';
 

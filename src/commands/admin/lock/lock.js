@@ -1,8 +1,5 @@
 import { hasManageChannelsPermission } from '../../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
 import { ADMIN_MESSAGES } from '../../../messages/admin.js';
 
 export default {
@@ -33,12 +30,9 @@ export default {
       }
 
       // Khóa kênh bằng cách chặn SendMessages
-      await targetChannel.permissionOverwrites.edit(
-        message.guild.roles.everyone,
-        {
-          SendMessages: false,
-        }
-      );
+      await targetChannel.permissionOverwrites.edit(message.guild.roles.everyone, {
+        SendMessages: false
+      });
 
       const successEmbed = createSuccessEmbed({
         title: ADMIN_MESSAGES.LOCK.SUCCESS.TITLE,
@@ -46,12 +40,12 @@ export default {
         fields: [
           {
             name: ADMIN_MESSAGES.LOCK.SUCCESS.REASON_FIELD,
-            value: reason || 'Không có lý do',
-          },
+            value: reason || 'Không có lý do'
+          }
         ]
       });
       await targetChannel.send({
-        embeds: [successEmbed],
+        embeds: [successEmbed]
       });
 
       // Gửi thông báo ở kênh lệnh nếu khác kênh bị khóa
@@ -68,9 +62,9 @@ export default {
           createErrorEmbed({
             title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
             description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
-          }),
-        ],
+          })
+        ]
       });
     }
-  },
+  }
 };

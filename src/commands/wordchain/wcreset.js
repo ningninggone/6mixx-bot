@@ -1,9 +1,6 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import { getCachedGuild } from '../../utils/cacheManager.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
 import { deleteOldGames } from './utils/deleteOldGames.js';
 import { createAutoGame } from './utils/createNewGame.js';
 import { getRandomWord } from './utils/getRandomWord.js';
@@ -23,10 +20,9 @@ export default {
           embeds: [
             createErrorEmbed({
               title: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
-              description:
-                WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION,
-            }),
-          ],
+              description: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
+            })
+          ]
         });
       }
 
@@ -40,7 +36,7 @@ export default {
       if (!playChannelId || playChannelId !== currentChannelId) {
         const embed = createErrorEmbed({
           title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.DESCRIPTION,
+          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
@@ -66,11 +62,11 @@ export default {
             fields: [
               {
                 name: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.START_WORD_FIELD,
-                value: `\`\`\`fix\n${startWord}\n\`\`\``,
-              },
-            ],
-          }),
-        ],
+                value: `\`\`\`fix\n${startWord}\n\`\`\``
+              }
+            ]
+          })
+        ]
       });
 
       // Xóa tin nhắn lệnh
@@ -81,10 +77,10 @@ export default {
         embeds: [
           createErrorEmbed({
             title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION,
-          }),
-        ],
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+          })
+        ]
       });
     }
-  },
+  }
 };

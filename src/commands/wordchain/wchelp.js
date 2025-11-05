@@ -16,21 +16,21 @@ export default {
           {
             name: WORDCHAIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
             value: WORDCHAIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
-            inline: false,
+            inline: false
           },
           {
             name: WORDCHAIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
             value: WORDCHAIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(
               WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
             ),
-            inline: false,
+            inline: false
           },
           {
             name: WORDCHAIN_MESSAGES.HELP.SECTIONS.RULES.NAME,
             value: WORDCHAIN_MESSAGES.HELP.SECTIONS.RULES.VALUE,
-            inline: false,
-          },
-        ],
+            inline: false
+          }
+        ]
       });
 
       await message.reply({ embeds: [embed] });
@@ -40,10 +40,10 @@ export default {
         embeds: [
           createErrorEmbed({
             title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION,
-          }),
-        ],
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+          })
+        ]
       });
     }
-  },
+  }
 };

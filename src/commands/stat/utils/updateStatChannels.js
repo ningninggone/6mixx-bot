@@ -40,9 +40,7 @@ export async function updateMemberStatChannel(guildId, client) {
     if (!guild) return false;
 
     // Fetch channel
-    const channel = await client.channels
-      .fetch(config.memberStatChannelId)
-      .catch(() => null);
+    const channel = await client.channels.fetch(config.memberStatChannelId).catch(() => null);
     if (!channel) {
       await clearMemberStatConfig(guildId);
       return false;
@@ -78,12 +76,7 @@ export async function updateMemberStatChannel(guildId, client) {
  * @param {Object} client - Discord client
  * @returns {Promise<boolean>} True nếu update thành công
  */
-async function updateSingleRoleStatChannel(
-  guildId,
-  roleId,
-  channelId,
-  client
-) {
+async function updateSingleRoleStatChannel(guildId, roleId, channelId, client) {
   try {
     const guild = client.guilds.cache.get(guildId);
     if (!guild) return false;
@@ -112,7 +105,7 @@ async function updateSingleRoleStatChannel(
 
     // Fetch members và tính số lượng trong role
     await guild.members.fetch().catch(() => {});
-    const membersInRole = role.members.filter((m) => !m.user.bot);
+    const membersInRole = role.members.filter(m => !m.user.bot);
     const memberCount = membersInRole.size;
 
     // Update channel name - giữ format hiện tại, chỉ cập nhật số
@@ -142,23 +135,17 @@ export async function updateAllRoleStatChannels(guildId, client) {
     }
 
     // Update tất cả role stats song song
-    const updatePromises = config.roleStats.map((roleStat) =>
-      updateSingleRoleStatChannel(
-        guildId,
-        roleStat.roleId,
-        roleStat.channelId,
-        client
-      ).catch((error) => {
-        console.error(
-          `❌ Lỗi update role stat ${roleStat.roleId}:`,
-          error
-        );
-        return false;
-      })
+    const updatePromises = config.roleStats.map(roleStat =>
+      updateSingleRoleStatChannel(guildId, roleStat.roleId, roleStat.channelId, client).catch(
+        error => {
+          console.error(`❌ Lỗi update role stat ${roleStat.roleId}:`, error);
+          return false;
+        }
+      )
     );
 
     const results = await Promise.all(updatePromises);
-    return results.filter((r) => r === true).length;
+    return results.filter(r => r === true).length;
   } catch (error) {
     console.error('❌ Lỗi khi cập nhật role stat channels:', error);
     return 0;
@@ -178,17 +165,12 @@ export async function updateRoleStatChannel(guildId, roleId, client) {
     return false;
   }
 
-  const roleStat = config.roleStats.find((rs) => rs.roleId === roleId);
+  const roleStat = config.roleStats.find(rs => rs.roleId === roleId);
   if (!roleStat) {
     return false;
   }
 
-  return await updateSingleRoleStatChannel(
-    guildId,
-    roleId,
-    roleStat.channelId,
-    client
-  );
+  return await updateSingleRoleStatChannel(guildId, roleId, roleStat.channelId, client);
 }
 
 /**
@@ -201,8 +183,8 @@ async function clearMemberStatConfig(guildId) {
       { guildId },
       {
         $set: {
-          'statConfig.memberStatChannelId': null,
-        },
+          'statConfig.memberStatChannelId': null
+        }
       }
     );
     invalidateStatCache(guildId);
@@ -222,8 +204,8 @@ async function removeRoleStatFromConfig(guildId, roleId) {
       { guildId },
       {
         $pull: {
-          'statConfig.roleStats': { roleId },
-        },
+          'statConfig.roleStats': { roleId }
+        }
       }
     );
     invalidateStatCache(guildId);

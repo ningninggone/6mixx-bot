@@ -67,7 +67,7 @@ export async function validateChannels(client, channelIds, guildId) {
   return {
     valid: invalidIds.length === 0,
     channels,
-    invalidIds,
+    invalidIds
   };
 }
 
@@ -85,10 +85,7 @@ export function hasMediaAttachments(message) {
       const contentType = attachment.contentType || '';
 
       // Kiểm tra ảnh hoặc video
-      if (
-        contentType.startsWith('image/') ||
-        contentType.startsWith('video/')
-      ) {
+      if (contentType.startsWith('image/') || contentType.startsWith('video/')) {
         return true;
       }
     }
@@ -107,5 +104,5 @@ export function formatChannelList(channelIds) {
     return 'Chưa có kênh nào';
   }
 
-  return channelIds.map((id) => `<#${id}>`).join('\n');
+  return channelIds.map(id => `<#${id}>`).join('\n');
 }

@@ -3,17 +3,11 @@ import { Confession } from '../../../database/models/Confession.js';
 import {
   createErrorEmbed,
   createInfoEmbed,
-  createWarningEmbed,
+  createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { VALIDATION, FILTERS, getStatusText } from '../../../config/confession.js';
-import {
-  buildConfessionQuery,
-  createConfessionListField,
-} from './confessionHelpers.js';
-import {
-  createNavigationButtons,
-  createFilterButtons,
-} from './buttonFactories.js';
+import { buildConfessionQuery, createConfessionListField } from './confessionHelpers.js';
+import { createNavigationButtons, createFilterButtons } from './buttonFactories.js';
 import { MESSAGES } from '../../../messages/confession.js';
 
 /**
@@ -48,12 +42,10 @@ export async function handleListInteractions(interaction) {
 
     // Kiểm tra user ID khớp
     if (user.id !== userId) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -127,9 +119,9 @@ export async function handleListInteractions(interaction) {
       footer: {
         text: `Trang ${currentPage}/${totalPages} | Tổng: ${total} confession${
           filter !== FILTERS.ALL ? ` (${getStatusText(filter)})` : ''
-        }`,
+        }`
       },
-      hasTimestamp: true,
+      hasTimestamp: true
     });
 
     // Add fields cho mỗi confession
@@ -137,17 +129,12 @@ export async function handleListInteractions(interaction) {
     embed.addFields(fields);
 
     // Tạo buttons navigation và filter
-    const navRow = createNavigationButtons(
-      filter,
-      userId,
-      currentPage,
-      totalPages
-    );
+    const navRow = createNavigationButtons(filter, userId, currentPage, totalPages);
     const filterRow = createFilterButtons(filter, userId);
 
     await interaction.update({
       embeds: [embed],
-      components: [navRow, filterRow],
+      components: [navRow, filterRow]
     });
   } catch (error) {
     console.error('❌ Lỗi handleListInteractions:', error);
@@ -157,13 +144,11 @@ export async function handleListInteractions(interaction) {
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
     } else {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.CANNOT_UPDATE_LIST_SIMPLE
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_LIST_SIMPLE);
       await interaction
         .followUp({
           embeds: [errorEmbed],
-          flags: MessageFlags.Ephemeral,
+          flags: MessageFlags.Ephemeral
         })
         .catch(() => {});
     }

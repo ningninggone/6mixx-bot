@@ -1,8 +1,5 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
 import { PIN_MESSAGES } from '../../messages/pin.js';
 import { getPinEntry, removePinEntry } from './utils/getPinConfig.js';
 import { PIN_CONFIG } from '../../config/pin.js';
@@ -14,9 +11,7 @@ export default {
   async execute(message, args, client) {
     try {
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(
-          PIN_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION
-        );
+        const embed = createErrorEmbed(PIN_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
         await message.reply({ embeds: [embed] });
         return;
       }
@@ -41,9 +36,7 @@ export default {
 
       // Thử xóa tin nhắn ghim hiện tại
       if (entry.lastMessageId) {
-        await message.channel.messages
-          .delete(entry.lastMessageId)
-          .catch(() => {});
+        await message.channel.messages.delete(entry.lastMessageId).catch(() => {});
       }
 
       await removePinEntry(guildId, channelId);
@@ -58,9 +51,9 @@ export default {
       console.error('❌ Lỗi lệnh unpin:', error);
       const embed = createErrorEmbed({
         title: 'LỖI',
-        description: 'Không thể xóa ghim. Vui lòng thử lại.',
+        description: 'Không thể xóa ghim. Vui lòng thử lại.'
       });
       await message.reply({ embeds: [embed] });
     }
-  },
+  }
 };

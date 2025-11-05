@@ -10,9 +10,7 @@ export default {
       const existing = await GuildModel.findOne({ guildId: guild.id });
 
       if (existing) {
-        console.log(
-          `[guildCreate] Đã có bản ghi cho guild ${guild.name} (${guild.id})`
-        );
+        console.log(`[guildCreate] Đã có bản ghi cho guild ${guild.name} (${guild.id})`);
         return;
       }
 
@@ -21,20 +19,15 @@ export default {
         guildId: guild.id,
         wordChainConfig: {
           playChannelId: null,
-          setupRoles: [],
-        },
+          setupRoles: []
+        }
       });
 
       await newGuild.save();
 
-      console.log(
-        `[guildCreate] Đã tạo bản ghi mới cho guild ${guild.name} (${guild.id})`
-      );
+      console.log(`[guildCreate] Đã tạo bản ghi mới cho guild ${guild.name} (${guild.id})`);
     } catch (error) {
-      console.error(
-        `[guildCreate] Lỗi khi tạo bản ghi cho guild ${guild.id}:`,
-        error
-      );
+      console.error(`[guildCreate] Lỗi khi tạo bản ghi cho guild ${guild.id}:`, error);
     }
-  },
+  }
 };

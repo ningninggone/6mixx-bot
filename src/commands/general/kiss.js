@@ -14,16 +14,13 @@ export default {
 
       const description = isSelf
         ? GENERAL_MESSAGES.KISS.SUCCESS.DESCRIPTION_SELF(author.id)
-        : GENERAL_MESSAGES.KISS.SUCCESS.DESCRIPTION_TARGET(
-            author.id,
-            targetUser.id
-          );
+        : GENERAL_MESSAGES.KISS.SUCCESS.DESCRIPTION_TARGET(author.id, targetUser.id);
 
       const imageUrl = 'https://c.tenor.com/Np8Pqe5K_8QAAAAd/tenor.gif';
 
       const baseEmbed = createSuccessEmbed({
         title: GENERAL_MESSAGES.KISS.SUCCESS.TITLE,
-        description: description,
+        description: description
       });
 
       // Add image since createEmbed doesn't support image option
@@ -32,15 +29,15 @@ export default {
       await message.delete().catch(() => {});
       await message.channel.send({
         embeds: [embed],
-        allowedMentions: { parse: ['users'] },
+        allowedMentions: { parse: ['users'] }
       });
     } catch (error) {
       console.error('❌ Lỗi lệnh kiss:', error);
       const errorEmbed = createErrorEmbed({
         title: GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION,
+        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }
-  },
+  }
 };

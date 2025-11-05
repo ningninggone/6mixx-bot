@@ -3,21 +3,18 @@ import {
   TextInputBuilder,
   TextInputStyle,
   ActionRowBuilder,
-  MessageFlags,
+  MessageFlags
 } from 'discord.js';
 import { Confession } from '../../../database/models/Confession.js';
 import { getConfessionConfig } from './getConfessionConfig.js';
 import { getNextConfessionId } from './getNextConfessionId.js';
 import { createConfessionEmbed } from './createConfessionEmbed.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
 import {
   MODAL_PREFIXES,
   BUTTON_PREFIXES,
   VALIDATION,
-  CONFESSION_STATUS,
+  CONFESSION_STATUS
 } from '../../../config/confession.js';
 import { createApprovalButtons } from './buttonFactories.js';
 import { MESSAGES } from '../../../messages/confession.js';
@@ -45,17 +42,15 @@ export async function handleSubmitButtons(interaction) {
       style: TextInputStyle.Paragraph,
       placeholder: `Nhập nội dung confession của bạn (tối đa ${VALIDATION.CONTENT_MAX_LENGTH} ký tự)...`,
       maxLength: VALIDATION.CONTENT_MAX_LENGTH,
-      required: true,
+      required: true
     });
 
     const modal = new ModalBuilder({
       customId: `${
-        isAnonymous
-          ? MODAL_PREFIXES.SUBMIT_ANONYMOUS
-          : MODAL_PREFIXES.SUBMIT_NAMED
+        isAnonymous ? MODAL_PREFIXES.SUBMIT_ANONYMOUS : MODAL_PREFIXES.SUBMIT_NAMED
       }${user.id}`,
       title: MESSAGES.MODAL_TITLES.SUBMIT,
-      components: [new ActionRowBuilder().addComponents(contentInput)],
+      components: [new ActionRowBuilder().addComponents(contentInput)]
     });
 
     // Show modal
@@ -63,9 +58,7 @@ export async function handleSubmitButtons(interaction) {
   } catch (error) {
     console.error('❌ Lỗi handleSubmitButtons:', error);
     if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.CANNOT_OPEN_SUBMIT_FORM
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_SUBMIT_FORM);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -100,7 +93,7 @@ export async function handleConfessionModal(interaction) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_USER);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -113,7 +106,7 @@ export async function handleConfessionModal(interaction) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CONTENT);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -130,13 +123,9 @@ export async function handleConfessionModal(interaction) {
     }
 
     // Lấy approval channel
-    const approvalChannel = await guild.channels
-      .fetch(config.approvalChannelId)
-      .catch(() => null);
+    const approvalChannel = await guild.channels.fetch(config.approvalChannelId).catch(() => null);
     if (!approvalChannel) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.NOT_FOUND_APPROVAL_CHANNEL
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_APPROVAL_CHANNEL);
       await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
@@ -156,7 +145,7 @@ export async function handleConfessionModal(interaction) {
       isAnonymous,
       content,
       status: CONFESSION_STATUS.PENDING,
-      approvalChannelId: config.approvalChannelId,
+      approvalChannelId: config.approvalChannelId
     });
     await confession.save();
 
@@ -169,7 +158,7 @@ export async function handleConfessionModal(interaction) {
     // Gửi vào approval channel
     const approvalMessage = await approvalChannel.send({
       embeds: [approvalEmbed],
-      components: [buttonsRow],
+      components: [buttonsRow]
     });
 
     // Update confession với approvalMessageId

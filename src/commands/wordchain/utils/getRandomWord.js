@@ -42,8 +42,7 @@ export function getRandomWord() {
   // Fallback: nếu không tìm được sau maxAttempts lần thử, lấy bất kỳ
   const fallbackKey = allKeys[Math.floor(Math.random() * allKeys.length)];
   const fallbackValues = vietnameseDictionary[fallbackKey];
-  const fallbackWord =
-    fallbackValues[Math.floor(Math.random() * fallbackValues.length)];
+  const fallbackWord = fallbackValues[Math.floor(Math.random() * fallbackValues.length)];
 
   return `${fallbackKey} ${fallbackWord}`;
 }

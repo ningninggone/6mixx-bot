@@ -4,18 +4,15 @@ import {
   TextInputStyle,
   ActionRowBuilder,
   EmbedBuilder,
-  MessageFlags,
+  MessageFlags
 } from 'discord.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-} from '../../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
 import { EMBED_COLORS } from '../../../config/embeds.js';
 import {
   BUTTON_PREFIXES,
   MODAL_PREFIXES,
   VALIDATION,
-  CONFESSION_STATUS,
+  CONFESSION_STATUS
 } from '../../../config/confession.js';
 import { parseConfessionId, getConfessionById } from './confessionHelpers.js';
 import { MESSAGES } from '../../../messages/confession.js';
@@ -34,7 +31,7 @@ export async function handleCommentButton(interaction) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -51,20 +48,18 @@ export async function handleCommentButton(interaction) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_COMMENT);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
 
     // Lấy thread
-    const thread = await guild.channels
-      .fetch(confession.threadId)
-      .catch(() => null);
+    const thread = await guild.channels.fetch(confession.threadId).catch(() => null);
     if (!thread) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_THREAD);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -76,13 +71,13 @@ export async function handleCommentButton(interaction) {
       style: TextInputStyle.Paragraph,
       placeholder: `Nhập bình luận của bạn (tối đa ${VALIDATION.COMMENT_MAX_LENGTH} ký tự)...`,
       maxLength: VALIDATION.COMMENT_MAX_LENGTH,
-      required: true,
+      required: true
     });
 
     const modal = new ModalBuilder({
       customId: `${MODAL_PREFIXES.COMMENT}${confessionId}_${user.id}`,
       title: MESSAGES.MODAL_TITLES.COMMENT,
-      components: [new ActionRowBuilder().addComponents(commentInput)],
+      components: [new ActionRowBuilder().addComponents(commentInput)]
     });
 
     // Show modal
@@ -90,9 +85,7 @@ export async function handleCommentButton(interaction) {
   } catch (error) {
     console.error('❌ Lỗi handleCommentButton:', error);
     if (!interaction.replied && !interaction.deferred) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.CANNOT_OPEN_COMMENT_FORM
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_COMMENT_FORM);
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
@@ -117,12 +110,10 @@ export async function handleCommentModal(interaction) {
 
     // Kiểm tra user ID khớp
     if (user.id !== userId) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.NOT_AUTHORIZED_COMMENT
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_COMMENT);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -132,12 +123,10 @@ export async function handleCommentModal(interaction) {
 
     // Validation
     if (!content || content.length === 0) {
-      const errorEmbed = createErrorEmbed(
-        MESSAGES.ERRORS.INVALID_COMMENT_CONTENT
-      );
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_COMMENT_CONTENT);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -154,20 +143,18 @@ export async function handleCommentModal(interaction) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_COMMENT);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
 
     // Lấy thread
-    const thread = await guild.channels
-      .fetch(confession.threadId)
-      .catch(() => null);
+    const thread = await guild.channels.fetch(confession.threadId).catch(() => null);
     if (!thread) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_THREAD);
       await interaction.reply({
         embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       });
       return;
     }
@@ -180,7 +167,7 @@ export async function handleCommentModal(interaction) {
       .setColor(EMBED_COLORS.INFO)
       .setDescription(content)
       .setFooter({
-        text: isAuthor ? 'Tác giả' : 'Ẩn danh',
+        text: isAuthor ? 'Tác giả' : 'Ẩn danh'
       });
 
     // Gửi comment vào thread
@@ -190,7 +177,7 @@ export async function handleCommentModal(interaction) {
     const successEmbed = createSuccessEmbed(MESSAGES.SUCCESS.COMMENT_SENT);
     await interaction.reply({
       embeds: [successEmbed],
-      flags: MessageFlags.Ephemeral,
+      flags: MessageFlags.Ephemeral
     });
   } catch (error) {
     console.error('❌ Lỗi handleCommentModal:', error);

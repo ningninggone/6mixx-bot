@@ -11,7 +11,7 @@ const tempVoiceSchema = new mongoose.Schema(
     isLocked: { type: Boolean, default: false },
 
     trustedUserIds: [{ type: String }],
-    trustedRoleIds: [{ type: String }],
+    trustedRoleIds: [{ type: String }]
   },
   { timestamps: true }
 );

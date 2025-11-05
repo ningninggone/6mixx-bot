@@ -48,7 +48,7 @@ mongoose.connection.on('connected', () => {
   console.log('🔗 Đã kết nối Mongoose tới MongoDB');
 });
 
-mongoose.connection.on('error', (error) => {
+mongoose.connection.on('error', error => {
   console.error('❌ Lỗi kết nối Mongoose:', error);
 });
 
