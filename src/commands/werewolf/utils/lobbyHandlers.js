@@ -60,15 +60,19 @@ export async function handleJoinButton(interaction) {
       return;
     }
 
-    // Kiểm tra DM có mở không
+    // Kiểm tra DM có hoạt động không
     try {
-      await interaction.user.createDM();
+      const dmChannel = await interaction.user.createDM();
+      // Thử send message test để kiểm tra DM có hoạt động
+      const testMessage = await dmChannel.send('🔍 Đang kiểm tra DM...');
+      // Xóa message test ngay lập tức
+      await testMessage.delete();
     } catch {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
             title: 'Không thể tham gia!',
-            description: 'Bạn cần bật DM (tin nhắn riêng tư) để tham gia game Ma Sói. Vui lòng bật DM và thử lại.',
+            description: 'Bạn **chưa bật DM** nên **không thể tham gia** game Ma Sói. Vui lòng bật DM và thử lại.',
           }),
         ],
         flags: [MessageFlags.Ephemeral],
