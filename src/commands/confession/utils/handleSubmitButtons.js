@@ -133,8 +133,8 @@ export async function handleConfessionModal(interaction) {
     // Lấy confessionId tiếp theo
     const confessionId = await getNextConfessionId(guild.id);
 
-    // Lấy author display name (tên hiển thị thật)
-    const authorName = user.displayName || user.username;
+    // Lấy author display name (nickname trong server hoặc tên global)
+    const authorName = interaction.member?.displayName || user.displayName || user.username;
 
     // Tạo confession trong DB
     const confession = new Confession({
