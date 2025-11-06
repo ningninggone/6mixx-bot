@@ -167,7 +167,7 @@ export async function handleCommentModal(interaction) {
       .setColor(EMBED_COLORS.INFO)
       .setDescription(content)
       .setFooter({
-        text: isAuthor ? 'Tác giả' : 'Ẩn danh'
+        text: isAuthor ? 'Bình luận bởi *tác giả*' : 'Bình luận *ẩn danh*'
       });
 
     // Gửi comment vào thread
