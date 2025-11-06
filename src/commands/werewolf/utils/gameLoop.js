@@ -157,7 +157,8 @@ async function handleGuardPhase(client, game, discussionChannel) {
   const rows = createButtonRows(buttons);
 
   // Gửi buttons qua DM cho Guard
-  const dmChannel = await guardPlayer.user.createDM();
+  const user = await client.users.fetch(guardPlayer.userId);
+  const dmChannel = await user.createDM();
   const guardMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
@@ -261,7 +262,8 @@ async function handleSeerPhase(client, game, discussionChannel) {
   const rows = createButtonRows(buttons);
 
   // Gửi buttons qua DM cho Seer
-  const dmChannel = await seerPlayer.user.createDM();
+  const user = await client.users.fetch(seerPlayer.userId);
+  const dmChannel = await user.createDM();
   const seerMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
@@ -302,7 +304,8 @@ async function handleSeerPhase(client, game, discussionChannel) {
 
     // Gửi kết quả qua DM thay vì kênh
     try {
-      const dmChannel = await seerPlayer.user.createDM();
+      const user = await client.users.fetch(seerPlayer.userId);
+      const dmChannel = await user.createDM();
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
@@ -375,7 +378,8 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   const rows = createButtonRows(buttons);
 
   // Gửi buttons qua DM cho Sleep Wolf
-  const dmChannel = await sleepWolfPlayer.user.createDM();
+  const user = await client.users.fetch(sleepWolfPlayer.userId);
+  const dmChannel = await user.createDM();
   const sleepWolfMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
@@ -411,7 +415,8 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
 
     // Gửi kết quả qua DM thay vì kênh
     try {
-      const dmChannel = await sleepWolfPlayer.user.createDM();
+      const user = await client.users.fetch(sleepWolfPlayer.userId);
+      const dmChannel = await user.createDM();
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
@@ -564,7 +569,8 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   ];
 
   // Gửi buttons qua DM cho Curse Wolf
-  const dmChannel = await curseWolfPlayer.user.createDM();
+  const user = await client.users.fetch(curseWolfPlayer.userId);
+  const dmChannel = await user.createDM();
   const curseWolfMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
@@ -597,7 +603,8 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
 
     // Gửi kết quả qua DM thay vì kênh
     try {
-      const dmChannel = await curseWolfPlayer.user.createDM();
+      const user = await client.users.fetch(curseWolfPlayer.userId);
+      const dmChannel = await user.createDM();
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
@@ -653,7 +660,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
   const cursedTarget = game.currentNightActions.curseWolfTarget;
 
   // Tạo DM channel cho Witch để sử dụng trong cả save và poison
-  const dmChannel = await witchPlayer.user.createDM();
+  const witchUser = await client.users.fetch(witchPlayer.userId);
+  const dmChannel = await witchUser.createDM();
 
   // Bình cứu (nếu chưa dùng trong cả game)
   if (!game.witchSaveUsed) {
@@ -705,7 +713,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
         if (updatedGame.currentNightActions.witchSaved === true) {
           // Gửi kết quả qua DM thay vì kênh
           try {
-            const dmChannel = await witchPlayer.user.createDM();
+            const user = await client.users.fetch(witchPlayer.userId);
+            const dmChannel = await user.createDM();
             await dmChannel.send({
               embeds: [
                 createSuccessEmbed({
@@ -771,7 +780,8 @@ async function handleWitchPhase(client, game, discussionChannel) {
 
       // Gửi kết quả qua DM thay vì kênh
       try {
-        const dmChannel = await witchPlayer.user.createDM();
+        const user = await client.users.fetch(witchPlayer.userId);
+        const dmChannel = await user.createDM();
         await dmChannel.send({
           embeds: [
             createSuccessEmbed({
@@ -1011,7 +1021,8 @@ async function handleHunterDeath(client, game, deaths, discussionChannel) {
   const rows = createButtonRows(buttons);
 
   // Gửi buttons qua DM cho Hunter
-  const dmChannel = await hunterPlayer.user.createDM();
+  const user = await client.users.fetch(hunterPlayer.userId);
+  const dmChannel = await user.createDM();
   const hunterMessage = await dmChannel.send({
     embeds: [
       createInfoEmbed({
@@ -1043,7 +1054,8 @@ async function handleHunterDeath(client, game, deaths, discussionChannel) {
 
     // Gửi kết quả qua DM thay vì kênh
     try {
-      const dmChannel = await hunterPlayer.user.createDM();
+      const user = await client.users.fetch(hunterPlayer.userId);
+      const dmChannel = await user.createDM();
       await dmChannel.send({
         embeds: [
           createSuccessEmbed({
