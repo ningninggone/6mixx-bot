@@ -49,6 +49,11 @@ export const WORDCHAIN_MESSAGES = {
       TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
       DESCRIPTION:
         'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.'
+    },
+    WORD_MISSING: {
+      TITLE: 'KHÔNG THỂ THÊM TỪ',
+      DESCRIPTION:
+        'Vui lòng nhập từ muốn thêm vào từ điển. Cách dùng: `.wcadd <từ>` (ví dụ: `.wcadd áo dài`).'
     }
   },
 
@@ -73,6 +78,11 @@ export const WORDCHAIN_MESSAGES = {
       TITLE: 'ĐÃ KHỞI TẠO VÁN CHƠI MỚI',
       DESCRIPTION: 'Trò chơi nối từ mới đã được tự động khởi động. Bạn có thể tiếp tục chơi ngay.',
       START_WORD_FIELD: 'Từ bắt đầu'
+    },
+    WORD_ADDED: {
+      TITLE: 'ĐÃ GỬI YÊU CẦU THÊM TỪ',
+      DESCRIPTION: word =>
+        `Từ "${word}" đã được gửi tới kênh chủ đề để xem xét thêm vào từ điển. Cảm ơn bạn đã góp ý!`
     }
   },
 
@@ -128,6 +138,7 @@ export const WORDCHAIN_MESSAGES = {
         NAME: 'TRỢ GIÚP',
         VALUE: maxSearches =>
           `\`.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa ${maxSearches} lần/ván chơi)\n` +
+          '`.wcadd <từ>` - Gửi từ muốn thêm vào từ điển\n' +
           '`.wchelp` (`wch`) - Hiển thị hướng dẫn này'
       },
       RULES: {
