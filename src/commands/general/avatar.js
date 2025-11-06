@@ -21,7 +21,6 @@ export default {
         });
 
         const baseEmbed = createInfoEmbed({
-          title: GENERAL_MESSAGES.AVATAR.DISPLAYED.TITLE,
           description: GENERAL_MESSAGES.AVATAR.DISPLAYED.DESCRIPTION(user.id)
         });
 

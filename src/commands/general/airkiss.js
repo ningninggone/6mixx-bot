@@ -19,7 +19,6 @@ export default {
       const imageUrl = 'https://c.tenor.com/0cQXWfpW-lUAAAAd/tenor.gif';
 
       const baseEmbed = createSuccessEmbed({
-        title: GENERAL_MESSAGES.AIRKISS.SUCCESS.TITLE,
         description: description
       });
 
