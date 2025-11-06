@@ -34,7 +34,7 @@ export default {
       // Tạo embed gửi tới kênh chủ đề
       const suggestionEmbed = {
         color: 0x00ff99, // Success green color
-        title: '📝 YÊU CẦU THÊM TỪ VÀO TỪ ĐIỂN',
+        title: 'YÊU CẦU THÊM TỪ VÀO TỪ ĐIỂN',
         description: `Từ được đề xuất: **"${wordToAdd}"**`,
         fields: [
           {
