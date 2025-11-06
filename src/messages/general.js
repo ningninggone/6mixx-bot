@@ -38,5 +38,15 @@ export const GENERAL_MESSAGES = {
       DESCRIPTION_TARGET: (authorId, targetId) =>
         `<@${authorId}> đã gửi một nụ hôn gió nhẹ nhàng tới <@${targetId}>!`
     }
+  },
+
+  // Hug command - Format: SUCCESS
+  HUG: {
+    SUCCESS: {
+      TITLE: 'ĐÃ GỬI CÁI ÔM',
+      DESCRIPTION_SELF: authorId => `<@${authorId}> đã ôm lấy chính mình!`,
+      DESCRIPTION_TARGET: (authorId, targetId) =>
+        `<@${authorId}> đã ôm chặt <@${targetId}> trong vòng tay!`
+    }
   }
 };
