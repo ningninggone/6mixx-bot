@@ -55,9 +55,9 @@ export async function createGameChannels(guild, game, discussionChannelId) {
     await wolvesThread.send({
       embeds: [
         createInfoEmbed({
-          title: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WOLF_DEN.TITLE,
-          description: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WOLF_DEN.DESCRIPTION(wolves, getRoleInfo),
-          footer: { text: WEREWOLF_MESSAGES.CHANNEL_MANAGER.WOLF_DEN.FOOTER }
+          title: WEREWOLF_MESSAGES.ROLE_INFO.WOLF_DEN.TITLE,
+          description: WEREWOLF_MESSAGES.ROLE_INFO.WOLF_DEN.DESCRIPTION(wolves, getRoleInfo),
+          footer: { text: WEREWOLF_MESSAGES.ROLE_INFO.WOLF_DEN.FOOTER }
         })
       ]
     });

@@ -51,10 +51,10 @@ export const WEREWOLF_MESSAGES = {
     },
     SUCCESS: {
       TITLE: 'ĐÃ HỦY VÁN CHƠI',
-      DESCRIPTION: (deletedChannelsCount, hostId) =>
+      DESCRIPTION: hostId =>
         `Trò chơi Ma Sói đã được hủy thành công.\n\n` +
-        `**Thống kê:**\n` +
-        `• Đã xóa **${deletedChannelsCount}** kênh\n` +
+        `**Đã dọn dẹp:**\n` +
+        `• Đã lưu trữ các luồng trò chơi\n` +
         `• Chủ phòng: <@${hostId}>`,
       NEXT_STEP_FIELD: {
         NAME: 'Để tạo ván chơi mới',
@@ -175,7 +175,7 @@ export const WEREWOLF_MESSAGES = {
         DESCRIPTION:
           '**Đang chuẩn bị trò chơi...**\n\n' +
           '🎭 Đang phân phát vai trò bí mật...\n' +
-          '🏠 Đang tạo các kênh riêng tư...\n\n' +
+          '🏠 Đang tạo các luồng trò chơi...\n\n' +
           '_Vui lòng chờ 10 giây..._'
       },
       GAME_STARTED: {
@@ -183,7 +183,7 @@ export const WEREWOLF_MESSAGES = {
         DESCRIPTION:
           '**🌙 TRÒ CHƠI MA SÓI BẮT ĐẦU!**\n\n' +
           'Màn đêm buông xuống, làng mạc yên bình. Nhưng trong bóng tối, những bí mật đang được che giấu...\n\n' +
-          'Hãy kiểm tra kênh riêng của bạn để biết vai trò!'
+          'Hãy kiểm tra tin nhắn riêng để biết vai trò!'
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
@@ -436,7 +436,7 @@ export const WEREWOLF_MESSAGES = {
         `Dân làng đang chìm vào giấc ngủ, không hay biết rằng...\n\n` +
         `**Bóng tối đang cất giấu những bí mật đen tối.**\n\n` +
         `👁️ _Các vai trò đặc biệt, hãy tỉnh dậy và làm nhiệm vụ của mình..._"`,
-      FOOTER: 'Hãy kiểm tra kênh riêng của bạn'
+      FOOTER: 'Hãy kiểm tra tin nhắn riêng của bạn'
     },
     GUARD_WAKE: {
       DESCRIPTION: '_Bảo vệ ơi, hãy tỉnh dậy..._'
@@ -536,8 +536,8 @@ export const WEREWOLF_MESSAGES = {
     }
   },
 
-  // Channel manager messages
-  CHANNEL_MANAGER: {
+  // Role information messages (sent via DM)
+  ROLE_INFO: {
     WOLF_DEN: {
       TITLE: 'HANG SÓI',
       DESCRIPTION: (wolves, getRoleInfo) => {
@@ -609,19 +609,19 @@ export const WEREWOLF_MESSAGES = {
       },
       PREPARING: {
         TITLE: 'HỆ THỐNG ĐANG XỬ LÝ',
-        DESCRIPTION: '**Đang xóa channels và chuẩn bị game mới...**\n\n_Vui lòng đợi..._'
+        DESCRIPTION: '**Đang lưu trữ luồng trò chơi và chuẩn bị game mới...**\n\n_Vui lòng đợi..._'
       },
       SUCCESS: {
         TITLE: 'ĐÃ HOÀN TẤT DỌN DẸP',
         DESCRIPTION:
-          `Tất cả kênh đã được xóa.\n\n` +
+          `Tất cả luồng trò chơi đã được lưu trữ.\n\n` +
           `**Sẵn sàng cho game mới!**\n\n` +
           `Dùng lệnh \`.wwstart\` để tạo phòng chơi mới.`,
         FOOTER: 'Hẹn gặp lại trong trò chơi tiếp theo!'
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Có lỗi xảy ra khi xóa kênh. Vui lòng thử lại sau.'
+        DESCRIPTION: 'Có lỗi xảy ra khi lưu trữ luồng trò chơi. Vui lòng thử lại sau.'
       }
     },
     CLEANUP: {
@@ -632,23 +632,23 @@ export const WEREWOLF_MESSAGES = {
       NO_PERMISSION: {
         TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
         DESCRIPTION:
-          'Chỉ chủ phòng hoặc Quản trị viên mới có thể xóa channels. Vui lòng kiểm tra lại quyền của bạn.'
+          'Chỉ chủ phòng hoặc Quản trị viên mới có thể lưu trữ luồng trò chơi. Vui lòng kiểm tra lại quyền của bạn.'
       },
       PREPARING: {
         TITLE: 'HỆ THỐNG ĐANG XỬ LÝ',
-        DESCRIPTION: '**Đang xóa channels...**\n\n_Vui lòng đợi..._'
+        DESCRIPTION: '**Đang lưu trữ luồng trò chơi...**\n\n_Vui lòng đợi..._'
       },
       SUCCESS: {
         TITLE: 'ĐÃ HOÀN TẤT DỌN DẸP',
         DESCRIPTION:
-          `Tất cả kênh đã được xóa.\n\n` +
+          `Tất cả luồng trò chơi đã được lưu trữ.\n\n` +
           `Cảm ơn các bạn đã chơi!\n\n` +
           `_Cho đến khi đêm lại buông..._`,
         FOOTER: 'Hẹn gặp lại!'
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Có lỗi xảy ra khi xóa kênh. Vui lòng thử lại sau.'
+        DESCRIPTION: 'Có lỗi xảy ra khi lưu trữ luồng trò chơi. Vui lòng thử lại sau.'
       }
     }
   }

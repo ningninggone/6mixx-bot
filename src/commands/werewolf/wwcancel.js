@@ -61,10 +61,7 @@ export default {
       // Tạo embed thông báo thành công
       const successEmbed = createSuccessEmbed({
         title: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.TITLE,
-        description: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.DESCRIPTION(
-          0, // Không còn channels để xóa
-          activeGame.hostId
-        ),
+        description: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.DESCRIPTION(activeGame.hostId),
         fields: [
           {
             name: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.NAME,
