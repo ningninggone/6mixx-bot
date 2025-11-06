@@ -39,14 +39,10 @@ export default {
         fields: [
           {
             name: 'Người đề xuất',
-            value: `${message.author.username} (${message.author.id})`,
+            value: `<@${message.author.id}>`,
             inline: true
           }
-        ],
-        footer: {
-          text: 'Bot 6MIX'
-        },
-        timestamp: new Date()
+        ]
       };
 
       // Gửi embed tới kênh chủ đề
