@@ -1,0 +1,397 @@
+import { User } from '../../../database/models/User.js';
+import { CoinTransaction } from '../../../database/models/CoinTransaction.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
+import { canAwardCoin, updateCooldown } from './cooldownManager.js';
+
+/**
+ * Generate unique transaction ID
+ * @returns {string} Transaction ID
+ */
+function generateTransactionId() {
+  return `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+}
+
+/**
+ * Get user display string (tag if possible, username if not, ID as fallback)
+ * @param {string} userId - Discord user ID
+ * @param {Object} guild - Discord guild object
+ * @returns {string} User display string
+ */
+export async function getUserDisplayString(userId, guild) {
+  try {
+    // Try to get member from guild
+    const member = await guild.members.fetch(userId).catch(() => null);
+    if (member) {
+      return member.user.toString(); // This will tag the user
+    }
+
+    // If member not found, try to get user
+    const user = await guild.client.users.fetch(userId).catch(() => null);
+    if (user) {
+      return user.username; // Just username, no tag
+    }
+
+    // Fallback to ID
+    return userId;
+  } catch (error) {
+    console.error('Error getting user display string:', error);
+    return userId;
+  }
+}
+
+/**
+ * Log transaction vào database
+ * @param {Object} transactionData - Transaction data
+ * @returns {Promise<void>}
+ */
+async function logTransaction(transactionData) {
+  try {
+    const transaction = new CoinTransaction({
+      transactionId: generateTransactionId(),
+      ...transactionData
+    });
+    await transaction.save();
+  } catch (error) {
+    console.error('❌ Lỗi khi log transaction:', error);
+    // Không throw error để không ảnh hưởng đến logic chính
+  }
+}
+
+/**
+ * Award coin cho user (kiểm tra cooldown per-user và update)
+ * @param {string} userId - Discord user ID
+ * @param {string} guildId - Discord guild ID (dùng cho logging)
+ * @returns {Promise<Object>} { success: boolean, awarded: number, newBalance: number }
+ */
+export async function awardCoin(userId, guildId) {
+  try {
+    // Kiểm tra cooldown per-user
+    const canAward = await canAwardCoin(userId);
+    if (!canAward) {
+      return { success: false, awarded: 0, reason: 'COOLDOWN_ACTIVE' };
+    }
+
+    // Update cooldown ngay lập tức
+    await updateCooldown(userId);
+
+    // Award coin cho user
+    const result = await User.findOneAndUpdate(
+      { userId },
+      { $inc: { coins: COIN_CONFIG.COIN_AMOUNT } },
+      { upsert: true, new: true }
+    );
+
+    // Log transaction
+    await logTransaction({
+      guildId,
+      toUserId: userId,
+      amount: COIN_CONFIG.COIN_AMOUNT,
+      type: 'award',
+      description: 'Nhận coin từ chat'
+    });
+
+    return {
+      success: true,
+      awarded: COIN_CONFIG.COIN_AMOUNT,
+      newBalance: result.coins
+    };
+  } catch (error) {
+    console.error('❌ Lỗi khi award coin:', error);
+    return { success: false, awarded: 0, reason: 'DATABASE_ERROR' };
+  }
+}
+
+/**
+ * Lấy số dư coin của user
+ * @param {string} userId - Discord user ID
+ * @returns {Promise<number>} Số coin (0 nếu không có tài khoản)
+ */
+export async function getUserBalance(userId) {
+  try {
+    const user = await User.findOne({ userId }, 'coins').lean();
+    return user?.coins || 0;
+  } catch (error) {
+    console.error('❌ Lỗi khi lấy balance:', error);
+    return 0;
+  }
+}
+
+/**
+ * Transfer coin từ user này sang user khác
+ * @param {string} fromUserId - User gửi
+ * @param {string} toUserId - User nhận
+ * @param {number} amount - Số coin chuyển
+ * @returns {Promise<Object>} { success: boolean, fee: number, received: number, senderBalance: number, receiverBalance: number }
+ */
+export async function transferCoins(fromUserId, toUserId, amount) {
+  try {
+    // Validate amount
+    if (!Number.isInteger(amount) || amount <= 0) {
+      return { success: false, reason: 'INVALID_AMOUNT' };
+    }
+
+    if (amount < COIN_CONFIG.MIN_TRANSFER_AMOUNT) {
+      return { success: false, reason: 'MINIMUM_AMOUNT' };
+    }
+
+    // Tính phí
+    const fee = Math.floor(amount * (COIN_CONFIG.TRANSFER_FEE_PERCENT / 100));
+    const received = amount - fee;
+    const totalDeduct = amount; // Trừ toàn bộ amount từ sender
+
+    // Kiểm tra balance sender
+    const senderBalance = await getUserBalance(fromUserId);
+    if (senderBalance < totalDeduct) {
+      return { success: false, reason: 'INSUFFICIENT_BALANCE' };
+    }
+
+    // Thực hiện transfer trong transaction-like (không có real transaction trong MongoDB)
+    // Update sender
+    const senderResult = await User.findOneAndUpdate(
+      { userId: fromUserId },
+      { $inc: { coins: -totalDeduct } },
+      { new: true }
+    );
+
+    // Update receiver
+    const receiverResult = await User.findOneAndUpdate(
+      { userId: toUserId },
+      { $inc: { coins: received } },
+      { upsert: true, new: true }
+    );
+
+    // Log transaction
+    await logTransaction({
+      guildId: 'global', // Transfer có thể cross-guild
+      fromUserId,
+      toUserId,
+      amount,
+      fee,
+      type: 'transfer',
+      description: `Chuyển coin từ ${fromUserId} đến ${toUserId}`
+    });
+
+    return {
+      success: true,
+      fee,
+      received,
+      senderBalance: senderResult.coins,
+      receiverBalance: receiverResult.coins
+    };
+  } catch (error) {
+    console.error('❌ Lỗi khi transfer coin:', error);
+    return { success: false, reason: 'DATABASE_ERROR' };
+  }
+}
+
+/**
+ * Lấy leaderboard với pagination
+ * @param {number} page - Trang (bắt đầu từ 1)
+ * @param {number} limit - Số users mỗi trang
+ * @param {Object} guild - Discord guild object để resolve usernames
+ * @returns {Promise<Object>} { users: Array, totalPages: number, totalUsers: number }
+ */
+export async function getLeaderboard(
+  page = 1,
+  limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE,
+  guild = null
+) {
+  try {
+    // Validate page
+    if (page < 1) page = 1;
+    if (limit < 1) limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE;
+
+    // Tính skip
+    const skip = (page - 1) * limit;
+
+    // Query với sort và pagination
+    const users = await User.find({ coins: { $gt: 0 } })
+      .sort({ coins: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    // Đếm total users
+    const totalUsers = await User.countDocuments({ coins: { $gt: 0 } });
+    const totalPages = Math.ceil(totalUsers / limit);
+
+    // Limit max pages
+    const maxPages = Math.min(totalPages, COIN_CONFIG.MAX_LEADERBOARD_PAGES);
+
+    // Resolve usernames if guild is provided
+    const processedUsers = [];
+    for (const [index, user] of users.entries()) {
+      const rank = skip + index + 1;
+      let username = user.userId; // Fallback to ID
+
+      if (guild) {
+        username = await getUserDisplayString(user.userId, guild);
+      }
+
+      processedUsers.push({
+        rank,
+        userId: user.userId,
+        username,
+        coins: user.coins
+      });
+    }
+
+    return {
+      users: processedUsers,
+      totalPages: maxPages,
+      totalUsers,
+      currentPage: Math.min(page, maxPages)
+    };
+  } catch (error) {
+    console.error('❌ Lỗi khi lấy leaderboard:', error);
+    return { users: [], totalPages: 0, totalUsers: 0, currentPage: 1 };
+  }
+}
+
+/**
+ * Thêm coin cho user (admin function)
+ * @param {string} userId - Discord user ID
+ * @param {number} amount - Số coin thêm
+ * @returns {Promise<Object>} { success: boolean, newBalance: number }
+ */
+export async function addCoins(userId, amount) {
+  try {
+    if (!Number.isInteger(amount) || amount <= 0) {
+      return { success: false, reason: 'INVALID_AMOUNT' };
+    }
+
+    const result = await User.findOneAndUpdate(
+      { userId },
+      { $inc: { coins: amount } },
+      { upsert: true, new: true }
+    );
+
+    // Log transaction
+    await logTransaction({
+      guildId: 'admin', // Admin actions
+      toUserId: userId,
+      amount,
+      type: 'admin_add',
+      description: `Admin thêm ${amount} coin`
+    });
+
+    return { success: true, newBalance: result.coins };
+  } catch (error) {
+    console.error('❌ Lỗi khi add coin:', error);
+    return { success: false, reason: 'DATABASE_ERROR' };
+  }
+}
+
+/**
+ * Trừ coin của user (admin function)
+ * @param {string} userId - Discord user ID
+ * @param {number} amount - Số coin trừ
+ * @returns {Promise<Object>} { success: boolean, newBalance: number }
+ */
+export async function removeCoins(userId, amount) {
+  try {
+    if (!Number.isInteger(amount) || amount <= 0) {
+      return { success: false, reason: 'INVALID_AMOUNT' };
+    }
+
+    // Kiểm tra balance
+    const currentBalance = await getUserBalance(userId);
+    if (currentBalance < amount) {
+      return { success: false, reason: 'INSUFFICIENT_BALANCE', currentBalance };
+    }
+
+    const result = await User.findOneAndUpdate(
+      { userId },
+      { $inc: { coins: -amount } },
+      { new: true }
+    );
+
+    // Log transaction
+    await logTransaction({
+      guildId: 'admin', // Admin actions
+      fromUserId: userId,
+      toUserId: 'admin', // Admin nhận lại
+      amount,
+      type: 'admin_remove',
+      description: `Admin trừ ${amount} coin`
+    });
+
+    return { success: true, newBalance: result.coins };
+  } catch (error) {
+    console.error('❌ Lỗi khi remove coin:', error);
+    return { success: false, reason: 'DATABASE_ERROR' };
+  }
+}
+
+/**
+ * Lấy lịch sử giao dịch của user
+ * @param {string} userId - Discord user ID
+ * @param {string} filter - Filter type: 'all', 'incoming', 'outgoing'
+ * @param {number} page - Trang (bắt đầu từ 1)
+ * @param {number} limit - Số items mỗi trang
+ * @param {Object} guild - Discord guild object để resolve usernames
+ * @returns {Promise<Object>} { transactions: Array, totalPages: number, totalTransactions: number }
+ */
+export async function getTransactionHistory(
+  userId,
+  filter = 'all',
+  page = 1,
+  limit = 10,
+  guild = null
+) {
+  try {
+    // Validate page
+    if (page < 1) page = 1;
+    if (limit < 1) limit = 10;
+
+    // Build query based on filter
+    let query = {};
+
+    switch (filter) {
+      case 'incoming':
+        query.toUserId = userId;
+        break;
+      case 'outgoing':
+        query.fromUserId = userId;
+        break;
+      case 'all':
+      default:
+        query.$or = [{ toUserId: userId }, { fromUserId: userId }];
+        break;
+    }
+
+    // Count total
+    const totalTransactions = await CoinTransaction.countDocuments(query);
+    const totalPages = Math.ceil(totalTransactions / limit);
+
+    // Query with pagination
+    const skip = (page - 1) * limit;
+    const transactions = await CoinTransaction.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    // Resolve user display strings if guild is provided
+    if (guild) {
+      for (const transaction of transactions) {
+        if (transaction.fromUserId && transaction.fromUserId !== userId) {
+          transaction.fromUserDisplay = await getUserDisplayString(transaction.fromUserId, guild);
+        }
+        if (transaction.toUserId && transaction.toUserId !== userId) {
+          transaction.toUserDisplay = await getUserDisplayString(transaction.toUserId, guild);
+        }
+      }
+    }
+
+    return {
+      transactions,
+      totalPages: Math.min(totalPages, 1000), // Limit max pages
+      totalTransactions,
+      currentPage: Math.min(page, totalPages || 1)
+    };
+  } catch (error) {
+    console.error('❌ Lỗi khi lấy transaction history:', error);
+    return { transactions: [], totalPages: 0, totalTransactions: 0, currentPage: 1 };
+  }
+}

@@ -5,6 +5,8 @@ import { createWarningEmbed } from '../utils/createEmbed.js';
 import { MESSAGES } from '../messages/onlymedia.js';
 import { VALIDATION } from '../config/onlymedia.js';
 import { scheduleRefresh } from '../commands/pin/utils/pinRuntime.js';
+import { awardCoin } from '../commands/coin/utils/coinService.js';
+import { canAwardCoinForMessage } from '../commands/coin/utils/getCoinConfig.js';
 
 export default {
   name: 'messageCreate',
@@ -59,6 +61,17 @@ export default {
         scheduleRefresh(message.channel);
       } catch (error) {
         console.error('❌ Lỗi auto pin:', error);
+      }
+
+      // Award coin cho user nếu đủ điều kiện (không phải command)
+      // awardCoin() sẽ tự check cooldown per-user
+      try {
+        const coinConfig = await import('../commands/coin/utils/getCoinConfig.js').then(m => m.getCoinConfig(message.guild.id));
+        if (canAwardCoinForMessage(message, coinConfig)) {
+          await awardCoin(message.author.id, message.guild.id);
+        }
+      } catch (error) {
+        console.error('❌ Lỗi khi award coin:', error);
       }
 
       // Xử lý word chain game (nếu không phải command)
