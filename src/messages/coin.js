@@ -1,165 +1,213 @@
 import { COIN_CONFIG } from '../config/coin.js';
 
+/**
+ * Centralized messages cho Coin System
+ * Tổ chức tất cả embed messages, button labels theo categories
+ */
+
 export const COIN_MESSAGES = {
-  TITLES: {
-    BALANCE: 'SỐ DƯ COIN',
-    LEADERBOARD: 'BẢNG XẾP HẠNG COIN',
-    TRANSFER: 'CHUYỂN COIN',
-    ADMIN_ADD: 'THÊM COIN',
-    ADMIN_REMOVE: 'TRỪ COIN',
-    ADMIN_SETUP: 'CẤU HÌNH COIN'
+  // ============================================
+  // ERROR MESSAGES
+  // ============================================
+  ERRORS: {
+    PERMISSION_DENIED: {
+      title: 'KHÔNG ĐỦ QUYỀN',
+      description: 'Chỉ Quản trị viên mới có thể sử dụng lệnh này.'
+    },
+    DATABASE_ERROR: {
+      title: 'LỖI CƠ SỞ DỮ LIỆU',
+      description: 'Có lỗi khi xử lý dữ liệu. Vui lòng thử lại sau.'
+    },
+    UNKNOWN_ERROR: {
+      title: 'LỖI KHÔNG XÁC ĐỊNH',
+      description: 'Có lỗi không xác định xảy ra. Vui lòng liên hệ Quản trị viên.'
+    }
   },
 
-  BALANCE: {
-    SUCCESS: {
-      TITLE: 'SỐ DƯ COIN',
-      DESCRIPTION: (user, balance) => `${user} có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+  // ============================================
+  // WARNING MESSAGES
+  // ============================================
+  WARNINGS: {
+    INSUFFICIENT_BALANCE: {
+      title: 'KHÔNG ĐỦ COIN',
+      description: (balance, required) =>
+        `Bạn chỉ có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN} nhưng cần ít nhất **${required}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+    },
+    MINIMUM_AMOUNT: {
+      title: 'SỐ LƯỢNG QUÁ ÍT',
+      description: (minAmount) =>
+        `Số coin chuyển tối thiểu là **${minAmount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+    },
+    INVALID_AMOUNT: {
+      title: 'SỐ LƯỢNG KHÔNG HỢP LỆ',
+      description: 'Số coin phải là số dương.'
+    },
+    SAME_USER: {
+      title: 'KHÔNG THỂ TỰ CHUYỂN CHO MÌNH',
+      description: 'Bạn không thể chuyển coin cho chính mình.'
     },
     USER_NOT_FOUND: {
-      TITLE: 'NGƯỜI DÙNG KHÔNG TỒN TẠI',
-      DESCRIPTION: 'Không tìm thấy người dùng trong hệ thống coin.'
-    }
-  },
-
-  LEADERBOARD: {
-    SUCCESS: {
-      TITLE: 'TOP NGƯỜI DÙNG CÓ NHIỀU COIN NHẤT',
-      DESCRIPTION: (page, totalPages) => `Trang **${page}**/${totalPages}`,
-      FIELD_NAME: (rank, user) => `#${rank} ${user}`,
-      FIELD_VALUE: (coins) => `${coins} ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`,
-      NO_USERS: 'Chưa có ai có coin cả 💸'
+      title: 'NGƯỜI NHẬN KHÔNG TỒN TẠI',
+      description: 'Người dùng này chưa có tài khoản coin.'
     },
-    EMPTY_PAGE: {
-      TITLE: 'TRANG TRỐNG',
-      DESCRIPTION: 'Không có dữ liệu cho trang này.'
+    INSUFFICIENT_BALANCE_REMOVE: {
+      title: 'KHÔNG ĐỦ COIN ĐỂ TRỪ',
+      description: (target, balance, amount) =>
+        `${target} chỉ có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}, không thể trừ **${amount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
     }
   },
 
-  TRANSFER: {
-    SUCCESS: {
-      TITLE: 'CHUYỂN COIN THÀNH CÔNG',
-      DESCRIPTION: (sender, receiver, amount, fee, received) =>
+  // ============================================
+  // SUCCESS MESSAGES
+  // ============================================
+  SUCCESS: {
+    BALANCE: {
+      title: 'SỐ DƯ COIN',
+      description: (user, balance) => `${user} có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+    },
+    TRANSFER: {
+      title: 'CHUYỂN COIN THÀNH CÔNG',
+      description: (sender, receiver, amount, fee, received) =>
         `✅ ${sender} đã chuyển **${amount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN} cho ${receiver}\n` +
         `💰 Phí: **${fee}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}\n` +
         `📨 ${receiver} nhận được: **${received}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
     },
-    INSUFFICIENT_BALANCE: {
-      TITLE: 'KHÔNG ĐỦ COIN',
-      DESCRIPTION: (balance, required) =>
-        `Bạn chỉ có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN} nhưng cần ít nhất **${required}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
-    },
-    MINIMUM_AMOUNT: {
-      TITLE: 'SỐ LƯỢNG QUÁ ÍT',
-      DESCRIPTION: (minAmount) =>
-        `Số coin chuyển tối thiểu là **${minAmount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
-    },
-    INVALID_AMOUNT: {
-      TITLE: 'SỐ LƯỢNG KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Số coin phải là số dương.'
-    },
-    SAME_USER: {
-      TITLE: 'KHÔNG THỂ TỰ CHUYỂN CHO MÌNH',
-      DESCRIPTION: 'Bạn không thể chuyển coin cho chính mình.'
-    },
-    USER_NOT_FOUND: {
-      TITLE: 'NGƯỜI NHẬN KHÔNG TỒN TẠI',
-      DESCRIPTION: 'Người dùng này chưa có tài khoản coin.'
-    },
-    VALIDATION: {
-      TITLE: 'CÚ PHÁP SAI',
-      DESCRIPTION:
-        `**Cách dùng:** \`.cointransfer @user <số_coin>\`\n\n` +
-        `**Ví dụ:** \`.cointransfer @user 100\`\n` +
-        `**Phí chuyển:** ${COIN_CONFIG.TRANSFER_FEE_PERCENT}% (làm tròn xuống)`
-    }
-  },
-
-  ADMIN_ADD: {
-    SUCCESS: {
-      TITLE: 'THÊM COIN THÀNH CÔNG',
-      DESCRIPTION: (target, amount, newBalance) =>
+    ADMIN_ADD: {
+      title: 'THÊM COIN THÀNH CÔNG',
+      description: (target, amount, newBalance) =>
         `✅ Đã thêm **${amount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN} cho ${target}\n` +
         `💰 Số dư mới: **${newBalance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
     },
-    INVALID_AMOUNT: {
-      TITLE: 'SỐ LƯỢNG KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Số coin phải là số dương.'
-    },
-    VALIDATION: {
-      TITLE: 'CÚ PHÁP SAI',
-      DESCRIPTION:
-        `**Cách dùng:** \`.coinadd @user <số_coin>\`\n\n` +
-        `**Ví dụ:** \`.coinadd @user 500\``
-    }
-  },
-
-  ADMIN_REMOVE: {
-    SUCCESS: {
-      TITLE: 'TRỪ COIN THÀNH CÔNG',
-      DESCRIPTION: (target, amount, newBalance) =>
+    ADMIN_REMOVE: {
+      title: 'TRỪ COIN THÀNH CÔNG',
+      description: (target, amount, newBalance) =>
         `✅ Đã trừ **${amount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN} của ${target}\n` +
         `💰 Số dư mới: **${newBalance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
     },
-    INSUFFICIENT_BALANCE: {
-      TITLE: 'KHÔNG ĐỦ COIN ĐỂ TRỪ',
-      DESCRIPTION: (target, balance, amount) =>
-        `${target} chỉ có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}, không thể trừ **${amount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
-    },
-    INVALID_AMOUNT: {
-      TITLE: 'SỐ LƯỢNG KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Số coin phải là số dương.'
-    },
-    VALIDATION: {
-      TITLE: 'CÚ PHÁP SAI',
-      DESCRIPTION:
-        `**Cách dùng:** \`.coinremove @user <số_coin>\`\n\n` +
-        `**Ví dụ:** \`.coinremove @user 100\``
+    ADMIN_SETUP: {
+      title: 'CẤU HÌNH COIN THÀNH CÔNG',
+      description: 'Đã cập nhật cấu hình coin cho server.'
     }
   },
 
-  ADMIN_SETUP: {
-    SUCCESS: {
-      TITLE: 'CẤU HÌNH COIN THÀNH CÔNG',
-      DESCRIPTION: 'Đã cập nhật cấu hình coin cho server.'
+  // ============================================
+  // INFO MESSAGES
+  // ============================================
+  INFO: {
+    LEADERBOARD_TITLE: 'TOP NGƯỜI DÙNG CÓ NHIỀU COIN NHẤT',
+    LEADERBOARD_NO_USERS: 'Chưa có ai có coin cả 💸',
+    LEADERBOARD_PAGE: (page, totalPages) => `Trang **${page}**/${totalPages}`,
+    LEADERBOARD_EMPTY_PAGE: 'Không có dữ liệu cho trang này.'
+  },
+
+  // ============================================
+  // HELP MESSAGES
+  // ============================================
+  HELP: {
+    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG COIN',
+    MAIN_DESCRIPTION: 'Nhận coin khi chat và sử dụng các tính năng trao đổi.',
+
+    SECTIONS: {
+      MECHANISM: {
+        NAME: 'CƠ CHẾ NHẬN COIN',
+        VALUE:
+          '• Nhận **50 coin** mỗi lần chat với cooldown **2 phút/user**\n' +
+          '• Nhiều user có thể nhận coin cùng lúc trong cùng thời điểm\n' +
+          '• **Không tính** tin nhắn command (bắt đầu bằng `.`)\n' +
+          '• **Không tính** kênh và role bị loại trừ'
+      },
+      COMMANDS: {
+        NAME: 'LỆNH CƠ BẢN',
+        VALUE:
+          '• `.coinbalance` — Xem số coin của bạn\n' +
+          '• `.coinbalance @user` — Xem số coin của người khác\n' +
+          '• `.coinleaderboard` — Bảng xếp hạng coin\n' +
+          '• `.cointransfer @user 100` — Chuyển 100 coin (phí 5%)\n' +
+          '• `.coinlog` — Lịch sử giao dịch'
+      },
+      ADMIN: {
+        NAME: 'LỆNH QUẢN TRỊ',
+        VALUE:
+          '• `.coinadd @user 500` — Thêm coin cho user\n' +
+          '• `.coinremove @user 100` — Trừ coin của user\n' +
+          '• `.coinsetup exclude channel #kênh` — Loại trừ kênh\n' +
+          '• `.coinsetup exclude role @role` — Loại trừ role\n' +
+          '• `.coinsetup list` — Xem cấu hình hiện tại'
+      }
+    }
+  },
+
+  // ============================================
+  // VALIDATION MESSAGES
+  // ============================================
+  VALIDATION: {
+    TRANSFER_SYNTAX: {
+      title: 'CÚ PHÁP SAI',
+      description:
+        '**Cách dùng:** `.cointransfer @user <số_coin>`\n\n' +
+        '**Ví dụ:** `.cointransfer @user 100`\n' +
+        `**Phí chuyển:** ${COIN_CONFIG.TRANSFER_FEE_PERCENT}% (làm tròn xuống)`
     },
+    ADMIN_ADD_SYNTAX: {
+      title: 'CÚ PHÁP SAI',
+      description:
+        '**Cách dùng:** `.coinadd @user <số_coin>`\n\n' +
+        '**Ví dụ:** `.coinadd @user 500`'
+    },
+    ADMIN_REMOVE_SYNTAX: {
+      title: 'CÚ PHÁP SAI',
+      description:
+        '**Cách dùng:** `.coinremove @user <số_coin>`\n\n' +
+        '**Ví dụ:** `.coinremove @user 100`'
+    },
+    ADMIN_SETUP_SYNTAX: {
+      title: 'CÚ PHÁP SAI',
+      description:
+        '**Cách dùng:**\n' +
+        '• `.coinsetup exclude channel <#kênh1> <#kênh2>...` — Loại trừ kênh\n' +
+        '• `.coinsetup exclude role <@role1> <@role2>...` — Loại trừ role\n' +
+        '• `.coinsetup remove channel <#kênh1> <#kênh2>...` — Bỏ loại trừ kênh\n' +
+        '• `.coinsetup remove role <@role1> <@role2>...` — Bỏ loại trừ role\n' +
+        '• `.coinsetup list` — Xem danh sách loại trừ hiện tại'
+    }
+  },
+
+  // ============================================
+  // ADMIN INFO MESSAGES
+  // ============================================
+  ADMIN_INFO: {
     EXCLUDED_CHANNELS: {
-      TITLE: 'KÊNH LOẠI TRỪ COIN',
-      DESCRIPTION: (channels) =>
+      title: 'KÊNH LOẠI TRỪ COIN',
+      description: (channels) =>
         channels.length > 0
           ? `Các kênh sau **không** được cộng coin khi chat:\n${channels.map(id => `<#${id}>`).join(', ')}`
           : 'Không có kênh nào bị loại trừ.'
     },
     EXCLUDED_ROLES: {
-      TITLE: 'ROLE LOẠI TRỪ COIN',
-      DESCRIPTION: (roles) =>
+      title: 'ROLE LOẠI TRỪ COIN',
+      description: (roles) =>
         roles.length > 0
           ? `Các role sau **không** được cộng coin khi chat:\n${roles.map(id => `<@&${id}>`).join(', ')}`
           : 'Không có role nào bị loại trừ.'
-    },
-    VALIDATION: {
-      TITLE: 'CÚ PHÁP SAI',
-      DESCRIPTION:
-        `**Cách dùng:**\n` +
-        `• \`.coinsetup exclude channel <#kênh1> <#kênh2>...\` - Loại trừ kênh\n` +
-        `• \`.coinsetup exclude role <@role1> <@role2>...\` - Loại trừ role\n` +
-        `• \`.coinsetup remove channel <#kênh1> <#kênh2>...\` - Bỏ loại trừ kênh\n` +
-        `• \`.coinsetup remove role <@role1> <@role2>...\` - Bỏ loại trừ role\n` +
-        `• \`.coinsetup list\` - Xem danh sách loại trừ hiện tại`
     }
   },
 
-  ERRORS: {
-    PERMISSION_DENIED: {
-      TITLE: 'KHÔNG ĐỦ QUYỀN',
-      DESCRIPTION: 'Chỉ Administrator mới dùng được lệnh này.'
-    },
-    DATABASE_ERROR: {
-      TITLE: 'LỖI CƠ SỞ DỮ LIỆU',
-      DESCRIPTION: 'Có lỗi khi xử lý dữ liệu. Vui lòng thử lại.'
-    },
-    UNKNOWN_ERROR: {
-      TITLE: 'LỖI KHÔNG XÁC ĐỊNH',
-      DESCRIPTION: 'Có lỗi không xác định xảy ra. Vui lòng liên hệ Admin.'
-    }
+  // ============================================
+  // BUTTON LABELS
+  // ============================================
+  BUTTON_LABELS: {
+    FIRST: '⏪ Đầu',
+    PREV: '⬅️ Trước',
+    NEXT: 'Tiếp ➡️',
+    LAST: 'Cuối ⏩'
+  },
+
+  // ============================================
+  // TRANSACTION LOG FILTERS
+  // ============================================
+  LOG_FILTERS: {
+    ALL: 'TẤT CẢ',
+    INCOMING: 'NHẬN VÀO',
+    OUTGOING: 'CHUYỂN ĐI'
   }
 };

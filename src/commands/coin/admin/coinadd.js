@@ -22,7 +22,7 @@ export default {
 
       // Validation
       if (!targetUser || !amountStr) {
-        const embed = createErrorEmbed(COIN_MESSAGES.ADMIN_ADD.VALIDATION);
+        const embed = createErrorEmbed(COIN_MESSAGES.VALIDATION.ADMIN_ADD_SYNTAX);
         return message.reply({ embeds: [embed] });
       }
 
@@ -30,8 +30,8 @@ export default {
       const amount = parseInt(amountStr);
       if (isNaN(amount) || amount <= 0) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.ADMIN_ADD.INVALID_AMOUNT.TITLE,
-          description: COIN_MESSAGES.ADMIN_ADD.INVALID_AMOUNT.DESCRIPTION
+          title: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.title,
+          description: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -41,16 +41,16 @@ export default {
 
       if (!result.success) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.TITLE,
-          description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.DESCRIPTION
+          title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
+          description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Thành công
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.ADMIN_ADD.SUCCESS.TITLE,
-        description: COIN_MESSAGES.ADMIN_ADD.SUCCESS.DESCRIPTION(
+        title: COIN_MESSAGES.SUCCESS.ADMIN_ADD.title,
+        description: COIN_MESSAGES.SUCCESS.ADMIN_ADD.description(
           targetUser.toString(),
           amount.toLocaleString(),
           result.newBalance.toLocaleString()
@@ -61,8 +61,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh coinadd:', error);
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.TITLE,
-        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.DESCRIPTION
+        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
+        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

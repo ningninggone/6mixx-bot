@@ -257,8 +257,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh coinlog:', error);
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.TITLE,
-        description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.DESCRIPTION
+        title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
+        description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

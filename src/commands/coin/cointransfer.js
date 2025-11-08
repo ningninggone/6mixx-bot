@@ -16,15 +16,15 @@ export default {
 
       // Validation: phải mention user và có số lượng
       if (!targetUser || !amountStr) {
-        const embed = createErrorEmbed(COIN_MESSAGES.TRANSFER.VALIDATION);
+        const embed = createErrorEmbed(COIN_MESSAGES.VALIDATION.TRANSFER_SYNTAX);
         return message.reply({ embeds: [embed] });
       }
 
       // Validation: không tự chuyển cho mình
       if (targetUser.id === message.author.id) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.TRANSFER.SAME_USER.TITLE,
-          description: COIN_MESSAGES.TRANSFER.SAME_USER.DESCRIPTION
+          title: COIN_MESSAGES.WARNINGS.SAME_USER.title,
+          description: COIN_MESSAGES.WARNINGS.SAME_USER.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -33,8 +33,8 @@ export default {
       const amount = parseInt(amountStr);
       if (isNaN(amount) || amount <= 0) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.TRANSFER.INVALID_AMOUNT.TITLE,
-          description: COIN_MESSAGES.TRANSFER.INVALID_AMOUNT.DESCRIPTION
+          title: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.title,
+          description: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -42,8 +42,10 @@ export default {
       // Validate số lượng tối thiểu
       if (amount < COIN_CONFIG.MIN_TRANSFER_AMOUNT) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.TRANSFER.MINIMUM_AMOUNT.TITLE,
-          description: COIN_MESSAGES.TRANSFER.MINIMUM_AMOUNT.DESCRIPTION(COIN_CONFIG.MIN_TRANSFER_AMOUNT)
+          title: COIN_MESSAGES.WARNINGS.MINIMUM_AMOUNT.title,
+          description: COIN_MESSAGES.WARNINGS.MINIMUM_AMOUNT.description(
+            COIN_CONFIG.MIN_TRANSFER_AMOUNT
+          )
         });
         return message.reply({ embeds: [embed] });
       }
@@ -54,8 +56,8 @@ export default {
 
       if (senderBalance < requiredAmount) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.TRANSFER.INSUFFICIENT_BALANCE.TITLE,
-          description: COIN_MESSAGES.TRANSFER.INSUFFICIENT_BALANCE.DESCRIPTION(
+          title: COIN_MESSAGES.WARNINGS.INSUFFICIENT_BALANCE.title,
+          description: COIN_MESSAGES.WARNINGS.INSUFFICIENT_BALANCE.description(
             senderBalance.toLocaleString(),
             requiredAmount.toLocaleString()
           )
@@ -68,8 +70,8 @@ export default {
       if (receiverBalance === 0) {
         // User chưa có tài khoản coin
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.TRANSFER.USER_NOT_FOUND.TITLE,
-          description: COIN_MESSAGES.TRANSFER.USER_NOT_FOUND.DESCRIPTION
+          title: COIN_MESSAGES.WARNINGS.USER_NOT_FOUND.title,
+          description: COIN_MESSAGES.WARNINGS.USER_NOT_FOUND.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -79,16 +81,16 @@ export default {
 
       if (!result.success) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.TITLE,
-          description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.DESCRIPTION
+          title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
+          description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Tạo embed thành công
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.TRANSFER.SUCCESS.TITLE,
-        description: COIN_MESSAGES.TRANSFER.SUCCESS.DESCRIPTION(
+        title: COIN_MESSAGES.SUCCESS.TRANSFER.title,
+        description: COIN_MESSAGES.SUCCESS.TRANSFER.description(
           message.author.toString(),
           targetUser.toString(),
           amount.toLocaleString(),

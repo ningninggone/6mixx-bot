@@ -23,7 +23,7 @@ export default {
       const subcommand = args[0]?.toLowerCase();
 
       if (!subcommand || subcommand === 'help') {
-        const embed = createErrorEmbed(COIN_MESSAGES.ADMIN_SETUP.VALIDATION);
+        const embed = createErrorEmbed(COIN_MESSAGES.VALIDATION.ADMIN_SETUP_SYNTAX);
         return message.reply({ embeds: [embed] });
       }
 
@@ -44,15 +44,15 @@ export default {
           break;
 
         default: {
-          const embed = createErrorEmbed(COIN_MESSAGES.ADMIN_SETUP.VALIDATION);
+          const embed = createErrorEmbed(COIN_MESSAGES.VALIDATION.ADMIN_SETUP_SYNTAX);
           await message.reply({ embeds: [embed] });
         }
       }
     } catch (error) {
       console.error('❌ Lỗi lệnh coinsetup:', error);
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.TITLE,
-        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.DESCRIPTION
+        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
+        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }
@@ -66,16 +66,16 @@ async function handleList(message, guildId) {
   const config = await getCoinConfig(guildId);
 
   const embed = createInfoEmbed({
-    title: COIN_MESSAGES.ADMIN_SETUP.SUCCESS.TITLE,
+    title: COIN_MESSAGES.SUCCESS.ADMIN_SETUP.title,
     fields: [
       {
-        name: COIN_MESSAGES.ADMIN_SETUP.EXCLUDED_CHANNELS.TITLE,
-        value: COIN_MESSAGES.ADMIN_SETUP.EXCLUDED_CHANNELS.DESCRIPTION(config.excludedChannelIds),
+        name: COIN_MESSAGES.ADMIN_INFO.EXCLUDED_CHANNELS.title,
+        value: COIN_MESSAGES.ADMIN_INFO.EXCLUDED_CHANNELS.description(config.excludedChannelIds),
         inline: false
       },
       {
-        name: COIN_MESSAGES.ADMIN_SETUP.EXCLUDED_ROLES.TITLE,
-        value: COIN_MESSAGES.ADMIN_SETUP.EXCLUDED_ROLES.DESCRIPTION(config.excludedRoleIds),
+        name: COIN_MESSAGES.ADMIN_INFO.EXCLUDED_ROLES.title,
+        value: COIN_MESSAGES.ADMIN_INFO.EXCLUDED_ROLES.description(config.excludedRoleIds),
         inline: false
       }
     ]
@@ -113,8 +113,8 @@ async function handleExclude(message, subArgs, guildId) {
   await updateExcludedItems(guildId, type, ids, 'add');
 
   const embed = createSuccessEmbed({
-    title: COIN_MESSAGES.ADMIN_SETUP.SUCCESS.TITLE,
-    description: COIN_MESSAGES.ADMIN_SETUP.SUCCESS.DESCRIPTION
+    title: COIN_MESSAGES.SUCCESS.ADMIN_SETUP.title,
+    description: COIN_MESSAGES.SUCCESS.ADMIN_SETUP.description
   });
 
   await message.reply({ embeds: [embed] });
@@ -149,8 +149,8 @@ async function handleRemove(message, subArgs, guildId) {
   await updateExcludedItems(guildId, type, ids, 'remove');
 
   const embed = createSuccessEmbed({
-    title: COIN_MESSAGES.ADMIN_SETUP.SUCCESS.TITLE,
-    description: COIN_MESSAGES.ADMIN_SETUP.SUCCESS.DESCRIPTION
+    title: COIN_MESSAGES.SUCCESS.ADMIN_SETUP.title,
+    description: COIN_MESSAGES.SUCCESS.ADMIN_SETUP.description
   });
 
   await message.reply({ embeds: [embed] });

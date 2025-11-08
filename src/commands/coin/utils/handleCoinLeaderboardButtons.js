@@ -48,8 +48,8 @@ export async function handleCoinLeaderboardButtons(interaction) {
 
   if (result.users.length === 0) {
     const embed = createWarningEmbed({
-      title: COIN_MESSAGES.LEADERBOARD.SUCCESS.TITLE,
-      description: COIN_MESSAGES.LEADERBOARD.SUCCESS.NO_USERS
+      title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
+      description: COIN_MESSAGES.INFO.LEADERBOARD_NO_USERS
     });
 
     await interaction.update({
@@ -59,21 +59,20 @@ export async function handleCoinLeaderboardButtons(interaction) {
     return true;
   }
 
-  // Create fields for embed
-  const fields = result.users.map(user => ({
-    name: COIN_MESSAGES.LEADERBOARD.SUCCESS.FIELD_NAME(user.rank, user.username),
-    value: COIN_MESSAGES.LEADERBOARD.SUCCESS.FIELD_VALUE(user.coins.toLocaleString()),
-    inline: false
-  }));
+  // Tạo description với clickable mentions
+  let description = `**Trang ${result.currentPage}/${result.totalPages}**\n\n`;
+
+  for (const user of result.users) {
+    // Dùng mention format trực tiếp - Discord tự động render clickable
+    const displayName = `<@${user.userId}>`;
+
+    description += `**#${user.rank}** ${displayName} — **${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}\n`;
+  }
 
   // Create embed
   const embed = createSuccessEmbed({
-    title: COIN_MESSAGES.LEADERBOARD.SUCCESS.TITLE,
-    description: COIN_MESSAGES.LEADERBOARD.SUCCESS.DESCRIPTION(
-      result.currentPage,
-      result.totalPages
-    ),
-    fields
+    title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
+    description: description.trim()
   });
 
   // Create buttons

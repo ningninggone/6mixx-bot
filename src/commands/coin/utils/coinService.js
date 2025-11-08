@@ -12,31 +12,14 @@ function generateTransactionId() {
 }
 
 /**
- * Get user display string (tag if possible, username if not, ID as fallback)
+ * Get user display string for embeds
  * @param {string} userId - Discord user ID
- * @param {Object} guild - Discord guild object
- * @returns {string} User display string
+ * @param {Object} guild - Discord guild object (unused)
+ * @returns {string} User mention format
  */
 export async function getUserDisplayString(userId, guild) {
-  try {
-    // Try to get member from guild
-    const member = await guild.members.fetch(userId).catch(() => null);
-    if (member) {
-      return member.user.toString(); // This will tag the user
-    }
-
-    // If member not found, try to get user
-    const user = await guild.client.users.fetch(userId).catch(() => null);
-    if (user) {
-      return user.username; // Just username, no tag
-    }
-
-    // Fallback to ID
-    return userId;
-  } catch (error) {
-    console.error('Error getting user display string:', error);
-    return userId;
-  }
+  // Simply return mention format - Discord will handle display
+  return `<@${userId}>`;
 }
 
 /**
@@ -218,15 +201,11 @@ export async function getLeaderboard(
     // Limit max pages
     const maxPages = Math.min(totalPages, COIN_CONFIG.MAX_LEADERBOARD_PAGES);
 
-    // Resolve usernames if guild is provided
+    // Resolve usernames
     const processedUsers = [];
     for (const [index, user] of users.entries()) {
       const rank = skip + index + 1;
-      let username = user.userId; // Fallback to ID
-
-      if (guild) {
-        username = await getUserDisplayString(user.userId, guild);
-      }
+      const username = await getUserDisplayString(user.userId, guild);
 
       processedUsers.push({
         rank,

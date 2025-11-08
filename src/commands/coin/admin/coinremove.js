@@ -22,7 +22,7 @@ export default {
 
       // Validation
       if (!targetUser || !amountStr) {
-        const embed = createErrorEmbed(COIN_MESSAGES.ADMIN_REMOVE.VALIDATION);
+        const embed = createErrorEmbed(COIN_MESSAGES.VALIDATION.ADMIN_REMOVE_SYNTAX);
         return message.reply({ embeds: [embed] });
       }
 
@@ -30,8 +30,8 @@ export default {
       const amount = parseInt(amountStr);
       if (isNaN(amount) || amount <= 0) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.ADMIN_REMOVE.INVALID_AMOUNT.TITLE,
-          description: COIN_MESSAGES.ADMIN_REMOVE.INVALID_AMOUNT.DESCRIPTION
+          title: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.title,
+          description: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -42,8 +42,8 @@ export default {
       if (!result.success) {
         if (result.reason === 'INSUFFICIENT_BALANCE') {
           const embed = createErrorEmbed({
-            title: COIN_MESSAGES.ADMIN_REMOVE.INSUFFICIENT_BALANCE.TITLE,
-            description: COIN_MESSAGES.ADMIN_REMOVE.INSUFFICIENT_BALANCE.DESCRIPTION(
+            title: COIN_MESSAGES.WARNINGS.INSUFFICIENT_BALANCE_REMOVE.title,
+            description: COIN_MESSAGES.WARNINGS.INSUFFICIENT_BALANCE_REMOVE.description(
               targetUser.toString(),
               result.currentBalance.toLocaleString(),
               amount.toLocaleString()
@@ -52,8 +52,8 @@ export default {
           return message.reply({ embeds: [embed] });
         } else {
           const embed = createErrorEmbed({
-            title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.TITLE,
-            description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.DESCRIPTION
+            title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
+            description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
           });
           return message.reply({ embeds: [embed] });
         }
@@ -61,8 +61,8 @@ export default {
 
       // Thành công
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.ADMIN_REMOVE.SUCCESS.TITLE,
-        description: COIN_MESSAGES.ADMIN_REMOVE.SUCCESS.DESCRIPTION(
+        title: COIN_MESSAGES.SUCCESS.ADMIN_REMOVE.title,
+        description: COIN_MESSAGES.SUCCESS.ADMIN_REMOVE.description(
           targetUser.toString(),
           amount.toLocaleString(),
           result.newBalance.toLocaleString()
@@ -73,8 +73,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh coinremove:', error);
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.TITLE,
-        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.DESCRIPTION
+        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
+        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

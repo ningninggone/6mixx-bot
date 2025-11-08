@@ -22,27 +22,26 @@ export default {
 
       if (result.users.length === 0) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.LEADERBOARD.SUCCESS.TITLE,
-          description: COIN_MESSAGES.LEADERBOARD.SUCCESS.NO_USERS
+          title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
+          description: COIN_MESSAGES.INFO.LEADERBOARD_NO_USERS
         });
         return message.reply({ embeds: [embed] });
       }
 
-      // Tạo fields cho embed
-      const fields = result.users.map(user => ({
-        name: COIN_MESSAGES.LEADERBOARD.SUCCESS.FIELD_NAME(
-          user.rank,
-          user.username
-        ),
-        value: COIN_MESSAGES.LEADERBOARD.SUCCESS.FIELD_VALUE(user.coins.toLocaleString()),
-        inline: false
-      }));
+      // Tạo description với clickable mentions
+      let description = `**Trang ${page}/${result.totalPages}**\n\n`;
+
+      for (const user of result.users) {
+        // Dùng mention format trực tiếp - Discord tự động render clickable
+        const displayName = `<@${user.userId}>`;
+
+        description += `**#${user.rank}** ${displayName} — **${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}\n`;
+      }
 
       // Tạo embed
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.LEADERBOARD.SUCCESS.TITLE,
-        description: COIN_MESSAGES.LEADERBOARD.SUCCESS.DESCRIPTION(page, result.totalPages),
-        fields
+        title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
+        description: description.trim()
       });
 
       // Tạo buttons nếu có nhiều trang
@@ -81,8 +80,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh coinleaderboard:', error);
       const errorEmbed = createWarningEmbed({
-        title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.TITLE,
-        description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.DESCRIPTION
+        title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
+        description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }
