@@ -1,7 +1,7 @@
 import { createSuccessEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../../../messages/coin.js';
 import { COIN_CONFIG } from '../../../config/coin.js';
-import { getLeaderboard } from './coinService.js';
+import { getLeaderboard, getLeaderboardTotalPages } from './coinService.js';
 
 /**
  * Handle coin leaderboard pagination buttons
@@ -35,15 +35,17 @@ export async function handleCoinLeaderboardButtons(interaction) {
     newPage = Math.max(1, currentPage - 1);
   } else if (action === 'next') {
     newPage = currentPage + 1;
-  } else if (action === 'last') {
-    newPage = result.totalPages;
+  }
+
+  // For 'last' action, get total pages directly
+  if (action === 'last') {
+    newPage = await getLeaderboardTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
   }
 
   // Get new leaderboard data
   const result = await getLeaderboard(
     newPage,
-    COIN_CONFIG.LEADERBOARD_PAGE_SIZE,
-    interaction.guild
+    COIN_CONFIG.LEADERBOARD_PAGE_SIZE
   );
 
   if (result.users.length === 0) {
@@ -60,7 +62,7 @@ export async function handleCoinLeaderboardButtons(interaction) {
   }
 
   // Tạo description với clickable mentions
-  let description = `**Trang ${result.currentPage}/${result.totalPages}**\n\n`;
+  let description = '';
 
   for (const user of result.users) {
     // Dùng mention format trực tiếp - Discord tự động render clickable
@@ -69,10 +71,11 @@ export async function handleCoinLeaderboardButtons(interaction) {
     description += `**#${user.rank}** ${displayName} — **${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}\n`;
   }
 
-  // Create embed
+  // Create embed với footer
   const embed = createSuccessEmbed({
     title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
-    description: description.trim()
+    description: description.trim(),
+    footer: { text: `Trang ${result.currentPage}/${result.totalPages}` }
   });
 
   // Create buttons

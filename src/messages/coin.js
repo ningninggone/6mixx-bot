@@ -35,7 +35,7 @@ export const COIN_MESSAGES = {
     },
     MINIMUM_AMOUNT: {
       title: 'SỐ LƯỢNG QUÁ ÍT',
-      description: (minAmount) =>
+      description: minAmount =>
         `Số coin chuyển tối thiểu là **${minAmount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
     },
     INVALID_AMOUNT: {
@@ -63,7 +63,13 @@ export const COIN_MESSAGES = {
   SUCCESS: {
     BALANCE: {
       title: 'SỐ DƯ COIN',
-      description: (user, balance) => `${user} có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+      description: (user, balance, rank) => {
+        let msg = `${user} có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
+        if (rank) {
+          msg += `\n🏆 Xếp hạng: **#${rank}**`;
+        }
+        return msg;
+      }
     },
     TRANSFER: {
       title: 'CHUYỂN COIN THÀNH CÔNG',
@@ -119,8 +125,8 @@ export const COIN_MESSAGES = {
       COMMANDS: {
         NAME: 'LỆNH CƠ BẢN',
         VALUE:
-          '• `.coinbalance` — Xem số coin của bạn\n' +
-          '• `.coinbalance @user` — Xem số coin của người khác\n' +
+          '• `.coinbalance` — Xem coin và rank của bạn\n' +
+          '• `.coinbalance @user` — Xem coin (chỉ admin)\n' +
           '• `.coinleaderboard` — Bảng xếp hạng coin\n' +
           '• `.cointransfer @user 100` — Chuyển 100 coin (phí 5%)\n' +
           '• `.coinlog` — Lịch sử giao dịch'
@@ -151,14 +157,12 @@ export const COIN_MESSAGES = {
     ADMIN_ADD_SYNTAX: {
       title: 'CÚ PHÁP SAI',
       description:
-        '**Cách dùng:** `.coinadd @user <số_coin>`\n\n' +
-        '**Ví dụ:** `.coinadd @user 500`'
+        '**Cách dùng:** `.coinadd @user <số_coin>`\n\n' + '**Ví dụ:** `.coinadd @user 500`'
     },
     ADMIN_REMOVE_SYNTAX: {
       title: 'CÚ PHÁP SAI',
       description:
-        '**Cách dùng:** `.coinremove @user <số_coin>`\n\n' +
-        '**Ví dụ:** `.coinremove @user 100`'
+        '**Cách dùng:** `.coinremove @user <số_coin>`\n\n' + '**Ví dụ:** `.coinremove @user 100`'
     },
     ADMIN_SETUP_SYNTAX: {
       title: 'CÚ PHÁP SAI',
@@ -178,14 +182,14 @@ export const COIN_MESSAGES = {
   ADMIN_INFO: {
     EXCLUDED_CHANNELS: {
       title: 'KÊNH LOẠI TRỪ COIN',
-      description: (channels) =>
+      description: channels =>
         channels.length > 0
           ? `Các kênh sau **không** được cộng coin khi chat:\n${channels.map(id => `<#${id}>`).join(', ')}`
           : 'Không có kênh nào bị loại trừ.'
     },
     EXCLUDED_ROLES: {
       title: 'ROLE LOẠI TRỪ COIN',
-      description: (roles) =>
+      description: roles =>
         roles.length > 0
           ? `Các role sau **không** được cộng coin khi chat:\n${roles.map(id => `<@&${id}>`).join(', ')}`
           : 'Không có role nào bị loại trừ.'

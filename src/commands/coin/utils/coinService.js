@@ -14,10 +14,9 @@ function generateTransactionId() {
 /**
  * Get user display string for embeds
  * @param {string} userId - Discord user ID
- * @param {Object} guild - Discord guild object (unused)
  * @returns {string} User mention format
  */
-export async function getUserDisplayString(userId, guild) {
+export async function getUserDisplayString(userId) {
   // Simply return mention format - Discord will handle display
   return `<@${userId}>`;
 }
@@ -100,6 +99,43 @@ export async function getUserBalance(userId) {
 }
 
 /**
+ * Lấy tổng số trang của leaderboard
+ * @returns {Promise<number>} Tổng số trang
+ */
+export async function getLeaderboardTotalPages(limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE) {
+  try {
+    const totalUsers = await User.countDocuments({ coins: { $gt: 0 } });
+    const totalPages = Math.ceil(totalUsers / limit);
+    return Math.min(totalPages, COIN_CONFIG.MAX_LEADERBOARD_PAGES);
+  } catch (error) {
+    console.error('❌ Lỗi khi lấy tổng số trang leaderboard:', error);
+    return 1;
+  }
+}
+
+/**
+ * Lấy xếp hạng của user theo số coin
+ * @param {string} userId - Discord user ID
+ * @returns {Promise<number|null>} Xếp hạng (1-based) hoặc null nếu không có rank
+ */
+export async function getUserRank(userId) {
+  try {
+    const user = await User.findOne({ userId }, 'coins').lean();
+    if (!user || user.coins <= 0) return null;
+
+    // Đếm số user có coin nhiều hơn user này
+    const usersWithMoreCoins = await User.countDocuments({
+      coins: { $gt: user.coins }
+    });
+
+    return usersWithMoreCoins + 1;
+  } catch (error) {
+    console.error('❌ Lỗi khi lấy rank của user:', error);
+    return null;
+  }
+}
+
+/**
  * Transfer coin từ user này sang user khác
  * @param {string} fromUserId - User gửi
  * @param {string} toUserId - User nhận
@@ -171,13 +207,11 @@ export async function transferCoins(fromUserId, toUserId, amount) {
  * Lấy leaderboard với pagination
  * @param {number} page - Trang (bắt đầu từ 1)
  * @param {number} limit - Số users mỗi trang
- * @param {Object} guild - Discord guild object để resolve usernames
  * @returns {Promise<Object>} { users: Array, totalPages: number, totalUsers: number }
  */
 export async function getLeaderboard(
   page = 1,
-  limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE,
-  guild = null
+  limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE
 ) {
   try {
     // Validate page
@@ -205,7 +239,7 @@ export async function getLeaderboard(
     const processedUsers = [];
     for (const [index, user] of users.entries()) {
       const rank = skip + index + 1;
-      const username = await getUserDisplayString(user.userId, guild);
+      const username = await getUserDisplayString(user.userId);
 
       processedUsers.push({
         rank,
@@ -355,10 +389,10 @@ export async function getTransactionHistory(
     if (guild) {
       for (const transaction of transactions) {
         if (transaction.fromUserId && transaction.fromUserId !== userId) {
-          transaction.fromUserDisplay = await getUserDisplayString(transaction.fromUserId, guild);
+          transaction.fromUserDisplay = await getUserDisplayString(transaction.fromUserId);
         }
         if (transaction.toUserId && transaction.toUserId !== userId) {
-          transaction.toUserDisplay = await getUserDisplayString(transaction.toUserId, guild);
+          transaction.toUserDisplay = await getUserDisplayString(transaction.toUserId);
         }
       }
     }

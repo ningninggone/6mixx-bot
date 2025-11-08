@@ -1,29 +1,54 @@
-import { createSuccessEmbed, createErrorEmbed } from '../../utils/createEmbed.js';
+import { createSuccessEmbed, createErrorEmbed, createWarningEmbed } from '../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../../messages/coin.js';
-import { COIN_CONFIG } from '../../config/coin.js';
-import { getUserBalance } from './utils/coinService.js';
+import { getUserBalance, getUserRank } from './utils/coinService.js';
+import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 
 export default {
   name: 'coinbalance',
   aliases: ['cb', 'balance', 'coins'],
-  description: 'Xem số dư coin của bạn hoặc người khác',
+  description: 'Xem số dư coin và xếp hạng của bạn (chỉ admin xem coin của người khác)',
 
   async execute(message) {
     try {
+      // Kiểm tra quyền xem coin của người khác
+      const targetUser = message.mentions.users.first();
+      const isAdmin = hasAdministratorPermission(message.member);
+
+      // Nếu không phải admin mà lại mention người khác -> chỉ cho xem coin của chính mình
+      if (targetUser && targetUser.id !== message.author.id && !isAdmin) {
+        const embed = createWarningEmbed({
+          title: '❌ KHÔNG ĐỦ QUYỀN',
+          description: 'Chỉ Quản trị viên mới có thể xem coin của người khác.'
+        });
+        return message.reply({ embeds: [embed] });
+      }
+
       // Xác định user cần xem (mention hoặc chính mình)
-      const targetUser = message.mentions.users.first() || message.author;
+      const userToCheck = targetUser || message.author;
+      const isSelf = userToCheck.id === message.author.id;
 
       // Lấy balance
-      const balance = await getUserBalance(targetUser.id);
+      const balance = await getUserBalance(userToCheck.id);
+
+      // Lấy rank (luôn lấy được vì đây là coin của chính mình hoặc admin xem)
+      const rank = await getUserRank(userToCheck.id);
 
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
         title: COIN_MESSAGES.SUCCESS.BALANCE.title,
-        description: COIN_MESSAGES.SUCCESS.BALANCE.description(targetUser, balance.toLocaleString())
+        description: COIN_MESSAGES.SUCCESS.BALANCE.description(
+          userToCheck,
+          balance.toLocaleString(),
+          rank
+        )
       });
 
+      const content = isSelf
+        ? `${userToCheck}, đây là số dư coin của bạn:`
+        : `${userToCheck}, ${message.author} (Admin) đã xem số dư coin của bạn:`;
+
       await message.reply({
-        content: `${targetUser}, đây là số dư coin của bạn:`,
+        content,
         embeds: [embed]
       });
     } catch (error) {

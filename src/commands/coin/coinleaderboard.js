@@ -6,7 +6,7 @@ import { getLeaderboard } from './utils/coinService.js';
 
 export default {
   name: 'coinleaderboard',
-  aliases: ['clb', 'leaderboard', 'topcoin'],
+  aliases: ['clb', 'leaderboard', 'topcoin', 'rank'],
   description: 'Xem bảng xếp hạng người dùng có nhiều coin nhất',
 
   async execute(message, args) {
@@ -18,7 +18,7 @@ export default {
       }
 
       // Lấy leaderboard
-      const result = await getLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE, message.guild);
+      const result = await getLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
 
       if (result.users.length === 0) {
         const embed = createWarningEmbed({
@@ -29,7 +29,7 @@ export default {
       }
 
       // Tạo description với clickable mentions
-      let description = `**Trang ${page}/${result.totalPages}**\n\n`;
+      let description = '';
 
       for (const user of result.users) {
         // Dùng mention format trực tiếp - Discord tự động render clickable
@@ -38,10 +38,11 @@ export default {
         description += `**#${user.rank}** ${displayName} — **${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}\n`;
       }
 
-      // Tạo embed
+      // Tạo embed với footer
       const embed = createSuccessEmbed({
         title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
-        description: description.trim()
+        description: description.trim(),
+        footer: { text: `Trang ${page}/${result.totalPages}` }
       });
 
       // Tạo buttons nếu có nhiều trang
