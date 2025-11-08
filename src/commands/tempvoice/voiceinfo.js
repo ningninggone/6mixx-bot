@@ -27,13 +27,13 @@ export default {
         { name: 'Giới hạn', value: String(tv.userLimit ?? 0), inline: true },
         { name: 'Trạng thái', value: tv.isLocked ? 'Đã khóa' : 'Công khai', inline: true },
         {
-          name: 'Trusted Users',
-          value: (tv.trustedUserIds || []).map(id => `<@${id}>`).join(', ') || '—',
+          name: 'Người được phép vào',
+          value: (tv.trustedUserIds || []).map(id => `<@${id}>`).join(', ') || 'Không có',
           inline: false
         },
         {
-          name: 'Trusted Roles',
-          value: (tv.trustedRoleIds || []).map(id => `<@&${id}>`).join(', ') || '—',
+          name: 'Vai trò được phép vào',
+          value: (tv.trustedRoleIds || []).map(id => `<@&${id}>`).join(', ') || 'Không có',
           inline: false
         }
       ];
