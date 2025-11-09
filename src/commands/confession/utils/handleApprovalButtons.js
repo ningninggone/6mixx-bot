@@ -17,7 +17,8 @@ import {
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { MESSAGES } from '../../../messages/confession.js';
-import { addCoins } from '../../../commands/coin/utils/coinService.js';
+import { User } from '../../../database/models/User.js';
+import { logTransaction } from '../../../commands/coin/utils/coinService.js';
 import { COIN_CONFIG } from '../../../config/coin.js';
 
 /**
@@ -165,10 +166,28 @@ export async function handleApproveButton(interaction, client) {
     confession.approvedAt = new Date();
     await confession.save();
 
-    // 🆕 AWARD COIN CHO AUTHOR KHI CFS ĐƯỢC DUYỆT
+    // 🆕 AWARD COIN CHO AUTHOR KHI CFS ĐƯỢC DUYỆT và log transaction
     try {
       const coinReward = COIN_CONFIG.CONFESSION_APPROVE_REWARD;
-      await addCoins(confession.authorId, coinReward);
+
+      // Update coin balance
+      await User.findOneAndUpdate(
+        { userId: confession.authorId },
+        { $inc: { coins: coinReward } },
+        { upsert: true }
+      );
+
+      // Log transaction
+      await logTransaction({
+        guildId: guild.id,
+        toUserId: confession.authorId,
+        amount: coinReward,
+        type: 'confession_approve',
+        description: `Confession #${confessionId} được duyệt`,
+        channelId: thread.id,
+        messageId: thread.id
+      });
+
       console.log(
         `🎉 Confession #${confessionId} approved: +${coinReward} ${COIN_CONFIG.EMOJI_VNMIXX_COIN} for user ${confession.authorId}`
       );

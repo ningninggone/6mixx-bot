@@ -1,6 +1,7 @@
 import { WordChainGame } from '../../../database/models/WordChainGame.js';
+import { User } from '../../../database/models/User.js';
 import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
-import { addCoins } from '../../../commands/coin/utils/coinService.js';
+import { logTransaction } from '../../../commands/coin/utils/coinService.js';
 import { COIN_CONFIG } from '../../../config/coin.js';
 
 /**
@@ -64,8 +65,22 @@ export async function endGame(gameCache, winnerId, winnerUsername) {
       // Trừ penalty search
       totalReward -= searchPenalty;
 
-      // Award coin (có thể âm)
-      await addCoins(player.userId, totalReward);
+      // Award coin (có thể âm) và log transaction
+      await User.findOneAndUpdate(
+        { userId: player.userId },
+        { $inc: { coins: totalReward } },
+        { upsert: true }
+      );
+
+      // Log transaction cho WordChain
+      await logTransaction({
+        guildId: gameCache.guildId,
+        toUserId: player.userId,
+        amount: totalReward,
+        type: 'wordchain',
+        description: `WordChain reward: ${player.wordsCount} từ${isWinner ? ' + winner bonus' : ''}${player.searchCount > 0 ? ` - ${player.searchCount} search` : ''}`,
+        channelId: gameCache.channelId
+      });
         coinRewards.push({
           userId: player.userId,
           username: player.username,

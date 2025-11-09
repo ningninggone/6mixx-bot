@@ -91,22 +91,8 @@ export default {
                 ) + COIN_CONFIG.COIN_AMOUNT_MIN;
             }
 
-            // Award coin
+            // Award coin (không log transaction cho coin tự động từ chat)
             await addCoins(message.author.id, coinAmount);
-
-            // Log transaction
-            const { logTransaction } = await import('../commands/coin/utils/coinService.js');
-            await logTransaction({
-              guildId: message.guild.id,
-              toUserId: message.author.id,
-              amount: coinAmount,
-              type: 'award',
-              description: isSpecialChannel(message.channel.id, coinConfig)
-                ? 'Nhận coin từ kênh đặc biệt'
-                : 'Nhận coin từ chat',
-              messageId: message.id,
-              channelId: message.channel.id
-            });
 
             console.log(
               `🎉 ${message.author.username} nhận ${coinAmount} coin${isSpecialChannel(message.channel.id, coinConfig) ? ' từ kênh đặc biệt' : ''}`
