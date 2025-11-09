@@ -5,6 +5,9 @@ import { createWarningEmbed } from '../utils/createEmbed.js';
 import { MESSAGES } from '../messages/onlymedia.js';
 import { VALIDATION } from '../config/onlymedia.js';
 import { scheduleRefresh } from '../commands/pin/utils/pinRuntime.js';
+import { addCoins } from '../commands/coin/utils/coinService.js';
+import { canAwardCoinForMessage, isSpecialChannel } from '../commands/coin/utils/getCoinConfig.js';
+import { COIN_CONFIG } from '../config/coin.js';
 
 export default {
   name: 'messageCreate',
@@ -59,6 +62,45 @@ export default {
         scheduleRefresh(message.channel);
       } catch (error) {
         console.error('❌ Lỗi auto pin:', error);
+      }
+
+      // Award coin cho user nếu đủ điều kiện (không phải command)
+      try {
+        const coinConfig = await import('../commands/coin/utils/getCoinConfig.js').then(m =>
+          m.getCoinConfig(message.guild.id)
+        );
+        if (canAwardCoinForMessage(message, coinConfig)) {
+          // Check cooldown per-user (từ awardCoin logic)
+          const { canAwardCoin } = await import('../commands/coin/utils/cooldownManager.js');
+          const canAward = await canAwardCoin(message.author.id);
+
+          if (canAward) {
+            // Update cooldown
+            const { updateCooldown } = await import('../commands/coin/utils/cooldownManager.js');
+            await updateCooldown(message.author.id);
+
+            // Xác định số coin dựa trên kênh
+            let coinAmount;
+            if (isSpecialChannel(message.channel.id, coinConfig)) {
+              coinAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS; // 1000 coin
+            } else {
+              // Random coin từ MIN đến MAX
+              coinAmount =
+                Math.floor(
+                  Math.random() * (COIN_CONFIG.COIN_AMOUNT_MAX - COIN_CONFIG.COIN_AMOUNT_MIN + 1)
+                ) + COIN_CONFIG.COIN_AMOUNT_MIN;
+            }
+
+            // Award coin (không log transaction cho coin tự động từ chat)
+            await addCoins(message.author.id, coinAmount);
+
+            console.log(
+              `🎉 ${message.author.username} nhận ${coinAmount} coin${isSpecialChannel(message.channel.id, coinConfig) ? ' từ kênh đặc biệt' : ''}`
+            );
+          }
+        }
+      } catch (error) {
+        console.error('❌ Lỗi khi award coin:', error);
       }
 
       // Xử lý word chain game (nếu không phải command)

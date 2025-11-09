@@ -363,7 +363,8 @@ export const MESSAGES = {
   HELP: {
     MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG CONFESSION',
     MAIN_DESCRIPTION:
-      'Hệ thống confession cho phép bạn gửi confession ẩn danh hoặc hiện tên sau khi được duyệt.',
+      'Hệ thống confession cho phép bạn gửi confession ẩn danh hoặc hiện tên sau khi được duyệt.\n\n' +
+      '**Phần thưởng:** Nhận **5000 coin** mỗi khi confession được duyệt!',
 
     SECTIONS: {
       SETUP: {
@@ -387,7 +388,8 @@ export const MESSAGES = {
           '4. Điền form và gửi confession\n' +
           '5. **Quản trị viên** duyệt/từ chối confession trong kênh duyệt\n' +
           '6. Confession được duyệt sẽ được đăng công khai vào Kênh diễn đàn\n' +
-          '7. Người dùng nhận thông báo qua tin nhắn riêng (DM) khi confession được duyệt/từ chối'
+          '7. **Người đăng nhận 5000 coin thưởng** khi confession được duyệt\n' +
+          '8. Người dùng nhận thông báo qua tin nhắn riêng (DM) khi confession được duyệt/từ chối'
       }
     }
   },

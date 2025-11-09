@@ -47,6 +47,8 @@ import {
 } from '../commands/ticket/utils/handleTicketCreation.js';
 import { handleListInteractions as handleTicketListInteractions } from '../commands/ticket/utils/handleListInteractions.js';
 import { TICKET_TYPE } from '../config/ticket.js';
+import { handleCoinLeaderboardButtons } from '../commands/coin/utils/handleCoinLeaderboardButtons.js';
+import { handleCoinLogButtons } from '../commands/coin/utils/handleCoinLogButtons.js';
 
 /**
  * Event: interactionCreate
@@ -276,6 +278,22 @@ export default {
       if (customId === 'ticket_feedback_submit') {
         await handleFeedbackButton(interaction);
         return;
+      }
+
+      // ============================================
+      // COIN LEADERBOARD BUTTONS
+      // ============================================
+      if (customId.startsWith('coinlb_')) {
+        const handled = await handleCoinLeaderboardButtons(interaction);
+        if (handled) return;
+      }
+
+      // ============================================
+      // COIN LOG BUTTONS
+      // ============================================
+      if (customId.startsWith('coinlog_')) {
+        const handled = await handleCoinLogButtons(interaction);
+        if (handled) return;
       }
 
       // List pagination/filter buttons

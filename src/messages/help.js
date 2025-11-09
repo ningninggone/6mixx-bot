@@ -40,6 +40,15 @@ export const HELP_MESSAGES = {
       name: 'NỐI TỪ',
       value: '- `wchelp` — Hướng dẫn nối từ\n' + '- `wcsearch <chữ>` — Gợi ý từ'
     },
+    COIN: {
+      name: 'COIN ẢO',
+      value:
+        '- `coinhelp` — Hướng dẫn chi tiết\n' +
+        '- `coinbalance [tag]` — Xem số coin\n' +
+        '- `coinleaderboard [trang]` — Bảng xếp hạng\n' +
+        '- `cointransfer @user <số_coin>` — Chuyển coin\n' +
+        '- `coinlog [tag] [filter] [trang]` — Lịch sử giao dịch'
+    },
     ADMIN_CORE: {
       name: 'QUẢN TRỊ (CƠ BẢN)',
       value:
@@ -55,7 +64,16 @@ export const HELP_MESSAGES = {
         '- `log message|moderation ...` — Thiết lập nhật ký\n' +
         '- `greet hello|goodbye ...` — Thiết lập chào mừng\n' +
         '- `statsetup ...` — Thiết lập thống kê\n' +
-        '- `reportsetup ...`, `feedbacksetup ...` — Thiết lập phiếu'
+        '- `reportsetup ...`, `feedbacksetup ...` — Thiết lập phiếu\n' +
+        '- `coinsetup exclude|remove ...` — Thiết lập coin'
+    },
+    COIN_ADMIN: {
+      name: 'QUẢN TRỊ COIN',
+      value:
+        '- `coinadd @user <số_coin>` — Thêm coin cho user\n' +
+        '- `coinremove @user <số_coin>` — Trừ coin của user\n' +
+        '- `coinsetup list` — Xem cấu hình coin hiện tại\n' +
+        '- `coinlog @user [filter] [trang]` — Xem lịch sử giao dịch user'
     }
   }
 };

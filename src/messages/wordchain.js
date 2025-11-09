@@ -103,12 +103,16 @@ export const WORDCHAIN_MESSAGES = {
       TOTAL_WORDS_FIELD: 'Tổng số từ',
       TOTAL_PLAYERS_FIELD: 'Số người chơi',
       DURATION_FIELD: 'Thời gian',
-      TOP_PLAYERS_FIELD: 'Xếp hạng người chơi (Số từ đã nối/Số lần tìm kiếm)'
+      TOP_PLAYERS_FIELD: 'Xếp hạng người chơi'
     },
     HELP_DISPLAYED: {
       TITLE: 'HƯỚNG DẪN ĐANG ĐƯỢC HIỂN THỊ',
       DESCRIPTION:
-        'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.'
+        'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.\n\n' +
+        '💰 **Phần thưởng coin:**\n' +
+        '• +100 coin mỗi từ nối được\n' +
+        '• +1000 coin cho người thắng\n' +
+        '• -100 coin mỗi lần search'
     }
   },
 

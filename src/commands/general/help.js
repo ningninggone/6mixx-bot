@@ -21,7 +21,11 @@ export default {
     const embed = createInfoEmbed({
       title: HELP_MESSAGES.TITLES.PUBLIC,
       description: 'Danh sách các lệnh mọi người có thể sử dụng.',
-      fields: [HELP_MESSAGES.SECTIONS.GENERAL, HELP_MESSAGES.SECTIONS.WORDCHAIN]
+      fields: [
+        HELP_MESSAGES.SECTIONS.GENERAL,
+        HELP_MESSAGES.SECTIONS.WORDCHAIN,
+        HELP_MESSAGES.SECTIONS.COIN
+      ]
     });
 
     await message.reply({ embeds: [embed] });

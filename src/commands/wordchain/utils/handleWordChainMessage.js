@@ -15,6 +15,7 @@ import { createAutoGame } from './createNewGame.js';
 import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
 import { EMOJIS } from '../../../config/bot.js';
 import { WORDCHAIN_MESSAGES } from '../../../messages/wordchain.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
 
 // Custom emoji IDs (từ config)
 const BLUE_TICK = EMOJIS.BLUE_TICK;
@@ -187,6 +188,19 @@ export async function handleWordChainMessage(message) {
             {
               name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TOP_PLAYERS_FIELD,
               value: topPlayersText || 'Không có'
+            },
+            // 🆕 COIN REWARDS FIELD
+            {
+              name: `Phần thưởng`,
+              value:
+                stats.coinRewards && stats.coinRewards.length > 0
+                  ? stats.coinRewards
+                      .map(
+                        reward =>
+                          `<@${reward.userId}> ${reward.total > 0 ? '+' : ''}${reward.total.toLocaleString()} ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+                      )
+                      .join('\n')
+                  : 'Không có phần thưởng'
             }
           ]
         });
