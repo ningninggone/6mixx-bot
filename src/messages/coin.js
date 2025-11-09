@@ -117,7 +117,7 @@ export const COIN_MESSAGES = {
       MECHANISM: {
         NAME: 'CƠ CHẾ NHẬN COIN',
         VALUE:
-          '• Nhận **50 coin** mỗi lần chat với cooldown **2 phút/user**\n' +
+          `• Nhận **ngẫu nhiên ${COIN_CONFIG.COIN_AMOUNT_MIN}-${COIN_CONFIG.COIN_AMOUNT_MAX} coin** mỗi lần chat với cooldown **2 phút/user**\n` +
           '• Nhiều user có thể nhận coin cùng lúc trong cùng thời điểm\n' +
           '• **Không tính** tin nhắn command (bắt đầu bằng `.`)\n' +
           '• **Không tính** kênh và role bị loại trừ'
