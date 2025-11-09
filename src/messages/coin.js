@@ -111,26 +111,57 @@ export const COIN_MESSAGES = {
   // ============================================
   HELP: {
     MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG COIN',
-    MAIN_DESCRIPTION: 'Nhận coin khi chat và sử dụng các tính năng trao đổi.',
+    MAIN_DESCRIPTION: 'Hệ thống coin thưởng cho việc chat, chơi game và tham gia cộng đồng. Sử dụng coin để trao đổi và tương tác!',
 
     SECTIONS: {
       MECHANISM: {
-        NAME: 'CƠ CHẾ NHẬN COIN',
+        NAME: 'CÁCH NHẬN COIN',
         VALUE:
-          `• Nhận **ngẫu nhiên ${COIN_CONFIG.COIN_AMOUNT_MIN}-${COIN_CONFIG.COIN_AMOUNT_MAX} coin** mỗi lần chat với cooldown **${Math.floor(COIN_CONFIG.COOLDOWN_MS / 60000)} phút/user**\n` +
-          `• Kênh đặc biệt nhận **${COIN_CONFIG.SPECIAL_CHANNEL_BONUS} coin** cố định\n` +
-          '• Nhiều user có thể nhận coin cùng lúc trong cùng thời điểm\n' +
-          '• **Không tính** tin nhắn command (bắt đầu bằng `.`)\n' +
-          '• **Không tính** kênh và role bị loại trừ'
+          '**💬 Từ Chat:**\n' +
+          `• Chat thường: **${COIN_CONFIG.COIN_AMOUNT_MIN}-${COIN_CONFIG.COIN_AMOUNT_MAX} coin** ngẫu nhiên\n` +
+          `• Kênh đặc biệt: **${COIN_CONFIG.SPECIAL_CHANNEL_BONUS} coin** cố định\n` +
+          `• Cooldown: **${Math.floor(COIN_CONFIG.COOLDOWN_MS / 60000)} phút** giữa các lần nhận\n\n` +
+
+          '**🎮 Từ Game WordChain:**\n' +
+          '• **+100 coin** mỗi từ nối được\n' +
+          '• **+1000 coin** cho người thắng\n' +
+          '• **-100 coin** mỗi lần search\n\n' +
+
+          '**📝 Từ Confession:**\n' +
+          `• **+${COIN_CONFIG.CONFESSION_APPROVE_REWARD} coin** khi confession được duyệt\n\n` +
+
+          '**⚠️ Lưu ý:**\n' +
+          '• Không tính tin nhắn command (bắt đầu bằng `.`)\n' +
+          '• Không tính kênh và role bị loại trừ\n' +
+          '• Nhiều user có thể nhận coin cùng lúc'
       },
       COMMANDS: {
         NAME: 'LỆNH CƠ BẢN',
         VALUE:
+          '**Xem thông tin:**\n' +
           '• `.coinbalance` — Xem coin và rank của bạn\n' +
-          '• `.coinbalance @user` — Xem coin (chỉ admin)\n' +
           '• `.coinleaderboard` — Bảng xếp hạng coin\n' +
-          '• `.cointransfer @user 100` — Chuyển 100 coin (phí 5%)\n' +
-          '• `.coinlog` — Lịch sử giao dịch'
+          '• `.coinlog` — Lịch sử giao dịch\n\n' +
+
+          '**Trao đổi:**\n' +
+          `• \`.cointransfer @user 100\` — Chuyển coin (phí ${COIN_CONFIG.TRANSFER_FEE_PERCENT}%)\n` +
+          '• `.coinbalance @user` — Xem coin của người khác (chỉ admin)'
+      },
+      PURPOSE: {
+        NAME: 'MỤC ĐÍCH COIN',
+        VALUE:
+          'Coin là hệ thống thưởng cho sự tham gia và tương tác trong server:\n\n' +
+          '**🎯 Mục đích:**\n' +
+          '• Khuyến khích chat và tham gia cộng đồng\n' +
+          '• Thưởng cho người chiến thắng game\n' +
+          '• Trao đổi và tương tác giữa members\n' +
+          '• Theo dõi đóng góp của từng thành viên\n\n' +
+
+          '**💡 Lời khuyên:**\n' +
+          '• Chat thường xuyên để nhận coin\n' +
+          '• Tham gia WordChain để nhận thưởng lớn\n' +
+          '• Chia sẻ confession để nhận 5000 coin\n' +
+          '• Kiểm tra rank của bạn trên leaderboard!'
       },
       ADMIN: {
         NAME: 'LỆNH QUẢN TRỊ',

@@ -28,5 +28,5 @@ export const COIN_CONFIG = {
   MAX_TRANSACTION_PAGES: 1000, // Giới hạn số trang transaction tối đa
 
   // Emojis
-  EMOJI_VNMIXX_COIN: '<:vnmixx_coin:1436212460431609927>'
+  EMOJI_VNMIXX_COIN: '<a:mixx_coin:1437095176362397821>'
 };

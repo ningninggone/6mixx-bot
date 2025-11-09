@@ -108,7 +108,11 @@ export const WORDCHAIN_MESSAGES = {
     HELP_DISPLAYED: {
       TITLE: 'HƯỚNG DẪN ĐANG ĐƯỢC HIỂN THỊ',
       DESCRIPTION:
-        'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.'
+        'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.\n\n' +
+        '💰 **Phần thưởng coin:**\n' +
+        '• +100 coin mỗi từ nối được\n' +
+        '• +1000 coin cho người thắng\n' +
+        '• -100 coin mỗi lần search'
     }
   },
 

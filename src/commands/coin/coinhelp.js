@@ -18,6 +18,11 @@ export default {
             inline: false
           },
           {
+            name: COIN_MESSAGES.HELP.SECTIONS.PURPOSE.NAME,
+            value: COIN_MESSAGES.HELP.SECTIONS.PURPOSE.VALUE,
+            inline: false
+          },
+          {
             name: COIN_MESSAGES.HELP.SECTIONS.COMMANDS.NAME,
             value: COIN_MESSAGES.HELP.SECTIONS.COMMANDS.VALUE,
             inline: false
