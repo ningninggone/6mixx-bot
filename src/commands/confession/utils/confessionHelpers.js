@@ -206,7 +206,6 @@ export function parseFilter(args, defaultFilter = 'all') {
 
 /**
  * Chia confession thành posting và remaining dựa trên paragraph/sentence boundaries
- * Cải tiến: tránh chia ở giữa từ, ưu tiên word boundaries
  * @param {string} content - Nội dung confession
  * @param {number} maxLen - Độ dài tối đa cho posting (default: 1800)
  * @returns {Object} { posting: string, remaining: string }
@@ -214,108 +213,32 @@ export function parseFilter(args, defaultFilter = 'all') {
 export function splitForPosting(content, maxLen = 1800) {
   if (!content) return { posting: '', remaining: '' };
 
-  // Helper: Tìm vị trí cắt gần word boundary nhất
-  function findWordBoundary(text, maxPos, minPos = maxPos - 200) {
-    // Tìm space gần nhất từ maxPos trở về minPos
-    for (let i = maxPos; i >= Math.max(minPos, 0); i--) {
-      if (text[i] === ' ' || text[i] === '\n') {
-        return i;
-      }
-    }
-    // Nếu không tìm thấy space, tìm punctuation
-    for (let i = maxPos; i >= Math.max(minPos, 0); i--) {
-      if (/[.!?;:,]/.test(text[i])) {
-        return i + 1; // Cắt sau punctuation
-      }
-    }
-    // Fallback: cắt tại maxPos nếu không tìm được boundary tốt
-    return maxPos;
-  }
-
   // 1) Paragraph-first: thử chia theo đoạn văn (double newline)
   const paragraphs = content.split(/\n\s*\n/);
   let posting = '';
   for (const p of paragraphs) {
     const candidate = posting ? posting + '\n\n' + p : p;
-    if (candidate.length <= maxLen) {
-      posting = candidate;
-    } else {
-      // Nếu paragraph này quá dài, thử chia paragraph này
-      if (posting) break; // Đã có posting trước đó, dừng lại
-
-      // Chia paragraph dài thành sentences
-      const sentences = p.split(/(?<=[.!?])\s+/);
-      let paraPosting = '';
-      for (const s of sentences) {
-        const candidate = paraPosting ? paraPosting + ' ' + s : s;
-        if (candidate.length <= maxLen) {
-          paraPosting = candidate;
-        } else {
-          break;
-        }
-      }
-
-      if (paraPosting) {
-        posting = paraPosting;
-        break;
-      }
-    }
+    if (candidate.length <= maxLen) posting = candidate;
+    else break;
   }
 
   if (!posting) {
     // 2) Sentence fallback: nếu không có paragraph hoặc paragraph quá dài
     const sentences = content.split(/(?<=[.!?])\s+/);
     for (const s of sentences) {
-      // Chỉ thêm sentence nếu nó không quá ngắn (tránh fragment)
-      if (s.length < 50 && posting) continue;
-
       const candidate = posting ? posting + ' ' + s : s;
-      if (candidate.length <= maxLen) {
-        posting = candidate;
-      } else {
-        break;
-      }
+      if (candidate.length <= maxLen) posting = candidate;
+      else break;
     }
 
     if (!posting) {
-      // 3) Word-aware fallback: tìm word boundary gần nhất thay vì hard cut
-      const boundaryPos = findWordBoundary(content, maxLen);
-      posting = content.slice(0, boundaryPos);
+      // 3) Hard-wrap fallback: nếu câu quá dài (edge case)
+      posting = content.slice(0, maxLen);
     }
   }
 
-  // Trim và xử lý remaining
-  let remaining = content.slice(posting.length).replace(/^\s+/, '');
-
-  // Validation: loại bỏ punctuation ở đầu remaining nếu nó bắt đầu bằng . ! ?
-  if (remaining && remaining.length > 0 && /^[.!?]/.test(remaining[0])) {
-    remaining = remaining.slice(1).replace(/^\s+/, '');
-  }
-
-  // Additional validation: đảm bảo remaining bắt đầu bằng từ hợp lý
-  if (remaining && remaining.length > 0) {
-    const firstWord = remaining.split(/\s+/)[0];
-    // Nếu remaining bắt đầu bằng từ quá ngắn (< 2 ký tự), điều chỉnh posting
-    if (firstWord && firstWord.length < 2) {
-      // Điều chỉnh: cắt bớt posting để bao gồm thêm context
-      const adjustPos = Math.max(
-        posting.lastIndexOf('. '),
-        posting.lastIndexOf('! '),
-        posting.lastIndexOf('? '),
-        posting.lastIndexOf('\n')
-      );
-      if (adjustPos > maxLen * 0.7) {
-        // Chỉ điều chỉnh nếu vị trí hợp lý
-        posting = posting.slice(0, adjustPos + 1); // +1 để bao gồm punctuation
-        remaining = content.slice(posting.length).replace(/^\s+/, '');
-      }
-    }
-  }
-
-  return {
-    posting: posting.trim(),
-    remaining: remaining.trim()
-  };
+  const remaining = content.slice(posting.length).replace(/^\s+/, '');
+  return { posting, remaining };
 }
 
 // Re-export status helpers từ constants để dễ dùng
