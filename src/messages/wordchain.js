@@ -103,7 +103,7 @@ export const WORDCHAIN_MESSAGES = {
       TOTAL_WORDS_FIELD: 'Tổng số từ',
       TOTAL_PLAYERS_FIELD: 'Số người chơi',
       DURATION_FIELD: 'Thời gian',
-      TOP_PLAYERS_FIELD: 'Xếp hạng người chơi (Số từ đã nối/Số lần tìm kiếm)'
+      TOP_PLAYERS_FIELD: 'Xếp hạng người chơi'
     },
     HELP_DISPLAYED: {
       TITLE: 'HƯỚNG DẪN ĐANG ĐƯỢC HIỂN THỊ',

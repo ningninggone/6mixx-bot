@@ -5,6 +5,8 @@ import { vietnameseDictionary } from '../../database/data/vietnamese-dictionary.
 import { WordChainGame } from '../../database/models/WordChainGame.js';
 import { WORDCHAIN_CONFIG } from '../../config/wordchain.js';
 import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
+import { removeCoins } from '../../commands/coin/utils/coinService.js';
+import { COIN_CONFIG } from '../../config/coin.js';
 
 export default {
   name: 'wcsearch',
@@ -127,6 +129,14 @@ export default {
             }
           }
         ).catch(err => console.error('Lỗi khi push player:', err));
+      }
+
+      // 🆕 TRỪ COIN CHO VIỆC SEARCH (cho phép âm balance)
+      try {
+        await removeCoins(userId, 100);
+        console.log(`🔍 ${message.author.username} search: -100 ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`);
+      } catch (error) {
+        console.error('❌ Lỗi trừ coin khi search:', error);
       }
 
       // Tính số lần search còn lại
