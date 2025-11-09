@@ -6,7 +6,7 @@ import {
 } from '../../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../../../messages/coin.js';
 import { COIN_CONFIG } from '../../../config/coin.js';
-import { updateExcludedItems } from '../utils/getCoinConfig.js';
+import { updateExcludedItems } from '../../utils/getCoinConfig.js';
 
 export default {
   name: 'coinspecial',
@@ -78,7 +78,7 @@ export default {
  */
 async function handleList(message, guildId) {
   try {
-    const { getCoinConfig } = await import('../../utils/getCoinConfig.js');
+    const { getCoinConfig } = await import('../../../commands/coin/utils/getCoinConfig.js');
     const config = await getCoinConfig(guildId);
 
     const specialChannelIds = config?.specialChannelIds || [];
