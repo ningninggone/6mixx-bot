@@ -167,7 +167,7 @@ export async function handleApproveButton(interaction, client) {
 
     // 🆕 AWARD COIN CHO AUTHOR KHI CFS ĐƯỢC DUYỆT
     try {
-      const coinReward = 2000; // 2000 coin cho mỗi CFS được duyệt
+      const coinReward = COIN_CONFIG.CONFESSION_APPROVE_REWARD;
       await addCoins(confession.authorId, coinReward);
       console.log(
         `🎉 Confession #${confessionId} approved: +${coinReward} ${COIN_CONFIG.EMOJI_VNMIXX_COIN} for user ${confession.authorId}`

@@ -71,7 +71,8 @@ const guildSchema = new mongoose.Schema(
     },
     coinConfig: {
       excludedChannelIds: [{ type: String }], // Array channel IDs không tính coin
-      excludedRoleIds: [{ type: String }] // Array role IDs không nhận coin
+      excludedRoleIds: [{ type: String }], // Array role IDs không nhận coin
+      specialChannelIds: [{ type: String }] // Array channel IDs nhận bonus 1000 coin
     }
   },
   {

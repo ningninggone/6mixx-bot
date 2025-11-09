@@ -1,6 +1,7 @@
 import { WordChainGame } from '../../../database/models/WordChainGame.js';
 import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
 import { addCoins } from '../../../commands/coin/utils/coinService.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
 
 /**
  * DEPRECATED: Function này không còn dùng nữa
@@ -50,14 +51,14 @@ export async function endGame(gameCache, winnerId, winnerUsername) {
 
     for (const player of validPlayers) {
       // Tính coin từ số từ nối được
-      const wordReward = player.wordsCount * 100; // 100 coin/từ
-      const searchPenalty = (player.searchCount || 0) * 100; // 100 coin/search
+      const wordReward = player.wordsCount * COIN_CONFIG.WORDCHAIN_WORD_REWARD;
+      const searchPenalty = (player.searchCount || 0) * COIN_CONFIG.WORDCHAIN_SEARCH_PENALTY;
       let totalReward = wordReward;
 
-      // Bonus 1000 coin cho winner
+      // Bonus cho winner
       const isWinner = player.userId === winnerId;
       if (isWinner) {
-        totalReward += 1000;
+        totalReward += COIN_CONFIG.WORDCHAIN_WINNER_BONUS;
       }
 
       // Trừ penalty search
@@ -65,15 +66,15 @@ export async function endGame(gameCache, winnerId, winnerUsername) {
 
       // Award coin (có thể âm)
       await addCoins(player.userId, totalReward);
-      coinRewards.push({
-        userId: player.userId,
-        username: player.username,
-        words: player.wordsCount,
-        wordReward: wordReward,
-        winnerBonus: isWinner ? 1000 : 0,
-        searchPenalty: searchPenalty,
-        total: totalReward
-      });
+        coinRewards.push({
+          userId: player.userId,
+          username: player.username,
+          words: player.wordsCount,
+          wordReward: wordReward,
+          winnerBonus: isWinner ? COIN_CONFIG.WORDCHAIN_WINNER_BONUS : 0,
+          searchPenalty: searchPenalty,
+          total: totalReward
+        });
     }
 
     // Thêm coin rewards vào stats để hiển thị

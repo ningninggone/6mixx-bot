@@ -10,6 +10,7 @@ export async function getCoinConfig(guildId) {
   return guildData?.coinConfig || {
     excludedChannelIds: [],
     excludedRoleIds: [],
+    specialChannelIds: [],
     lastAwardAt: null
   };
 }
@@ -63,16 +64,28 @@ export function canAwardCoinForMessage(message, config) {
 }
 
 /**
- * Cập nhật excluded channels/roles
+ * Kiểm tra xem channel có phải special channel không
+ * @param {string} channelId - Discord channel ID
+ * @param {Object} config - Coin config object
+ * @returns {boolean} True nếu là special channel
+ */
+export function isSpecialChannel(channelId, config) {
+  if (!config?.specialChannelIds || !Array.isArray(config.specialChannelIds)) {
+    return false;
+  }
+  return config.specialChannelIds.includes(channelId);
+}
+
+/**
+ * Cập nhật excluded/special channels/roles
  * @param {string} guildId - Discord guild ID
- * @param {string} type - 'channel' hoặc 'role'
+ * @param {string} fieldName - Field name (excludedChannelIds, excludedRoleIds, specialChannelIds)
  * @param {string[]} ids - Array of IDs to add/remove
  * @param {string} action - 'add' hoặc 'remove'
  * @returns {Promise<Object>} Updated config
  */
-export async function updateExcludedItems(guildId, type, ids, action) {
+export async function updateExcludedItems(guildId, fieldName, ids, action) {
   const config = await getCoinConfig(guildId);
-  const fieldName = `excluded${type.charAt(0).toUpperCase() + type.slice(1)}Ids`;
 
   if (!config[fieldName] || !Array.isArray(config[fieldName])) {
     config[fieldName] = [];

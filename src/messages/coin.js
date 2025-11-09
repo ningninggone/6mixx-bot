@@ -117,7 +117,8 @@ export const COIN_MESSAGES = {
       MECHANISM: {
         NAME: 'CƠ CHẾ NHẬN COIN',
         VALUE:
-          `• Nhận **ngẫu nhiên ${COIN_CONFIG.COIN_AMOUNT_MIN}-${COIN_CONFIG.COIN_AMOUNT_MAX} coin** mỗi lần chat với cooldown **2 phút/user**\n` +
+          `• Nhận **ngẫu nhiên ${COIN_CONFIG.COIN_AMOUNT_MIN}-${COIN_CONFIG.COIN_AMOUNT_MAX} coin** mỗi lần chat với cooldown **${Math.floor(COIN_CONFIG.COOLDOWN_MS / 60000)} phút/user**\n` +
+          `• Kênh đặc biệt nhận **${COIN_CONFIG.SPECIAL_CHANNEL_BONUS} coin** cố định\n` +
           '• Nhiều user có thể nhận coin cùng lúc trong cùng thời điểm\n' +
           '• **Không tính** tin nhắn command (bắt đầu bằng `.`)\n' +
           '• **Không tính** kênh và role bị loại trừ'
@@ -136,6 +137,9 @@ export const COIN_MESSAGES = {
         VALUE:
           '• `.coinadd @user 500` — Thêm coin cho user\n' +
           '• `.coinremove @user 100` — Trừ coin của user\n' +
+          `• \`.coinspecial add #kênh\` — Thêm kênh đặc biệt (${COIN_CONFIG.SPECIAL_CHANNEL_BONUS} coin)\n` +
+          '• `.coinspecial remove #kênh` — Xóa kênh đặc biệt\n' +
+          '• `.coinspecial list` — Xem kênh đặc biệt\n' +
           '• `.coinsetup exclude channel #kênh` — Loại trừ kênh\n' +
           '• `.coinsetup exclude role @role` — Loại trừ role\n' +
           '• `.coinsetup list` — Xem cấu hình hiện tại'

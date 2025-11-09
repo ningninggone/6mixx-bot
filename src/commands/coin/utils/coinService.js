@@ -26,7 +26,7 @@ export async function getUserDisplayString(userId) {
  * @param {Object} transactionData - Transaction data
  * @returns {Promise<void>}
  */
-async function logTransaction(transactionData) {
+export async function logTransaction(transactionData) {
   try {
     const transaction = new CoinTransaction({
       transactionId: generateTransactionId(),
@@ -354,13 +354,13 @@ export async function getTransactionHistory(
   userId,
   filter = 'all',
   page = 1,
-  limit = 10,
+  limit = COIN_CONFIG.TRANSACTION_LOG_PAGE_SIZE,
   guild = null
 ) {
   try {
     // Validate page
     if (page < 1) page = 1;
-    if (limit < 1) limit = 10;
+    if (limit < 1) limit = COIN_CONFIG.TRANSACTION_LOG_PAGE_SIZE;
 
     // Build query based on filter
     let query = {};
@@ -404,7 +404,7 @@ export async function getTransactionHistory(
 
     return {
       transactions,
-      totalPages: Math.min(totalPages, 1000), // Limit max pages
+      totalPages: Math.min(totalPages, COIN_CONFIG.MAX_TRANSACTION_PAGES), // Limit max pages
       totalTransactions,
       currentPage: Math.min(page, totalPages || 1)
     };

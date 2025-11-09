@@ -133,8 +133,8 @@ export default {
 
       // 🆕 TRỪ COIN CHO VIỆC SEARCH (cho phép âm balance)
       try {
-        await removeCoins(userId, 100);
-        console.log(`🔍 ${message.author.username} search: -100 ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`);
+        await removeCoins(userId, COIN_CONFIG.WORDCHAIN_SEARCH_PENALTY);
+        console.log(`🔍 ${message.author.username} search: -${COIN_CONFIG.WORDCHAIN_SEARCH_PENALTY} ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`);
       } catch (error) {
         console.error('❌ Lỗi trừ coin khi search:', error);
       }
