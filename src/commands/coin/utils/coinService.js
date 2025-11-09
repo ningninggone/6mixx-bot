@@ -56,10 +56,15 @@ export async function awardCoin(userId, guildId) {
     // Update cooldown ngay lập tức
     await updateCooldown(userId);
 
+    // Tính toán số coin ngẫu nhiên từ MIN đến MAX
+    const awardedAmount = Math.floor(
+      Math.random() * (COIN_CONFIG.COIN_AMOUNT_MAX - COIN_CONFIG.COIN_AMOUNT_MIN + 1)
+    ) + COIN_CONFIG.COIN_AMOUNT_MIN;
+
     // Award coin cho user
     const result = await User.findOneAndUpdate(
       { userId },
-      { $inc: { coins: COIN_CONFIG.COIN_AMOUNT } },
+      { $inc: { coins: awardedAmount } },
       { upsert: true, new: true }
     );
 
@@ -67,14 +72,14 @@ export async function awardCoin(userId, guildId) {
     await logTransaction({
       guildId,
       toUserId: userId,
-      amount: COIN_CONFIG.COIN_AMOUNT,
+      amount: awardedAmount,
       type: 'award',
       description: 'Nhận coin từ chat'
     });
 
     return {
       success: true,
-      awarded: COIN_CONFIG.COIN_AMOUNT,
+      awarded: awardedAmount,
       newBalance: result.coins
     };
   } catch (error) {

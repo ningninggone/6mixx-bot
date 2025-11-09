@@ -2,8 +2,9 @@
 
 export const COIN_CONFIG = {
   // Coin award settings
-  COIN_AMOUNT: 1000, // Số coin thưởng mỗi lần chat
-  COOLDOWN_MS: 0.5 * 60 * 1000, // Cooldown 2 phút giữa các lần thưởng coin
+  COIN_AMOUNT_MIN: 200, // Số coin thưởng tối thiểu mỗi lần chat
+  COIN_AMOUNT_MAX: 500, // Số coin thưởng tối đa mỗi lần chat
+  COOLDOWN_MS: 2 * 60 * 1000, // Cooldown 2 phút giữa các lần thưởng coin
 
   // Transfer settings
   TRANSFER_FEE_PERCENT: 5, // Phí chuyển coin 5%

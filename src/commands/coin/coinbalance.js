@@ -1,11 +1,15 @@
-import { createSuccessEmbed, createErrorEmbed, createWarningEmbed } from '../../utils/createEmbed.js';
+import {
+  createSuccessEmbed,
+  createErrorEmbed,
+  createWarningEmbed
+} from '../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../../messages/coin.js';
 import { getUserBalance, getUserRank } from './utils/coinService.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 
 export default {
   name: 'coinbalance',
-  aliases: ['cb', 'balance', 'coins'],
+  aliases: ['cb', 'balance', 'coins', 'tk', 'taikhoan'],
   description: 'Xem số dư coin và xếp hạng của bạn (chỉ admin xem coin của người khác)',
 
   async execute(message) {

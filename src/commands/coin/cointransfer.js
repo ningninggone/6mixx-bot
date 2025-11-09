@@ -5,7 +5,7 @@ import { transferCoins, getUserBalance } from './utils/coinService.js';
 
 export default {
   name: 'cointransfer',
-  aliases: ['ct', 'transfer', 'sendcoin'],
+  aliases: ['ct', 'transfer', 'sendcoin', 'ck', 'chuyenkhoan', 'chuyencoin'],
   description: 'Chuyển coin cho người khác (có phí 5%)',
 
   async execute(message, args) {
