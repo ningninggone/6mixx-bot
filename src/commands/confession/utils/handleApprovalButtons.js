@@ -17,6 +17,8 @@ import {
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { MESSAGES } from '../../../messages/confession.js';
+import { addCoins } from '../../../commands/coin/utils/coinService.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
 
 /**
  * Handle approve button trong approval channel
@@ -162,6 +164,17 @@ export async function handleApproveButton(interaction, client) {
     confession.approvedBy = user.id;
     confession.approvedAt = new Date();
     await confession.save();
+
+    // 🆕 AWARD COIN CHO AUTHOR KHI CFS ĐƯỢC DUYỆT
+    try {
+      const coinReward = 2000; // 2000 coin cho mỗi CFS được duyệt
+      await addCoins(confession.authorId, coinReward);
+      console.log(
+        `🎉 Confession #${confessionId} approved: +${coinReward} ${COIN_CONFIG.EMOJI_VNMIXX_COIN} for user ${confession.authorId}`
+      );
+    } catch (error) {
+      console.error('❌ Lỗi award coin cho confession author:', error);
+    }
 
     // Gửi DM cho author
     const author = await client.users.fetch(confession.authorId).catch(() => null);
