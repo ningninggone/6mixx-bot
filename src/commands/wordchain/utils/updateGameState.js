@@ -74,7 +74,6 @@ export async function endGame(gameCache, winnerId, winnerUsername) {
 
       // Log transaction cho WordChain
       await logTransaction({
-        guildId: gameCache.guildId,
         toUserId: player.userId,
         amount: totalReward,
         type: 'wordchain',

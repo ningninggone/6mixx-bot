@@ -97,7 +97,6 @@ export default {
             // Log transaction cho special channel bonus
             if (isSpecialChannel(message.channel.id, coinConfig)) {
               await logTransaction({
-                guildId: message.guild.id,
                 toUserId: message.author.id,
                 amount: coinAmount,
                 type: 'special_channel_bonus',

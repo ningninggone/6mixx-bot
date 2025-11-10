@@ -145,7 +145,6 @@ export default {
         // Log transaction
         const { logTransaction } = await import('../../commands/coin/utils/coinService.js');
         await logTransaction({
-          guildId: message.guild.id,
           fromUserId: userId,
           amount: penalty,
           type: 'wordchain',

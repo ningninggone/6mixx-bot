@@ -42,10 +42,9 @@ export async function logTransaction(transactionData) {
 /**
  * Award coin cho user (kiểm tra cooldown per-user và update)
  * @param {string} userId - Discord user ID
- * @param {string} guildId - Discord guild ID (dùng cho logging)
  * @returns {Promise<Object>} { success: boolean, awarded: number, newBalance: number }
  */
-export async function awardCoin(userId, guildId) {
+export async function awardCoin(userId) {
   try {
     // Kiểm tra cooldown per-user
     const canAward = await canAwardCoin(userId);
@@ -57,9 +56,9 @@ export async function awardCoin(userId, guildId) {
     await updateCooldown(userId);
 
     // Tính toán số coin ngẫu nhiên từ MIN đến MAX
-    const awardedAmount = Math.floor(
-      Math.random() * (COIN_CONFIG.COIN_AMOUNT_MAX - COIN_CONFIG.COIN_AMOUNT_MIN + 1)
-    ) + COIN_CONFIG.COIN_AMOUNT_MIN;
+    const awardedAmount =
+      Math.floor(Math.random() * (COIN_CONFIG.COIN_AMOUNT_MAX - COIN_CONFIG.COIN_AMOUNT_MIN + 1)) +
+      COIN_CONFIG.COIN_AMOUNT_MIN;
 
     // Award coin cho user
     const result = await User.findOneAndUpdate(
@@ -70,7 +69,6 @@ export async function awardCoin(userId, guildId) {
 
     // Log transaction
     await logTransaction({
-      guildId,
       toUserId: userId,
       amount: awardedAmount,
       type: 'award',
@@ -186,7 +184,6 @@ export async function transferCoins(fromUserId, toUserId, amount) {
 
     // Log transaction
     await logTransaction({
-      guildId: 'global', // Transfer có thể cross-guild
       fromUserId,
       toUserId,
       amount,
@@ -214,10 +211,7 @@ export async function transferCoins(fromUserId, toUserId, amount) {
  * @param {number} limit - Số users mỗi trang
  * @returns {Promise<Object>} { users: Array, totalPages: number, totalUsers: number }
  */
-export async function getLeaderboard(
-  page = 1,
-  limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE
-) {
+export async function getLeaderboard(page = 1, limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE) {
   try {
     // Validate page
     if (page < 1) page = 1;
@@ -286,7 +280,6 @@ export async function addCoins(userId, amount, fromUserId = null) {
 
     // Log transaction
     await logTransaction({
-      guildId: 'admin', // Admin actions
       fromUserId,
       toUserId: userId,
       amount,
@@ -327,7 +320,6 @@ export async function removeCoins(userId, amount, fromUserId = null) {
 
     // Log transaction
     await logTransaction({
-      guildId: 'admin', // Admin actions
       fromUserId,
       toUserId: userId,
       amount,

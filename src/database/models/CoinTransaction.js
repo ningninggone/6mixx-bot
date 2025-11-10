@@ -8,11 +8,6 @@ const coinTransactionSchema = new mongoose.Schema(
       index: true,
       unique: true
     },
-    guildId: {
-      type: String,
-      required: true,
-      index: true
-    },
     fromUserId: {
       type: String,
       index: true
@@ -66,7 +61,7 @@ const coinTransactionSchema = new mongoose.Schema(
 );
 
 // Index compound để query nhanh
-coinTransactionSchema.index({ guildId: 1, toUserId: 1, createdAt: -1 });
-coinTransactionSchema.index({ guildId: 1, fromUserId: 1, createdAt: -1 });
+coinTransactionSchema.index({ toUserId: 1, createdAt: -1 });
+coinTransactionSchema.index({ fromUserId: 1, createdAt: -1 });
 
 export const CoinTransaction = mongoose.model('CoinTransaction', coinTransactionSchema);

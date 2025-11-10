@@ -164,7 +164,6 @@ export async function handleApproveButton(interaction, client) {
 
       // Log transaction
       await logTransaction({
-        guildId: guild.id,
         toUserId: confession.authorId,
         amount: coinReward,
         type: 'confession_approve',
