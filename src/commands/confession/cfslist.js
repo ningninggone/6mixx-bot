@@ -14,7 +14,7 @@ import { MESSAGES } from '../../messages/confession.js';
 export default {
   name: 'cfslist',
   aliases: ['cfsl', 'cfsds'],
-  description: 'Danh sách confessions với phân trang và filter',
+  description: 'Danh sách confession với phân trang và filter',
 
   async execute(message, args) {
     try {

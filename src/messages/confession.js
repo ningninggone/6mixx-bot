@@ -75,7 +75,7 @@ export const MESSAGES = {
     NOT_FOUND_INFO: {
       title: 'KHÔNG TÌM THẤY CONFESSION',
       description: confessionId =>
-        `Confession #${confessionId} không tồn tại trong server này. Vui lòng kiểm tra lại ID hoặc sử dụng lệnh \`.cfslist\` để xem danh sách confessions.`
+        `Confession #${confessionId} không tồn tại trong server này. Vui lòng kiểm tra lại ID hoặc sử dụng lệnh \`.cfslist\` để xem danh sách confession.`
     },
     NOT_FOUND_DELETED: {
       title: 'KHÔNG TÌM THẤY CONFESSION',
@@ -162,7 +162,7 @@ export const MESSAGES = {
     NOT_AUTHORIZED_COMMAND: {
       title: 'KHÔNG PHẢI NGƯỜI GỬI LỆNH',
       description:
-        'Bạn không phải người gửi lệnh này. Vui lòng sử dụng lệnh riêng của bạn để xem danh sách confessions.'
+        'Bạn không phải người gửi lệnh này. Vui lòng sử dụng lệnh riêng của bạn để xem danh sách confession.'
     },
     NOT_AUTHORIZED_COMMENT: {
       title: 'KHÔNG PHẢI NGƯỜI GỬI FORM',
@@ -222,18 +222,18 @@ export const MESSAGES = {
         'Đã xảy ra lỗi khi truy vấn thông tin confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_LOAD_LIST: {
-      title: 'KHÔNG THỂ TẢI DANH SÁCH CONFESSIONS',
+      title: 'KHÔNG THỂ TẢI DANH SÁCH CONFESSION',
       description:
-        'Đã xảy ra lỗi khi truy vấn danh sách confessions. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
+        'Đã xảy ra lỗi khi truy vấn danh sách confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_UPDATE_LIST: {
       title: 'KHÔNG THỂ CẬP NHẬT DANH SÁCH',
       description:
-        'Đã xảy ra lỗi khi cập nhật danh sách confessions. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
+        'Đã xảy ra lỗi khi cập nhật danh sách confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_UPDATE_LIST_SIMPLE: {
       title: 'KHÔNG THỂ CẬP NHẬT DANH SÁCH',
-      description: 'Đã xảy ra lỗi khi cập nhật danh sách confessions. Vui lòng thử lại sau.'
+      description: 'Đã xảy ra lỗi khi cập nhật danh sách confession. Vui lòng thử lại sau.'
     },
     CANNOT_SETUP: {
       title: 'KHÔNG THỂ THIẾT LẬP HỆ THỐNG CONFESSION',
@@ -349,7 +349,7 @@ export const MESSAGES = {
   // INFO MESSAGES
   // ============================================
   INFO: {
-    LIST_TITLE: 'DANH SÁCH CONFESSIONS',
+    LIST_TITLE: 'DANH SÁCH CONFESSION',
     DELETE_CANCELED: {
       title: 'ĐÃ HỦY YÊU CẦU XÓA',
       description: confessionId =>
@@ -376,7 +376,7 @@ export const MESSAGES = {
       MANAGEMENT: {
         NAME: 'QUẢN LÝ (CHỈ QUẢN TRỊ VIÊN)',
         VALUE:
-          '`.cfslist [page] [filter]` (`cfsl`, `cfsds`) - Xem danh sách confessions (filter: all/pending/approved/deleted)\n' +
+          '`.cfslist [page] [filter]` (`cfsl`, `cfsds`) - Xem danh sách confession (filter: all/pending/approved/deleted)\n' +
           '`.cfsinfo <confession_id>` (`cfs`) - Xem chi tiết confession và quản lý'
       },
       USAGE: {
