@@ -6,7 +6,7 @@ import {
 } from '../../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../../../messages/coin.js';
 import { COIN_CONFIG } from '../../../config/coin.js';
-import { updateExcludedItems } from '../../utils/getCoinConfig.js';
+import { updateExcludedItems } from '../utils/getCoinConfig.js';
 
 export default {
   name: 'coinspecial',

@@ -415,10 +415,10 @@ export const MESSAGES = {
     DELETE_CANCEL: 'Hủy',
     COMMENT_ANONYMOUS: 'Bình luận ẩn danh',
     // Navigation
-    FIRST: '<<',
-    PREV: '<',
-    NEXT: '>',
-    LAST: '>>',
+    FIRST: '⏪ Đầu',
+    PREV: '⬅️ Trước',
+    NEXT: 'Tiếp ➡️',
+    LAST: 'Cuối ⏩',
     // Filters
     FILTER_ALL: 'Tất cả',
     FILTER_APPROVED: 'Đã duyệt',
