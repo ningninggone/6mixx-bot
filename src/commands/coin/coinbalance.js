@@ -43,18 +43,18 @@ export default {
         title: 'TÀI KHOẢN CÁ NHÂN',
         fields: [
           {
-            name: '👤 Họ và tên:',
+            name: 'Họ và tên:',
             value: `${userToCheck}`,
             inline: false
           },
           {
-            name: '💰 Số dư hiện tại:',
-            value: `${balance.toLocaleString()} ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`,
+            name: 'Số dư hiện tại:',
+            value: `**${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`,
             inline: false
           },
           {
-            name: '🏆 Xếp hạng',
-            value: rank ? `#${rank}` : '#N/A',
+            name: 'Xếp hạng',
+            value: rank ? `**#${rank}**` : '**#N/A**',
             inline: false
           }
         ]
