@@ -5,7 +5,7 @@ import { createWarningEmbed } from '../utils/createEmbed.js';
 import { MESSAGES } from '../messages/onlymedia.js';
 import { VALIDATION } from '../config/onlymedia.js';
 import { scheduleRefresh } from '../commands/pin/utils/pinRuntime.js';
-import { addCoins } from '../commands/coin/utils/coinService.js';
+import { addCoins, logTransaction } from '../commands/coin/utils/coinService.js';
 import { canAwardCoinForMessage, isSpecialChannel } from '../commands/coin/utils/getCoinConfig.js';
 import { COIN_CONFIG } from '../config/coin.js';
 
@@ -91,8 +91,21 @@ export default {
                 ) + COIN_CONFIG.COIN_AMOUNT_MIN;
             }
 
-            // Award coin (không log transaction cho coin tự động từ chat)
+            // Award coin
             await addCoins(message.author.id, coinAmount);
+
+            // Log transaction cho special channel bonus
+            if (isSpecialChannel(message.channel.id, coinConfig)) {
+              await logTransaction({
+                guildId: message.guild.id,
+                toUserId: message.author.id,
+                amount: coinAmount,
+                type: 'special_channel_bonus',
+                description: `Special channel bonus trong <#${message.channel.id}>`,
+                channelId: message.channel.id,
+                messageId: message.id
+              });
+            }
 
             console.log(
               `🎉 ${message.author.username} nhận ${coinAmount} coin${isSpecialChannel(message.channel.id, coinConfig) ? ' từ kênh đặc biệt' : ''}`

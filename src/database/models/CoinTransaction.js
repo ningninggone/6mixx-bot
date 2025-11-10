@@ -35,7 +35,15 @@ const coinTransactionSchema = new mongoose.Schema(
     type: {
       type: String,
       required: true,
-      enum: ['transfer', 'award', 'admin_add', 'admin_remove', 'wordchain', 'confession_approve'],
+      enum: [
+        'transfer',
+        'award',
+        'admin_add',
+        'admin_remove',
+        'wordchain',
+        'confession_approve',
+        'special_channel_bonus'
+      ],
       index: true
     },
     description: {
