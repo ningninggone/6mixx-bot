@@ -27,6 +27,9 @@ import { COIN_CONFIG } from '../../../config/coin.js';
  * @param {Object} client - Discord client
  */
 export async function handleApproveButton(interaction, client) {
+  // Defer reply để tránh timeout
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
   try {
     const { customId, user, guild, message } = interaction;
 
@@ -34,20 +37,14 @@ export async function handleApproveButton(interaction, client) {
     const confessionId = parseInt(customId.split('_')[2], 10);
     if (isNaN(confessionId)) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_APPROVE);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
@@ -60,10 +57,7 @@ export async function handleApproveButton(interaction, client) {
 
     if (!confession) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
@@ -71,10 +65,7 @@ export async function handleApproveButton(interaction, client) {
     const config = await getConfessionConfig(guild.id);
     if (!config || !config.postThreadChannelId) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CONFIG);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
@@ -82,20 +73,14 @@ export async function handleApproveButton(interaction, client) {
     const postChannel = await guild.channels.fetch(config.postThreadChannelId).catch(() => null);
     if (!postChannel) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_POST_CHANNEL);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
     // Kiểm tra postChannel phải là Forum Channel
     if (postChannel.type !== ChannelType.GuildForum) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_POST);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
@@ -205,12 +190,15 @@ export async function handleApproveButton(interaction, client) {
       await sendDMNotification(author, dmEmbed);
     }
 
-    // Edit message trong approval channel để hiển thị thông tin thành công
+    // Reply success cho interaction
     const successEmbed = createSuccessEmbed({
       title: MESSAGES.SUCCESS.APPROVED.title,
       description: MESSAGES.SUCCESS.APPROVED.description(confessionId, thread.id)
     });
 
+    await interaction.editReply({ embeds: [successEmbed] });
+
+    // Edit message trong approval channel để hiển thị thông tin thành công
     await message
       .edit({
         embeds: [successEmbed],
@@ -224,6 +212,9 @@ export async function handleApproveButton(interaction, client) {
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
+    } else if (interaction.deferred) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_APPROVE);
+      await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }
 }
@@ -234,6 +225,9 @@ export async function handleApproveButton(interaction, client) {
  * @param {Object} client - Discord client
  */
 export async function handleRejectButton(interaction, client) {
+  // Defer reply để tránh timeout
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
   try {
     const { customId, guild, message } = interaction;
 
@@ -241,20 +235,14 @@ export async function handleRejectButton(interaction, client) {
     const confessionId = parseInt(customId.split('_')[2], 10);
     if (isNaN(confessionId)) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
     // Kiểm tra quyền Admin
     if (!hasAdministratorPermission(interaction.member)) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REJECT);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
@@ -267,10 +255,7 @@ export async function handleRejectButton(interaction, client) {
 
     if (!confession) {
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
+      await interaction.editReply({ embeds: [errorEmbed] });
       return;
     }
 
@@ -288,12 +273,15 @@ export async function handleRejectButton(interaction, client) {
       await sendDMNotification(author, dmEmbed);
     }
 
-    // Edit message trong approval channel để hiển thị thông tin từ chối
+    // Reply success cho interaction
     const rejectedEmbed = createSuccessEmbed({
       title: MESSAGES.SUCCESS.REJECTED.title,
       description: MESSAGES.SUCCESS.REJECTED.description(confessionId)
     });
 
+    await interaction.editReply({ embeds: [rejectedEmbed] });
+
+    // Edit message trong approval channel để hiển thị thông tin từ chối
     await message
       .edit({
         embeds: [rejectedEmbed],
@@ -307,6 +295,9 @@ export async function handleRejectButton(interaction, client) {
       await interaction
         .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
         .catch(() => {});
+    } else if (interaction.deferred) {
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_REJECT);
+      await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }
 }
