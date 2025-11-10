@@ -20,10 +20,17 @@ export async function handleCoinLeaderboardButtons(interaction) {
 
   // Check if user is the one who created the leaderboard
   if (interaction.user.id !== userId) {
-    await interaction.reply({
-      content: '❌ Bạn không thể sử dụng nút này!',
-      ephemeral: true
-    });
+    if (interaction.replied) {
+      await interaction.followUp({
+        content: '❌ Bạn không thể sử dụng nút này!',
+        ephemeral: true
+      });
+    } else {
+      await interaction.reply({
+        content: '❌ Bạn không thể sử dụng nút này!',
+        ephemeral: true
+      });
+    }
     return true;
   }
 
@@ -112,10 +119,18 @@ export async function handleCoinLeaderboardButtons(interaction) {
     components.push(row);
   }
 
-  await interaction.update({
-    embeds: [embed],
-    components
-  });
+  if (interaction.replied) {
+    await interaction.followUp({
+      embeds: [embed],
+      components,
+      ephemeral: true
+    });
+  } else {
+    await interaction.update({
+      embeds: [embed],
+      components
+    });
+  }
 
   return true;
 }
