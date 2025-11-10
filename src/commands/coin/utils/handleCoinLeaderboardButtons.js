@@ -22,12 +22,12 @@ export async function handleCoinLeaderboardButtons(interaction) {
   if (interaction.user.id !== userId) {
     if (interaction.replied) {
       await interaction.followUp({
-        content: '❌ Bạn không thể sử dụng nút này!',
+        content: 'Bạn không thể sử dụng nút này!',
         ephemeral: true
       });
     } else {
       await interaction.reply({
-        content: '❌ Bạn không thể sử dụng nút này!',
+        content: 'Bạn không thể sử dụng nút này!',
         ephemeral: true
       });
     }

@@ -55,10 +55,14 @@ async function createTransactionField(transaction, userId, guild) {
   } else if (transaction.type === 'award') {
     description = `🎯 ${typeText}: +${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
   } else if (transaction.type === 'admin_add') {
-    const adminDisplay = transaction.fromUserId ? await getUserDisplayString(transaction.fromUserId, guild) : 'Unknown Admin';
+    const adminDisplay = transaction.fromUserId
+      ? await getUserDisplayString(transaction.fromUserId, guild)
+      : 'Unknown Admin';
     description = `Quản trị viên ${adminDisplay} cộng ${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
   } else if (transaction.type === 'admin_remove') {
-    const adminDisplay = transaction.fromUserId ? await getUserDisplayString(transaction.fromUserId, guild) : 'Unknown Admin';
+    const adminDisplay = transaction.fromUserId
+      ? await getUserDisplayString(transaction.fromUserId, guild)
+      : 'Unknown Admin';
     description = `Quản trị viên ${adminDisplay} trừ ${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
   }
 
@@ -162,7 +166,7 @@ export async function handleCoinLogButtons(interaction) {
   // Check if user is the one who requested
   if (interaction.user.id !== requesterId) {
     await interaction.reply({
-      content: '❌ Bạn không thể sử dụng nút này!',
+      content: 'Bạn không thể sử dụng nút này!',
       ephemeral: true
     });
     return true;
@@ -240,7 +244,9 @@ export async function handleCoinLogButtons(interaction) {
   });
 
   // Thêm fields cho mỗi transaction
-  const fields = await Promise.all(newResult.transactions.map(tx => createTransactionField(tx, targetUserId, interaction.guild)));
+  const fields = await Promise.all(
+    newResult.transactions.map(tx => createTransactionField(tx, targetUserId, interaction.guild))
+  );
   embed.addFields(fields);
 
   // Tạo buttons

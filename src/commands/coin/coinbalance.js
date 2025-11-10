@@ -4,6 +4,7 @@ import {
   createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../../messages/coin.js';
+import { COIN_CONFIG } from '../../config/coin.js';
 import { getUserBalance, getUserRank } from './utils/coinService.js';
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 
@@ -39,12 +40,24 @@ export default {
 
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.SUCCESS.BALANCE.title,
-        description: COIN_MESSAGES.SUCCESS.BALANCE.description(
-          userToCheck,
-          balance.toLocaleString(),
-          rank
-        )
+        title: 'TÀI KHOẢN CÁ NHÂN',
+        fields: [
+          {
+            name: '👤 Họ và tên:',
+            value: `${userToCheck}`,
+            inline: false
+          },
+          {
+            name: '💰 Số dư hiện tại:',
+            value: `${balance.toLocaleString()} ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`,
+            inline: false
+          },
+          {
+            name: '🏆 Xếp hạng',
+            value: rank ? `#${rank}` : '#N/A',
+            inline: false
+          }
+        ]
       });
 
       const content = isSelf
