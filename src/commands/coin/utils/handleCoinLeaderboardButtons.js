@@ -130,9 +130,12 @@ export async function handleCoinLeaderboardButtons(interaction) {
       });
     }
   } catch (error) {
-    // If interaction failed (expired, already handled, etc.)
-    // Try to send a new message as fallback
-    if (error.code === 10062 || error.message.includes('Unknown interaction')) {
+    // Handle different types of interaction errors
+    const errorCode = error.code;
+    const errorMessage = error.message?.toLowerCase() || '';
+
+    // Only fallback for truly expired/unknown interactions
+    if (errorCode === 10062 || errorMessage.includes('unknown interaction')) {
       try {
         await interaction.followUp({
           embeds: [embed],
@@ -140,7 +143,6 @@ export async function handleCoinLeaderboardButtons(interaction) {
           ephemeral: true
         });
       } catch {
-        // If followUp also fails, try reply
         try {
           await interaction.reply({
             embeds: [embed],
@@ -148,11 +150,14 @@ export async function handleCoinLeaderboardButtons(interaction) {
             ephemeral: true
           });
         } catch (replyError) {
-          // Last resort: edit original message if possible
           console.error('❌ Không thể update leaderboard buttons:', replyError.message);
         }
       }
+    } else if (errorCode === 40060 || errorMessage.includes('already been acknowledged')) {
+      // Interaction already handled - this is expected, just log quietly
+      console.log('ℹ️ Interaction already acknowledged, skipping update');
     } else {
+      // Other errors - log them
       console.error('❌ Lỗi update leaderboard:', error.message);
     }
   }
