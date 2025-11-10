@@ -50,10 +50,7 @@ export async function handleCoinLeaderboardButtons(interaction) {
   }
 
   // Get new leaderboard data
-  const result = await getLeaderboard(
-    newPage,
-    COIN_CONFIG.LEADERBOARD_PAGE_SIZE
-  );
+  const result = await getLeaderboard(newPage, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
 
   if (result.users.length === 0) {
     const embed = createWarningEmbed({
@@ -119,17 +116,45 @@ export async function handleCoinLeaderboardButtons(interaction) {
     components.push(row);
   }
 
-  if (interaction.replied) {
-    await interaction.followUp({
-      embeds: [embed],
-      components,
-      ephemeral: true
-    });
-  } else {
-    await interaction.update({
-      embeds: [embed],
-      components
-    });
+  try {
+    if (interaction.replied) {
+      await interaction.followUp({
+        embeds: [embed],
+        components,
+        ephemeral: true
+      });
+    } else {
+      await interaction.update({
+        embeds: [embed],
+        components
+      });
+    }
+  } catch (error) {
+    // If interaction failed (expired, already handled, etc.)
+    // Try to send a new message as fallback
+    if (error.code === 10062 || error.message.includes('Unknown interaction')) {
+      try {
+        await interaction.followUp({
+          embeds: [embed],
+          components,
+          ephemeral: true
+        });
+      } catch {
+        // If followUp also fails, try reply
+        try {
+          await interaction.reply({
+            embeds: [embed],
+            components,
+            ephemeral: true
+          });
+        } catch (replyError) {
+          // Last resort: edit original message if possible
+          console.error('❌ Không thể update leaderboard buttons:', replyError.message);
+        }
+      }
+    } else {
+      console.error('❌ Lỗi update leaderboard:', error.message);
+    }
   }
 
   return true;
