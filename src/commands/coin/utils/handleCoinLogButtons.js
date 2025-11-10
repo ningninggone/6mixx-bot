@@ -1,5 +1,5 @@
 import { createWarningEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
-import { getTransactionHistory } from './coinService.js';
+import { getTransactionHistory, getUserDisplayString } from './coinService.js';
 import { COIN_CONFIG } from '../../../config/coin.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 
@@ -36,9 +36,10 @@ function getTransactionTypeText(type) {
  * Create field for transaction list
  * @param {Object} transaction - Transaction object
  * @param {string} userId - User ID để highlight
- * @returns {Object} Field object
+ * @param {Object} guild - Guild object để fetch user info
+ * @returns {Promise<Object>} Field object
  */
-function createTransactionField(transaction, userId) {
+async function createTransactionField(transaction, userId, guild) {
   const timestamp = new Date(transaction.createdAt).toLocaleString('vi-VN');
   const typeText = getTransactionTypeText(transaction.type);
   const amount = transaction.amount.toLocaleString();
@@ -54,9 +55,11 @@ function createTransactionField(transaction, userId) {
   } else if (transaction.type === 'award') {
     description = `🎯 ${typeText}: +${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
   } else if (transaction.type === 'admin_add') {
-    description = `⚡ ${typeText}: +${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
+    const adminDisplay = transaction.fromUserId ? await getUserDisplayString(transaction.fromUserId, guild) : 'Unknown Admin';
+    description = `Quản trị viên ${adminDisplay} cộng ${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
   } else if (transaction.type === 'admin_remove') {
-    description = `⚠️ ${typeText}: -${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
+    const adminDisplay = transaction.fromUserId ? await getUserDisplayString(transaction.fromUserId, guild) : 'Unknown Admin';
+    description = `Quản trị viên ${adminDisplay} trừ ${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
   }
 
   return {
@@ -237,7 +240,7 @@ export async function handleCoinLogButtons(interaction) {
   });
 
   // Thêm fields cho mỗi transaction
-  const fields = newResult.transactions.map(tx => createTransactionField(tx, targetUserId));
+  const fields = await Promise.all(newResult.transactions.map(tx => createTransactionField(tx, targetUserId, interaction.guild)));
   embed.addFields(fields);
 
   // Tạo buttons
