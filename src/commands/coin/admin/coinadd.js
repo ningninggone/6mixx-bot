@@ -37,7 +37,7 @@ export default {
       }
 
       // Thực hiện add coin
-      const result = await addCoins(targetUser.id, amount);
+      const result = await addCoins(targetUser.id, amount, message.author.id);
 
       if (!result.success) {
         const embed = createErrorEmbed({

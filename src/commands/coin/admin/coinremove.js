@@ -37,7 +37,7 @@ export default {
       }
 
       // Thực hiện remove coin
-      const result = await removeCoins(targetUser.id, amount);
+      const result = await removeCoins(targetUser.id, amount, message.author.id);
 
       if (!result.success) {
         if (result.reason === 'INSUFFICIENT_BALANCE') {

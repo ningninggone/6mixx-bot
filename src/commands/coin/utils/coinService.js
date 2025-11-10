@@ -272,7 +272,7 @@ export async function getLeaderboard(
  * @param {number} amount - Số coin thêm
  * @returns {Promise<Object>} { success: boolean, newBalance: number }
  */
-export async function addCoins(userId, amount) {
+export async function addCoins(userId, amount, fromUserId = null) {
   try {
     if (!Number.isInteger(amount) || amount <= 0) {
       return { success: false, reason: 'INVALID_AMOUNT' };
@@ -287,6 +287,7 @@ export async function addCoins(userId, amount) {
     // Log transaction
     await logTransaction({
       guildId: 'admin', // Admin actions
+      fromUserId,
       toUserId: userId,
       amount,
       type: 'admin_add',
@@ -306,7 +307,7 @@ export async function addCoins(userId, amount) {
  * @param {number} amount - Số coin trừ
  * @returns {Promise<Object>} { success: boolean, newBalance: number }
  */
-export async function removeCoins(userId, amount) {
+export async function removeCoins(userId, amount, fromUserId = null) {
   try {
     if (!Number.isInteger(amount) || amount <= 0) {
       return { success: false, reason: 'INVALID_AMOUNT' };
@@ -327,8 +328,8 @@ export async function removeCoins(userId, amount) {
     // Log transaction
     await logTransaction({
       guildId: 'admin', // Admin actions
-      fromUserId: userId,
-      toUserId: 'admin', // Admin nhận lại
+      fromUserId,
+      toUserId: userId,
       amount,
       type: 'admin_remove',
       description: `Admin trừ ${amount} coin`
