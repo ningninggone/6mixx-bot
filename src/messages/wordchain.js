@@ -98,10 +98,9 @@ export const WORDCHAIN_MESSAGES = {
   INFO: {
     GAME_ENDED: {
       TITLE: 'VÁN CHƠI ĐÃ KẾT THÚC',
-      WINNER_DESCRIPTION: winnerUserId => `Chúc mừng <@${winnerUserId}> đã chiến thắng!`,
+      WINNER_DESCRIPTION: (winnerUserId, finalWord) =>
+        `Chúc mừng <@${winnerUserId}> đã chiến thắng!\nTừ cuối cùng là *${finalWord}*.`,
       TOTAL_WORDS_FIELD: 'Tổng số từ',
-      FINAL_WORD_FIELD: 'Từ cuối cùng',
-      FINAL_WORD_VALUE: finalWord => `*${finalWord}*`,
       TOTAL_PLAYERS_FIELD: 'Số người chơi',
       DURATION_FIELD: 'Thời gian',
       TOP_PLAYERS_FIELD: 'Xếp hạng người chơi'

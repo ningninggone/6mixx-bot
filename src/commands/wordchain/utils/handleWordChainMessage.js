@@ -165,16 +165,14 @@ export async function handleWordChainMessage(message) {
         // Tạo embed thống kê game
         const statsEmbed = createInfoEmbed({
           title: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TITLE,
-          description: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.WINNER_DESCRIPTION(stats.winner.userId),
+          description: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.WINNER_DESCRIPTION(
+            stats.winner.userId,
+            stats.finalWord
+          ),
           fields: [
             {
               name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TOTAL_WORDS_FIELD,
               value: `${stats.totalWords}`,
-              inline: true
-            },
-            {
-              name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.FINAL_WORD_FIELD,
-              value: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.FINAL_WORD_VALUE(stats.finalWord),
               inline: true
             },
             {
