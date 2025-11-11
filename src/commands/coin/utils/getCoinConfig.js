@@ -1,4 +1,5 @@
 import { getCachedGuild } from '../../../utils/cacheManager.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
 
 /**
  * Lấy coin config từ cache/DB
@@ -74,6 +75,15 @@ export function isSpecialChannel(channelId, config) {
     return false;
   }
   return config.specialChannelIds.includes(channelId);
+}
+
+/**
+ * Kiểm tra xem channel có phải premium channel không
+ * @param {string} channelId - Discord channel ID
+ * @returns {boolean} True nếu là premium channel
+ */
+export function isPremiumChannel(channelId) {
+  return channelId === COIN_CONFIG.PREMIUM_CHANNEL_ID;
 }
 
 /**

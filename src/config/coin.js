@@ -5,6 +5,9 @@ export const COIN_CONFIG = {
   COIN_AMOUNT_MIN: 200, // Số coin thưởng tối thiểu mỗi lần chat
   COIN_AMOUNT_MAX: 500, // Số coin thưởng tối đa mỗi lần chat
   SPECIAL_CHANNEL_BONUS: 1000, // Coin thưởng cho kênh đặc biệt
+  PREMIUM_CHANNEL_ID: '1401221639403864238', // Kênh premium với random thưởng lớn
+  PREMIUM_CHANNEL_MIN: 800, // Số coin thưởng tối thiểu cho kênh premium
+  PREMIUM_CHANNEL_MAX: 1000, // Số coin thưởng tối đa cho kênh premium
   COOLDOWN_MS: 2 * 60 * 1000, // Cooldown 2 phút giữa các lần thưởng coin
 
   // Transfer settings

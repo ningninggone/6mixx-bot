@@ -37,7 +37,8 @@ const coinTransactionSchema = new mongoose.Schema(
         'admin_remove',
         'wordchain',
         'confession_approve',
-        'special_channel_bonus'
+        'special_channel_bonus',
+        'premium_channel_bonus'
       ],
       index: true
     },

@@ -6,7 +6,11 @@ import { MESSAGES } from '../messages/onlymedia.js';
 import { VALIDATION } from '../config/onlymedia.js';
 import { scheduleRefresh } from '../commands/pin/utils/pinRuntime.js';
 import { addCoins, logTransaction } from '../commands/coin/utils/coinService.js';
-import { canAwardCoinForMessage, isSpecialChannel } from '../commands/coin/utils/getCoinConfig.js';
+import {
+  canAwardCoinForMessage,
+  isSpecialChannel,
+  isPremiumChannel
+} from '../commands/coin/utils/getCoinConfig.js';
 import { COIN_CONFIG } from '../config/coin.js';
 
 export default {
@@ -81,10 +85,17 @@ export default {
 
             // Xác định số coin dựa trên kênh
             let coinAmount;
-            if (isSpecialChannel(message.channel.id, coinConfig)) {
-              coinAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS; // 1000 coin
+            if (isPremiumChannel(message.channel.id)) {
+              // Premium channel: random 800-1000 coin
+              coinAmount =
+                Math.floor(
+                  Math.random() *
+                    (COIN_CONFIG.PREMIUM_CHANNEL_MAX - COIN_CONFIG.PREMIUM_CHANNEL_MIN + 1)
+                ) + COIN_CONFIG.PREMIUM_CHANNEL_MIN;
+            } else if (isSpecialChannel(message.channel.id, coinConfig)) {
+              coinAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS; // 1000 coin cố định
             } else {
-              // Random coin từ MIN đến MAX
+              // Normal channel: random 200-500 coin
               coinAmount =
                 Math.floor(
                   Math.random() * (COIN_CONFIG.COIN_AMOUNT_MAX - COIN_CONFIG.COIN_AMOUNT_MIN + 1)
@@ -94,8 +105,17 @@ export default {
             // Award coin
             await addCoins(message.author.id, coinAmount);
 
-            // Log transaction cho special channel bonus
-            if (isSpecialChannel(message.channel.id, coinConfig)) {
+            // Log transaction cho premium/special channel bonus
+            if (isPremiumChannel(message.channel.id)) {
+              await logTransaction({
+                toUserId: message.author.id,
+                amount: coinAmount,
+                type: 'premium_channel_bonus',
+                description: `Premium channel bonus trong <#${message.channel.id}>`,
+                channelId: message.channel.id,
+                messageId: message.id
+              });
+            } else if (isSpecialChannel(message.channel.id, coinConfig)) {
               await logTransaction({
                 toUserId: message.author.id,
                 amount: coinAmount,
@@ -106,9 +126,15 @@ export default {
               });
             }
 
-            console.log(
-              `🎉 ${message.author.username} nhận ${coinAmount} coin${isSpecialChannel(message.channel.id, coinConfig) ? ' từ kênh đặc biệt' : ''}`
-            );
+            // Log với thông tin kênh
+            let channelInfo = '';
+            if (isPremiumChannel(message.channel.id)) {
+              channelInfo = ' từ kênh premium';
+            } else if (isSpecialChannel(message.channel.id, coinConfig)) {
+              channelInfo = ' từ kênh đặc biệt';
+            }
+
+            console.log(`🎉 ${message.author.username} nhận ${coinAmount} coin${channelInfo}`);
           }
         }
       } catch (error) {
