@@ -79,8 +79,8 @@ export default {
       embed.addFields(fields);
 
       // Tạo buttons navigation và filter
-      const navRow = createNavigationButtons(filter, message.author.id, page, totalPages);
-      const filterRow = createFilterButtons(filter, message.author.id);
+      const navRow = createNavigationButtons(filter, page, totalPages);
+      const filterRow = createFilterButtons(filter);
 
       await message.reply({
         embeds: [embed],

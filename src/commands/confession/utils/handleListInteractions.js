@@ -18,41 +18,27 @@ export async function handleListInteractions(interaction) {
   try {
     const { customId, user, guild, message } = interaction;
 
-    // Parse customId: cfs_list_{action}_{filter}_{userId} hoặc cfs_filter_{filter}_{userId}
+    // Parse customId: cfs_list_{action}_{filter}_{currentPage} hoặc cfs_filter_{filter}
     const parts = customId.split('_');
-    if (parts.length < 4) return;
+    if (parts.length < 3) return;
 
     const type = parts[1]; // 'list' hoặc 'filter'
     const actionOrFilter = parts[2]; // 'first', 'prev', 'next', 'last' hoặc filter value
 
     let filter = FILTERS.ALL;
-    let userId = '';
+    let currentPage = 1;
 
     if (type === 'filter') {
-      // Filter button: cfs_filter_{filter}_{userId}
-      // parts[2] = filter, parts[3] = userId
+      // Filter button: cfs_filter_{filter}
       filter = actionOrFilter;
-      userId = parts[3];
     } else {
-      // List button: cfs_list_{action}_{filter}_{userId}
-      // parts[2] = action, parts[3] = filter, parts[4] = userId
+      // List button: cfs_list_{action}_{filter}_{currentPage}
+      // parts[2] = action, parts[3] = filter, parts[4] = currentPage
       filter = parts[3];
-      userId = parts[4];
-    }
-
-    // Kiểm tra user ID khớp
-    if (user.id !== userId) {
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND);
-      await interaction.reply({
-        embeds: [errorEmbed],
-        flags: MessageFlags.Ephemeral
-      });
-      return;
+      currentPage = parseInt(parts[4]) || 1;
     }
 
     // Xác định page hiện tại
-    let currentPage = 1;
-
     if (type === 'filter') {
       // Reset về trang 1 khi filter
       currentPage = 1;
@@ -129,8 +115,8 @@ export async function handleListInteractions(interaction) {
     embed.addFields(fields);
 
     // Tạo buttons navigation và filter
-    const navRow = createNavigationButtons(filter, userId, currentPage, totalPages);
-    const filterRow = createFilterButtons(filter, userId);
+    const navRow = createNavigationButtons(filter, currentPage, totalPages);
+    const filterRow = createFilterButtons(filter);
 
     await interaction.update({
       embeds: [embed],
