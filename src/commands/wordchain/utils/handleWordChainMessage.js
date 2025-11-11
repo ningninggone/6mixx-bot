@@ -178,11 +178,6 @@ export async function handleWordChainMessage(message) {
               inline: true
             },
             {
-              name: '\u200B',
-              value: '\u200B',
-              inline: true
-            },
-            {
               name: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TOTAL_PLAYERS_FIELD,
               value: `${stats.totalPlayers}`,
               inline: true
