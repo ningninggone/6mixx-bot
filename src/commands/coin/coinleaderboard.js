@@ -50,25 +50,25 @@ export default {
       if (result.totalPages > 1) {
         const row = new ActionRowBuilder().addComponents(
           new ButtonBuilder({
-            customId: `coinlb_first_${message.author.id}_${page}`,
+            customId: `coinlb_first_${page}`,
             label: '⏪ Đầu',
             style: ButtonStyle.Secondary,
             disabled: page === 1
           }),
           new ButtonBuilder({
-            customId: `coinlb_prev_${message.author.id}_${page}`,
+            customId: `coinlb_prev_${page}`,
             label: '⬅️ Trước',
             style: ButtonStyle.Secondary,
             disabled: page === 1
           }),
           new ButtonBuilder({
-            customId: `coinlb_next_${message.author.id}_${page}`,
+            customId: `coinlb_next_${page}`,
             label: 'Tiếp ➡️',
             style: ButtonStyle.Secondary,
             disabled: page >= result.totalPages
           }),
           new ButtonBuilder({
-            customId: `coinlb_last_${message.author.id}_${page}`,
+            customId: `coinlb_last_${page}`,
             label: 'Cuối ⏩',
             style: ButtonStyle.Secondary,
             disabled: page >= result.totalPages

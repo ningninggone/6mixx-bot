@@ -10,29 +10,12 @@ import { getLeaderboard, getLeaderboardTotalPages } from './coinService.js';
 export async function handleCoinLeaderboardButtons(interaction) {
   const customId = interaction.customId;
 
-  // Parse customId: coinlb_[action]_{userId}_{currentPage} where action is first/prev/next/last
+  // Parse customId: coinlb_[action]_{currentPage} where action is first/prev/next/last
   const parts = customId.split('_');
-  if (parts.length !== 4) return false;
+  if (parts.length !== 3) return false;
 
   const action = parts[1]; // 'first', 'prev', 'next', or 'last'
-  const userId = parts[2];
-  const currentPage = parseInt(parts[3]);
-
-  // Check if user is the one who created the leaderboard
-  if (interaction.user.id !== userId) {
-    if (interaction.replied) {
-      await interaction.followUp({
-        content: 'Bạn không thể sử dụng nút này!',
-        ephemeral: true
-      });
-    } else {
-      await interaction.reply({
-        content: 'Bạn không thể sử dụng nút này!',
-        ephemeral: true
-      });
-    }
-    return true;
-  }
+  const currentPage = parseInt(parts[2]);
 
   // Calculate new page
   let newPage = currentPage;
@@ -89,25 +72,25 @@ export async function handleCoinLeaderboardButtons(interaction) {
   if (result.totalPages > 1) {
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder({
-        customId: `coinlb_first_${userId}_${result.currentPage}`,
+        customId: `coinlb_first_${result.currentPage}`,
         label: '⏪ Đầu',
         style: ButtonStyle.Secondary,
         disabled: result.currentPage === 1
       }),
       new ButtonBuilder({
-        customId: `coinlb_prev_${userId}_${result.currentPage}`,
+        customId: `coinlb_prev_${result.currentPage}`,
         label: '⬅️ Trước',
         style: ButtonStyle.Secondary,
         disabled: result.currentPage === 1
       }),
       new ButtonBuilder({
-        customId: `coinlb_next_${userId}_${result.currentPage}`,
+        customId: `coinlb_next_${result.currentPage}`,
         label: 'Tiếp ➡️',
         style: ButtonStyle.Secondary,
         disabled: result.currentPage >= result.totalPages
       }),
       new ButtonBuilder({
-        customId: `coinlb_last_${userId}_${result.currentPage}`,
+        customId: `coinlb_last_${result.currentPage}`,
         label: 'Cuối ⏩',
         style: ButtonStyle.Secondary,
         disabled: result.currentPage >= result.totalPages
