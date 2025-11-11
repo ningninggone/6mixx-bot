@@ -30,7 +30,6 @@ export default {
 
       // Xác định user cần xem (mention hoặc chính mình)
       const userToCheck = targetUser || message.author;
-      const isSelf = userToCheck.id === message.author.id;
 
       // Lấy balance
       const balance = await getUserBalance(userToCheck.id);
@@ -60,12 +59,7 @@ export default {
         ]
       });
 
-      const content = isSelf
-        ? `${userToCheck}, đây là số dư coin của bạn:`
-        : `${userToCheck}, ${message.author} (Admin) đã xem số dư coin của bạn:`;
-
       await message.reply({
-        content,
         embeds: [embed]
       });
     } catch (error) {
