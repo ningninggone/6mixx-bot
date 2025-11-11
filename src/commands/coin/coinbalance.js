@@ -40,7 +40,7 @@ export default {
 
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
-        title: 'TÀI KHOẢN CÁ NHÂN',
+        title: 'THÔNG TIN TÀI KHOẢN',
         fields: [
           {
             name: 'Họ và tên:',
