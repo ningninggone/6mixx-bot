@@ -30,6 +30,9 @@ export const COIN_CONFIG = {
   TRANSACTION_LOG_PAGE_SIZE: 10, // Số transactions mỗi trang
   MAX_TRANSACTION_PAGES: 1000, // Giới hạn số trang transaction tối đa
 
+  // Notification settings
+  COIN_NOTIFICATION_CHANNEL_ID: '1398307381322191030', // Kênh thông báo nhận coin
+
   // Emojis
   EMOJI_VNMIXX_COIN: '<a:mixx_coin:1437095176362397821>'
 };

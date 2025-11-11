@@ -135,6 +135,20 @@ export default {
             }
 
             console.log(`🎉 ${message.author.username} nhận ${coinAmount} coin${channelInfo}`);
+
+            // Gửi thông báo vào kênh notification
+            try {
+              const notificationChannel = message.guild.channels.cache.get(
+                COIN_CONFIG.COIN_NOTIFICATION_CHANNEL_ID
+              );
+              if (notificationChannel && notificationChannel.isTextBased()) {
+                await notificationChannel.send(
+                  `🎉 **${message.author.username}** nhận **${coinAmount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}${channelInfo}!`
+                );
+              }
+            } catch (error) {
+              console.error('❌ Lỗi khi gửi thông báo coin:', error);
+            }
           }
         }
       } catch (error) {
