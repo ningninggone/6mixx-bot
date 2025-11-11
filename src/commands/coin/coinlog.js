@@ -84,10 +84,14 @@ async function createTransactionField(transaction, userId, guild) {
   } else if (transaction.type === 'award') {
     description = `🎯 ${typeText}: +${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
   } else if (transaction.type === 'admin_add') {
-    const adminDisplay = transaction.fromUserId ? await getUserDisplayString(transaction.fromUserId, guild) : 'Unknown Admin';
+    const adminDisplay = transaction.fromUserId
+      ? await getUserDisplayString(transaction.fromUserId, guild)
+      : 'Unknown Admin';
     description = `Quản trị viên ${adminDisplay} cộng ${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
   } else if (transaction.type === 'admin_remove') {
-    const adminDisplay = transaction.fromUserId ? await getUserDisplayString(transaction.fromUserId, guild) : 'Unknown Admin';
+    const adminDisplay = transaction.fromUserId
+      ? await getUserDisplayString(transaction.fromUserId, guild)
+      : 'Unknown Admin';
     description = `Quản trị viên ${adminDisplay} trừ ${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
   }
 
@@ -102,33 +106,32 @@ async function createTransactionField(transaction, userId, guild) {
  * Create navigation buttons
  * @param {string} filter - Current filter
  * @param {string} targetUserId - User ID whose history is being viewed
- * @param {string} requesterId - User ID who requested the command
  * @param {number} currentPage - Current page
  * @param {number} totalPages - Total pages
  * @returns {ActionRowBuilder} Navigation row
  */
-function createNavigationButtons(filter, targetUserId, requesterId, currentPage, totalPages) {
+function createNavigationButtons(filter, targetUserId, currentPage, totalPages) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder({
-      customId: `coinlog_first_${filter}_${targetUserId}_${requesterId}`,
+      customId: `coinlog_first_${filter}_${targetUserId}_${currentPage}`,
       label: '⏪ Đầu',
       style: ButtonStyle.Secondary,
       disabled: currentPage === 1
     }),
     new ButtonBuilder({
-      customId: `coinlog_prev_${filter}_${targetUserId}_${requesterId}`,
+      customId: `coinlog_prev_${filter}_${targetUserId}_${currentPage}`,
       label: '⬅️ Trước',
       style: ButtonStyle.Secondary,
       disabled: currentPage === 1
     }),
     new ButtonBuilder({
-      customId: `coinlog_next_${filter}_${targetUserId}_${requesterId}`,
+      customId: `coinlog_next_${filter}_${targetUserId}_${currentPage}`,
       label: 'Tiếp ➡️',
       style: ButtonStyle.Secondary,
       disabled: currentPage >= totalPages
     }),
     new ButtonBuilder({
-      customId: `coinlog_last_${filter}_${targetUserId}_${requesterId}`,
+      customId: `coinlog_last_${filter}_${targetUserId}_${currentPage}`,
       label: 'Cuối ⏩',
       style: ButtonStyle.Secondary,
       disabled: currentPage >= totalPages
@@ -140,24 +143,23 @@ function createNavigationButtons(filter, targetUserId, requesterId, currentPage,
  * Create filter buttons
  * @param {string} currentFilter - Current filter
  * @param {string} targetUserId - User ID whose history is being viewed
- * @param {string} requesterId - User ID who requested the command
  * @returns {ActionRowBuilder} Filter row
  */
-function createFilterButtons(currentFilter, targetUserId, requesterId) {
+function createFilterButtons(currentFilter, targetUserId) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder({
-      customId: `coinlog_filter_all_${targetUserId}_${requesterId}`,
+      customId: `coinlog_filter_all_${targetUserId}`,
       label: 'Tất cả',
       style: currentFilter === TRANSACTION_TYPES.ALL ? ButtonStyle.Primary : ButtonStyle.Secondary
     }),
     new ButtonBuilder({
-      customId: `coinlog_filter_incoming_${targetUserId}_${requesterId}`,
+      customId: `coinlog_filter_incoming_${targetUserId}`,
       label: 'Nhận vào',
       style:
         currentFilter === TRANSACTION_TYPES.INCOMING ? ButtonStyle.Primary : ButtonStyle.Secondary
     }),
     new ButtonBuilder({
-      customId: `coinlog_filter_outgoing_${targetUserId}_${requesterId}`,
+      customId: `coinlog_filter_outgoing_${targetUserId}`,
       label: 'Chuyển đi',
       style:
         currentFilter === TRANSACTION_TYPES.OUTGOING ? ButtonStyle.Primary : ButtonStyle.Secondary
@@ -240,18 +242,19 @@ export default {
       });
 
       // Thêm fields cho mỗi transaction
-      const fields = await Promise.all(result.transactions.map(tx => createTransactionField(tx, targetUserId, message.guild)));
+      const fields = await Promise.all(
+        result.transactions.map(tx => createTransactionField(tx, targetUserId, message.guild))
+      );
       embed.addFields(fields);
 
       // Tạo buttons
       const navRow = createNavigationButtons(
         filter,
         targetUserId,
-        message.author.id,
         result.currentPage,
         result.totalPages
       );
-      const filterRow = createFilterButtons(filter, targetUserId, message.author.id);
+      const filterRow = createFilterButtons(filter, targetUserId);
 
       await message.reply({
         embeds: [embed],

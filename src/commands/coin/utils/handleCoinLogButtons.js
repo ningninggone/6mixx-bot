@@ -77,33 +77,32 @@ async function createTransactionField(transaction, userId, guild) {
  * Create navigation buttons
  * @param {string} filter - Current filter
  * @param {string} targetUserId - User ID whose history is being viewed
- * @param {string} requesterId - User ID who requested the command
  * @param {number} currentPage - Current page
  * @param {number} totalPages - Total pages
  * @returns {ActionRowBuilder} Navigation row
  */
-function createNavigationButtons(filter, targetUserId, requesterId, currentPage, totalPages) {
+function createNavigationButtons(filter, targetUserId, currentPage, totalPages) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder({
-      customId: `coinlog_first_${filter}_${targetUserId}_${requesterId}`,
+      customId: `coinlog_first_${filter}_${targetUserId}_${currentPage}`,
       label: '⏪ Đầu',
       style: ButtonStyle.Secondary,
       disabled: currentPage === 1
     }),
     new ButtonBuilder({
-      customId: `coinlog_prev_${filter}_${targetUserId}_${requesterId}`,
+      customId: `coinlog_prev_${filter}_${targetUserId}_${currentPage}`,
       label: '⬅️ Trước',
       style: ButtonStyle.Secondary,
       disabled: currentPage === 1
     }),
     new ButtonBuilder({
-      customId: `coinlog_next_${filter}_${targetUserId}_${requesterId}`,
+      customId: `coinlog_next_${filter}_${targetUserId}_${currentPage}`,
       label: 'Tiếp ➡️',
       style: ButtonStyle.Secondary,
       disabled: currentPage >= totalPages
     }),
     new ButtonBuilder({
-      customId: `coinlog_last_${filter}_${targetUserId}_${requesterId}`,
+      customId: `coinlog_last_${filter}_${targetUserId}_${currentPage}`,
       label: 'Cuối ⏩',
       style: ButtonStyle.Secondary,
       disabled: currentPage >= totalPages
@@ -115,24 +114,23 @@ function createNavigationButtons(filter, targetUserId, requesterId, currentPage,
  * Create filter buttons
  * @param {string} currentFilter - Current filter
  * @param {string} targetUserId - User ID whose history is being viewed
- * @param {string} requesterId - User ID who requested the command
  * @returns {ActionRowBuilder} Filter row
  */
-function createFilterButtons(currentFilter, targetUserId, requesterId) {
+function createFilterButtons(currentFilter, targetUserId) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder({
-      customId: `coinlog_filter_all_${targetUserId}_${requesterId}`,
+      customId: `coinlog_filter_all_${targetUserId}`,
       label: 'Tất cả',
       style: currentFilter === TRANSACTION_TYPES.ALL ? ButtonStyle.Primary : ButtonStyle.Secondary
     }),
     new ButtonBuilder({
-      customId: `coinlog_filter_incoming_${targetUserId}_${requesterId}`,
+      customId: `coinlog_filter_incoming_${targetUserId}`,
       label: 'Nhận vào',
       style:
         currentFilter === TRANSACTION_TYPES.INCOMING ? ButtonStyle.Primary : ButtonStyle.Secondary
     }),
     new ButtonBuilder({
-      customId: `coinlog_filter_outgoing_${targetUserId}_${requesterId}`,
+      customId: `coinlog_filter_outgoing_${targetUserId}`,
       label: 'Chuyển đi',
       style:
         currentFilter === TRANSACTION_TYPES.OUTGOING ? ButtonStyle.Primary : ButtonStyle.Secondary
@@ -147,29 +145,19 @@ function createFilterButtons(currentFilter, targetUserId, requesterId) {
 export async function handleCoinLogButtons(interaction) {
   const customId = interaction.customId;
 
-  // Parse customId: coinlog_[action]_[filter]_[targetUserId]_[requesterId]
-  // or: coinlog_[action]_[filter]_[targetUserId]_[requesterId]_[page]
+  // Parse customId: coinlog_[action]_[filter]_[targetUserId]
+  // or: coinlog_[action]_[filter]_[targetUserId]_[page] (for navigation)
   const parts = customId.split('_');
   if (parts.length < 4 || parts[0] !== 'coinlog') return false;
 
   const action = parts[1];
   let filter = parts[2];
   let targetUserId = parts[3];
-  let requesterId = parts[4];
   let currentPage = 1;
 
   // Handle navigation buttons (have page number)
-  if (['first', 'prev', 'next', 'last'].includes(action) && parts.length >= 6) {
-    currentPage = parseInt(parts[5]);
-  }
-
-  // Check if user is the one who requested
-  if (interaction.user.id !== requesterId) {
-    await interaction.reply({
-      content: 'Bạn không thể sử dụng nút này!',
-      ephemeral: true
-    });
-    return true;
+  if (['first', 'prev', 'next', 'last'].includes(action) && parts.length >= 5) {
+    currentPage = parseInt(parts[4]);
   }
 
   // Handle filter change
@@ -253,11 +241,10 @@ export async function handleCoinLogButtons(interaction) {
   const navRow = createNavigationButtons(
     filter,
     targetUserId,
-    requesterId,
     newResult.currentPage,
     newResult.totalPages
   );
-  const filterRow = createFilterButtons(filter, targetUserId, requesterId);
+  const filterRow = createFilterButtons(filter, targetUserId);
 
   await interaction.update({
     embeds: [embed],
