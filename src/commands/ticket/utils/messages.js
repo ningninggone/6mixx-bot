@@ -167,27 +167,17 @@ export const TICKET_MESSAGES = {
 
     SECTIONS: {
       SETUP: {
-        NAME: 'Thiết Lập',
+        NAME: 'Thiết lập',
         VALUE:
-          '`.reportsetup <channel_id> <category_id>` - Thiết lập kênh báo cáo và danh mục chứa phiếu\n' +
-          '`.feedbacksetup <channel_id> <category_id>` - Thiết lập kênh góp ý và danh mục chứa phiếu'
+          '1. `.reportsetup <channel_id> <category_id>` - Thiết lập kênh báo cáo và danh mục chứa phiếu\n' +
+          '2. `.feedbacksetup <channel_id> <category_id>` - Thiết lập kênh góp ý và danh mục chứa phiếu'
       },
       MANAGEMENT: {
-        NAME: 'Quản Lý',
+        NAME: 'Quản lý',
         VALUE:
-          '`.reportlist [page] [filter]` - Xem danh sách báo cáo (filter: all/open/closed)\n' +
-          '`.feedbacklist [page] [filter]` - Xem danh sách góp ý (filter: all/open/closed)\n' +
-          '`.closeticket [ghi chú]` - Đóng phiếu và xóa kênh (chỉ dùng trong kênh phiếu)'
-      },
-      USAGE: {
-        NAME: 'Cách Sử Dụng',
-        VALUE:
-          '1. **Quản trị viên** thiết lập hệ thống bằng `.reportsetup` và `.feedbacksetup`\n' +
-          '2. **Người dùng** nhấn nút "Báo cáo" hoặc "Góp ý" trong kênh được thiết lập\n' +
-          '3. Bot tự động tạo kênh phiếu riêng cho từng người\n' +
-          '4. **Người dùng** nhắn tin trong kênh phiếu để mô tả vấn đề/góp ý\n' +
-          '5. **Quản trị viên** xem danh sách bằng `.reportlist` hoặc `.feedbacklist`\n' +
-          '6. **Quản trị viên** đóng phiếu bằng `.closeticket` khi đã xử lý xong'
+          '1. `.reportlist [page] [filter]` - Xem danh sách báo cáo (filter: all/open/closed)\n' +
+          '2. `.feedbacklist [page] [filter]` - Xem danh sách góp ý (filter: all/open/closed)\n' +
+          '3. `.closeticket [ghi chú]` - Đóng phiếu và xóa kênh (chỉ dùng trong kênh phiếu)'
       }
     }
   },

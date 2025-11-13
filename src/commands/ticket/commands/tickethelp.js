@@ -32,11 +32,6 @@ export default {
           name: TICKET_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
           value: TICKET_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
           inline: false
-        },
-        {
-          name: TICKET_MESSAGES.HELP.SECTIONS.USAGE.NAME,
-          value: TICKET_MESSAGES.HELP.SECTIONS.USAGE.VALUE,
-          inline: false
         }
       ];
 
