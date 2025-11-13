@@ -1,10 +1,10 @@
-import { getCachedGuild } from '../../utils/cacheManager.js';
-import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
-import { getOrLoadGame } from './utils/gameStateManager.js';
-import { vietnameseDictionary } from '../../database/data/vietnamese-dictionary.js';
-import { WordChainGame } from '../../database/models/WordChainGame.js';
-import { WORDCHAIN_CONFIG } from '../../config/wordchain.js';
-import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
+import { getCachedGuild } from '../../../utils/cacheManager.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+import { gameRepository } from '../repositories/index.js';
+import { playerService } from '../services/index.js';
+import { vietnameseDictionary } from '../../../database/data/vietnamese-dictionary.js';
+import { MAX_SEARCH_PER_GAME, MAX_SEARCH_RESULTS_DISPLAY } from '../utils/constants.js';
+import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'wcsearch',
@@ -39,8 +39,8 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      // Lấy game từ cache
-      const game = await getOrLoadGame(message.channel.id);
+      // Get game
+      const game = await gameRepository.getOrLoadGame(message.channel.id);
       if (!game) {
         return message.reply({
           embeds: [
@@ -52,18 +52,20 @@ export default {
         });
       }
 
-      // Kiểm tra số lần search của người dùng
+      // Check player search limit
       const userId = message.author.id;
-      const player = game.players.find(p => p.userId === userId);
+      const playerStats = playerService.getPlayerStats(game, userId);
 
-      if (player && player.searchCount >= WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME) {
-        const embed = createErrorEmbed({
-          title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(
-            WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME
-          )
+      if (playerStats && playerStats.searchCount >= MAX_SEARCH_PER_GAME) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.TITLE,
+              description:
+                WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(MAX_SEARCH_PER_GAME)
+            })
+          ]
         });
-        return message.reply({ embeds: [embed] });
       }
 
       // Tìm kiếm trong dictionary
@@ -79,53 +81,40 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      // Tính số lần search hiện tại
-      const currentSearchCount = (player?.searchCount || 0) + 1;
+      // Update search count
+      const searchInfo = playerService.incrementSearchCount(game, userId, message.author.username);
 
-      // Update player trong cache
-      const playerIndex = game.players.findIndex(p => p.userId === userId);
-      if (playerIndex !== -1) {
-        game.players[playerIndex].searchCount = currentSearchCount;
+      // Update DB (async, fire-and-forget)
+      const { WordChainGame } = await import('../../../database/models/WordChainGame.js');
+      if (searchInfo.isNewPlayer && searchInfo.newPlayer) {
+        // New player - push to array
+        WordChainGame.updateOne(
+          { channelId: message.channel.id, endedAt: null },
+          { $push: { players: searchInfo.newPlayer } }
+        ).catch(err => console.error('❌ Lỗi khi update searchCount:', err));
       } else {
-        game.players.push({
-          userId,
-          username: message.author.username,
-          wordsCount: 0,
-          searchCount: 1
-        });
+        // Existing player - increment
+        const playerIndex = game.players.findIndex(p => p.userId === userId);
+        if (playerIndex !== -1) {
+          WordChainGame.updateOne(
+            { channelId: message.channel.id, endedAt: null },
+            { $inc: { [`players.${playerIndex}.searchCount`]: 1 } }
+          ).catch(err => console.error('❌ Lỗi khi update searchCount:', err));
+        }
       }
 
-      // Update DB (single query cho cả 2 trường hợp)
-      const dbUpdate =
-        playerIndex !== -1
-          ? { $inc: { [`players.${playerIndex}.searchCount`]: 1 } }
-          : {
-              $push: {
-                players: {
-                  userId,
-                  username: message.author.username,
-                  wordsCount: 0,
-                  searchCount: 1
-                }
-              }
-            };
+      // Calculate remaining searches
+      const remainingSearches = MAX_SEARCH_PER_GAME - searchInfo.currentCount;
 
-      WordChainGame.updateOne({ channelId: message.channel.id, endedAt: null }, dbUpdate).catch(
-        err => console.error('❌ Lỗi khi update searchCount:', err)
-      );
-
-      // Tính số lần search còn lại
-      const remainingSearches = WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME - currentSearchCount;
-
-      // Tạo embed kết quả
-      const displayResults = results.slice(0, WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY);
+      // Create result embed
+      const displayResults = results.slice(0, MAX_SEARCH_RESULTS_DISPLAY);
       const wordList = displayResults.map(word => `${searchWord} ${word}`).join('\n');
 
       const fields = [];
 
       // Thêm các từ còn lại (nếu có)
-      if (results.length > WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY) {
-        const remaining = results.slice(WORDCHAIN_CONFIG.MAX_SEARCH_RESULTS_DISPLAY);
+      if (results.length > MAX_SEARCH_RESULTS_DISPLAY) {
+        const remaining = results.slice(MAX_SEARCH_RESULTS_DISPLAY);
         fields.push({
           name: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.ADDITIONAL_RESULTS(remaining.length),
           value: remaining.join(', ')
@@ -135,7 +124,7 @@ export default {
       // Thêm lượt tìm kiếm còn lại
       fields.push({
         name: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.REMAINING_SEARCHES,
-        value: `${remainingSearches}/${WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME}`,
+        value: `${remainingSearches}/${MAX_SEARCH_PER_GAME}`,
         inline: true
       });
 

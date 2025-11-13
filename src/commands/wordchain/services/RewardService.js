@@ -1,0 +1,143 @@
+import { User } from '../../../database/models/User.js';
+import { logTransaction } from '../../coin/utils/coinService.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
+
+/**
+ * RewardService - Business logic cho coin rewards
+ * Singleton pattern
+ *
+ * Responsibilities:
+ * - Calculate word rewards
+ * - Calculate winner bonus
+ * - Calculate search penalties
+ * - Award coins to players
+ * - Log transactions
+ */
+class RewardService {
+  /**
+   * Calculate rewards cho tất cả players
+   * @param {Array<Object>} players - Array of player objects
+   * @param {string} winnerId - Winner user ID
+   * @returns {Array<Object>} Array of reward objects
+   */
+  calculateRewards(players, winnerId) {
+    const rewards = [];
+
+    for (const player of players) {
+      // Calculate word rewards
+      const wordReward = player.wordsCount * COIN_CONFIG.WORDCHAIN_WORD_REWARD;
+
+      // Calculate search penalty
+      const searchPenalty = (player.searchCount || 0) * COIN_CONFIG.WORDCHAIN_SEARCH_PENALTY;
+
+      // Check if winner
+      const isWinner = player.userId === winnerId;
+      const winnerBonus = isWinner ? COIN_CONFIG.WORDCHAIN_WINNER_BONUS : 0;
+
+      // Calculate total (có thể âm nếu search nhiều)
+      const total = wordReward + winnerBonus - searchPenalty;
+
+      rewards.push({
+        userId: player.userId,
+        username: player.username,
+        wordsCount: player.wordsCount,
+        searchCount: player.searchCount || 0,
+        wordReward,
+        winnerBonus,
+        searchPenalty,
+        total
+      });
+    }
+
+    return rewards;
+  }
+
+  /**
+   * Award coins cho players và log transactions
+   * @param {Array<Object>} rewards - Array từ calculateRewards()
+   * @param {string} channelId - Channel ID (for logging)
+   * @returns {Promise<{success: boolean, awarded: number}>} Result object
+   */
+  async awardCoins(rewards, channelId) {
+    let totalAwarded = 0;
+
+    try {
+      // Award coins và log transactions cho mỗi player
+      await Promise.all(
+        rewards.map(async reward => {
+          try {
+            // Update coin balance (có thể âm)
+            await User.findOneAndUpdate(
+              { userId: reward.userId },
+              { $inc: { coins: reward.total } },
+              { upsert: true }
+            );
+
+            // Log transaction
+            await logTransaction({
+              toUserId: reward.userId,
+              amount: Math.abs(reward.total),
+              type: 'wordchain',
+              description: `WordChain reward: ${reward.wordsCount} từ${reward.winnerBonus > 0 ? ' + winner bonus' : ''}${reward.searchCount > 0 ? ` - ${reward.searchCount} search` : ''}`,
+              channelId
+            });
+
+            // Log success
+            console.log(
+              `🎉 ${reward.username} nhận ${reward.total} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+            );
+
+            totalAwarded += reward.total;
+          } catch (error) {
+            console.error(`❌ Error awarding coin to ${reward.userId}:`, error);
+          }
+        })
+      );
+
+      return { success: true, awarded: totalAwarded };
+    } catch (error) {
+      console.error('❌ Error in awardCoins:', error);
+      return { success: false, awarded: totalAwarded };
+    }
+  }
+
+  /**
+   * Format rewards cho display (embed fields)
+   * @param {Array<Object>} rewards - Array từ calculateRewards()
+   * @returns {string} Formatted string cho embed
+   */
+  formatRewardsForDisplay(rewards) {
+    if (!rewards || rewards.length === 0) {
+      return 'Không có phần thưởng';
+    }
+
+    return rewards
+      .map(
+        reward =>
+          `<@${reward.userId}> ${reward.total > 0 ? '+' : ''}${reward.total.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+      )
+      .join('\n');
+  }
+
+  /**
+   * Get reward summary (tổng số coin đã award)
+   * @param {Array<Object>} rewards - Array từ calculateRewards()
+   * @returns {{totalPositive: number, totalNegative: number, net: number}} Summary object
+   */
+  getRewardSummary(rewards) {
+    const totalPositive = rewards.filter(r => r.total > 0).reduce((sum, r) => sum + r.total, 0);
+
+    const totalNegative = rewards
+      .filter(r => r.total < 0)
+      .reduce((sum, r) => sum + Math.abs(r.total), 0);
+
+    return {
+      totalPositive,
+      totalNegative,
+      net: totalPositive - totalNegative
+    };
+  }
+}
+
+// Export singleton instance
+export const rewardService = new RewardService();

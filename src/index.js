@@ -102,10 +102,8 @@ process.on('SIGINT', async () => {
 
   try {
     // Flush tất cả pending DB updates
-    const { flushAllPendingUpdates } = await import(
-      './commands/wordchain/utils/gameStateManager.js'
-    );
-    await flushAllPendingUpdates();
+    const { gameRepository } = await import('./commands/wordchain/repositories/index.js');
+    await gameRepository.flushAllPendingUpdates();
 
     // Đóng kết nối Discord
     await client.destroy();

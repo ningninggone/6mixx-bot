@@ -1,16 +1,13 @@
-import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import { getCachedGuild, invalidateGuildCache } from '../../utils/cacheManager.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
   createWarningEmbed
-} from '../../utils/createEmbed.js';
-import { deleteOldGames } from './utils/deleteOldGames.js';
-import { createAutoGame } from './utils/createNewGame.js';
-import { updateGameStatus } from './utils/updateGameStatus.js';
-import { getRandomWord } from './utils/getRandomWord.js';
-import { setGameCache, removeGameCache } from './utils/gameStateManager.js';
-import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
+} from '../../../utils/createEmbed.js';
+import { gameService } from '../services/index.js';
+import { getRandomWord } from '../utils/getRandomWord.js';
+import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'wcstart',
@@ -19,7 +16,7 @@ export default {
 
   async execute(message) {
     try {
-      // Kiểm tra quyền Administrator
+      // Validation: Check Administrator permission
       if (!hasAdministratorPermission(message.member)) {
         return message.reply({
           embeds: [
@@ -31,45 +28,52 @@ export default {
         });
       }
 
-      // Lấy config game từ cache hợp nhất
+      // Get current config
       const guild = await getCachedGuild(message.guild.id);
       const config = guild?.wordChainConfig || null;
       const { playChannelId } = config || {};
       const currentChannelId = message.channel.id;
 
-      // Kiểm tra: Game đã tồn tại ở kênh hiện tại
+      // Check: Game already exists in current channel
       if (playChannelId === currentChannelId) {
-        const embed = createErrorEmbed({
-          title: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.DESCRIPTION
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.TITLE,
+              description: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.DESCRIPTION
+            })
+          ]
         });
-        return message.reply({ embeds: [embed] });
       }
 
-      // Xóa cache của channels cũ
-      if (playChannelId) {
-        removeGameCache(playChannelId);
-      }
-      removeGameCache(currentChannelId);
-
-      // Xóa các game cũ chưa kết thúc
+      // Delete old games
       const channelsToClean = playChannelId
         ? [currentChannelId, playChannelId]
         : [currentChannelId];
-      await deleteOldGames(channelsToClean);
+      await gameService.deleteOldGames(channelsToClean);
 
-      // Tạo game mới với từ random
+      // Start new game
       const startWord = getRandomWord();
-      const newGame = createAutoGame(currentChannelId, startWord);
+      const result = await gameService.startGame(message.guild.id, currentChannelId, startWord);
 
-      // Save game và cache
-      const savedGame = await newGame.save();
-      setGameCache(currentChannelId, savedGame.toObject());
+      if (!result.success) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+              description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            })
+          ]
+        });
+      }
 
-      // Invalidate guild cache vì config đã thay đổi
+      // Update guild config
+      await gameService.updateGameConfig(message.guild.id, currentChannelId);
+
+      // Invalidate guild cache
       invalidateGuildCache(message.guild.id);
 
-      // Chuẩn bị các tác vụ song song
+      // Prepare tasks
       const tasks = [
         message.channel.send({
           embeds: [
@@ -84,20 +88,24 @@ export default {
               ]
             })
           ]
-        }),
-        updateGameStatus(message.guild.id, currentChannelId)
+        })
       ];
 
-      // Thông báo hủy game cũ (nếu có)
+      // Notify old channel if game was moved
       if (playChannelId && playChannelId !== currentChannelId) {
         const oldChannel = message.guild.channels.cache.get(playChannelId);
         if (oldChannel) {
-          const cancelEmbed = createWarningEmbed({
-            title: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.TITLE,
-            description: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.DESCRIPTION(currentChannelId)
-          });
-
-          tasks.push(oldChannel.send({ embeds: [cancelEmbed] }));
+          tasks.push(
+            oldChannel.send({
+              embeds: [
+                createWarningEmbed({
+                  title: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.TITLE,
+                  description:
+                    WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.DESCRIPTION(currentChannelId)
+                })
+              ]
+            })
+          );
         }
       }
 

@@ -1,4 +1,4 @@
-import { handleWordChainMessage } from '../commands/wordchain/utils/handleWordChainMessage.js';
+import { messageHandler } from '../commands/wordchain/handlers/index.js';
 import { getOnlyMediaConfig } from '../commands/onlymedia/utils/getOnlyMediaConfig.js';
 import { hasMediaAttachments } from '../commands/onlymedia/utils/onlyMediaHelpers.js';
 import { createWarningEmbed } from '../utils/createEmbed.js';
@@ -157,7 +157,7 @@ export default {
 
       // Xử lý word chain game (nếu không phải command)
       try {
-        await handleWordChainMessage(message);
+        await messageHandler.handleMessage(message);
       } catch (error) {
         console.error('Lỗi khi xử lý word chain message:', error);
       }

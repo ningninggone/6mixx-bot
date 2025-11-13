@@ -1,7 +1,7 @@
-import { WORDCHAIN_CONFIG } from '../../config/wordchain.js';
-import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
-import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
-import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
+import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
+import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 
 export default {
   name: 'wchelp',

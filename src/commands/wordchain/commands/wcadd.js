@@ -1,5 +1,5 @@
-import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
-import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'wcadd',
