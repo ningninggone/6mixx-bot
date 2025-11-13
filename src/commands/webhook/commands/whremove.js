@@ -1,0 +1,130 @@
+/**
+ * whremove - Remove Webhook Command
+ * Deletes a webhook from both Discord and database
+ */
+
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createWarningEmbed
+} from '../../../utils/createEmbed.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { WEBHOOK_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { webhookRepository, cacheRepository } from '../repositories/index.js';
+import { validationService, webhookService } from '../services/index.js';
+
+export default {
+  name: 'whremove',
+  aliases: ['whr', 'whdelete', 'webhookremove'],
+  description: 'Xóa webhook theo ID',
+
+  async execute(message, args) {
+    try {
+      // Validation 1: Check Administrator permission (SILENT FAIL - no error message)
+      if (!hasAdministratorPermission(message.member)) {
+        return;
+      }
+
+      // Validation 2: Check arguments
+      if (args.length < 1) {
+        const embed = createWarningEmbed({
+          ...MESSAGES.WARNINGS.MISSING_ARGS_REMOVE,
+          fields: [MESSAGES.FIELDS.USAGE_REMOVE, MESSAGES.FIELDS.EXAMPLE_REMOVE]
+        });
+        return message.reply({ embeds: [embed] });
+      }
+
+      const webhookId = args[0];
+
+      // Validation 3: Query webhook from DB
+      const findResult = await webhookRepository.findByIdAndGuild(webhookId, message.guild.id);
+      if (!findResult.success) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK);
+        return message.reply({ embeds: [embed] });
+      }
+
+      if (!findResult.data) {
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.title,
+          description: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.description(webhookId)
+        });
+        return message.reply({ embeds: [embed] });
+      }
+
+      const webhookData = findResult.data;
+
+      // Validation 4: Check permission to remove (creator or admin)
+      const permValidation = validationService.validateCanRemoveWebhook(
+        webhookData,
+        message.member
+      );
+      if (!permValidation.success) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REMOVE);
+        return message.reply({ embeds: [embed] });
+      }
+
+      // Delete webhook from Discord API
+      const discordDeleteResult = await webhookService.deleteDiscordWebhook(webhookData.webhookUrl);
+
+      // Delete from database (always do this to maintain sync)
+      const dbDeleteResult = await webhookRepository.deleteById(webhookData._id);
+
+      if (!dbDeleteResult.success) {
+        console.error('❌ [whremove] Failed to delete webhook from DB:', dbDeleteResult.error);
+
+        // If Discord deletion succeeded but DB failed
+        if (discordDeleteResult.success) {
+          const embed = createErrorEmbed(MESSAGES.ERRORS.INCOMPLETE_DELETE);
+          return message.reply({ embeds: [embed] });
+        }
+
+        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK);
+        return message.reply({ embeds: [embed] });
+      }
+
+      // Invalidate autocomplete cache for this guild
+      cacheRepository.invalidateCache(message.guild.id);
+
+      // Success response
+      const successEmbed = createSuccessEmbed({
+        ...MESSAGES.SUCCESS.WEBHOOK_REMOVED,
+        fields: [
+          {
+            name: 'ID Webhook',
+            value: `\`${webhookId}\``,
+            inline: true
+          },
+          {
+            name: 'Tên webhook',
+            value: webhookData.name,
+            inline: true
+          },
+          {
+            name: 'Người xóa',
+            value: message.author.tag,
+            inline: true
+          }
+        ],
+        thumbnail: webhookData.avatarUrl
+      });
+
+      await message.reply({ embeds: [successEmbed] });
+
+      // Log
+      console.log(
+        `🗑️ [whremove] Webhook removed: ${webhookId} (${webhookData.name}) by ${message.author.tag} in ${message.guild.name}`
+      );
+
+      // Warning if Discord deletion failed
+      if (!discordDeleteResult.success) {
+        console.warn(
+          `⚠️ [whremove] Webhook ${webhookId} was removed from DB but may still exist in Discord`
+        );
+      }
+    } catch (error) {
+      console.error('❌ [whremove] Unexpected error:', error);
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK);
+      await message.reply({ embeds: [errorEmbed] }).catch(() => {});
+    }
+  }
+};

@@ -1,8 +1,12 @@
+/**
+ * whsend - Send Message via Webhook (Slash Command)
+ * Sends messages through webhook with file attachments support
+ */
+
 import { SlashCommandBuilder, MessageFlags } from 'discord.js';
-import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import { getWebhookById } from '../webhook/utils/webhookHelpers.js';
-import { createErrorEmbed } from '../../utils/createEmbed.js';
-import { MESSAGES } from '../../messages/webhook.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { webhookRepository, cacheRepository, WEBHOOK_MESSAGES } from '../index.js';
+import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import axios from 'axios';
 import FormData from 'form-data';
 
@@ -45,10 +49,11 @@ export async function execute(interaction) {
     // Defer reply để tránh timeout (sẽ delete sau)
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    // Kiểm tra quyền Administrator
+    // Validation: Check Administrator permission (SILENT FAIL - no error message)
     if (!hasAdministratorPermission(interaction.member)) {
-      const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_SEND);
-      return interaction.editReply({ embeds: [embed] });
+      // For slash commands, delete the deferred reply to complete silently
+      await interaction.deleteReply().catch(() => {});
+      return;
     }
 
     // Lấy options từ interaction
@@ -65,14 +70,16 @@ export async function execute(interaction) {
     }
 
     // Query webhook từ DB
-    const webhookData = await getWebhookById(webhookId, interaction.guild.id);
-    if (!webhookData) {
+    const findResult = await webhookRepository.findByIdAndGuild(webhookId, interaction.guild.id);
+    if (!findResult.success || !findResult.data) {
       const embed = createErrorEmbed({
-        title: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.title,
-        description: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.description(webhookId)
+        title: WEBHOOK_MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.title,
+        description: WEBHOOK_MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.description(webhookId)
       });
       return interaction.editReply({ embeds: [embed] });
     }
+
+    const webhookData = findResult.data;
 
     try {
       let webhookPayload;
@@ -136,9 +143,9 @@ export async function execute(interaction) {
 
         // Log
         console.log(
-          `📨 Webhook message sent via slash: ${webhookId} by ${
-            interaction.user.tag
-          } in ${interaction.guild.name}${
+          `📨 [whsend] Message sent: ${webhookId} by ${interaction.user.tag} in ${
+            interaction.guild.name
+          }${
             attachments.length > 0
               ? ` (with ${attachments.length} file${attachments.length > 1 ? 's' : ''})`
               : ''
@@ -148,13 +155,13 @@ export async function execute(interaction) {
         throw new Error(`Webhook returned status ${webhookResponse.status}`);
       }
     } catch (webhookError) {
-      console.error('❌ Webhook send error:', webhookError);
-      const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
+      console.error('❌ [whsend] Webhook send error:', webhookError);
+      const embed = createErrorEmbed(WEBHOOK_MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
       return interaction.editReply({ embeds: [embed] });
     }
   } catch (error) {
-    console.error('❌ Lỗi slash command /whsend:', error);
-    const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
+    console.error('❌ [whsend] Unexpected error:', error);
+    const errorEmbed = createErrorEmbed(WEBHOOK_MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
     await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
   }
 }
@@ -166,11 +173,9 @@ export async function autocomplete(interaction) {
   try {
     const focusedValue = interaction.options.getFocused();
 
-    // Import cached function
-    const { getCachedWebhooksForAutocomplete } = await import('../webhook/utils/webhookHelpers.js');
-
     // Lấy webhooks từ cache
-    const webhooks = await getCachedWebhooksForAutocomplete(interaction.guild.id);
+    const result = await cacheRepository.getCachedWebhooksForAutocomplete(interaction.guild.id);
+    const webhooks = result.success ? result.data : [];
 
     // Filter theo input user (case-insensitive)
     const filtered = webhooks.filter(webhook =>
@@ -185,7 +190,7 @@ export async function autocomplete(interaction) {
 
     await interaction.respond(choices);
   } catch (error) {
-    console.error('❌ Lỗi autocomplete /whsend:', error);
+    console.error('❌ [whsend] Autocomplete error:', error);
     // Don't respond with error, just return empty choices
     await interaction.respond([]);
   }

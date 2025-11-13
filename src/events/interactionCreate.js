@@ -62,8 +62,8 @@ export default {
 
         // Handle whsend slash command
         if (commandName === 'whsend') {
-          const { execute } = await import('../commands/interactions/whsend.js');
-          await execute(interaction);
+          const { whsendExecute } = await import('../commands/webhook/index.js');
+          await whsendExecute(interaction);
           return;
         }
 
@@ -80,8 +80,8 @@ export default {
 
         // Handle whsend autocomplete
         if (commandName === 'whsend') {
-          const { autocomplete } = await import('../commands/interactions/whsend.js');
-          await autocomplete(interaction);
+          const { whsendAutocomplete } = await import('../commands/webhook/index.js');
+          await whsendAutocomplete(interaction);
           return;
         }
 
