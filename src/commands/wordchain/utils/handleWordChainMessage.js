@@ -46,15 +46,15 @@ export async function handleWordChainMessage(message) {
   // Chỉ xử lý tin nhắn có đúng 2 từ
   if (words.length !== 2) return;
 
+  // Normalize ngay để dùng xuyên suốt (chỉ call toLowerCase 1 lần)
+  const userWord = content.toLowerCase();
+  const userWordParts = words.map(w => w.toLowerCase());
+
   // Sử dụng lock để serialize message processing (tránh race condition)
   await withProcessingLock(message.channel.id, async () => {
     // Lấy game từ cache hoặc load từ DB (trong lock để đảm bảo state mới nhất)
     const game = await getOrLoadGame(message.channel.id);
     if (!game) return;
-
-    // Normalize và cache để tái sử dụng (tối ưu performance)
-    const userWord = content.toLowerCase();
-    const userWordParts = userWord.split(' ');
 
     const lastWord = game.currentWord;
     const lastPlayerId = game.lastPlayer?.userId || null;
@@ -64,7 +64,7 @@ export async function handleWordChainMessage(message) {
     const firstChar = getFirstChar(userWord, userWordParts);
 
     try {
-      // Validation 1: Kiểm tra người chơi gửi 2 lần liên tiếp
+      // Validation 1: Kiểm tra người chơi gửi 2 lần liên tiếp (O(1) - fastest)
       if (lastPlayerId && message.author.id === lastPlayerId) {
         await message.react(RED_TICK).catch(() => {});
 
@@ -76,7 +76,7 @@ export async function handleWordChainMessage(message) {
         return;
       }
 
-      // Validation 2: Kiểm tra từ đầu khớp với từ cuối của từ trước
+      // Validation 2: Kiểm tra từ đầu khớp với từ cuối của từ trước (O(1) - fast)
       if (firstChar !== lastChar) {
         await message.react(RED_TICK).catch(() => {});
 
@@ -90,11 +90,11 @@ export async function handleWordChainMessage(message) {
         return;
       }
 
-      // Validation 3: Kiểm tra từ có trong từ điển
-      if (!isWordInDictionary(userWord, userWordParts)) {
+      // Validation 3: Kiểm tra từ đã được sử dụng (O(1) - fast với cached Set)
+      if (game.usedWordsSet.has(userWord)) {
         await message.react(RED_TICK).catch(() => {});
 
-        const errorMsg = await message.reply(WORDCHAIN_MESSAGES.WARNINGS.WORD_NOT_IN_DICTIONARY);
+        const errorMsg = await message.reply(WORDCHAIN_MESSAGES.WARNINGS.WORD_ALREADY_USED);
         setTimeout(
           () => errorMsg.delete().catch(() => {}),
           WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -102,12 +102,11 @@ export async function handleWordChainMessage(message) {
         return;
       }
 
-      // Validation 4: Kiểm tra từ đã được sử dụng (dùng Set cho O(1) lookup)
-      const usedWordsSet = new Set(game.usedWords);
-      if (usedWordsSet.has(userWord)) {
+      // Validation 4: Kiểm tra từ có trong từ điển (O(k) - slowest, check cuối cùng)
+      if (!isWordInDictionary(userWord, userWordParts)) {
         await message.react(RED_TICK).catch(() => {});
 
-        const errorMsg = await message.reply(WORDCHAIN_MESSAGES.WARNINGS.WORD_ALREADY_USED);
+        const errorMsg = await message.reply(WORDCHAIN_MESSAGES.WARNINGS.WORD_NOT_IN_DICTIONARY);
         setTimeout(
           () => errorMsg.delete().catch(() => {}),
           WORDCHAIN_CONFIG.ERROR_MESSAGE_DELETE_DELAY
@@ -124,11 +123,11 @@ export async function handleWordChainMessage(message) {
       // Kiểm tra xem còn từ nào có thể nối tiếp không
       const nextChar = getLastChar(userWord, userWordParts);
 
-      // Lấy usedWords mới nhất từ cache (đã update ở trên)
+      // Lấy usedWords Set mới nhất từ cache (đã update ở trên)
       const updatedGame = getCachedGame(message.channel.id);
-      const newUsedWords = updatedGame.usedWords;
+      const newUsedWordsSet = updatedGame.usedWordsSet;
 
-      if (!hasNextWord(nextChar, newUsedWords)) {
+      if (!hasNextWord(nextChar, newUsedWordsSet)) {
         // Không còn từ nào - Người này thắng!
         // Lấy game từ cache để tính stats
         const finalGameState = getCachedGame(message.channel.id);

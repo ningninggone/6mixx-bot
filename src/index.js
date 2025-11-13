@@ -95,3 +95,24 @@ process.on('uncaughtException', error => {
   console.error('❌ Uncaught exception:', error);
   process.exit(1);
 });
+
+// Graceful shutdown - flush pending updates trước khi exit
+process.on('SIGINT', async () => {
+  console.log('\n🛑 Nhận tín hiệu SIGINT, đang tắt bot...');
+
+  try {
+    // Flush tất cả pending DB updates
+    const { flushAllPendingUpdates } = await import(
+      './commands/wordchain/utils/gameStateManager.js'
+    );
+    await flushAllPendingUpdates();
+
+    // Đóng kết nối Discord
+    await client.destroy();
+    console.log('✅ Bot đã tắt an toàn');
+    process.exit(0);
+  } catch (error) {
+    console.error('❌ Lỗi khi tắt bot:', error);
+    process.exit(1);
+  }
+});

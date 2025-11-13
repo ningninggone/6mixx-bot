@@ -68,19 +68,12 @@ export function hasNextWord(lastChar, usedWords) {
   const normalized = lastChar.toLowerCase();
   const suffixes = vietnameseDictionary[normalized];
 
-  // Không có từ nào bắt đầu bằng ký tự này
-  if (!suffixes || suffixes.length === 0) return false;
+  // Early return: Không có từ nào bắt đầu bằng ký tự này
+  if (!suffixes?.length) return false;
 
-  // Tạo Set cho lookup nhanh hơn
-  const usedWordsSet = new Set(usedWords);
+  // Tạo Set cho lookup nhanh (nếu usedWords đã là Set thì skip)
+  const usedWordsSet = usedWords instanceof Set ? usedWords : new Set(usedWords);
 
-  // Kiểm tra xem có từ nào chưa dùng không
-  for (const suffix of suffixes) {
-    const fullWord = `${normalized} ${suffix}`;
-    if (!usedWordsSet.has(fullWord)) {
-      return true;
-    }
-  }
-
-  return false;
+  // Tìm từ chưa dùng (early return khi tìm thấy)
+  return suffixes.some(suffix => !usedWordsSet.has(`${normalized} ${suffix}`));
 }

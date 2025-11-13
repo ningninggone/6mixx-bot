@@ -11,6 +11,10 @@ const activeGames = new Map();
 // Lock queue để serialize message processing cho mỗi channel (tránh race condition)
 const processingLocks = new Map();
 
+// Batch DB writes - Queue để gom nhiều updates lại
+const pendingUpdates = new Map();
+const BATCH_DELAY = 1000; // 1s delay để batch updates
+
 /**
  * Load game từ DB vào cache
  * @param {string} channelId - Channel ID
@@ -26,7 +30,8 @@ export async function loadGameToCache(channelId) {
     // Convert _id to string để serialize được
     const gameState = {
       ...game,
-      _id: game._id.toString()
+      _id: game._id.toString(),
+      usedWordsSet: new Set(game.usedWords) // Cache Set cho O(1) lookup
     };
     activeGames.set(channelId, gameState);
     return gameState;
@@ -87,13 +92,14 @@ export async function addWordToGame(channelId, word, author) {
   const game = getCachedGame(channelId);
   if (!game) return;
 
-  // Update cache
+  // Update cache ngay
   game.currentWord = word;
   game.lastPlayer = {
     userId: author.id,
     username: author.username
   };
   game.usedWords.push(word);
+  game.usedWordsSet.add(word); // Update cached Set
 
   // Update hoặc thêm player
   const playerIndex = game.players.findIndex(p => p.userId === author.id);
@@ -108,32 +114,14 @@ export async function addWordToGame(channelId, word, author) {
     });
   }
 
-  // Save vào DB (async, không chờ)
-  const dbUpdate = {
-    $set: {
-      currentWord: word,
-      lastPlayer: game.lastPlayer
-    },
-    $push: { usedWords: word }
-  };
-
-  // Nếu player mới, thêm vào array; nếu đã có, increment wordsCount
-  if (playerIndex === -1) {
-    dbUpdate.$push.players = {
-      userId: author.id,
-      username: author.username,
-      wordsCount: 1,
-      searchCount: 0
-    };
-  } else {
-    dbUpdate.$inc = {
-      [`players.${playerIndex}.wordsCount`]: 1
-    };
-  }
-
-  WordChainGame.updateOne({ channelId, endedAt: null }, dbUpdate).catch(err =>
-    console.error('Lỗi khi save game state:', err)
-  );
+  // Queue DB update (batch sau BATCH_DELAY)
+  queueDbUpdate(channelId, {
+    word,
+    currentWord: word,
+    lastPlayer: game.lastPlayer,
+    playerIndex,
+    newPlayer: playerIndex === -1 ? game.players[game.players.length - 1] : null
+  });
 }
 
 /**
@@ -144,7 +132,8 @@ export async function addWordToGame(channelId, word, author) {
 export function setGameCache(channelId, gameState) {
   activeGames.set(channelId, {
     ...gameState,
-    _id: gameState._id?.toString()
+    _id: gameState._id?.toString(),
+    usedWordsSet: new Set(gameState.usedWords || []) // Cache Set cho game mới
   });
 }
 
@@ -218,4 +207,127 @@ export async function reloadGameFromDb(channelId) {
 
   // Load lại từ DB
   return await loadGameToCache(channelId);
+}
+
+/**
+ * Queue DB update để batch sau BATCH_DELAY
+ * @param {string} channelId - Channel ID
+ * @param {Object} update - Update data
+ */
+function queueDbUpdate(channelId, update) {
+  // Lấy queue hiện tại hoặc tạo mới
+  let queue = pendingUpdates.get(channelId);
+
+  if (!queue) {
+    queue = { updates: [], timeout: null };
+    pendingUpdates.set(channelId, queue);
+  }
+
+  // Clear timeout cũ (reset timer)
+  if (queue.timeout) {
+    clearTimeout(queue.timeout);
+  }
+
+  // Thêm update vào queue
+  queue.updates.push(update);
+
+  // Set timeout mới để flush sau BATCH_DELAY
+  queue.timeout = setTimeout(() => flushUpdates(channelId), BATCH_DELAY);
+}
+
+/**
+ * Flush tất cả pending updates vào DB
+ * @param {string} channelId - Channel ID
+ */
+async function flushUpdates(channelId) {
+  const queue = pendingUpdates.get(channelId);
+  if (!queue || queue.updates.length === 0) return;
+
+  // Lấy và xóa queue
+  const { updates } = queue;
+  pendingUpdates.delete(channelId);
+
+  try {
+    // Lấy update cuối cùng cho currentWord và lastPlayer
+    const lastUpdate = updates[updates.length - 1];
+
+    // Gom tất cả words vào 1 array
+    const allWords = updates.map(u => u.word);
+
+    // Chuẩn bị DB update
+    const dbUpdate = {
+      $set: {
+        currentWord: lastUpdate.currentWord,
+        lastPlayer: lastUpdate.lastPlayer
+      },
+      $push: { usedWords: { $each: allWords } }
+    };
+
+    // Xử lý player updates
+    const playerUpdates = new Map(); // userId -> { index, increment, newPlayer }
+
+    for (const update of updates) {
+      if (update.newPlayer) {
+        // Player mới - chỉ push player cuối cùng nếu chưa tồn tại
+        playerUpdates.set(update.newPlayer.userId, {
+          type: 'new',
+          player: update.newPlayer
+        });
+      } else if (update.playerIndex !== -1) {
+        // Player cũ - gom tất cả increments
+        const existing = playerUpdates.get(update.lastPlayer.userId);
+        if (existing && existing.type === 'increment') {
+          existing.increment += 1;
+        } else {
+          playerUpdates.set(update.lastPlayer.userId, {
+            type: 'increment',
+            index: update.playerIndex,
+            increment: 1
+          });
+        }
+      }
+    }
+
+    // Apply player updates
+    const newPlayers = [];
+    const incrementOps = {};
+
+    for (const playerUpdate of playerUpdates.values()) {
+      if (playerUpdate.type === 'new') {
+        newPlayers.push(playerUpdate.player);
+      } else if (playerUpdate.type === 'increment') {
+        incrementOps[`players.${playerUpdate.index}.wordsCount`] = playerUpdate.increment;
+      }
+    }
+
+    if (newPlayers.length > 0) {
+      dbUpdate.$push.players = { $each: newPlayers };
+    }
+
+    if (Object.keys(incrementOps).length > 0) {
+      dbUpdate.$inc = incrementOps;
+    }
+
+    // Execute batch update
+    await WordChainGame.updateOne({ channelId, endedAt: null }, dbUpdate);
+
+    console.log(
+      `✅ Batch update: ${updates.length} operations → 1 DB write (channel: ${channelId})`
+    );
+  } catch (err) {
+    console.error('❌ Lỗi khi batch update game state:', err);
+  }
+}
+
+/**
+ * Flush tất cả pending updates ngay lập tức (dùng khi shutdown)
+ */
+export async function flushAllPendingUpdates() {
+  const channels = Array.from(pendingUpdates.keys());
+
+  console.log(`🔄 Flushing ${channels.length} pending updates...`);
+
+  await Promise.all(channels.map(channelId => flushUpdates(channelId)));
+
+  console.log('✅ All pending updates flushed');
 }

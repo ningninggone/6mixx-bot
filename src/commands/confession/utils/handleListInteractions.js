@@ -16,7 +16,7 @@ import { MESSAGES } from '../../../messages/confession.js';
  */
 export async function handleListInteractions(interaction) {
   try {
-    const { customId, user, guild, message } = interaction;
+    const { customId, guild, message } = interaction;
 
     // Parse customId: cfs_list_{action}_{filter}_{currentPage} hoặc cfs_filter_{filter}
     const parts = customId.split('_');
@@ -72,7 +72,7 @@ export async function handleListInteractions(interaction) {
     if (total === 0) {
       // Vẫn giữ filter buttons để user có thể chuyển filter khác
       const embed = createWarningEmbed(MESSAGES.WARNINGS.NO_CONFESSIONS_FILTER);
-      const filterRow = createFilterButtons(filter, userId);
+      const filterRow = createFilterButtons(filter, interaction.user.id);
       await interaction.update({ embeds: [embed], components: [filterRow] });
       return;
     }

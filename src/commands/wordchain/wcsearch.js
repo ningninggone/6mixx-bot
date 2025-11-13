@@ -82,52 +82,37 @@ export default {
       // Tính số lần search hiện tại
       const currentSearchCount = (player?.searchCount || 0) + 1;
 
-      // Update cache
-      if (player) {
-        // Player đã tồn tại - increment searchCount trong cache
-        player.searchCount = currentSearchCount;
+      // Update player trong cache
+      const playerIndex = game.players.findIndex(p => p.userId === userId);
+      if (playerIndex !== -1) {
+        game.players[playerIndex].searchCount = currentSearchCount;
       } else {
-        // Player mới - thêm vào cache
         game.players.push({
-          userId: userId,
+          userId,
           username: message.author.username,
           wordsCount: 0,
           searchCount: 1
         });
       }
 
-      // Update DB
-      if (player) {
-        // Player đã tồn tại - increment trong DB
-        WordChainGame.updateOne(
-          {
-            channelId: message.channel.id,
-            endedAt: null,
-            'players.userId': userId
-          },
-          {
-            $inc: { 'players.$.searchCount': 1 }
-          }
-        ).catch(err => console.error('Lỗi khi update searchCount:', err));
-      } else {
-        // Player mới - push vào DB
-        WordChainGame.updateOne(
-          {
-            channelId: message.channel.id,
-            endedAt: null
-          },
-          {
-            $push: {
-              players: {
-                userId: userId,
-                username: message.author.username,
-                wordsCount: 0,
-                searchCount: 1
+      // Update DB (single query cho cả 2 trường hợp)
+      const dbUpdate =
+        playerIndex !== -1
+          ? { $inc: { [`players.${playerIndex}.searchCount`]: 1 } }
+          : {
+              $push: {
+                players: {
+                  userId,
+                  username: message.author.username,
+                  wordsCount: 0,
+                  searchCount: 1
+                }
               }
-            }
-          }
-        ).catch(err => console.error('Lỗi khi push player:', err));
-      }
+            };
+
+      WordChainGame.updateOne({ channelId: message.channel.id, endedAt: null }, dbUpdate).catch(
+        err => console.error('❌ Lỗi khi update searchCount:', err)
+      );
 
       // Tính số lần search còn lại
       const remainingSearches = WORDCHAIN_CONFIG.MAX_SEARCH_PER_GAME - currentSearchCount;
