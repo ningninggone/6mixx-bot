@@ -102,12 +102,12 @@ export const TEMPVOICE_MESSAGES = {
       'Hệ thống kênh thoại tạm thời cho phép mỗi thành viên tạo phòng riêng khi nhấn vào kênh tạo phòng.',
     SECTIONS: {
       SETUP: {
-        NAME: 'Thiết Lập',
+        NAME: 'Thiết lập',
         VALUE:
           '`.voicesetup <#danh_mục>` — Thiết lập danh mục chứa các kênh thoại tạm thời. Bot sẽ tự tạo kênh "Ấn Để Tạo Phòng" trong danh mục đó.'
       },
       MANAGEMENT: {
-        NAME: 'Quản Lý Phòng',
+        NAME: 'Quản lý phòng',
         VALUE:
           '`.voicerename <tên>` — Đổi tên phòng\n' +
           '`.voicelimit <số>` — Giới hạn người (0..99)\n' +
@@ -118,7 +118,7 @@ export const TEMPVOICE_MESSAGES = {
           '`.voicereset` — Reset về mặc định'
       },
       USAGE: {
-        NAME: 'Cách Hoạt Động',
+        NAME: 'Cách hoạt động',
         VALUE:
           '1) Thành viên nhấn vào kênh "Ấn Để Tạo Phòng" để tạo phòng riêng\n' +
           '2) Khi phòng trống sẽ tự xóa\n' +
