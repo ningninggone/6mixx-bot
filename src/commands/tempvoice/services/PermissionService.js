@@ -1,0 +1,145 @@
+/**
+ * PermissionService - Permission Management Layer
+ * Handles Discord channel permission operations
+ * Singleton pattern for efficiency
+ */
+
+import { PermissionFlagsBits } from 'discord.js';
+
+class PermissionService {
+  /**
+   * Apply lock state to channel (deny @everyone, allow owner + trusted)
+   * @param {Object} channel - Discord voice channel
+   * @param {string} ownerId - Owner user ID
+   * @param {string[]} trustedUserIds - Trusted user IDs
+   * @param {string[]} trustedRoleIds - Trusted role IDs
+   * @returns {Promise<{ success: boolean, error?: string }>}
+   */
+  async applyLockState(channel, ownerId, trustedUserIds = [], trustedRoleIds = []) {
+    try {
+      if (!channel?.permissionOverwrites) {
+        return { success: false, error: 'Invalid channel' };
+      }
+
+      const overwrites = [];
+
+      // Deny everyone connect
+      overwrites.push({
+        id: channel.guild.roles.everyone.id,
+        deny: [PermissionFlagsBits.Connect]
+      });
+
+      // Allow owner connect
+      overwrites.push({
+        id: ownerId,
+        allow: [PermissionFlagsBits.Connect]
+      });
+
+      // Allow trusted roles
+      for (const roleId of trustedRoleIds) {
+        overwrites.push({
+          id: roleId,
+          allow: [PermissionFlagsBits.Connect]
+        });
+      }
+
+      // Allow trusted users
+      for (const userId of trustedUserIds) {
+        overwrites.push({
+          id: userId,
+          allow: [PermissionFlagsBits.Connect]
+        });
+      }
+
+      await channel.permissionOverwrites.set(overwrites);
+
+      return { success: true };
+    } catch (error) {
+      console.error('❌ [PermissionService] Error applying lock state:', error);
+      return {
+        success: false,
+        error: 'Failed to apply permissions'
+      };
+    }
+  }
+
+  /**
+   * Apply unlock state to channel (clear all permission overwrites)
+   * @param {Object} channel - Discord voice channel
+   * @returns {Promise<{ success: boolean, error?: string }>}
+   */
+  async applyUnlockState(channel) {
+    try {
+      if (!channel?.permissionOverwrites) {
+        return { success: false, error: 'Invalid channel' };
+      }
+
+      await channel.permissionOverwrites.set([]);
+
+      return { success: true };
+    } catch (error) {
+      console.error('❌ [PermissionService] Error applying unlock state:', error);
+      return {
+        success: false,
+        error: 'Failed to clear permissions'
+      };
+    }
+  }
+
+  /**
+   * Allow specific users/roles to connect
+   * @param {Object} channel - Discord voice channel
+   * @param {string[]} ids - User/role IDs to allow
+   * @returns {Promise<{ success: boolean, error?: string }>}
+   */
+  async allowTrusted(channel, ids) {
+    try {
+      if (!channel?.permissionOverwrites) {
+        return { success: false, error: 'Invalid channel' };
+      }
+
+      for (const id of ids) {
+        await channel.permissionOverwrites.edit(id, { Connect: true }).catch(() => {});
+      }
+
+      return { success: true };
+    } catch (error) {
+      console.error('❌ [PermissionService] Error allowing trusted:', error);
+      return {
+        success: false,
+        error: 'Failed to allow trusted'
+      };
+    }
+  }
+
+  /**
+   * Remove allow permission for specific users/roles
+   * @param {Object} channel - Discord voice channel
+   * @param {string[]} ids - User/role IDs to remove
+   * @returns {Promise<{ success: boolean, error?: string }>}
+   */
+  async removeTrusted(channel, ids) {
+    try {
+      if (!channel?.permissionOverwrites) {
+        return { success: false, error: 'Invalid channel' };
+      }
+
+      for (const id of ids) {
+        await channel.permissionOverwrites.edit(id, { Connect: null }).catch(() => {});
+      }
+
+      return { success: true };
+    } catch (error) {
+      console.error('❌ [PermissionService] Error removing trusted:', error);
+      return {
+        success: false,
+        error: 'Failed to remove trusted'
+      };
+    }
+  }
+}
+
+// Singleton instance
+const permissionService = new PermissionService();
+export default permissionService;
+

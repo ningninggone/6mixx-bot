@@ -1,0 +1,143 @@
+/**
+ * TempVoiceRepository - Data Access Layer
+ * Handles all database operations for temporary voice channels
+ * Singleton pattern for efficiency
+ */
+
+import { TempVoice } from '../../../database/models/TempVoice.js';
+
+class TempVoiceRepository {
+  /**
+   * Find temp voice by channel ID
+   * @param {string} channelId - Discord channel ID
+   * @returns {Promise<{ success: boolean, data?: Object, error?: string }>}
+   */
+  async findByChannelId(channelId) {
+    try {
+      const tempVoice = await TempVoice.findOne({ channelId });
+
+      return {
+        success: true,
+        data: tempVoice
+      };
+    } catch (error) {
+      console.error('❌ [TempVoiceRepository] Error finding by channel ID:', error);
+      return {
+        success: false,
+        error: 'Database query failed'
+      };
+    }
+  }
+
+  /**
+   * Find temp voice by owner ID
+   * @param {string} guildId - Guild ID
+   * @param {string} ownerId - Owner user ID
+   * @returns {Promise<{ success: boolean, data?: Object, error?: string }>}
+   */
+  async findByOwner(guildId, ownerId) {
+    try {
+      const tempVoice = await TempVoice.findOne({ guildId, ownerId });
+
+      return {
+        success: true,
+        data: tempVoice
+      };
+    } catch (error) {
+      console.error('❌ [TempVoiceRepository] Error finding by owner:', error);
+      return {
+        success: false,
+        error: 'Database query failed'
+      };
+    }
+  }
+
+  /**
+   * Create new temp voice record
+   * @param {Object} data - Temp voice data
+   * @returns {Promise<{ success: boolean, data?: Object, error?: string }>}
+   */
+  async create(data) {
+    try {
+      const tempVoice = new TempVoice(data);
+      const saved = await tempVoice.save();
+
+      return {
+        success: true,
+        data: saved
+      };
+    } catch (error) {
+      console.error('❌ [TempVoiceRepository] Error creating temp voice:', error);
+      return {
+        success: false,
+        error: 'Failed to create temp voice'
+      };
+    }
+  }
+
+  /**
+   * Update temp voice record
+   * @param {Object} tempVoice - Temp voice document
+   * @returns {Promise<{ success: boolean, data?: Object, error?: string }>}
+   */
+  async update(tempVoice) {
+    try {
+      const saved = await tempVoice.save();
+
+      return {
+        success: true,
+        data: saved
+      };
+    } catch (error) {
+      console.error('❌ [TempVoiceRepository] Error updating temp voice:', error);
+      return {
+        success: false,
+        error: 'Failed to update temp voice'
+      };
+    }
+  }
+
+  /**
+   * Delete temp voice by channel ID
+   * @param {string} channelId - Discord channel ID
+   * @returns {Promise<{ success: boolean, error?: string }>}
+   */
+  async deleteByChannelId(channelId) {
+    try {
+      await TempVoice.deleteOne({ channelId });
+
+      return { success: true };
+    } catch (error) {
+      console.error('❌ [TempVoiceRepository] Error deleting temp voice:', error);
+      return {
+        success: false,
+        error: 'Failed to delete temp voice'
+      };
+    }
+  }
+
+  /**
+   * Delete temp voice by owner ID
+   * @param {string} guildId - Guild ID
+   * @param {string} ownerId - Owner user ID
+   * @returns {Promise<{ success: boolean, error?: string }>}
+   */
+  async deleteByOwner(guildId, ownerId) {
+    try {
+      await TempVoice.deleteOne({ guildId, ownerId });
+
+      return { success: true };
+    } catch (error) {
+      console.error('❌ [TempVoiceRepository] Error deleting temp voice by owner:', error);
+      return {
+        success: false,
+        error: 'Failed to delete temp voice'
+      };
+    }
+  }
+}
+
+// Singleton instance
+const tempVoiceRepository = new TempVoiceRepository();
+export default tempVoiceRepository;
+

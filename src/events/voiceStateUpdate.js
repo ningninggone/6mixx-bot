@@ -1,10 +1,18 @@
-import { getTempConfig } from '../commands/tempvoice/utils/helpers.js';
-import { TempVoice } from '../database/models/TempVoice.js';
-import { createTempVoiceChannel } from '../commands/tempvoice/utils/channelFactory.js';
-import { TEMPVOICE_CONFIG } from '../config/tempvoice.js';
-import { applyLockState, applyUnlockState } from '../commands/tempvoice/utils/permissions.js';
+/**
+ * voiceStateUpdate Event Handler
+ * Handles temp voice channel creation and deletion
+ */
 
-// Lock để prevent concurrent channel creation cho cùng user
+import {
+  guildRepository,
+  tempVoiceRepository,
+  channelService,
+  permissionService,
+  getDefaultChannelName
+} from '../commands/tempvoice/index.js';
+import { TIMING } from '../commands/tempvoice/utils/constants.js';
+
+// Lock to prevent concurrent channel creation for same user
 const creationLocks = new Map();
 
 export default {
@@ -14,21 +22,31 @@ export default {
     try {
       const guild = newState?.guild || oldState?.guild;
       if (!guild) return;
+
       const member = newState.member || oldState.member;
       if (!member || member.user.bot) return;
 
-      const { lobbyChannelId, categoryId } = await getTempConfig(guild.id);
+      // Get temp voice config
+      const configResult = await guildRepository.getTempVoiceConfig(guild.id);
+      if (!configResult.success) return;
+
+      const { lobbyChannelId, categoryId } = configResult.data;
       if (!lobbyChannelId || !categoryId) return;
 
       const joinedChannelId = newState.channelId;
       const leftChannelId = oldState.channelId;
 
-      // 1) Join lobby → create or restore room
+      // ============================================
+      // 1) JOIN LOBBY → CREATE OR RESTORE ROOM
+      // ============================================
       if (joinedChannelId && joinedChannelId === lobbyChannelId) {
-        // Check if user is already in creation process
         const lockKey = `${guild.id}-${member.id}`;
+
+        // Check if user is already in creation process
         if (creationLocks.has(lockKey)) {
-          console.log(`⚠️ Skipping duplicate creation for user ${member.id} in guild ${guild.id}`);
+          console.log(
+            `⚠️ [voiceStateUpdate] Skipping duplicate creation for ${member.id} in ${guild.id}`
+          );
           return;
         }
 
@@ -36,50 +54,81 @@ export default {
         creationLocks.set(lockKey, true);
 
         try {
-          let tv = await TempVoice.findOne({
-            guildId: guild.id,
-            ownerId: member.id
-          });
+          // Find existing temp voice record
+          const findResult = await tempVoiceRepository.findByOwner(guild.id, member.id);
+          if (!findResult.success) return;
 
-          if (tv) {
-            const existingChannel = tv.channelId ? guild.channels.cache.get(tv.channelId) : null;
+          let tempVoice = findResult.data;
+
+          // If user already has a temp voice record
+          if (tempVoice) {
+            // Check if channel still exists
+            const existingChannel = tempVoice.channelId
+              ? guild.channels.cache.get(tempVoice.channelId)
+              : null;
+
             if (existingChannel) {
+              // Move user to existing channel
               if (newState.channelId === lobbyChannelId) {
                 await member.voice.setChannel(existingChannel).catch(() => {});
               }
               return;
             }
 
-            const name = tv.name || member.displayName || member.user.username;
-            const channel = await createTempVoiceChannel(
+            // Channel doesn't exist, recreate it
+            const name = tempVoice.name || getDefaultChannelName(member);
+            const createResult = await channelService.createTempVoiceChannel(
               guild,
               name,
               categoryId,
               member.id,
-              tv.userLimit ?? null
+              tempVoice.userLimit ?? 0
             );
-            if (!channel) return;
 
-            if (tv.isLocked) {
-              await applyLockState(channel, tv.ownerId, tv.trustedUserIds, tv.trustedRoleIds);
+            if (!createResult.success) return;
+            const channel = createResult.data;
+
+            // Apply permissions based on lock state
+            if (tempVoice.isLocked) {
+              await permissionService.applyLockState(
+                channel,
+                tempVoice.ownerId,
+                tempVoice.trustedUserIds,
+                tempVoice.trustedRoleIds
+              );
             } else {
-              await applyUnlockState(channel);
+              await permissionService.applyUnlockState(channel);
             }
 
-            tv.channelId = channel.id;
-            await tv.save();
+            // Update channel ID in database
+            tempVoice.channelId = channel.id;
+            await tempVoiceRepository.update(tempVoice);
 
+            // Move user to new channel
             if (newState.channelId === lobbyChannelId) {
               await member.voice.setChannel(channel).catch(() => {});
             }
+
+            console.log(
+              `🔊 [voiceStateUpdate] Restored temp voice for ${member.user.tag} in ${guild.name}`
+            );
             return;
           }
 
-          const defaultName = member.displayName || member.user.username;
-          const channel = await createTempVoiceChannel(guild, defaultName, categoryId, member.id);
-          if (!channel) return;
+          // Create new temp voice for first-time user
+          const defaultName = getDefaultChannelName(member);
+          const createResult = await channelService.createTempVoiceChannel(
+            guild,
+            defaultName,
+            categoryId,
+            member.id
+          );
 
-          tv = await TempVoice.create({
+          if (!createResult.success) return;
+          const channel = createResult.data;
+
+          // Create temp voice record in database
+          await tempVoiceRepository.create({
             guildId: guild.id,
             channelId: channel.id,
             ownerId: member.id,
@@ -90,40 +139,61 @@ export default {
             trustedRoleIds: []
           });
 
+          // Move user to new channel
           if (newState.channelId === lobbyChannelId) {
             await member.voice.setChannel(channel).catch(() => {});
           }
+
+          console.log(
+            `✅ [voiceStateUpdate] Created new temp voice for ${member.user.tag} in ${guild.name}`
+          );
         } finally {
           // Always remove lock after processing
           creationLocks.delete(lockKey);
         }
       }
 
-      // 2) When a temp room becomes empty → delete it
-      // Check for left/moved from any channel
+      // ============================================
+      // 2) WHEN TEMP ROOM BECOMES EMPTY → DELETE IT
+      // ============================================
       const checkIds = [leftChannelId, joinedChannelId].filter(Boolean);
-      for (const cid of checkIds) {
-        const tv = await TempVoice.findOne({
-          guildId: guild.id,
-          channelId: cid
-        });
-        if (!tv) continue;
-        const ch = guild.channels.cache.get(cid);
-        if (!ch || ch.members.size === 0) {
+      for (const channelId of checkIds) {
+        const findResult = await tempVoiceRepository.findByChannelId(channelId);
+        if (!findResult.success || !findResult.data) continue;
+
+        const tempVoice = findResult.data;
+        const channel = guild.channels.cache.get(channelId);
+
+        // Count only non-bot members
+        const humanMembers = channel?.members.filter(m => !m.user.bot).size || 0;
+
+        if (!channel || humanMembers === 0) {
           setTimeout(async () => {
             try {
-              const fresh = guild.channels.cache.get(cid);
-              if (fresh && fresh.members.size > 0) return;
-              if (fresh) await fresh.delete().catch(() => {});
-              await TempVoice.updateOne({ _id: tv._id }, { $set: { channelId: null } });
-            } catch {
-              // Do nothing
+              const freshChannel = guild.channels.cache.get(channelId);
+              // Check again: only count human members, ignore bots
+              const freshHumanMembers = freshChannel?.members.filter(m => !m.user.bot).size || 0;
+              if (freshChannel && freshHumanMembers > 0) return;
+
+              if (freshChannel) {
+                await channelService.deleteChannel(freshChannel);
+              }
+
+              // Update database: set channelId to null (keep record for future restoration)
+              tempVoice.channelId = null;
+              await tempVoiceRepository.update(tempVoice);
+
+              console.log(
+                `🗑️ [voiceStateUpdate] Deleted empty temp voice: ${channelId} in ${guild.name}`
+              );
+            } catch (error) {
+              console.error('❌ [voiceStateUpdate] Error deleting temp voice:', error);
             }
-          }, TEMPVOICE_CONFIG.DELETE_GRACE_MS);
+          }, TIMING.DELETE_GRACE_MS);
         }
       }
     } catch (error) {
-      console.error('❌ Lỗi voiceStateUpdate (tempvoice):', error);
+      console.error('❌ [voiceStateUpdate] Unexpected error:', error);
     }
   }
 };

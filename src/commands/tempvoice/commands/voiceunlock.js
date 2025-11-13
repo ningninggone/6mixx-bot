@@ -1,0 +1,59 @@
+/**
+ * voiceunlock - Unlock TempVoice Command
+ * Unlocks the temp voice channel (public again)
+ */
+
+import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+import { TEMPVOICE_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { tempVoiceRepository } from '../repositories/index.js';
+import { validationService, permissionService } from '../services/index.js';
+
+export default {
+  name: 'voiceunlock',
+  description: 'Mở khóa kênh thoại tạm của bạn (công khai lại)',
+
+  async execute(message) {
+    try {
+      // Validation: Check if member is in voice channel
+      const voiceValidation = validationService.validateInVoiceChannel(message.member);
+      if (!voiceValidation.success) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_IN_VOICE);
+        return message.reply({ embeds: [embed] });
+      }
+
+      const channel = voiceValidation.data;
+
+      // Validation: Check if member is owner
+      const ownerValidation = await validationService.validateIsOwner(
+        message.guild.id,
+        message.member,
+        channel.id
+      );
+      if (!ownerValidation.success) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_OWNER);
+        return message.reply({ embeds: [embed] });
+      }
+
+      const tempVoice = ownerValidation.data;
+
+      // Update unlock state
+      tempVoice.isLocked = false;
+      await tempVoiceRepository.update(tempVoice);
+
+      // Apply unlock permissions
+      await permissionService.applyUnlockState(channel);
+
+      // Success response
+      const successEmbed = createSuccessEmbed(MESSAGES.SUCCESS.UNLOCKED);
+      await message.reply({ embeds: [successEmbed] });
+
+      // Log
+      console.log(`🔓 [voiceunlock] Channel unlocked: ${channel.id} by ${message.author.tag}`);
+    } catch (error) {
+      console.error('❌ [voiceunlock] Unexpected error:', error);
+      const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
+      await message.reply({ embeds: [embed] }).catch(() => {});
+    }
+  }
+};
+

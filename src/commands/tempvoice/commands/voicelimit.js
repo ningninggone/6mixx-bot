@@ -1,0 +1,80 @@
+/**
+ * voicelimit - Set User Limit Command
+ * Sets user limit for temp voice channel
+ */
+
+import { createErrorEmbed, createSuccessEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
+import { TEMPVOICE_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { tempVoiceRepository } from '../repositories/index.js';
+import { validationService, channelService } from '../services/index.js';
+
+export default {
+  name: 'voicelimit',
+  description: 'Đặt giới hạn người tham gia cho kênh thoại tạm do bạn sở hữu',
+
+  async execute(message, args) {
+    try {
+      // Validation: Check if member is in voice channel
+      const voiceValidation = validationService.validateInVoiceChannel(message.member);
+      if (!voiceValidation.success) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_IN_VOICE);
+        return message.reply({ embeds: [embed] });
+      }
+
+      const channel = voiceValidation.data;
+
+      // Validation: Parse and validate limit
+      const raw = args?.[0];
+      const limit = raw !== undefined ? parseInt(raw, 10) : NaN;
+
+      const limitValidation = validationService.validateUserLimit(limit);
+      if (!limitValidation.success) {
+        const embed = createWarningEmbed(MESSAGES.WARNINGS.INVALID_LIMIT);
+        return message.reply({ embeds: [embed] });
+      }
+
+      // Validation: Check if member is owner
+      const ownerValidation = await validationService.validateIsOwner(
+        message.guild.id,
+        message.member,
+        channel.id
+      );
+      if (!ownerValidation.success) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_OWNER);
+        return message.reply({ embeds: [embed] });
+      }
+
+      const tempVoice = ownerValidation.data;
+
+      // Update user limit in Discord
+      await channelService.setUserLimit(channel, limit);
+
+      // Update limit in database
+      tempVoice.userLimit = limit === 0 ? null : limit;
+      await tempVoiceRepository.update(tempVoice);
+
+      // Success response
+      const successEmbed = createSuccessEmbed({
+        ...MESSAGES.SUCCESS.LIMIT_SET,
+        fields: [
+          {
+            name: 'Giới hạn mới',
+            value: limit === 0 ? 'Không giới hạn' : `\`${limit}\` người`,
+            inline: false
+          }
+        ]
+      });
+      await message.reply({ embeds: [successEmbed] });
+
+      // Log
+      console.log(
+        `🔢 [voicelimit] User limit set to ${limit} for ${channel.id} by ${message.author.tag}`
+      );
+    } catch (error) {
+      console.error('❌ [voicelimit] Unexpected error:', error);
+      const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
+      await message.reply({ embeds: [embed] }).catch(() => {});
+    }
+  }
+};
+

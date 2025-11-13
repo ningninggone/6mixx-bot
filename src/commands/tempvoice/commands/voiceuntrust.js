@@ -1,0 +1,88 @@
+/**
+ * voiceuntrust - Remove Trusted Command
+ * Removes users/roles from trusted list
+ */
+
+import { createErrorEmbed, createSuccessEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
+import { TEMPVOICE_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { extractMentionedIds } from '../utils/helpers.js';
+import { tempVoiceRepository } from '../repositories/index.js';
+import { validationService, permissionService } from '../services/index.js';
+
+export default {
+  name: 'voiceuntrust',
+  description: 'Gỡ quyền tham gia của user/role đối với kênh thoại tạm của bạn',
+
+  async execute(message) {
+    try {
+      // Validation: Check if member is in voice channel
+      const voiceValidation = validationService.validateInVoiceChannel(message.member);
+      if (!voiceValidation.success) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_IN_VOICE);
+        return message.reply({ embeds: [embed] });
+      }
+
+      const channel = voiceValidation.data;
+
+      // Validation: Check if member is owner
+      const ownerValidation = await validationService.validateIsOwner(
+        message.guild.id,
+        message.member,
+        channel.id
+      );
+      if (!ownerValidation.success) {
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_OWNER);
+        return message.reply({ embeds: [embed] });
+      }
+
+      const tempVoice = ownerValidation.data;
+
+      // Extract mentioned IDs
+      const { roleIds, userIds } = extractMentionedIds(message);
+
+      // Validation: Check if any mentions provided
+      if (roleIds.length === 0 && userIds.length === 0) {
+        const embed = createWarningEmbed(MESSAGES.WARNINGS.MISSING_ARGS);
+        return message.reply({ embeds: [embed] });
+      }
+
+      // Update trusted lists in database
+      const roleSet = new Set(tempVoice.trustedRoleIds || []);
+      const userSet = new Set(tempVoice.trustedUserIds || []);
+
+      for (const roleId of roleIds) roleSet.delete(roleId);
+      for (const userId of userIds) userSet.delete(userId);
+
+      tempVoice.trustedRoleIds = Array.from(roleSet);
+      tempVoice.trustedUserIds = Array.from(userSet);
+      await tempVoiceRepository.update(tempVoice);
+
+      // Remove allow permissions
+      await permissionService.removeTrusted(channel, [...roleIds, ...userIds]);
+
+      // Success response
+      const mentionList = [...roleIds.map(id => `<@&${id}>`), ...userIds.map(id => `<@${id}>`)];
+      const successEmbed = createSuccessEmbed({
+        ...MESSAGES.SUCCESS.TRUST_REMOVED,
+        fields: [
+          {
+            name: 'Đã gỡ',
+            value: mentionList.length ? mentionList.join(', ') : '—',
+            inline: false
+          }
+        ]
+      });
+      await message.reply({ embeds: [successEmbed] });
+
+      // Log
+      console.log(
+        `❌ [voiceuntrust] Removed trusted: ${mentionList.length} entities for ${channel.id} by ${message.author.tag}`
+      );
+    } catch (error) {
+      console.error('❌ [voiceuntrust] Unexpected error:', error);
+      const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
+      await message.reply({ embeds: [embed] }).catch(() => {});
+    }
+  }
+};
+
