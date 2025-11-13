@@ -1,6 +1,6 @@
 /**
- * Centralized messages cho Stat System
- * Tổ chức tất cả embed messages theo categories
+ * Centralized messages for Stat System
+ * All embed messages organized by categories
  */
 
 export const STAT_MESSAGES = {
@@ -18,29 +18,10 @@ export const STAT_MESSAGES = {
       description: roleId =>
         `Không tìm thấy vai trò <@&${roleId}>. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`
     },
-    INVALID_CATEGORY_TYPE: {
-      title: 'LOẠI DANH MỤC KHÔNG HỢP LỆ',
-      description: 'Danh mục không hợp lệ. Vui lòng chọn đúng danh mục và thử lại.'
-    },
-    INSUFFICIENT_PERMISSION_SETUP: {
-      title: 'KHÔNG ĐỦ QUYỀN',
-      description:
-        'Chỉ Quản trị viên mới có thể thiết lập hệ thống thống kê. Vui lòng liên hệ Quản trị viên để được cấp quyền.'
-    },
     MISSING_PERMISSIONS_CHANNEL: {
       title: 'THIẾU QUYỀN',
       description:
         'Bot cần quyền Quản Lý Kênh trong danh mục này để tạo/cập nhật kênh thoại thống kê. Vui lòng cấp quyền cho bot và thử lại.'
-    },
-    CANNOT_CREATE_CHANNEL: {
-      title: 'KHÔNG THỂ TẠO KÊNH',
-      description:
-        'Đã xảy ra lỗi khi tạo kênh thoại. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
-    },
-    CANNOT_UPDATE_CHANNEL: {
-      title: 'KHÔNG THỂ CẬP NHẬT KÊNH',
-      description:
-        'Đã xảy ra lỗi khi cập nhật tên kênh thoại. Kênh có thể đã bị xóa hoặc bot không có quyền chỉnh sửa.'
     },
     SYSTEM_ERROR: {
       title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
@@ -64,23 +45,7 @@ export const STAT_MESSAGES = {
     },
     MISSING_ARGS_ROLE: {
       title: 'THIẾU THÔNG TIN',
-      description: 'Cần cung cấp ID hoặc mention của vai trò để tạo kênh thoại thống kê.',
-      fields: [
-        {
-          name: 'Cách dùng',
-          value: '`.stat role <role_id>` hoặc `.stat role @Role`',
-          inline: false
-        },
-        {
-          name: 'Ví dụ',
-          value: '`.stat role 9876543210` hoặc `.stat role @Booster`',
-          inline: true
-        }
-      ]
-    },
-    NO_VOICE_CHANNELS: {
-      title: 'KHÔNG CÓ KÊNH THOẠI',
-      description: categoryName => `Danh mục \`${categoryName}\` không chứa kênh thoại nào.`
+      description: 'Cần cung cấp ID hoặc mention của vai trò để tạo kênh thoại thống kê.'
     },
     INVALID_SUBCOMMAND: {
       title: 'LỆNH KHÔNG HỢP LỆ',
@@ -109,25 +74,12 @@ export const STAT_MESSAGES = {
   },
 
   // ============================================
-  // INFO MESSAGES
-  // ============================================
-  INFO: {
-    MEMBER_STAT_TITLE: 'THỐNG KÊ KÊNH THOẠI',
-    ROLE_STAT_TITLE: 'THỐNG KÊ VAI TRÒ',
-    TOTAL_MEMBERS: 'Tổng thành viên',
-    TOTAL_BOTS: 'Tổng bots',
-    MEMBERS_IN_ROLE: 'Thành viên trong vai trò',
-    MEMBERS_EXCLUDING_BOTS: 'Thành viên (không tính bots)'
-  },
-
-  // ============================================
   // HELP MESSAGES
   // ============================================
   HELP: {
     MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG THỐNG KÊ',
     MAIN_DESCRIPTION:
       'Hệ thống thống kê giúp theo dõi số lượng thành viên trong voice channels và roles.',
-
     SECTIONS: {
       SETUP: {
         NAME: 'THIẾT LẬP',
@@ -160,3 +112,4 @@ export const STAT_MESSAGES = {
     }
   }
 };
+

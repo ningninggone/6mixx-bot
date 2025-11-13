@@ -4,6 +4,13 @@
  */
 
 // ============================================
+// CHANNEL NAMING
+// ============================================
+export const CHANNEL_NAME = {
+  DEFAULT_PREFIX: '🔊 ' // Default prefix for temp voice channels
+};
+
+// ============================================
 // CHANNEL LIMITS
 // ============================================
 export const LIMITS = {

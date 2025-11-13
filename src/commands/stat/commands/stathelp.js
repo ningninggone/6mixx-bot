@@ -1,9 +1,14 @@
-import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
-import { STAT_MESSAGES } from '../../messages/stat.js';
+/**
+ * Stat Help Command
+ * Display help information for stat system
+ */
+
+import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { STAT_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'stathelp',
-  aliases: ['statshelp', 'statistichelp'],
+  aliases: ['statshelp', 'statistichelp', 'sh'],
   description: 'Hiển thị danh sách lệnh của hệ thống thống kê',
 
   async execute(message) {
@@ -37,7 +42,7 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh stathelp:', error);
+      console.error('❌ [stathelp] Error:', error);
       const errorEmbed = createErrorEmbed(STAT_MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }

@@ -1,5 +1,4 @@
 import { REST, Routes } from 'discord.js';
-import { readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -16,24 +15,17 @@ export async function registerSlashCommands(client) {
 
     const commands = [];
 
-    // Load slash commands từ src/commands/interactions/
-    const interactionFiles = readdirSync(join(__dirname, '../commands/interactions')).filter(file =>
-      file.endsWith('.js')
-    );
+    // Load whsend slash command from webhook module
+    try {
+      const whsendPath = join(__dirname, '../commands/webhook/commands/whsend.js');
+      const commandModule = await import(`file:///${whsendPath}`);
 
-    for (const file of interactionFiles) {
-      try {
-        const commandModule = await import(
-          `file:///${join(__dirname, '../commands/interactions', file)}`
-        );
-
-        if (commandModule.data) {
-          commands.push(commandModule.data.toJSON());
-          console.log(`  ✅ Đã load slash command: ${commandModule.data.name}`);
-        }
-      } catch (error) {
-        console.error(`  ❌ Lỗi khi load slash command ${file}:`, error.message);
+      if (commandModule.data) {
+        commands.push(commandModule.data.toJSON());
+        console.log(`  ✅ Đã load slash command: ${commandModule.data.name}`);
       }
+    } catch (error) {
+      console.error('  ❌ Lỗi khi load slash command whsend:', error.message);
     }
 
     if (commands.length === 0) {
