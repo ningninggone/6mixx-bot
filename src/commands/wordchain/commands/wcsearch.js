@@ -1,5 +1,8 @@
+// Utilities
 import { getCachedGuild } from '../../../utils/cacheManager.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+
+// Feature imports
 import { gameRepository } from '../repositories/index.js';
 import { playerService } from '../services/index.js';
 import { vietnameseDictionary } from '../../../database/data/vietnamese-dictionary.js';

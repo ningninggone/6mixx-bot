@@ -1,5 +1,9 @@
+// Utilities
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+
+// Feature imports
 import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
+import { WORD_SUGGESTION_CHANNEL_ID } from '../utils/constants.js';
 
 export default {
   name: 'wcadd',
@@ -8,33 +12,39 @@ export default {
 
   async execute(message, args, client) {
     try {
-      // Validate input
+      // Validation: Check if word is provided
       if (!args[0]) {
-        const embed = createErrorEmbed({
-          title: WORDCHAIN_MESSAGES.ERRORS.WORD_MISSING.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.WORD_MISSING.DESCRIPTION
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.ERRORS.WORD_MISSING.TITLE,
+              description: WORDCHAIN_MESSAGES.ERRORS.WORD_MISSING.DESCRIPTION
+            })
+          ]
         });
-        return message.reply({ embeds: [embed] });
       }
 
-      // Join tất cả args thành từ (có thể là nhiều từ)
+      // Parse input: Join all args into one word/phrase
       const wordToAdd = args.join(' ').trim();
 
-      // Lấy channel chủ đề
-      const suggestionChannel = client.channels.cache.get('1435947171139686463');
+      // Get suggestion channel
+      const suggestionChannel = client.channels.cache.get(WORD_SUGGESTION_CHANNEL_ID);
 
       if (!suggestionChannel) {
-        console.error('[WCADD] Không tìm thấy kênh chủ đề với ID: 1435947171139686463');
-        const embed = createErrorEmbed({
-          title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+        console.error(`[WCADD] Suggestion channel not found: ${WORD_SUGGESTION_CHANNEL_ID}`);
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+              description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            })
+          ]
         });
-        return message.reply({ embeds: [embed] });
       }
 
-      // Tạo embed gửi tới kênh chủ đề
+      // Create suggestion embed
       const suggestionEmbed = {
-        color: 0x00ff99, // Success green color
+        color: 0x00ff99,
         title: 'YÊU CẦU THÊM TỪ VÀO TỪ ĐIỂN',
         description: `Từ được đề xuất: **"${wordToAdd}"**`,
         fields: [
@@ -46,23 +56,28 @@ export default {
         ]
       };
 
-      // Gửi embed tới kênh chủ đề
+      // Send to suggestion channel
       await suggestionChannel.send({ embeds: [suggestionEmbed] });
 
-      // Trả về success message cho người dùng
-      const successEmbed = createSuccessEmbed({
-        title: WORDCHAIN_MESSAGES.SUCCESS.WORD_ADDED.TITLE,
-        description: WORDCHAIN_MESSAGES.SUCCESS.WORD_ADDED.DESCRIPTION(wordToAdd)
+      // Send success confirmation to user
+      await message.reply({
+        embeds: [
+          createSuccessEmbed({
+            title: WORDCHAIN_MESSAGES.SUCCESS.WORD_ADDED.TITLE,
+            description: WORDCHAIN_MESSAGES.SUCCESS.WORD_ADDED.DESCRIPTION(wordToAdd)
+          })
+        ]
       });
-
-      await message.reply({ embeds: [successEmbed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh wcadd:', error);
-      const embed = createErrorEmbed({
-        title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-        description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+      console.error('[WCADD] Command error:', error);
+      await message.reply({
+        embeds: [
+          createErrorEmbed({
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+          })
+        ]
       });
-      await message.reply({ embeds: [embed] });
     }
   }
 };

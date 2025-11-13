@@ -50,7 +50,8 @@ export {
   MAX_RANDOM_WORD_ATTEMPTS,
   VALIDATION_ERRORS,
   GAME_STATES,
-  REQUIRED_WORD_COUNT
+  REQUIRED_WORD_COUNT,
+  WORD_SUGGESTION_CHANNEL_ID
 } from './utils/constants.js';
 
 export { WORDCHAIN_MESSAGES } from './utils/messages.js';

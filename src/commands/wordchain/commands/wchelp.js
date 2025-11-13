@@ -1,7 +1,12 @@
+// External dependencies
 import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
-import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
-import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
+
+// Utilities
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+
+// Feature imports
+import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'wchelp',
@@ -10,10 +15,10 @@ export default {
 
   async execute(message) {
     try {
-      // Tạo fields array động
+      // Build fields array dynamically based on permissions
       const fields = [];
 
-      // Chỉ thêm field quản lý nếu là admin
+      // Admin-only section: Game management commands
       if (hasAdministratorPermission(message.member)) {
         fields.push({
           name: WORDCHAIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
@@ -22,7 +27,7 @@ export default {
         });
       }
 
-      // Thêm các field còn lại
+      // Public sections
       fields.push(
         {
           name: WORDCHAIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
@@ -45,12 +50,13 @@ export default {
 
       const embed = createInfoEmbed({
         title: WORDCHAIN_MESSAGES.HELP.MAIN_TITLE,
-        fields: fields
+        description: WORDCHAIN_MESSAGES.HELP.MAIN_DESCRIPTION,
+        fields
       });
 
       await message.reply({ embeds: [embed] });
-    } catch (err) {
-      console.error('[WHELP] Command error:', err);
+    } catch (error) {
+      console.error('[WCHELP] Command error:', error);
       await message.reply({
         embeds: [
           createErrorEmbed({

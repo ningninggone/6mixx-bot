@@ -1,6 +1,9 @@
+// Utilities
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { getCachedGuild } from '../../../utils/cacheManager.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+
+// Feature imports
 import { gameService } from '../services/index.js';
 import { getRandomWord } from '../utils/getRandomWord.js';
 import { WORDCHAIN_MESSAGES } from '../utils/messages.js';

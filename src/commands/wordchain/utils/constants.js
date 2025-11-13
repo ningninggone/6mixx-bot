@@ -85,3 +85,12 @@ export const GAME_STATES = {
  * Số từ required trong mỗi message
  */
 export const REQUIRED_WORD_COUNT = 2;
+
+// ============================================
+// CHANNEL IDS
+// ============================================
+
+/**
+ * Channel ID cho word suggestions
+ */
+export const WORD_SUGGESTION_CHANNEL_ID = '1435947171139686463';
