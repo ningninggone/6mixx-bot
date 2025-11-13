@@ -13,12 +13,7 @@ export { gameRepository, cacheRepository } from './repositories/index.js';
 // ============================================
 // SERVICES (Business Logic Layer)
 // ============================================
-export {
-  gameService,
-  validationService,
-  playerService,
-  rewardService
-} from './services/index.js';
+export { gameService, validationService, playerService, rewardService } from './services/index.js';
 
 // ============================================
 // HANDLERS (Presentation Layer)
@@ -28,14 +23,14 @@ export { messageHandler } from './handlers/index.js';
 // ============================================
 // UTILITIES
 // ============================================
-export { getRandomWord } from './utils/getRandomWord.js';
-export { vietnameseDictionary } from '../../database/data/vietnamese-dictionary.js';
 export {
   isWordInDictionary,
   getLastChar,
   getFirstChar,
-  hasNextWord
-} from './utils/validateWord.js';
+  hasNextWord,
+  getRandomWord
+} from './utils/helpers.js';
+export { vietnameseDictionary } from '../../database/data/vietnamese-dictionary.js';
 
 // ============================================
 // CONSTANTS
@@ -55,4 +50,3 @@ export {
 } from './utils/constants.js';
 
 export { WORDCHAIN_MESSAGES } from './utils/messages.js';
-

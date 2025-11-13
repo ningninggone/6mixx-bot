@@ -7,12 +7,6 @@ import { COIN_CONFIG } from '../../../config/coin.js';
 export const WORDCHAIN_MESSAGES = {
   // Error messages - Format: KHÔNG THỂ + [verb]
   ERRORS: {
-    PERMISSION_DENIED: {
-      TITLE: 'Không Thể Thực Hiện Lệnh',
-      DESCRIPTION:
-        'Bạn không có quyền sử dụng lệnh này và cần liên hệ Quản Trị Viên để được hỗ trợ.'
-    },
-
     GAME_ALREADY_RUNNING: {
       TITLE: 'Không Thể Bắt Đầu Ván Chơi',
       DESCRIPTION:
@@ -163,4 +157,3 @@ export const WORDCHAIN_MESSAGES = {
     }
   }
 };
-

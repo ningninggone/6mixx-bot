@@ -3,7 +3,7 @@ import {
   getLastChar,
   getFirstChar,
   hasNextWord
-} from '../utils/validateWord.js';
+} from '../utils/helpers.js';
 import { VALIDATION_ERRORS } from '../utils/constants.js';
 
 /**

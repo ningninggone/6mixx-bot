@@ -5,7 +5,7 @@ import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed
 
 // Feature imports
 import { gameService } from '../services/index.js';
-import { getRandomWord } from '../utils/getRandomWord.js';
+import { getRandomWord } from '../utils/helpers.js';
 import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 
 export default {
@@ -17,14 +17,7 @@ export default {
     try {
       // Validation: Check Administrator permission
       if (!hasAdministratorPermission(message.member)) {
-        return message.reply({
-          embeds: [
-            createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.PERMISSION_DENIED.DESCRIPTION
-            })
-          ]
-        });
+        return;
       }
 
       // Get config

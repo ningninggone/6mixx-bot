@@ -41,12 +41,7 @@ import {
   handleDeleteCancelButton
 } from '../commands/confession/utils/handleDeleteConfessionButton.js';
 import { handleInfoButtons } from '../commands/confession/utils/handleInfoButtons.js';
-import {
-  handleReportButton,
-  handleFeedbackButton
-} from '../commands/ticket/utils/handleTicketCreation.js';
-import { handleListInteractions as handleTicketListInteractions } from '../commands/ticket/utils/handleListInteractions.js';
-import { TICKET_TYPE } from '../config/ticket.js';
+import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
 import { handleCoinLeaderboardButtons } from '../commands/coin/utils/handleCoinLeaderboardButtons.js';
 import { handleCoinLogButtons } from '../commands/coin/utils/handleCoinLogButtons.js';
 
@@ -270,13 +265,13 @@ export default {
       // ============================================
       // Report submit button
       if (customId === 'ticket_report_submit') {
-        await handleReportButton(interaction);
+        await ticketHandler.handleReportButton(interaction);
         return;
       }
 
       // Feedback submit button
       if (customId === 'ticket_feedback_submit') {
-        await handleFeedbackButton(interaction);
+        await ticketHandler.handleFeedbackButton(interaction);
         return;
       }
 
@@ -300,10 +295,10 @@ export default {
       if (customId.startsWith('ticket_list_') || customId.startsWith('ticket_filter_')) {
         // Determine type from embed title
         const embedTitle = interaction.message.embeds[0]?.title || '';
-        const ticketType = embedTitle.includes('BÁO CÁO')
+        const ticketType = embedTitle.includes('Báo Cáo')
           ? TICKET_TYPE.REPORT
           : TICKET_TYPE.FEEDBACK;
-        await handleTicketListInteractions(interaction, ticketType);
+        await ticketHandler.handleListInteraction(interaction, ticketType);
         return;
       }
     } catch (error) {

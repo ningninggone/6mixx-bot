@@ -1,50 +1,25 @@
-import { Ticket } from '../../../database/models/Ticket.js';
-import { getStatusText, VALIDATION, TICKET_STATUS, FILTERS } from '../../../config/ticket.js';
+/**
+ * Ticket Utility Helpers
+ * Pure functions for formatting and parsing
+ */
+
+import { STATUS_TEXT_MAP, VALIDATION, FILTERS } from './constants.js';
 
 /**
- * Lấy ticket từ DB với optional status filter
- * @param {string} guildId - Discord guild ID
- * @param {number} ticketId - Ticket ID
- * @param {string|string[]|null} statusFilter - Status filter (single string, array, hoặc null)
- * @param {boolean} lean - Use .lean() để return plain object
- * @returns {Promise<Object|null>} Ticket object hoặc null
+ * Get Vietnamese text for status
+ * @param {string} status - Ticket status
+ * @returns {string} Vietnamese text
  */
-export async function getTicketById(guildId, ticketId, statusFilter = null, lean = false) {
-  const query = { guildId, ticketId };
-
-  // Add status filter nếu có
-  if (statusFilter) {
-    if (Array.isArray(statusFilter)) {
-      query.status = { $in: statusFilter };
-    } else {
-      query.status = statusFilter;
-    }
-  }
-
-  let ticketQuery = Ticket.findOne(query);
-
-  if (lean) {
-    ticketQuery = ticketQuery.lean();
-  }
-
-  return await ticketQuery;
+export function getStatusText(status) {
+  return STATUS_TEXT_MAP[status] || status;
 }
 
 /**
- * Lấy ticket từ channelId
- * @param {string} channelId - Discord channel ID
- * @returns {Promise<Object|null>} Ticket object hoặc null
- */
-export async function getTicketByChannelId(channelId) {
-  return await Ticket.findOne({ channelId }).lean();
-}
-
-/**
- * Format thời gian cho hiển thị
+ * Format date time for display
  * @param {Date} date - Date object
  * @returns {string} Formatted date string
  */
-function formatDateTime(date) {
+export function formatDateTime(date) {
   if (!date) return 'Không xác định';
 
   const now = new Date();
@@ -74,7 +49,7 @@ function formatDateTime(date) {
 }
 
 /**
- * Tạo field cho ticket trong list embed
+ * Create field for ticket in list embed
  * @param {Object} ticket - Ticket object
  * @returns {Object} Embed field object
  */
@@ -93,24 +68,7 @@ export function createTicketListField(ticket) {
 }
 
 /**
- * Build MongoDB query cho tickets với filter
- * @param {string} guildId - Discord guild ID
- * @param {string} type - Ticket type ('report' hoặc 'feedback')
- * @param {string} filter - Filter type ('all', 'open', 'closed')
- * @returns {Object} MongoDB query object
- */
-export function buildTicketQuery(guildId, type, filter) {
-  const query = { guildId, type };
-
-  if (filter && filter !== FILTERS.ALL) {
-    query.status = filter;
-  }
-
-  return query;
-}
-
-/**
- * Validate và parse page number từ arguments hoặc default
+ * Validate and parse page number from arguments
  * @param {string[]} args - Command arguments
  * @param {number} defaultPage - Default page (default: 1)
  * @returns {number} Page number
@@ -121,11 +79,11 @@ export function parsePageNumber(args, defaultPage = 1) {
   }
 
   const page = parseInt(args[0], 10);
-  return isNaN(page) || page < 1 ? defaultPage : page;
+  return isNaN(page) || page < VALIDATION.MIN_PAGE ? defaultPage : page;
 }
 
 /**
- * Parse filter từ arguments hoặc default
+ * Parse filter from arguments
  * @param {string[]} args - Command arguments
  * @param {string} defaultFilter - Default filter (default: 'all')
  * @returns {string} Filter string
@@ -140,5 +98,20 @@ export function parseFilter(args, defaultFilter = FILTERS.ALL) {
   return validFilters.includes(filter) ? filter : defaultFilter;
 }
 
-// Re-export status helpers từ constants để dễ dùng
-export { getStatusText, VALIDATION, TICKET_STATUS, FILTERS };
+/**
+ * Build MongoDB query for tickets with filter
+ * @param {string} guildId - Discord guild ID
+ * @param {string} type - Ticket type ('report' or 'feedback')
+ * @param {string} filter - Filter type ('all', 'open', 'closed')
+ * @returns {Object} MongoDB query object
+ */
+export function buildTicketQuery(guildId, type, filter) {
+  const query = { guildId, type };
+
+  if (filter && filter !== FILTERS.ALL) {
+    query.status = filter;
+  }
+
+  return query;
+}
+

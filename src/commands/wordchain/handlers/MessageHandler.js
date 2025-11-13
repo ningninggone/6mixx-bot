@@ -2,7 +2,7 @@ import { getCachedGuild } from '../../../utils/cacheManager.js';
 import { createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { gameRepository, cacheRepository } from '../repositories/index.js';
 import { gameService, validationService, playerService, rewardService } from '../services/index.js';
-import { getRandomWord } from '../utils/getRandomWord.js';
+import { getRandomWord } from '../utils/helpers.js';
 import { EMOJIS } from '../../../config/bot.js';
 import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 import { ERROR_MESSAGE_DELETE_DELAY, REQUIRED_WORD_COUNT } from '../utils/constants.js';
