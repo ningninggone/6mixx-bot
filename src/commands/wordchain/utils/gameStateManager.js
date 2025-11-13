@@ -300,19 +300,26 @@ async function flushUpdates(channelId) {
       }
     }
 
+    // Strategy: Push new players trước, sau đó increment
+    // Để tránh index conflict khi có cả new và increment trong cùng batch
+
+    // Query 1: Update words + push new players (nếu có)
     if (newPlayers.length > 0) {
       dbUpdate.$push.players = { $each: newPlayers };
     }
-
-    if (Object.keys(incrementOps).length > 0) {
-      dbUpdate.$inc = incrementOps;
-    }
-
-    // Execute batch update
     await WordChainGame.updateOne({ channelId, endedAt: null }, dbUpdate);
 
+    // Query 2: Increment existing players (nếu có) - chạy sau khi push xong
+    if (Object.keys(incrementOps).length > 0) {
+      await WordChainGame.updateOne(
+        { channelId, endedAt: null },
+        { $inc: incrementOps }
+      );
+    }
+
+    const dbWrites = 1 + (Object.keys(incrementOps).length > 0 ? 1 : 0);
     console.log(
-      `✅ Batch update: ${updates.length} operations → 1 DB write (channel: ${channelId})`
+      `✅ Batch update: ${updates.length} operations → ${dbWrites} DB write(s) (channel: ${channelId})`
     );
   } catch (err) {
     console.error('❌ Lỗi khi batch update game state:', err);
