@@ -14,7 +14,10 @@ const coinTransactionSchema = new mongoose.Schema(
     },
     toUserId: {
       type: String,
-      required: true,
+      required: function () {
+        // Chỉ require toUserId cho transfer
+        return this.type === 'transfer';
+      },
       index: true
     },
     amount: {

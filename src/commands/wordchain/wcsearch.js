@@ -3,14 +3,12 @@ import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js
 import { getOrLoadGame } from './utils/gameStateManager.js';
 import { vietnameseDictionary } from '../../database/data/vietnamese-dictionary.js';
 import { WordChainGame } from '../../database/models/WordChainGame.js';
-import { User } from '../../database/models/User.js';
 import { WORDCHAIN_CONFIG } from '../../config/wordchain.js';
 import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
-import { COIN_CONFIG } from '../../config/coin.js';
 
 export default {
   name: 'wcsearch',
-  aliases: ['wcs', 'wcfind', 'wcf'],
+  aliases: ['wcs', 'wcfind', 'wcf', 'wctim'],
   description: 'Tìm các từ bắt đầu bằng chữ cho trước (tối đa 5 lần/game)',
 
   async execute(message, args) {
@@ -129,33 +127,6 @@ export default {
             }
           }
         ).catch(err => console.error('Lỗi khi push player:', err));
-      }
-
-      // 🆕 TRỪ COIN CHO VIỆC SEARCH (cho phép âm balance) và log transaction
-      try {
-        const penalty = COIN_CONFIG.WORDCHAIN_SEARCH_PENALTY;
-
-        // Update coin balance
-        await User.findOneAndUpdate(
-          { userId },
-          { $inc: { coins: -penalty } },
-          { upsert: true }
-        );
-
-        // Log transaction
-        const { logTransaction } = await import('../../commands/coin/utils/coinService.js');
-        await logTransaction({
-          fromUserId: userId,
-          amount: penalty,
-          type: 'wordchain',
-          description: `WordChain search penalty`,
-          channelId: message.channel.id,
-          messageId: message.id
-        });
-
-        console.log(`🔍 ${message.author.username} search: -${penalty} ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`);
-      } catch (error) {
-        console.error('❌ Lỗi trừ coin khi search:', error);
       }
 
       // Tính số lần search còn lại

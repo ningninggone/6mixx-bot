@@ -143,7 +143,7 @@ export default {
               );
               if (notificationChannel && notificationChannel.isTextBased()) {
                 await notificationChannel.send(
-                  `🎉 **${message.author.username}** nhận **${coinAmount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}${channelInfo}!`
+                  `🎉 **${message.author.username}** nhận **${coinAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}${channelInfo}!`
                 );
               }
             } catch (error) {

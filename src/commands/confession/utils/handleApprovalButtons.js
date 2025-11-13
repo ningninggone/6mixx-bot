@@ -173,7 +173,7 @@ export async function handleApproveButton(interaction, client) {
       });
 
       console.log(
-        `🎉 Confession #${confessionId} approved: +${coinReward} ${COIN_CONFIG.EMOJI_VNMIXX_COIN} for user ${confession.authorId}`
+        `🎉 Confession #${confessionId} approved: +${coinReward} ${COIN_CONFIG.EMOJI_MIXX_COIN} for user ${confession.authorId}`
       );
     } catch (error) {
       console.error('❌ Lỗi award coin cho confession author:', error);

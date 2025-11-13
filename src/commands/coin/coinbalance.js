@@ -48,7 +48,7 @@ export default {
           },
           {
             name: 'Số dư hiện tại:',
-            value: `**${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`,
+            value: `**${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: false
           },
           {

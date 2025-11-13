@@ -197,7 +197,7 @@ export async function handleWordChainMessage(message) {
                   ? stats.coinRewards
                       .map(
                         reward =>
-                          `<@${reward.userId}> ${reward.total > 0 ? '+' : ''}${reward.total.toLocaleString()} ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+                          `<@${reward.userId}> ${reward.total > 0 ? '+' : ''}${reward.total.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
                       )
                       .join('\n')
                   : 'Không có phần thưởng'

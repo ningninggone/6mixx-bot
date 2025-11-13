@@ -34,5 +34,5 @@ export const COIN_CONFIG = {
   COIN_NOTIFICATION_CHANNEL_ID: '1398307381322191030', // Kênh thông báo nhận coin
 
   // Emojis
-  EMOJI_VNMIXX_COIN: '<a:mixx_coin:1437095176362397821>'
+  EMOJI_MIXX_COIN: '<a:mixx_coin:1437095176362397821>'
 };

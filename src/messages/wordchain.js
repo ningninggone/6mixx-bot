@@ -2,94 +2,101 @@
 // All embed titles and descriptions for consistent messaging across commands
 // Format: Titles ALL CAPS, Vietnamese only, following standardized patterns
 
+import { COIN_CONFIG } from '../config/coin.js';
+
 export const WORDCHAIN_MESSAGES = {
   // Error messages - Format: KHÔNG THỂ + [verb]
   ERRORS: {
     PERMISSION_DENIED: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
+      TITLE: 'Không Thể Thực Hiện Lệnh',
       DESCRIPTION:
-        'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ Quản trị viên để được hỗ trợ.'
+        'Bạn không có quyền sử dụng lệnh này và cần liên hệ Quản Trị Viên để được hỗ trợ.'
     },
+
     GAME_ALREADY_RUNNING: {
-      TITLE: 'KHÔNG THỂ BẮT ĐẦU VÁN CHƠI',
+      TITLE: 'Không Thể Bắt Đầu Ván Chơi',
       DESCRIPTION:
-        'Trò chơi nối từ đang diễn ra ở kênh này. Vui lòng dùng kênh khác hoặc reset ván chơi hiện tại.'
+        'Trò chơi nối từ đang diễn ra ở kênh này và bạn cần dùng kênh khác hoặc tạo lại ván chơi hiện tại.'
     },
+
     CANNOT_RESET: {
-      TITLE: 'KHÔNG THỂ KHỞI TẠO LẠI VÁN CHƠI',
+      TITLE: 'Không Thể Tạo Lại Ván Chơi',
       DESCRIPTION:
-        'Trò chơi nối từ chưa được thiết lập ở kênh này. Vui lòng dùng lệnh `.wcstart` để bắt đầu ván chơi trước.'
+        'Trò chơi nối từ chưa được thiết lập ở kênh này và bạn cần dùng lệnh `.wcstart` để bắt đầu trước.'
     },
+
     CANNOT_SEARCH: {
-      TITLE: 'KHÔNG THỂ TÌM KIẾM TỪ',
-      DESCRIPTION:
-        'Lệnh này chỉ có thể sử dụng ở kênh đang chơi nối từ. Vui lòng chuyển đến kênh ván chơi để sử dụng.'
+      TITLE: 'Không Thể Tìm Kiếm Từ',
+      DESCRIPTION: 'Lệnh tìm kiếm chỉ hoạt động trong kênh có ván chơi nối từ.'
     },
+
     NO_GAME_RUNNING: {
-      TITLE: 'KHÔNG THỂ TÌM THẤY VÁN CHƠI',
+      TITLE: 'Không Thể Tìm Thấy Ván Chơi',
       DESCRIPTION:
-        'Không có ván chơi nào đang diễn ra ở kênh này. Vui lòng dùng lệnh `.wcstart` để bắt đầu ván chơi.'
+        'Không có ván chơi nào đang diễn ra ở kênh này và bạn cần dùng `.wcstart` để bắt đầu.'
     },
+
     SEARCH_LIMIT_EXCEEDED: {
-      TITLE: 'KHÔNG THỂ TÌM KIẾM',
+      TITLE: 'Không Thể Tìm Kiếm',
       DESCRIPTION: maxSearches =>
-        `Bạn đã sử dụng hết ${maxSearches} lượt tìm kiếm trong lần chơi này. Vui lòng đợi ván chơi tiếp theo để tiếp tục sử dụng tính năng này.`
+        `Bạn đã dùng hết ${maxSearches} lượt tìm kiếm trong ván này và cần đợi ván tiếp theo để tiếp tục sử dụng.`
     },
+
     SEARCH_NOT_FOUND: {
-      TITLE: 'KHÔNG THỂ TÌM THẤY TỪ',
+      TITLE: 'Không Thể Tìm Thấy Từ',
       DESCRIPTION: searchWord =>
-        `Không có từ nào bắt đầu bằng "${searchWord}" trong từ điển. Vui lòng thử với từ khóa khác.`
+        `Không có từ nào bắt đầu bằng "${searchWord}" trong từ điển và bạn cần thử với từ khóa khác.`
     },
+
     SEARCH_MISSING_INPUT: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN TÌM KIẾM',
-      DESCRIPTION:
-        'Vui lòng nhập từ cần tìm kiếm. Cách dùng: `.wcsearch <từ>` (ví dụ: `.wcsearch áo`).'
+      TITLE: 'Không Thể Thực Hiện Tìm Kiếm',
+      DESCRIPTION: 'Bạn cần nhập từ cần tìm và sử dụng cú pháp `.wcsearch <từ>`.'
     },
+
     SYSTEM_ERROR: {
-      TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-      DESCRIPTION:
-        'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.'
+      TITLE: 'Không Thể Xử Lý Yêu Cầu',
+      DESCRIPTION: 'Đã xảy ra lỗi khi xử lý lệnh và bạn cần thử lại hoặc liên hệ Quản Trị Viên.'
     },
+
     WORD_MISSING: {
-      TITLE: 'KHÔNG THỂ THÊM TỪ',
-      DESCRIPTION:
-        'Vui lòng nhập từ muốn thêm vào từ điển. Cách dùng: `.wcadd <từ>` (ví dụ: `.wcadd áo dài`).'
+      TITLE: 'Không Thể Thêm Từ',
+      DESCRIPTION: 'Bạn cần nhập từ muốn thêm và sử dụng cú pháp `.wcadd <từ>`.'
     }
   },
 
   // Success messages - Format: ĐÃ + [verb] + [object]
   SUCCESS: {
     GAME_STARTED: {
-      TITLE: 'ĐÃ BẮT ĐẦU VÁN CHƠI',
-      DESCRIPTION: 'Trò chơi nối từ đã được khởi động ở kênh này. Bạn có thể bắt đầu chơi ngay.',
+      TITLE: 'Đã Bắt Đầu Ván Chơi',
+      DESCRIPTION: 'Trò chơi nối từ đã được khởi động và bạn có thể bắt đầu chơi ngay.',
       START_WORD_FIELD: 'Từ bắt đầu'
     },
     GAME_RESET: {
-      TITLE: 'ĐÃ KHỞI TẠO LẠI VÁN CHƠI',
-      DESCRIPTION: 'Trò chơi nối từ đã được làm mới. Ván chơi mới đã sẵn sàng để bắt đầu.',
-      START_WORD_FIELD: 'Từ bắt đầu mới'
+      TITLE: 'Đã Tạo Lại Ván Chơi',
+      DESCRIPTION: 'Ván chơi đã được làm mới và sẵn sàng để bắt đầu.',
+      START_WORD_FIELD: 'Từ bắt đầu'
     },
     SEARCH_RESULTS: {
-      TITLE: 'ĐÃ TÌM THẤY TỪ',
+      TITLE: 'Đã Tìm Thấy Từ',
       ADDITIONAL_RESULTS: count => `Và ${count} từ khác...`,
       REMAINING_SEARCHES: 'Lượt tìm kiếm còn lại'
     },
     NEW_GAME_AUTO_STARTED: {
-      TITLE: 'ĐÃ KHỞI TẠO VÁN CHƠI MỚI',
-      DESCRIPTION: 'Trò chơi nối từ mới đã được tự động khởi động. Bạn có thể tiếp tục chơi ngay.',
+      TITLE: 'Đã Tạo Ván Chơi Mới',
+      DESCRIPTION: 'Bạn có thể tiếp tục chơi ván chơi mới.',
       START_WORD_FIELD: 'Từ bắt đầu'
     },
     WORD_ADDED: {
-      TITLE: 'ĐÃ GỬI YÊU CẦU THÊM TỪ',
+      TITLE: 'Đã Gửi Yêu Cầu Thêm Từ',
       DESCRIPTION: word =>
-        `Từ "${word}" đã được gửi tới kênh chủ đề để xem xét thêm vào từ điển. Cảm ơn bạn đã góp ý!`
+        `Từ "${word}" đã được gửi cho Quản Trị Viên xem xét. Cảm ơn đóng góp của bạn!`
     }
   },
 
   // Warning messages - Format: [event] + [cần chú ý/sắp xảy ra]
   WARNINGS: {
     NOT_YOUR_TURN: 'Vui lòng **chờ người khác** nối từ của bạn.',
-    WRONG_STARTING_CHAR: lastChar => `Từ của bạn phải bắt đầu bằng chữ **_${lastChar}_**.`,
+    WRONG_STARTING_CHAR: lastChar => `Từ của bạn phải bắt đầu bằng chữ **${lastChar}**.`,
     WORD_NOT_IN_DICTIONARY: 'Từ bạn nhập **không có** trong từ điển tiếng Việt.',
     WORD_ALREADY_USED: 'Từ bạn nhập **đã được sử dụng** trước đó.'
   },
@@ -97,62 +104,60 @@ export const WORDCHAIN_MESSAGES = {
   // Info messages - Format: [noun/event] + [đang/đã được + action]
   INFO: {
     GAME_ENDED: {
-      TITLE: 'VÁN CHƠI ĐÃ KẾT THÚC',
+      TITLE: 'Ván Chơi Đã Kết Thúc',
       WINNER_DESCRIPTION: (winnerUserId, finalWord) =>
         `- Chúc mừng <@${winnerUserId}> đã chiến thắng!\n- Từ cuối cùng là *${finalWord}*.`,
       TOTAL_WORDS_FIELD: 'Tổng số từ',
       TOTAL_PLAYERS_FIELD: 'Số người chơi',
       DURATION_FIELD: 'Thời gian',
       TOP_PLAYERS_FIELD: 'Xếp hạng người chơi'
-    },
-    HELP_DISPLAYED: {
-      TITLE: 'HƯỚNG DẪN ĐANG ĐƯỢC HIỂN THỊ',
-      DESCRIPTION:
-        'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.\n\n' +
-        '💰 **Phần thưởng coin:**\n' +
-        '• +100 coin mỗi từ nối được\n' +
-        '• +1000 coin cho người thắng\n' +
-        '• -100 coin mỗi lần search'
     }
   },
 
   // Game transfer messages
   GAME_TRANSFER: {
     CANCELLED: {
-      TITLE: 'VÁN CHƠI ĐÃ ĐƯỢC CHUYỂN KÊNH',
+      TITLE: 'Trò Chơi Đã Được Chuyển Kênh',
       DESCRIPTION: newChannelId =>
-        `Trò chơi nối từ đã được chuyển sang kênh <#${newChannelId}>. Vui lòng tiếp tục chơi ở kênh mới.`
+        `Trò chơi nối từ đã được chuyển sang kênh <#${newChannelId}>, vui lòng di chuyển sang đó để chơi.`
     }
   },
 
   // Help messages
   HELP: {
-    MAIN_TITLE: 'HƯỚNG DẪN TRÒ CHƠI NỐI TỪ',
-    MAIN_DESCRIPTION:
-      'Trò chơi nối từ tiếng Việt - Nối từ ghép 2 chữ, từ sau bắt đầu bằng chữ cuối của từ trước.',
+    MAIN_TITLE: 'Hướng Dẫn Trò Chơi Nối Từ',
 
     SECTIONS: {
       MANAGEMENT: {
-        NAME: 'QUẢN LÝ TRÒ CHƠI',
+        NAME: 'Quản lý trò chơi',
         VALUE:
-          '`.wcstart` (`wct`, `wcgo`) - Bắt đầu trò chơi nối từ\n' +
-          '`.wcreset` (`wcr`) - Reset và tạo trò chơi mới'
+          '1. `.wcstart` (`wct`, `wcgo`) — Bắt đầu trò chơi\n' +
+          '2. `.wcreset` (`wcr`) — Xóa ván hiện tại và tạo ván mới'
       },
+
       HELP_COMMANDS: {
-        NAME: 'TRỢ GIÚP',
+        NAME: 'Các lệnh thường dùng',
         VALUE: maxSearches =>
-          `\`.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`) - Tìm từ bắt đầu bằng chữ cho trước (tối đa ${maxSearches} lần/ván chơi)\n` +
-          '`.wcadd <từ>` - Gửi từ muốn thêm vào từ điển\n' +
-          '`.wchelp` (`wch`) - Hiển thị hướng dẫn này'
+          `1. \`.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`, \`wctim\`) — Tìm từ ghép bằng cách nhập từ đầu tiên (tối đa **${maxSearches} lần/ván**)\n` +
+          '2. `.wcadd <từ>` (`wca`, `wcthem`) — Gửi đề xuất thêm từ mới chưa có vào từ điển\n' +
+          '3. `.wchelp` (`wch`) — Hiển thị hướng dẫn trò chơi nối từ'
       },
+
       RULES: {
-        NAME: 'LUẬT CHƠI',
+        NAME: 'Luật chơi',
         VALUE:
-          '- Mỗi lượt nhắn **đúng 2 từ** (VD: "áo dài")\n' +
-          '- Từ sau bắt đầu bằng **từ cuối** của từ trước (VD: "áo dài" → "dài tay")\n' +
+          '- Mỗi lượt phải nhập **đúng 2 từ** (VD: "áo dài")\n' +
+          '- Từ sau bắt đầu bằng **chữ cuối** của từ trước (VD: "áo dài" → "dài tay")\n' +
           '- Từ phải có trong **từ điển tiếng Việt**\n' +
-          '- **Không được** dùng từ đã sử dụng\n' +
-          '- **Không được** chơi 2 lượt liên tiếp\n'
+          '- **Không được** dùng lại từ đã chơi\n' +
+          '- **Không được** chơi 2 lượt liên tiếp'
+      },
+      AWARD: {
+        NAME: 'Phần thưởng',
+        VALUE:
+          `**+${COIN_CONFIG.WORDCHAIN_WINNER_BONUS}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho người thắng\n` +
+          `**+${COIN_CONFIG.WORDCHAIN_WORD_REWARD}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho mỗi từ nối được\n` +
+          `**-${COIN_CONFIG.WORDCHAIN_SEARCH_PENALTY}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho mỗi lần tìm kiếm`
       }
     }
   }

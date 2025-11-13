@@ -3,6 +3,7 @@ import { WORDCHAIN_MESSAGES } from '../../messages/wordchain.js';
 
 export default {
   name: 'wcadd',
+  aliases: ['wca', 'wcthem'],
   description: 'Gửi từ muốn thêm vào từ điển nối từ',
 
   async execute(message, args, client) {

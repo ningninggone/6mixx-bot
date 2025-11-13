@@ -55,7 +55,7 @@ export async function handleCoinLeaderboardButtons(interaction) {
     // Dùng mention format trực tiếp - Discord tự động render clickable
     const displayName = `<@${user.userId}>`;
 
-    description += `**#${user.rank}** ${displayName} — **${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}\n`;
+    description += `**#${user.rank}** ${displayName} — **${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
   }
 
   // Create embed với footer

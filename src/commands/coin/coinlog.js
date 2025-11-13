@@ -76,23 +76,23 @@ async function createTransactionField(transaction, userId, guild) {
   if (transaction.type === 'transfer') {
     if (transaction.fromUserId === userId) {
       const toUserDisplay = transaction.toUserDisplay || `<@${transaction.toUserId}>`;
-      description = `➡️ Chuyển ${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN} cho ${toUserDisplay}`;
+      description = `➡️ Chuyển ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${toUserDisplay}`;
     } else {
       const fromUserDisplay = transaction.fromUserDisplay || `<@${transaction.fromUserId}>`;
-      description = `⬅️ Nhận ${transaction.amount - transaction.fee}${COIN_CONFIG.EMOJI_VNMIXX_COIN} từ ${fromUserDisplay}`;
+      description = `⬅️ Nhận ${transaction.amount - transaction.fee}${COIN_CONFIG.EMOJI_MIXX_COIN} từ ${fromUserDisplay}`;
     }
   } else if (transaction.type === 'award') {
-    description = `🎯 ${typeText}: +${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
+    description = `🎯 ${typeText}: +${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'admin_add') {
     const adminDisplay = transaction.fromUserId
       ? await getUserDisplayString(transaction.fromUserId, guild)
       : 'Unknown Admin';
-    description = `Quản trị viên ${adminDisplay} cộng ${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
+    description = `Quản trị viên ${adminDisplay} cộng ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'admin_remove') {
     const adminDisplay = transaction.fromUserId
       ? await getUserDisplayString(transaction.fromUserId, guild)
       : 'Unknown Admin';
-    description = `Quản trị viên ${adminDisplay} trừ ${amount}${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
+    description = `Quản trị viên ${adminDisplay} trừ ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
 
   return {

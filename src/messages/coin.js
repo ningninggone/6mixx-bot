@@ -31,12 +31,12 @@ export const COIN_MESSAGES = {
     INSUFFICIENT_BALANCE: {
       title: 'KHÔNG ĐỦ COIN',
       description: (balance, required) =>
-        `Bạn chỉ có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN} nhưng cần ít nhất **${required}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+        `Bạn chỉ có **${balance}** ${COIN_CONFIG.EMOJI_MIXX_COIN} nhưng cần ít nhất **${required}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     },
     MINIMUM_AMOUNT: {
       title: 'SỐ LƯỢNG QUÁ ÍT',
       description: minAmount =>
-        `Số coin chuyển tối thiểu là **${minAmount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+        `Số coin chuyển tối thiểu là **${minAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     },
     INVALID_AMOUNT: {
       title: 'SỐ LƯỢNG KHÔNG HỢP LỆ',
@@ -53,7 +53,7 @@ export const COIN_MESSAGES = {
     INSUFFICIENT_BALANCE_REMOVE: {
       title: 'KHÔNG ĐỦ COIN ĐỂ TRỪ',
       description: (target, balance, amount) =>
-        `${target} chỉ có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}, không thể trừ **${amount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+        `${target} chỉ có **${balance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}, không thể trừ **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     }
   },
 
@@ -64,7 +64,7 @@ export const COIN_MESSAGES = {
     BALANCE: {
       title: 'SỐ DƯ COIN',
       description: (user, balance, rank) => {
-        let msg = `${user} có **${balance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`;
+        let msg = `${user} có **${balance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
         if (rank) {
           msg += `\n🏆 Xếp hạng: **#${rank}**`;
         }
@@ -74,21 +74,21 @@ export const COIN_MESSAGES = {
     TRANSFER: {
       title: 'CHUYỂN COIN THÀNH CÔNG',
       description: (sender, receiver, amount, fee, received) =>
-        `✅ ${sender} đã chuyển **${amount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN} cho ${receiver}\n` +
-        `💰 Phí: **${fee}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}\n` +
-        `📨 ${receiver} nhận được: **${received}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+        `✅ ${sender} đã chuyển **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${receiver}\n` +
+        `💰 Phí: **${fee}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
+        `📨 ${receiver} nhận được: **${received}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     },
     ADMIN_ADD: {
       title: 'THÊM COIN THÀNH CÔNG',
       description: (target, amount, newBalance) =>
-        `✅ Đã thêm **${amount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN} cho ${target}\n` +
-        `💰 Số dư mới: **${newBalance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+        `✅ Đã thêm **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${target}\n` +
+        `💰 Số dư mới: **${newBalance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     },
     ADMIN_REMOVE: {
       title: 'TRỪ COIN THÀNH CÔNG',
       description: (target, amount, newBalance) =>
-        `✅ Đã trừ **${amount}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN} của ${target}\n` +
-        `💰 Số dư mới: **${newBalance}** ${COIN_CONFIG.EMOJI_VNMIXX_COIN}`
+        `✅ Đã trừ **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN} của ${target}\n` +
+        `💰 Số dư mới: **${newBalance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     },
     ADMIN_SETUP: {
       title: 'CẤU HÌNH COIN THÀNH CÔNG',
