@@ -15,6 +15,7 @@ import { validationService, channelService } from '../services/index.js';
 
 export default {
   name: 'voicerename',
+  aliases: ['vrename', 'voicename', 'vn'],
   description: 'Đổi tên kênh thoại tạm do bạn sở hữu',
 
   async execute(message, args) {
