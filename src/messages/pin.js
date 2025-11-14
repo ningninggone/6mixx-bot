@@ -1,8 +1,15 @@
 /**
  * Centralized messages cho Channel Auto Pin System
+ * Re-exported from feature utils for backward compatibility
+ * @deprecated Import from 'commands/pin' instead
  */
 
-export const PIN_MESSAGES = {
+import { PIN_MESSAGES as FEATURE_PIN_MESSAGES } from '../commands/pin/utils/messages.js';
+
+export const PIN_MESSAGES = FEATURE_PIN_MESSAGES;
+
+// Old structure kept for reference (but using new exports above)
+const _OLD_PIN_MESSAGES = {
   ERRORS: {
     INSUFFICIENT_PERMISSION: {
       title: 'KHÔNG ĐỦ QUYỀN',
@@ -102,3 +109,6 @@ export const PIN_MESSAGES = {
     }
   }
 };
+
+// Export the new messages for backward compatibility
+// The actual messages are imported from the feature utils above
