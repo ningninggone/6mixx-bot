@@ -45,12 +45,12 @@ export default {
 
       const fields = [
         {
-          name: LOG_MESSAGES.INFO.AUTHOR_FIELD,
+          name: LOG_MESSAGES.INFO.FIELDS.AUTHOR,
           value: userMention,
           inline: true
         },
         {
-          name: LOG_MESSAGES.INFO.CHANNEL_FIELD,
+          name: LOG_MESSAGES.INFO.FIELDS.CHANNEL,
           value: `<#${message.channel.id}>`,
           inline: true
         }
@@ -58,7 +58,7 @@ export default {
 
       if (content) {
         fields.push({
-          name: LOG_MESSAGES.INFO.CONTENT_FIELD,
+          name: LOG_MESSAGES.INFO.FIELDS.CONTENT,
           value: content,
           inline: false
         });
@@ -66,7 +66,7 @@ export default {
 
       if (attachmentInfo) {
         fields.push({
-          name: LOG_MESSAGES.INFO.ATTACHMENTS_FIELD,
+          name: LOG_MESSAGES.INFO.FIELDS.ATTACHMENTS,
           value: attachmentInfo,
           inline: false
         });

@@ -56,14 +56,14 @@ export default {
 
       const link = `https://discord.com/channels/${msg.guild.id}/${msg.channel.id}/${msg.id}`;
       fields.push({
-        name: LOG_MESSAGES.INFO.MESSAGE_LINK_FIELD,
+        name: LOG_MESSAGES.INFO.FIELDS.MESSAGE_LINK,
         value: link,
         inline: false
       });
 
       if (before) {
         fields.push({
-          name: LOG_MESSAGES.INFO.BEFORE_FIELD,
+          name: LOG_MESSAGES.INFO.FIELDS.BEFORE,
           value: truncate(before),
           inline: false
         });
@@ -71,7 +71,7 @@ export default {
 
       if (after) {
         fields.push({
-          name: LOG_MESSAGES.INFO.AFTER_FIELD,
+          name: LOG_MESSAGES.INFO.FIELDS.AFTER,
           value: truncate(after),
           inline: false
         });
