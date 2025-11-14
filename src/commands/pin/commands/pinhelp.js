@@ -1,5 +1,8 @@
-import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
-import { PIN_MESSAGES } from '../../messages/pin.js';
+// External dependencies
+import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+
+// Feature imports
+import { PIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'pinhelp',
@@ -32,9 +35,16 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh pinhelp:', error);
-      const errorEmbed = createErrorEmbed(PIN_MESSAGES.ERRORS.LOAD_FAILED);
-      await message.reply({ embeds: [errorEmbed] });
+      console.error('[PINHELP] Command error:', error);
+      await message.reply({
+        embeds: [
+          createErrorEmbed({
+            title: PIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
+            description: PIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+          })
+        ]
+      });
     }
   }
 };
+

@@ -4,7 +4,7 @@ import { hasMediaAttachments } from '../commands/onlymedia/utils/onlyMediaHelper
 import { createWarningEmbed } from '../utils/createEmbed.js';
 import { MESSAGES } from '../messages/onlymedia.js';
 import { VALIDATION } from '../config/onlymedia.js';
-import { scheduleRefresh } from '../commands/pin/utils/pinRuntime.js';
+import { pinHandler } from '../commands/pin/handlers/index.js';
 import { addCoins, logTransaction } from '../commands/coin/utils/coinService.js';
 import {
   canAwardCoinForMessage,
@@ -63,7 +63,7 @@ export default {
     // Auto Pin: lên lịch refresh nếu không phải command
     if (!message.content.startsWith(prefix)) {
       try {
-        scheduleRefresh(message.channel);
+        await pinHandler.handleMessageCreate(message);
       } catch (error) {
         console.error('❌ Lỗi auto pin:', error);
       }
