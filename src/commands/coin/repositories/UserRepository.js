@@ -179,7 +179,29 @@ class UserRepository {
       return null;
     }
   }
+
+  /**
+   * Create new user
+   * @param {Object} userData - User data to create
+   * @returns {Promise<Object|null>}
+   */
+  async create(userData) {
+    try {
+      const newUser = new User({
+        userId: userData.userId,
+        username: userData.username,
+        coins: userData.coins || 0,
+        ownedAlbums: userData.ownedAlbums || [],
+        lastCoinAwardAt: userData.lastCoinAwardAt || null
+      });
+
+      const savedUser = await newUser.save();
+      return savedUser;
+    } catch (error) {
+      console.error('[UserRepository] Error creating user:', error);
+      return null;
+    }
+  }
 }
 
 export const userRepository = new UserRepository();
-

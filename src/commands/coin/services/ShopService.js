@@ -195,7 +195,71 @@ class ShopService {
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
+
+  /**
+   * Sync all users and roles for guild members
+   * 1. Create user records if not exist
+   * 2. Sync roles based on current album count
+   * 3. Assign role 0 if user has no roles
+   * @param {Guild} guild - Discord guild
+   * @returns {Promise<{success: boolean, created?: number, synced?: number, error?: string}>}
+   */
+  async syncAllUsersAndRoles(guild) {
+    try {
+      let created = 0;
+      let synced = 0;
+
+      // Get all guild members (exclude bots)
+      const members = guild.members.cache.filter(member => !member.user.bot);
+
+      for (const [memberId, member] of members) {
+        try {
+          // Check if user exists in database
+          let user = await userRepository.findByUserId(memberId);
+
+          // 1. Create user if not exists
+          if (!user) {
+            user = await userRepository.create({
+              userId: memberId,
+              username: member.user.username,
+              coins: 0,
+              ownedAlbums: []
+            });
+            created++;
+            console.log(`✅ Created user record for ${member.user.username}`);
+          }
+
+          // 2. Get current album count
+          const totalAlbums = user.ownedAlbums ? user.ownedAlbums.length : 0;
+
+          // 3. Sync role based on album count
+          const roleResult = await this.updateUserRoles(member, totalAlbums);
+          if (roleResult.success) {
+            synced++;
+          }
+
+          // 4. If user has no roles at all, assign role 0
+          const hasAnyRole = member.roles.cache.size > 0; // @everyone doesn't count
+          if (!hasAnyRole) {
+            const defaultRoleId = ROLE_MAPPING[0];
+            if (defaultRoleId) {
+              await member.roles.add(defaultRoleId).catch(err => {
+                console.error(`⚠️ Cannot assign default role to ${member.user.username}:`, err);
+              });
+            }
+          }
+        } catch (error) {
+          console.error(`[ShopService] Error syncing user ${memberId}:`, error);
+        }
+      }
+
+      console.log(`✅ Synced ${synced} users, created ${created} new users`);
+      return { success: true, created, synced };
+    } catch (error) {
+      console.error('[ShopService] Error syncing all users and roles:', error);
+      return { success: false, error: 'SYNC_FAILED' };
+    }
+  }
 }
 
 export const shopService = new ShopService();
-
