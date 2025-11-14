@@ -8,8 +8,8 @@ import {
   createSuccessEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
-import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
-import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
+import { ROLES } from './constants.js';
+import { WEREWOLF_MESSAGES } from './messages.js';
 
 /**
  * Xử lý day vote (treo cổ)
@@ -361,7 +361,7 @@ export async function handleMayorDecision(interaction, client) {
     await game.save();
 
     // Nếu là thợ săn
-    if (targetPlayer.role === WEREWOLF_CONFIG.ROLES.HUNTER) {
+    if (targetPlayer.role === ROLES.HUNTER) {
       // TODO: Handle hunter death
     }
 
@@ -395,3 +395,4 @@ export async function handleMayorDecision(interaction, client) {
       .catch(() => {});
   }
 }
+

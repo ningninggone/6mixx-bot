@@ -1,17 +1,18 @@
-import { WerewolfGame } from '../../database/models/WerewolfGame.js';
-import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import { cleanupGameThreads } from './utils/channelManager.js';
-import {
-  createErrorEmbed,
-  createSuccessEmbed,
-  createWarningEmbed
-} from '../../utils/createEmbed.js';
-import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
-
 /**
  * Command: wwcancel
  * Hủy toàn bộ game Ma Sói đang diễn ra (chỉ admin)
  */
+
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { cleanupGameThreads } from '../utils/channelManager.js';
+import { gameRepository } from '../repositories/GameRepository.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createWarningEmbed
+} from '../../../utils/createEmbed.js';
+import { WEREWOLF_MESSAGES } from '../utils/messages.js';
+
 export default {
   name: 'wwcancel',
   description: 'Hủy toàn bộ game Ma Sói đang diễn ra (chỉ admin)',
@@ -19,27 +20,17 @@ export default {
 
   async execute(message) {
     try {
-      // Validation 1: Kiểm tra quyền admin
+      // Validation: Kiểm tra quyền admin (SILENT FAIL)
       if (!hasAdministratorPermission(message.member)) {
-        const errorEmbed = createErrorEmbed({
-          title: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
-          description: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
-        });
-
-        const errorMsg = await message.reply({ embeds: [errorEmbed] });
-        setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
         return;
       }
 
       const guildId = message.guild.id;
 
-      // Validation 2: Kiểm tra có game nào đang diễn ra không
-      const activeGame = await WerewolfGame.findOne({
-        guildId,
-        status: { $in: ['waiting', 'starting', 'night', 'day', 'voting'] }
-      });
+      // Validation: Kiểm tra có game nào đang diễn ra không
+      const activeGameResult = await gameRepository.findActiveGame(guildId);
 
-      if (!activeGame) {
+      if (!activeGameResult.success || !activeGameResult.data) {
         const embed = createWarningEmbed({
           title: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.TITLE,
           description: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.DESCRIPTION
@@ -50,12 +41,14 @@ export default {
         return;
       }
 
+      const activeGame = activeGameResult.data;
+
       // Cleanup threads (archive)
       await cleanupGameThreads(message.guild, activeGame.createdThreads, true);
       console.log(`🗑️ Đã archive threads của game Ma Sói`);
 
       // Xóa game khỏi database
-      await WerewolfGame.deleteOne({ _id: activeGame._id });
+      await gameRepository.deleteGame(activeGame._id);
       console.log(`🗑️ Đã xóa game Ma Sói khỏi database`);
 
       // Tạo embed thông báo thành công
@@ -88,3 +81,4 @@ export default {
     }
   }
 };
+

@@ -1,14 +1,15 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
-import { WerewolfGame } from '../../database/models/WerewolfGame.js';
-import { formatRoleList } from '../../database/data/werewolf.js';
-import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
-import { WEREWOLF_CONFIG } from '../../config/werewolf.js';
-
 /**
  * Command: wwstart
  * Tạo phòng chờ game Ma Sói (ai cũng có thể dùng)
  */
+
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { gameRepository } from '../repositories/GameRepository.js';
+import { formatRoleList } from '../../../database/data/werewolf.js';
+import { WEREWOLF_MESSAGES } from '../utils/messages.js';
+import { DEFAULT_SETTINGS, PLAYER_LIMITS } from '../utils/constants.js';
+
 export default {
   name: 'wwstart',
   description: 'Tạo phòng chờ game Ma Sói (ai cũng có thể dùng)',
@@ -20,12 +21,10 @@ export default {
       const channelId = message.channel.id;
       const hostId = message.author.id;
 
-      // Validation 1: Kiểm tra xem đã có game đang chạy (chỉ cho phép 1 game tồn tại)
-      const existingGame = await WerewolfGame.findOne({
-        status: { $in: ['waiting', 'starting', 'night', 'day', 'voting'] }
-      });
+      // Validation: Kiểm tra xem đã có game đang chạy
+      const existingGameResult = await gameRepository.findActiveGame();
 
-      if (existingGame) {
+      if (existingGameResult.success && existingGameResult.data) {
         const errorEmbed = createErrorEmbed({
           title: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.TITLE,
           description: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION
@@ -37,16 +36,28 @@ export default {
       }
 
       // Tạo game mới
-      const newGame = new WerewolfGame({
+      const gameData = {
         guildId,
         channelId,
         hostId,
         status: 'waiting',
         phase: 'lobby',
-        players: []
-      });
+        players: [],
+        settings: DEFAULT_SETTINGS
+      };
 
-      await newGame.save();
+      const createResult = await gameRepository.createGame(gameData);
+      if (!createResult.success) {
+        const errorEmbed = createErrorEmbed({
+          title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
+          description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        });
+        const errorMsg = await message.reply({ embeds: [errorEmbed] });
+        setTimeout(() => errorMsg.delete().catch(() => {}), 5000);
+        return;
+      }
+
+      const newGame = createResult.data;
 
       // Tạo embed phòng chờ
       const lobbyEmbed = createLobbyEmbed(message.author, newGame);
@@ -78,7 +89,7 @@ export default {
 
       // Lưu message ID để update sau
       newGame.lobbyMessageId = lobbyMessage.id;
-      await newGame.save();
+      await gameRepository.updateGame(newGame);
 
       // Xóa lệnh của user
       await message.delete().catch(() => {});
@@ -113,9 +124,9 @@ function createLobbyEmbed(host, game) {
 
   // Danh sách vai trò (tự động hiện theo số người)
   let roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
-  if (playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS && playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS) {
+  if (playerCount >= PLAYER_LIMITS.MIN && playerCount <= PLAYER_LIMITS.MAX) {
     roleList = formatRoleList(playerCount);
-  } else if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
+  } else if (playerCount > PLAYER_LIMITS.MAX) {
     roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;
   }
 
@@ -149,3 +160,4 @@ function createLobbyEmbed(host, game) {
 
   return embed;
 }
+
