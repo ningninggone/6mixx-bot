@@ -97,7 +97,7 @@ class UserRepository {
       await User.findOneAndUpdate(
         { userId },
         { $set: { lastCoinAwardAt: timestamp } },
-        { upsert: true, new: true }
+        { new: true }
       );
 
       return { success: true };
@@ -179,7 +179,6 @@ class UserRepository {
       return null;
     }
   }
-
 }
 
 export const userRepository = new UserRepository();
