@@ -7,9 +7,8 @@ import {
   createSuccessEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
-import { ROLES, TIMING, WIN_CONDITIONS } from './constants.js';
-import { WEREWOLF_MESSAGES } from './messages.js';
-import { delay, delayWithSkip, hasRole, createPlayerButtons, createButtonRows } from './helpers.js';
+import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
+import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
 
 /**
  * Bắt đầu chu kỳ đêm
@@ -75,37 +74,37 @@ async function executeNightActions(client, game) {
   const discussionChannel = await client.channels.fetch(game.createdChannels.discussionText);
 
   // Action 1: Bảo vệ (nightActionTime)
-  if (hasRole(game, ROLES.GUARD)) {
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.GUARD)) {
     await handleGuardPhase(client, game, discussionChannel);
-    await delay(TIMING.ACTION_DELAY);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
   // Action 2: Tiên tri (nightActionTime)
-  if (hasRole(game, ROLES.SEER)) {
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.SEER)) {
     await handleSeerPhase(client, game, discussionChannel);
-    await delay(TIMING.ACTION_DELAY);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
   // Action 3: Sói gây mê (nightActionTime)
-  if (hasRole(game, ROLES.SLEEP_WOLF)) {
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.SLEEP_WOLF)) {
     await handleSleepWolfPhase(client, game, discussionChannel);
-    await delay(TIMING.ACTION_DELAY);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
   // Action 4: Đàn sói (wolvesDiscussionTime)
   await handleWolvesPhase(client, game, discussionChannel);
-  await delay(TIMING.ACTION_DELAY);
+  await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
 
   // Action 5: Sói nguyền (nightActionTime)
-  if (hasRole(game, ROLES.CURSE_WOLF)) {
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.CURSE_WOLF)) {
     await handleCurseWolfPhase(client, game, discussionChannel);
-    await delay(TIMING.ACTION_DELAY);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
   // Action 6: Phù thủy (nightActionTime)
-  if (hasRole(game, ROLES.WITCH)) {
+  if (hasRole(game, WEREWOLF_CONFIG.ROLES.WITCH)) {
     await handleWitchPhase(client, game, discussionChannel);
-    await delay(TIMING.ACTION_DELAY);
+    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY);
   }
 
   // Kết thúc đêm, chuyển sang ngày
@@ -116,7 +115,7 @@ async function executeNightActions(client, game) {
  * Xử lý phase Bảo vệ
  */
 async function handleGuardPhase(client, game, discussionChannel) {
-  const guardPlayer = game.players.find(p => p.role === ROLES.GUARD && p.isAlive);
+  const guardPlayer = game.players.find(p => p.role === WEREWOLF_CONFIG.ROLES.GUARD && p.isAlive);
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
@@ -129,7 +128,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
 
   if (!guardPlayer) {
     // Nếu chết, delay để giả lập role vẫn còn sống
-    await delay(TIMING.DEAD_ROLE_DELAY);
+    await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
         createInfoEmbed({
@@ -171,10 +170,13 @@ async function handleGuardPhase(client, game, discussionChannel) {
   });
 
   // Đợi action time hoặc cho đến khi guard vote xong
-  await delayWithSkip(game.settings.nightActionTime * TIMING.STATUS_CHECK_INTERVAL, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.guardVoted || false;
-  });
+  await delayWithSkip(
+    game.settings.nightActionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.guardVoted || false;
+    }
+  );
 
   // Reload game
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -223,7 +225,7 @@ async function handleGuardPhase(client, game, discussionChannel) {
  * Xử lý phase Tiên tri
  */
 async function handleSeerPhase(client, game, discussionChannel) {
-  const seerPlayer = game.players.find(p => p.role === ROLES.SEER && p.isAlive);
+  const seerPlayer = game.players.find(p => p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive);
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
@@ -236,7 +238,7 @@ async function handleSeerPhase(client, game, discussionChannel) {
 
   if (!seerPlayer) {
     // Nếu chết, delay để giả lập role vẫn còn sống
-    await delay(TIMING.DEAD_ROLE_DELAY);
+    await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
         createInfoEmbed({
@@ -273,10 +275,13 @@ async function handleSeerPhase(client, game, discussionChannel) {
   });
 
   // Đợi action time hoặc cho đến khi seer vote xong
-  await delayWithSkip(game.settings.nightActionTime * TIMING.STATUS_CHECK_INTERVAL, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.seerVoted || false;
-  });
+  await delayWithSkip(
+    game.settings.nightActionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.seerVoted || false;
+    }
+  );
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
@@ -288,9 +293,11 @@ async function handleSeerPhase(client, game, discussionChannel) {
     const targetPlayer = game.players.find(
       p => p.userId === updatedGame.currentNightActions.seerChecked
     );
-    const isWolf = [ROLES.WEREWOLF, ROLES.SLEEP_WOLF, ROLES.CURSE_WOLF].includes(
-      targetPlayer?.role
-    );
+    const isWolf = [
+      WEREWOLF_CONFIG.ROLES.WEREWOLF,
+      WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+      WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+    ].includes(targetPlayer?.role);
     const targetName = `<@${updatedGame.currentNightActions.seerChecked}>`;
     const roleName =
       getRoleInfo(targetPlayer?.role)?.name || targetPlayer?.role || 'Không xác định';
@@ -329,7 +336,9 @@ async function handleSeerPhase(client, game, discussionChannel) {
  * Xử lý phase Sói gây mê
  */
 async function handleSleepWolfPhase(client, game, discussionChannel) {
-  const sleepWolfPlayer = game.players.find(p => p.role === ROLES.SLEEP_WOLF && p.isAlive);
+  const sleepWolfPlayer = game.players.find(
+    p => p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF && p.isAlive
+  );
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
@@ -342,7 +351,7 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
 
   if (!sleepWolfPlayer) {
     // Nếu chết, delay để giả lập role vẫn còn sống
-    await delay(TIMING.DEAD_ROLE_DELAY);
+    await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
         createInfoEmbed({
@@ -382,10 +391,13 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
   });
 
   // Đợi action time hoặc cho đến khi sleep wolf vote xong
-  await delayWithSkip(game.settings.nightActionTime * TIMING.STATUS_CHECK_INTERVAL, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.sleepWolfVoted || false;
-  });
+  await delayWithSkip(
+    game.settings.nightActionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.sleepWolfVoted || false;
+    }
+  );
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
@@ -433,7 +445,12 @@ async function handleSleepWolfPhase(client, game, discussionChannel) {
  */
 async function handleWolvesPhase(client, game, discussionChannel) {
   const wolves = game.players.filter(
-    p => [ROLES.WEREWOLF, ROLES.SLEEP_WOLF, ROLES.CURSE_WOLF].includes(p.role) && p.isAlive
+    p =>
+      [
+        WEREWOLF_CONFIG.ROLES.WEREWOLF,
+        WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+        WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+      ].includes(p.role) && p.isAlive
   );
 
   if (wolves.length === 0) return;
@@ -464,12 +481,17 @@ async function handleWolvesPhase(client, game, discussionChannel) {
 
   // Đợi discussion time hoặc cho đến khi tất cả sói vote xong
   await delayWithSkip(
-    game.settings.wolvesDiscussionTime * TIMING.STATUS_CHECK_INTERVAL,
+    game.settings.wolvesDiscussionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       // Check xem tất cả sói đã vote chưa
       const totalWolves = g.players.filter(
-        p => [ROLES.WEREWOLF, ROLES.SLEEP_WOLF, ROLES.CURSE_WOLF].includes(p.role) && p.isAlive
+        p =>
+          [
+            WEREWOLF_CONFIG.ROLES.WEREWOLF,
+            WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+            WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+          ].includes(p.role) && p.isAlive
       ).length;
       const voteCount = g.currentNightActions.wolvesVotes?.size || g.wolvesVotes?.size || 0;
       return voteCount >= totalWolves;
@@ -493,7 +515,9 @@ async function handleWolvesPhase(client, game, discussionChannel) {
  * Xử lý phase Sói nguyền
  */
 async function handleCurseWolfPhase(client, game, discussionChannel) {
-  const curseWolfPlayer = game.players.find(p => p.role === ROLES.CURSE_WOLF && p.isAlive);
+  const curseWolfPlayer = game.players.find(
+    p => p.role === WEREWOLF_CONFIG.ROLES.CURSE_WOLF && p.isAlive
+  );
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
@@ -560,10 +584,13 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
   });
 
   // Đợi action time hoặc cho đến khi curse wolf vote xong
-  await delayWithSkip(game.settings.nightActionTime * TIMING.STATUS_CHECK_INTERVAL, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.curseWolfVoted || false;
-  });
+  await delayWithSkip(
+    game.settings.nightActionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.curseWolfVoted || false;
+    }
+  );
 
   const updatedGame = await WerewolfGame.findById(game._id);
   Object.assign(game, updatedGame);
@@ -605,7 +632,7 @@ async function handleCurseWolfPhase(client, game, discussionChannel) {
  * Xử lý phase Phù thủy
  */
 async function handleWitchPhase(client, game, discussionChannel) {
-  const witchPlayer = game.players.find(p => p.role === ROLES.WITCH && p.isAlive);
+  const witchPlayer = game.players.find(p => p.role === WEREWOLF_CONFIG.ROLES.WITCH && p.isAlive);
 
   // Luôn thông báo để không lộ role
   await discussionChannel.send({
@@ -618,7 +645,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
 
   if (!witchPlayer) {
     // Nếu chết, delay để giả lập role vẫn còn sống
-    await delay(TIMING.DEAD_ROLE_DELAY);
+    await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
     await discussionChannel.send({
       embeds: [
         createInfoEmbed({
@@ -669,7 +696,7 @@ async function handleWitchPhase(client, game, discussionChannel) {
 
         // Đợi action time hoặc cho đến khi witch save vote xong
         await delayWithSkip(
-          game.settings.nightActionTime * TIMING.STATUS_CHECK_INTERVAL,
+          game.settings.nightActionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
           async () => {
             const g = await WerewolfGame.findById(game._id);
             return g?.currentNightActions?.witchSaveVoted || false;
@@ -734,10 +761,13 @@ async function handleWitchPhase(client, game, discussionChannel) {
     });
 
     // Đợi action time hoặc cho đến khi witch poison vote xong
-    await delayWithSkip(game.settings.nightActionTime * TIMING.STATUS_CHECK_INTERVAL, async () => {
-      const g = await WerewolfGame.findById(game._id);
-      return g?.currentNightActions?.witchPoisonVoted || false;
-    });
+    await delayWithSkip(
+      game.settings.nightActionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
+      async () => {
+        const g = await WerewolfGame.findById(game._id);
+        return g?.currentNightActions?.witchPoisonVoted || false;
+      }
+    );
 
     const updatedGame2 = await WerewolfGame.findById(game._id);
     Object.assign(game, updatedGame2);
@@ -805,7 +835,13 @@ export async function startDayPhase(client, game) {
         );
 
         // Nếu là sói thì remove khỏi thread hang-sói
-        if ([ROLES.WEREWOLF, ROLES.SLEEP_WOLF, ROLES.CURSE_WOLF].includes(player.role)) {
+        if (
+          [
+            WEREWOLF_CONFIG.ROLES.WEREWOLF,
+            WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+            WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+          ].includes(player.role)
+        ) {
           await manageThreadMember(
             client.guilds.cache.get(game.guildId),
             game.createdThreads,
@@ -938,7 +974,7 @@ function calculateDeaths(game) {
       // Biến thành sói, cập nhật role
       const player = game.players.find(p => p.userId === wolvesTarget);
       if (player) {
-        player.role = ROLES.WEREWOLF; // Mất chức năng, thành sói thường
+        player.role = WEREWOLF_CONFIG.ROLES.WEREWOLF; // Mất chức năng, thành sói thường
       }
     } else if (wolvesTarget !== guardProtected && wolvesTarget !== witchSaved) {
       deaths.add(wolvesTarget);
@@ -958,7 +994,9 @@ function calculateDeaths(game) {
  * Xử lý trường hợp thợ săn chết
  */
 async function handleHunterDeath(client, game, deaths, discussionChannel) {
-  const hunterPlayer = game.players.find(p => p.role === ROLES.HUNTER && deaths.includes(p.userId));
+  const hunterPlayer = game.players.find(
+    p => p.role === WEREWOLF_CONFIG.ROLES.HUNTER && deaths.includes(p.userId)
+  );
 
   if (!hunterPlayer) return;
 
@@ -996,10 +1034,13 @@ async function handleHunterDeath(client, game, deaths, discussionChannel) {
   });
 
   // Đợi action time hoặc cho đến khi hunter vote xong
-  await delayWithSkip(game.settings.nightActionTime * TIMING.STATUS_CHECK_INTERVAL, async () => {
-    const g = await WerewolfGame.findById(game._id);
-    return g?.currentNightActions?.hunterVoted || false;
-  });
+  await delayWithSkip(
+    game.settings.nightActionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
+    async () => {
+      const g = await WerewolfGame.findById(game._id);
+      return g?.currentNightActions?.hunterVoted || false;
+    }
+  );
 
   // Reload game để lấy hunter action
   const updatedGame = await WerewolfGame.findById(game._id);
@@ -1034,7 +1075,13 @@ async function handleHunterDeath(client, game, deaths, discussionChannel) {
       shotPlayer.isAlive = false;
 
       // Nếu là sói thì remove khỏi thread hang-sói
-      if ([ROLES.WEREWOLF, ROLES.SLEEP_WOLF, ROLES.CURSE_WOLF].includes(shotPlayer.role)) {
+      if (
+        [
+          WEREWOLF_CONFIG.ROLES.WEREWOLF,
+          WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+          WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+        ].includes(shotPlayer.role)
+      ) {
         // Import the helper function
         const { manageThreadMember } = await import('./channelManager.js');
         await manageThreadMember(
@@ -1088,7 +1135,7 @@ async function handleMayorElection(client, game) {
 
   // Đợi action time hoặc cho đến khi tất cả đã vote mayor (với countdown)
   await delayWithSkip(
-    game.settings.nightActionTime * TIMING.STATUS_CHECK_INTERVAL,
+    game.settings.nightActionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.mayorAllVoted || false;
@@ -1156,7 +1203,10 @@ async function handleDiscussion(client, game) {
   });
 
   // Countdown
-  await delay((discussionTime - TIMING.DISCUSSION_WARNING_30S) * TIMING.STATUS_CHECK_INTERVAL);
+  await delay(
+    (discussionTime - WEREWOLF_CONFIG.TIMING.DISCUSSION_WARNING_30S) *
+      WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL
+  );
   await discussionChannel.send({
     embeds: [
       createWarningEmbed({
@@ -1165,7 +1215,7 @@ async function handleDiscussion(client, game) {
     ]
   });
 
-  await delay(20 * TIMING.STATUS_CHECK_INTERVAL);
+  await delay(20 * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL);
   await discussionChannel.send({
     embeds: [
       createWarningEmbed({
@@ -1174,7 +1224,9 @@ async function handleDiscussion(client, game) {
     ]
   });
 
-  await delay(TIMING.DISCUSSION_WARNING_10S * TIMING.STATUS_CHECK_INTERVAL);
+  await delay(
+    WEREWOLF_CONFIG.TIMING.DISCUSSION_WARNING_10S * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL
+  );
   await discussionChannel.send({
     embeds: [
       createInfoEmbed({
@@ -1225,7 +1277,7 @@ async function handleVoting(client, game) {
 
   // Đợi voting time hoặc cho đến khi tất cả đã vote (với countdown)
   await delayWithSkip(
-    game.settings.votingTime * TIMING.STATUS_CHECK_INTERVAL,
+    game.settings.votingTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.dayAllVoted || false;
@@ -1362,7 +1414,7 @@ async function handleTieVote(client, game, candidates) {
 
   // Đợi action time hoặc cho đến khi mayor đã quyết định (với countdown)
   await delayWithSkip(
-    game.settings.nightActionTime * TIMING.STATUS_CHECK_INTERVAL,
+    game.settings.nightActionTime * WEREWOLF_CONFIG.TIMING.STATUS_CHECK_INTERVAL,
     async () => {
       const g = await WerewolfGame.findById(game._id);
       return g?.mayorDecisionMade || false;
@@ -1384,7 +1436,7 @@ async function handleTieVote(client, game, candidates) {
 
   setTimeout(() => {
     startNightPhase(client, game);
-  }, TIMING.PHASE_TRANSITION_DELAY);
+  }, WEREWOLF_CONFIG.TIMING.PHASE_TRANSITION_DELAY);
 }
 
 /**
@@ -1412,7 +1464,13 @@ async function executeHanging(client, game, userId) {
   const { manageThreadMember } = await import('./channelManager.js');
 
   // Nếu là sói thì remove khỏi thread hang-sói
-  if ([ROLES.WEREWOLF, ROLES.SLEEP_WOLF, ROLES.CURSE_WOLF].includes(player.role)) {
+  if (
+    [
+      WEREWOLF_CONFIG.ROLES.WEREWOLF,
+      WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+      WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+    ].includes(player.role)
+  ) {
     await manageThreadMember(
       client.guilds.cache.get(game.guildId),
       game.createdThreads,
@@ -1434,7 +1492,7 @@ async function executeHanging(client, game, userId) {
   await game.save();
 
   // Nếu là thợ săn
-  if (player.role === ROLES.HUNTER) {
+  if (player.role === WEREWOLF_CONFIG.ROLES.HUNTER) {
     await handleHunterDeath(client, game, [userId], discussionChannel);
 
     const updatedGame = await WerewolfGame.findById(game._id);
@@ -1455,7 +1513,7 @@ async function executeHanging(client, game, userId) {
 
   setTimeout(() => {
     startNightPhase(client, game);
-  }, TIMING.PHASE_TRANSITION_DELAY);
+  }, WEREWOLF_CONFIG.TIMING.PHASE_TRANSITION_DELAY);
 }
 
 /**
@@ -1469,7 +1527,7 @@ async function endGame(client, game, winner) {
   game.endedAt = new Date();
   await game.save();
 
-  const winnerTeam = winner === WIN_CONDITIONS.VILLAGERS ? 'Dân Làng' : 'Sói';
+  const winnerTeam = winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS ? 'Dân Làng' : 'Sói';
 
   // Tạo buttons cho game kết thúc
   const endGameButtons = new ActionRowBuilder().addComponents(
@@ -1483,7 +1541,7 @@ async function endGame(client, game, winner) {
       .setStyle(ButtonStyle.Danger)
   );
 
-  const isVillagersWin = winner === WIN_CONDITIONS.VILLAGERS;
+  const isVillagersWin = winner === WEREWOLF_CONFIG.WIN_CONDITIONS.VILLAGERS;
   await discussionChannel.send({
     embeds: [
       createInfoEmbed({
@@ -1501,4 +1559,100 @@ async function endGame(client, game, winner) {
     ],
     components: [endGameButtons]
   });
+}
+
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+
+/**
+ * Delay helper
+ */
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * Delay với khả năng skip khi đã vote xong
+ * @param {Number} ms - Thời gian tối đa (milliseconds)
+ * @param {Function} checkFunction - Function trả về true nếu đã vote xong
+ * @param {Channel} channel - Channel để gửi countdown (optional)
+ * @returns {Promise}
+ */
+async function delayWithSkip(ms, checkFunction, channel = null) {
+  const checkInterval = 1000; // Check mỗi 1 giây
+  const maxIterations = Math.ceil(ms / checkInterval);
+  const totalSeconds = Math.floor(ms / 1000);
+
+  for (let i = 0; i < maxIterations; i++) {
+    // Check xem đã vote xong chưa
+    const isDone = await checkFunction();
+    if (isDone) {
+      return true; // Skip ngay lập tức - đã vote xong
+    }
+
+    const remainingSeconds = totalSeconds - i;
+
+    // Thông báo countdown tại 10s và 5s
+    if (channel && (remainingSeconds === 10 || remainingSeconds === 5)) {
+      await channel
+        .send({
+          embeds: [
+            createWarningEmbed({
+              description: `⏱️ **Còn ${remainingSeconds} giây!**`
+            })
+          ]
+        })
+        .catch(() => {});
+    }
+
+    // Delay 1 giây (hoặc thời gian còn lại nếu < 1s)
+    const remainingTime = ms - i * checkInterval;
+    await delay(Math.min(checkInterval, remainingTime));
+  }
+
+  // Hết giờ - thông báo nếu có channel
+  if (channel) {
+    await channel
+      .send({
+        embeds: [
+          createInfoEmbed({
+            description: '⏰ **Hết giờ bỏ phiếu!**'
+          })
+        ]
+      })
+      .catch(() => {});
+  }
+
+  return false; // Timeout - hết giờ
+}
+
+/**
+ * Kiểm tra xem game có role này không
+ */
+function hasRole(game, roleId) {
+  return game.players.some(p => p.role === roleId && p.isAlive);
+}
+
+/**
+ * Tạo player buttons
+ */
+function createPlayerButtons(players, prefix, gameId) {
+  return players.map(p =>
+    new ButtonBuilder()
+      .setCustomId(`${prefix}_${p.userId}_${gameId}`)
+      .setLabel(p.displayName || p.username) // Dùng displayName, fallback về username
+      .setStyle(ButtonStyle.Primary)
+  );
+}
+
+/**
+ * Tạo button rows (max 5 buttons per row)
+ */
+function createButtonRows(buttons) {
+  const rows = [];
+  for (let i = 0; i < buttons.length; i += 5) {
+    rows.push(new ActionRowBuilder().addComponents(buttons.slice(i, i + 5)));
+  }
+  return rows;
 }

@@ -2,7 +2,7 @@
 // All embed titles and descriptions for consistent messaging across werewolf commands
 // Format: Titles ALL CAPS, Vietnamese only, following standardized patterns
 
-import { PLAYER_LIMITS } from './constants.js';
+import { WEREWOLF_CONFIG } from '../config/werewolf.js';
 
 export const WEREWOLF_MESSAGES = {
   // Common permission errors - Format: KHÔNG THỂ + [verb]
@@ -77,7 +77,7 @@ export const WEREWOLF_MESSAGES = {
         `Một đêm đen tối đang chờ đợi... Hãy tập hợp dân làng!\n\n` +
         `Chủ phòng: <@${hostId}>\n` +
         `Chế độ: Cơ bản\n` +
-        `Người chơi: ${playerCount}/${PLAYER_LIMITS.MAX}`,
+        `Người chơi: ${playerCount}/${WEREWOLF_CONFIG.MAX_PLAYERS}`,
       PLAYER_LIST_FIELD: {
         NAME: 'DANH SÁCH NGƯỜI CHƠI',
         EMPTY_VALUE: '_(Chưa có ai tham gia)_',
@@ -85,15 +85,15 @@ export const WEREWOLF_MESSAGES = {
       },
       ROLES_FIELD: {
         NAME: 'PHÂN BỔ VAI TRÒ DỰ KIẾN',
-        NOT_ENOUGH: `Chưa đủ người chơi (tối thiểu ${PLAYER_LIMITS.MIN} người)`,
-        TOO_MANY: `Quá nhiều người chơi (tối đa ${PLAYER_LIMITS.MAX} người)`
+        NOT_ENOUGH: `Chưa đủ người chơi (tối thiểu ${WEREWOLF_CONFIG.MIN_PLAYERS} người)`,
+        TOO_MANY: `Quá nhiều người chơi (tối đa ${WEREWOLF_CONFIG.MAX_PLAYERS} người)`
       },
       SETTINGS_FIELD: {
         NAME: 'CÀI ĐẶT THỜI GIAN',
         VALUE: (discussionTime, votingTime) =>
           `Thảo luận ban ngày: **${discussionTime}s**\n` + `Bỏ phiếu treo cổ: **${votingTime}s**`
       },
-      FOOTER: `Nhấn "Tham gia" để bước vào làng (cần bật DM), "Bắt đầu" khi đủ người (${PLAYER_LIMITS.MIN}-${PLAYER_LIMITS.MAX} người)`
+      FOOTER: `Nhấn "Tham gia" để bước vào làng (cần bật DM), "Bắt đầu" khi đủ người (${WEREWOLF_CONFIG.MIN_PLAYERS}-${WEREWOLF_CONFIG.MAX_PLAYERS} người)`
     },
     BUTTONS: {
       JOIN: 'Tham gia',

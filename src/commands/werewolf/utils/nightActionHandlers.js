@@ -6,8 +6,8 @@ import {
   createSuccessEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
-import { ROLES } from './constants.js';
-import { WEREWOLF_MESSAGES } from './messages.js';
+import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
+import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
 
 /**
  * Xử lý Guard action
@@ -33,7 +33,7 @@ export async function handleGuardAction(interaction) {
 
     // Kiểm tra người dùng có phải Bảo Vệ không
     const player = game.players.find(
-      p => p.userId === interaction.user.id && p.role === ROLES.GUARD && p.isAlive
+      p => p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.GUARD && p.isAlive
     );
 
     if (!player) {
@@ -110,7 +110,7 @@ export async function handleSeerAction(interaction) {
     }
 
     const player = game.players.find(
-      p => p.userId === interaction.user.id && p.role === ROLES.SEER && p.isAlive
+      p => p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive
     );
 
     if (!player) {
@@ -144,9 +144,9 @@ export async function handleSeerAction(interaction) {
     // Kiểm tra target có phải sói không
     const targetPlayer = game.players.find(p => p.userId === target);
     const isWolf = [
-      ROLES.WEREWOLF,
-      ROLES.SLEEP_WOLF,
-      ROLES.CURSE_WOLF
+      WEREWOLF_CONFIG.ROLES.WEREWOLF,
+      WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+      WEREWOLF_CONFIG.ROLES.CURSE_WOLF
     ].includes(targetPlayer.role);
 
     game.currentNightActions.seerChecked = target;
@@ -212,7 +212,7 @@ export async function handleSleepWolfAction(interaction) {
 
     const player = game.players.find(
       p =>
-        p.userId === interaction.user.id && p.role === ROLES.SLEEP_WOLF && p.isAlive
+        p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF && p.isAlive
     );
 
     if (!player) {
@@ -291,9 +291,9 @@ export async function handleWolvesAction(interaction) {
       p =>
         p.userId === interaction.user.id &&
         [
-          ROLES.WEREWOLF,
-          ROLES.SLEEP_WOLF,
-          ROLES.CURSE_WOLF
+          WEREWOLF_CONFIG.ROLES.WEREWOLF,
+          WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+          WEREWOLF_CONFIG.ROLES.CURSE_WOLF
         ].includes(p.role) &&
         p.isAlive
     );
@@ -353,9 +353,9 @@ export async function handleWolvesAction(interaction) {
     const totalWolves = game.players.filter(
       p =>
         [
-          ROLES.WEREWOLF,
-          ROLES.SLEEP_WOLF,
-          ROLES.CURSE_WOLF
+          WEREWOLF_CONFIG.ROLES.WEREWOLF,
+          WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+          WEREWOLF_CONFIG.ROLES.CURSE_WOLF
         ].includes(p.role) && p.isAlive
     ).length;
     const voteCount = game.currentNightActions.wolvesVotes.size || game.wolvesVotes.size;
@@ -445,7 +445,7 @@ export async function handleCurseWolfAction(interaction) {
 
     const player = game.players.find(
       p =>
-        p.userId === interaction.user.id && p.role === ROLES.CURSE_WOLF && p.isAlive
+        p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.CURSE_WOLF && p.isAlive
     );
 
     if (!player) {
@@ -538,7 +538,7 @@ export async function handleWitchAction(interaction) {
     }
 
     const player = game.players.find(
-      p => p.userId === interaction.user.id && p.role === ROLES.WITCH && p.isAlive
+      p => p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.WITCH && p.isAlive
     );
 
     if (!player) {
@@ -673,7 +673,7 @@ export async function handleHunterAction(interaction) {
     }
 
     const player = game.players.find(
-      p => p.userId === interaction.user.id && p.role === ROLES.HUNTER
+      p => p.userId === interaction.user.id && p.role === WEREWOLF_CONFIG.ROLES.HUNTER
     );
 
     if (!player) {
@@ -724,5 +724,3 @@ export async function handleHunterAction(interaction) {
       .catch(() => {});
   }
 }
-
-

@@ -9,8 +9,8 @@ import {
   createSuccessEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
-import { WEREWOLF_MESSAGES } from './messages.js';
-import { PLAYER_LIMITS, TIMING } from './constants.js';
+import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
+import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
 
 /**
  * Xử lý nút "Tham gia"
@@ -74,13 +74,13 @@ export async function handleJoinButton(interaction) {
     }
 
     // Kiểm tra đã đủ MAX_PLAYERS người chưa
-    if (game.players.length >= PLAYER_LIMITS.MAX) {
+    if (game.players.length >= WEREWOLF_CONFIG.MAX_PLAYERS) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.TITLE,
             description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.DESCRIPTION(
-              PLAYER_LIMITS.MAX
+              WEREWOLF_CONFIG.MAX_PLAYERS
             )
           })
         ],
@@ -239,13 +239,13 @@ export async function handleStartButton(interaction, client) {
 
     // Validation 2: Kiểm tra số người (MIN_PLAYERS-MAX_PLAYERS)
     const playerCount = game.players.length;
-    if (playerCount < PLAYER_LIMITS.MIN) {
+    if (playerCount < WEREWOLF_CONFIG.MIN_PLAYERS) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.TITLE,
             description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.DESCRIPTION(
-              PLAYER_LIMITS.MIN,
+              WEREWOLF_CONFIG.MIN_PLAYERS,
               playerCount
             )
           })
@@ -255,13 +255,13 @@ export async function handleStartButton(interaction, client) {
       return;
     }
 
-    if (playerCount > PLAYER_LIMITS.MAX) {
+    if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
             title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.TITLE,
             description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.DESCRIPTION(
-              PLAYER_LIMITS.MAX,
+              WEREWOLF_CONFIG.MAX_PLAYERS,
               playerCount
             )
           })
@@ -343,7 +343,7 @@ export async function handleStartButton(interaction, client) {
     // Bắt đầu night phase
     setTimeout(() => {
       startNightPhase(client, game);
-    }, TIMING.START_GAME_DELAY);
+    }, WEREWOLF_CONFIG.TIMING.START_GAME_DELAY);
   } catch (error) {
     console.error('❌ Lỗi handleStartButton:', error);
 
@@ -452,9 +452,9 @@ async function updateLobbyEmbed(interaction, game) {
 
   // Danh sách vai trò
   let roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
-  if (playerCount >= PLAYER_LIMITS.MIN && playerCount <= PLAYER_LIMITS.MAX) {
+  if (playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS && playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS) {
     roleList = formatRoleList(playerCount);
-  } else if (playerCount > PLAYER_LIMITS.MAX) {
+  } else if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
     roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;
   }
 

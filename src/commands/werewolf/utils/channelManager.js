@@ -1,8 +1,8 @@
 import { ChannelType } from 'discord.js';
 import { getRoleInfo } from '../../../database/data/werewolf.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
-import { ROLES, CHANNEL_NAMES } from './constants.js';
-import { WEREWOLF_MESSAGES } from './messages.js';
+import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
+import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
 
 /**
  * Tạo private threads cho game Ma Sói dưới kênh discussion
@@ -18,9 +18,9 @@ export async function createGameChannels(guild, game, discussionChannelId) {
     const discussionChannel = await guild.channels.fetch(discussionChannelId);
     const wolves = game.players.filter(p =>
       [
-        ROLES.WEREWOLF,
-        ROLES.SLEEP_WOLF,
-        ROLES.CURSE_WOLF
+        WEREWOLF_CONFIG.ROLES.WEREWOLF,
+        WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+        WEREWOLF_CONFIG.ROLES.CURSE_WOLF
       ].includes(p.role)
     );
 
@@ -28,7 +28,7 @@ export async function createGameChannels(guild, game, discussionChannelId) {
     // TẠO THREAD NGHĨA ĐỊA (Private Thread)
     // ============================================
     const graveyardThread = await discussionChannel.threads.create({
-      name: CHANNEL_NAMES.GRAVEYARD,
+      name: WEREWOLF_CONFIG.CHANNEL_NAMES.GRAVEYARD,
       type: ChannelType.PrivateThread,
       invitable: false
     });
@@ -39,7 +39,7 @@ export async function createGameChannels(guild, game, discussionChannelId) {
     // TẠO THREAD HANG SÓI (Private Thread)
     // ============================================
     const wolvesThread = await discussionChannel.threads.create({
-      name: CHANNEL_NAMES.WOLF_DEN,
+      name: WEREWOLF_CONFIG.CHANNEL_NAMES.WOLF_DEN,
       type: ChannelType.PrivateThread,
       invitable: false
     });
