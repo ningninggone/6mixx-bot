@@ -7,8 +7,8 @@ import {
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
-import { ADMIN_CONFIG } from '../../../config/admin.js';
-import { ADMIN_MESSAGES } from '../../../messages/admin.js';
+import { ADMIN_CONFIG } from '../../../commands/admin/utils/config.js';
+import { MESSAGES } from '../../../commands/admin/utils/messages.js';
 
 export default {
   name: 'ban',
@@ -21,8 +21,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
+              description: MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
             })
           ]
         });
@@ -33,8 +33,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
             })
           ]
         });
@@ -46,8 +46,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              description: MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
                 `\`${DEFAULT_PREFIX}ban @user [lý_do]\``,
                 `\`${DEFAULT_PREFIX}ban @user Vi phạm nghiêm trọng\``
               )
@@ -60,9 +60,9 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              title: MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
               description:
-                ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION('Không thể cấm bot.')
+                MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION('Không thể cấm bot.')
             })
           ]
         });
@@ -72,8 +72,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description: MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
                 'Không thể cấm chính mình.'
               )
             })
@@ -85,8 +85,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description: MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
                 'Không thể cấm chủ sở hữu máy chủ.'
               )
             })
@@ -101,8 +101,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed({
-                title: ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
-                description: ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.DESCRIPTION
+                title: MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
+                description: MESSAGES.VALIDATION.ALREADY_BANNED.DESCRIPTION
               })
             ]
           });
@@ -120,8 +120,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed({
-                title: ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
-                description: ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('cấm')
+                title: MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
+                description: MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('cấm')
               })
             ]
           });
@@ -133,8 +133,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed({
-                title: ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
-                description: ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION('cấm')
+                title: MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
+                description: MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION('cấm')
               })
             ]
           });
@@ -144,8 +144,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed({
-                title: ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
-                description: ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('cấm')
+                title: MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
+                description: MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('cấm')
               })
             ]
           });
@@ -175,37 +175,37 @@ export default {
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed({
-            title: ADMIN_MESSAGES.BAN.CONFIRMATION.TITLE,
-            description: ADMIN_MESSAGES.BAN.CONFIRMATION.DESCRIPTION(userMention),
+            title: MESSAGES.BAN.CONFIRMATION.TITLE,
+            description: MESSAGES.BAN.CONFIRMATION.DESCRIPTION(userMention),
             fields: [
               {
-                name: ADMIN_MESSAGES.BAN.CONFIRMATION.MEMBER_FIELD,
+                name: MESSAGES.BAN.CONFIRMATION.MEMBER_FIELD,
                 value: userMention,
                 inline: true
               },
               { name: 'Trạng thái', value: memberStatus, inline: true },
               {
-                name: ADMIN_MESSAGES.BAN.CONFIRMATION.ID_FIELD,
+                name: MESSAGES.BAN.CONFIRMATION.ID_FIELD,
                 value: targetUser.id,
                 inline: true
               },
               {
-                name: ADMIN_MESSAGES.BAN.CONFIRMATION.JOINED_FIELD,
+                name: MESSAGES.BAN.CONFIRMATION.JOINED_FIELD,
                 value: memberSince,
                 inline: true
               },
               {
-                name: ADMIN_MESSAGES.BAN.CONFIRMATION.TOP_ROLE_FIELD,
+                name: MESSAGES.BAN.CONFIRMATION.TOP_ROLE_FIELD,
                 value: topRole,
                 inline: true
               },
               {
-                name: ADMIN_MESSAGES.BAN.CONFIRMATION.ROLE_COUNT_FIELD,
+                name: MESSAGES.BAN.CONFIRMATION.ROLE_COUNT_FIELD,
                 value: `${roleCount} vai trò`,
                 inline: true
               },
               {
-                name: ADMIN_MESSAGES.BAN.CONFIRMATION.REASON_FIELD,
+                name: MESSAGES.BAN.CONFIRMATION.REASON_FIELD,
                 value: reason,
                 inline: false
               }
@@ -222,11 +222,11 @@ export default {
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId('ban_confirm')
-              .setLabel(ADMIN_MESSAGES.BUTTONS.CONFIRM)
+              .setLabel(MESSAGES.BUTTONS.CONFIRM)
               .setStyle(ButtonStyle.Danger),
             new ButtonBuilder()
               .setCustomId('ban_cancel')
-              .setLabel(ADMIN_MESSAGES.BUTTONS.CANCEL)
+              .setLabel(MESSAGES.BUTTONS.CANCEL)
               .setStyle(ButtonStyle.Secondary)
           )
         ]
@@ -244,8 +244,8 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed({
-                title: ADMIN_MESSAGES.BAN.CANCELLED.TITLE,
-                description: ADMIN_MESSAGES.BAN.CANCELLED.DESCRIPTION(userMention)
+                title: MESSAGES.BAN.CANCELLED.TITLE,
+                description: MESSAGES.BAN.CANCELLED.DESCRIPTION(userMention)
               })
             ],
             components: []
@@ -260,7 +260,7 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed({
-                  title: ADMIN_MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
+                  title: MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
                   description: 'Thành viên này đã bị cấm bởi người khác.'
                 })
               ],
@@ -273,22 +273,22 @@ export default {
             await targetUser.send({
               embeds: [
                 createErrorEmbed({
-                  title: ADMIN_MESSAGES.BAN.DM_MESSAGE.TITLE(message.guild.name),
-                  description: ADMIN_MESSAGES.BAN.DM_MESSAGE.DESCRIPTION(message.guild.name),
+                  title: MESSAGES.BAN.DM_MESSAGE.TITLE(message.guild.name),
+                  description: MESSAGES.BAN.DM_MESSAGE.DESCRIPTION(message.guild.name),
                   fields: [
                     {
-                      name: ADMIN_MESSAGES.BAN.DM_MESSAGE.GUILD_FIELD,
+                      name: MESSAGES.BAN.DM_MESSAGE.GUILD_FIELD,
                       value: message.guild.name,
                       inline: true
                     },
                     {
-                      name: ADMIN_MESSAGES.BAN.DM_MESSAGE.REASON_FIELD,
+                      name: MESSAGES.BAN.DM_MESSAGE.REASON_FIELD,
                       value: reason,
                       inline: false
                     },
                     {
-                      name: ADMIN_MESSAGES.BAN.DM_MESSAGE.APPEAL_FIELD,
-                      value: ADMIN_MESSAGES.BAN.DM_MESSAGE.APPEAL_VALUE,
+                      name: MESSAGES.BAN.DM_MESSAGE.APPEAL_FIELD,
+                      value: MESSAGES.BAN.DM_MESSAGE.APPEAL_VALUE,
                       inline: false
                     }
                   ]
@@ -309,26 +309,26 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed({
-                title: ADMIN_MESSAGES.BAN.SUCCESS.TITLE,
-                description: ADMIN_MESSAGES.BAN.SUCCESS.DESCRIPTION(userMention),
+                title: MESSAGES.BAN.SUCCESS.TITLE,
+                description: MESSAGES.BAN.SUCCESS.DESCRIPTION(userMention),
                 fields: [
                   {
-                    name: ADMIN_MESSAGES.BAN.SUCCESS.MEMBER_FIELD,
+                    name: MESSAGES.BAN.SUCCESS.MEMBER_FIELD,
                     value: userMention,
                     inline: true
                   },
                   {
-                    name: ADMIN_MESSAGES.BAN.SUCCESS.ID_FIELD,
+                    name: MESSAGES.BAN.SUCCESS.ID_FIELD,
                     value: targetUser.id,
                     inline: true
                   },
                   {
-                    name: ADMIN_MESSAGES.BAN.SUCCESS.JOINED_FIELD,
+                    name: MESSAGES.BAN.SUCCESS.JOINED_FIELD,
                     value: memberSince,
                     inline: true
                   },
                   {
-                    name: ADMIN_MESSAGES.BAN.SUCCESS.REASON_FIELD,
+                    name: MESSAGES.BAN.SUCCESS.REASON_FIELD,
                     value: reason,
                     inline: false
                   }
@@ -348,8 +348,8 @@ export default {
           await interaction.update({
             embeds: [
               createErrorEmbed({
-                title: ADMIN_MESSAGES.BAN.EXECUTION_ERROR.TITLE,
-                description: ADMIN_MESSAGES.BAN.EXECUTION_ERROR.DESCRIPTION(userMention)
+                title: MESSAGES.BAN.EXECUTION_ERROR.TITLE,
+                description: MESSAGES.BAN.EXECUTION_ERROR.DESCRIPTION(userMention)
               })
             ],
             components: []
@@ -363,8 +363,8 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed({
-                  title: ADMIN_MESSAGES.BAN.TIMEOUT.TITLE,
-                  description: ADMIN_MESSAGES.BAN.TIMEOUT.DESCRIPTION
+                  title: MESSAGES.BAN.TIMEOUT.TITLE,
+                  description: MESSAGES.BAN.TIMEOUT.DESCRIPTION
                 })
               ],
               components: []
@@ -379,8 +379,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ]
       }).catch(() => {});

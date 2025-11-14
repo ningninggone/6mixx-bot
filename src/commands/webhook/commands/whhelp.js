@@ -5,7 +5,7 @@
 
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { WEBHOOK_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { MESSAGES as MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'whhelp',

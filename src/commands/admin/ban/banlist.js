@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { hasBanMembersPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
-import { ADMIN_MESSAGES } from '../../../messages/admin.js';
+import { MESSAGES } from '../../../commands/admin/utils/messages.js';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -46,11 +46,11 @@ const createBanListEmbed = (banArray, page, guild, author) => {
   }
 
   const embed = createInfoEmbed({
-    title: `${ADMIN_MESSAGES.BANLIST.LIST.TITLE} - ${guild.name}`,
+    title: `${MESSAGES.BANLIST.LIST.TITLE} - ${guild.name}`,
     description: description,
     fields: [
       {
-        name: ADMIN_MESSAGES.BANLIST.LIST.USER_FIELD,
+        name: MESSAGES.BANLIST.LIST.USER_FIELD,
         value: `${banArray.length} thành viên`,
         inline: true
       },
@@ -114,8 +114,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
+              description: MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
             })
           ]
         });
@@ -126,8 +126,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
             })
           ]
         });
@@ -142,7 +142,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+              title: MESSAGES.SYSTEM.ERROR.TITLE,
               description: 'Không thể tải danh sách ban. Vui lòng thử lại sau.'
             })
           ]
@@ -154,8 +154,8 @@ export default {
         return message.reply({
           embeds: [
             createInfoEmbed({
-              title: ADMIN_MESSAGES.BANLIST.EMPTY.TITLE,
-              description: ADMIN_MESSAGES.BANLIST.EMPTY.DESCRIPTION,
+              title: MESSAGES.BANLIST.EMPTY.TITLE,
+              description: MESSAGES.BANLIST.EMPTY.DESCRIPTION,
               fields: [
                 {
                   name: '✅ Máy chủ sạch',
@@ -280,8 +280,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ]
       }).catch(() => {});

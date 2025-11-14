@@ -9,7 +9,7 @@ import {
   createSuccessEmbed,
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
-import { TEMPVOICE_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { guildRepository } from '../repositories/index.js';
 import { validationService, channelService } from '../services/index.js';
 

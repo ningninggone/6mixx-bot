@@ -7,8 +7,8 @@ import {
   createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../config/bot.js';
-import { ADMIN_CONFIG } from '../../config/admin.js';
-import { ADMIN_MESSAGES } from '../../messages/admin.js';
+import { ADMIN_CONFIG } from './utils/config.js';
+import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'kick',
@@ -21,8 +21,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.KICK_MEMBERS.TITLE,
+              description: MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION
             })
           ]
         });
@@ -33,8 +33,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION
             })
           ]
         });
@@ -46,8 +46,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              description: MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
                 `\`${DEFAULT_PREFIX}kick @user [lý_do]\``,
                 `\`${DEFAULT_PREFIX}kick @user Vi phạm nội quy\``
               )
@@ -60,9 +60,9 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              title: MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
               description:
-                ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION('Không thể kick bot.')
+                MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION('Không thể kick bot.')
             })
           ]
         });
@@ -72,8 +72,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description: MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
                 'Không thể kick chính mình.'
               )
             })
@@ -85,8 +85,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
+              description: MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
                 'Không thể kick chủ sở hữu máy chủ.'
               )
             })
@@ -99,8 +99,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.NOT_FOUND.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION
+              title: MESSAGES.VALIDATION.NOT_FOUND.TITLE,
+              description: MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION
             })
           ]
         });
@@ -111,8 +111,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('kick')
+              title: MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
+              description: MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('kick')
             })
           ]
         });
@@ -122,8 +122,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION('kick')
+              title: MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
+              description: MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION('kick')
             })
           ]
         });
@@ -133,8 +133,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
-              description: ADMIN_MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('kick')
+              title: MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
+              description: MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('kick')
             })
           ]
         });
@@ -159,36 +159,36 @@ export default {
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed({
-            title: ADMIN_MESSAGES.KICK.CONFIRMATION.TITLE,
-            description: ADMIN_MESSAGES.KICK.CONFIRMATION.DESCRIPTION(userMention),
+            title: MESSAGES.KICK.CONFIRMATION.TITLE,
+            description: MESSAGES.KICK.CONFIRMATION.DESCRIPTION(userMention),
             fields: [
               {
-                name: ADMIN_MESSAGES.KICK.CONFIRMATION.MEMBER_FIELD,
+                name: MESSAGES.KICK.CONFIRMATION.MEMBER_FIELD,
                 value: userMention,
                 inline: true
               },
               {
-                name: ADMIN_MESSAGES.KICK.CONFIRMATION.JOINED_FIELD,
+                name: MESSAGES.KICK.CONFIRMATION.JOINED_FIELD,
                 value: memberSince,
                 inline: true
               },
               {
-                name: ADMIN_MESSAGES.KICK.CONFIRMATION.TOP_ROLE_FIELD,
+                name: MESSAGES.KICK.CONFIRMATION.TOP_ROLE_FIELD,
                 value: topRole,
                 inline: true
               },
               {
-                name: ADMIN_MESSAGES.KICK.CONFIRMATION.ROLE_COUNT_FIELD,
+                name: MESSAGES.KICK.CONFIRMATION.ROLE_COUNT_FIELD,
                 value: `${roleCount} vai trò`,
                 inline: true
               },
               {
-                name: ADMIN_MESSAGES.KICK.CONFIRMATION.ID_FIELD,
+                name: MESSAGES.KICK.CONFIRMATION.ID_FIELD,
                 value: targetUser.id,
                 inline: true
               },
               {
-                name: ADMIN_MESSAGES.KICK.CONFIRMATION.REASON_FIELD,
+                name: MESSAGES.KICK.CONFIRMATION.REASON_FIELD,
                 value: reason,
                 inline: false
               }
@@ -205,11 +205,11 @@ export default {
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId('kick_confirm')
-              .setLabel(ADMIN_MESSAGES.BUTTONS.CONFIRM)
+              .setLabel(MESSAGES.BUTTONS.CONFIRM)
               .setStyle(ButtonStyle.Danger),
             new ButtonBuilder()
               .setCustomId('kick_cancel')
-              .setLabel(ADMIN_MESSAGES.BUTTONS.CANCEL)
+              .setLabel(MESSAGES.BUTTONS.CANCEL)
               .setStyle(ButtonStyle.Secondary)
           )
         ]
@@ -227,8 +227,8 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed({
-                title: ADMIN_MESSAGES.KICK.CANCELLED.TITLE,
-                description: ADMIN_MESSAGES.KICK.CANCELLED.DESCRIPTION(userMention)
+                title: MESSAGES.KICK.CANCELLED.TITLE,
+                description: MESSAGES.KICK.CANCELLED.DESCRIPTION(userMention)
               })
             ],
             components: []
@@ -242,8 +242,8 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed({
-                  title: ADMIN_MESSAGES.VALIDATION.NOT_FOUND.TITLE,
-                  description: ADMIN_MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION
+                  title: MESSAGES.VALIDATION.NOT_FOUND.TITLE,
+                  description: MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION
                 })
               ],
               components: []
@@ -255,27 +255,27 @@ export default {
             await targetUser.send({
               embeds: [
                 createWarningEmbed({
-                  title: ADMIN_MESSAGES.KICK.DM_MESSAGE.TITLE(message.guild.name),
-                  description: ADMIN_MESSAGES.KICK.DM_MESSAGE.DESCRIPTION(message.guild.name),
+                  title: MESSAGES.KICK.DM_MESSAGE.TITLE(message.guild.name),
+                  description: MESSAGES.KICK.DM_MESSAGE.DESCRIPTION(message.guild.name),
                   fields: [
                     {
-                      name: ADMIN_MESSAGES.KICK.DM_MESSAGE.GUILD_FIELD,
+                      name: MESSAGES.KICK.DM_MESSAGE.GUILD_FIELD,
                       value: message.guild.name,
                       inline: true
                     },
                     {
-                      name: ADMIN_MESSAGES.KICK.DM_MESSAGE.MODERATOR_FIELD,
+                      name: MESSAGES.KICK.DM_MESSAGE.MODERATOR_FIELD,
                       value: message.author.tag,
                       inline: true
                     },
                     {
-                      name: ADMIN_MESSAGES.KICK.DM_MESSAGE.REASON_FIELD,
+                      name: MESSAGES.KICK.DM_MESSAGE.REASON_FIELD,
                       value: reason,
                       inline: false
                     },
                     {
-                      name: ADMIN_MESSAGES.KICK.DM_MESSAGE.REJOIN_FIELD,
-                      value: ADMIN_MESSAGES.KICK.DM_MESSAGE.REJOIN_VALUE,
+                      name: MESSAGES.KICK.DM_MESSAGE.REJOIN_FIELD,
+                      value: MESSAGES.KICK.DM_MESSAGE.REJOIN_VALUE,
                       inline: false
                     }
                   ],
@@ -294,26 +294,26 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed({
-                title: ADMIN_MESSAGES.KICK.SUCCESS.TITLE,
-                description: ADMIN_MESSAGES.KICK.SUCCESS.DESCRIPTION(userMention),
+                title: MESSAGES.KICK.SUCCESS.TITLE,
+                description: MESSAGES.KICK.SUCCESS.DESCRIPTION(userMention),
                 fields: [
                   {
-                    name: ADMIN_MESSAGES.KICK.SUCCESS.MEMBER_FIELD,
+                    name: MESSAGES.KICK.SUCCESS.MEMBER_FIELD,
                     value: userMention,
                     inline: true
                   },
                   {
-                    name: ADMIN_MESSAGES.KICK.SUCCESS.ID_FIELD,
+                    name: MESSAGES.KICK.SUCCESS.ID_FIELD,
                     value: targetUser.id,
                     inline: true
                   },
                   {
-                    name: ADMIN_MESSAGES.KICK.SUCCESS.JOINED_FIELD,
+                    name: MESSAGES.KICK.SUCCESS.JOINED_FIELD,
                     value: memberSince,
                     inline: true
                   },
                   {
-                    name: ADMIN_MESSAGES.KICK.SUCCESS.REASON_FIELD,
+                    name: MESSAGES.KICK.SUCCESS.REASON_FIELD,
                     value: reason,
                     inline: false
                   }
@@ -333,8 +333,8 @@ export default {
           await interaction.update({
             embeds: [
               createErrorEmbed({
-                title: ADMIN_MESSAGES.KICK.EXECUTION_ERROR.TITLE,
-                description: ADMIN_MESSAGES.KICK.EXECUTION_ERROR.DESCRIPTION(userMention)
+                title: MESSAGES.KICK.EXECUTION_ERROR.TITLE,
+                description: MESSAGES.KICK.EXECUTION_ERROR.DESCRIPTION(userMention)
               })
             ],
             components: []
@@ -348,8 +348,8 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed({
-                  title: ADMIN_MESSAGES.KICK.TIMEOUT.TITLE,
-                  description: ADMIN_MESSAGES.KICK.TIMEOUT.DESCRIPTION
+                  title: MESSAGES.KICK.TIMEOUT.TITLE,
+                  description: MESSAGES.KICK.TIMEOUT.DESCRIPTION
                 })
               ],
               components: []
@@ -364,8 +364,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ]
       }).catch(() => {});

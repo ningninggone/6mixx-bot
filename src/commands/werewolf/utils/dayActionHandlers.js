@@ -8,8 +8,8 @@ import {
   createSuccessEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
-import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
-import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
+import { WEREWOLF_CONFIG } from './config.js';
+import { MESSAGES } from './messages.js';
 
 /**
  * Xử lý day vote (treo cổ)
@@ -24,8 +24,8 @@ export async function handleDayVote(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.TITLE,
+            description: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -39,8 +39,8 @@ export async function handleDayVote(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
+            description: MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -69,11 +69,11 @@ export async function handleDayVote(interaction) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.TITLE,
+          title: MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.TITLE,
           description:
             target === 'skip'
-              ? WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_SKIP(messageText)
-              : WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_TARGET(messageText)
+              ? MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_SKIP(messageText)
+              : MESSAGES.DAY_ACTION_HANDLERS.VOTE.SUCCESS.DESCRIPTION_TARGET(messageText)
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -114,8 +114,8 @@ export async function handleDayVote(interaction) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.ERROR.DESCRIPTION
+            title: MESSAGES.DAY_ACTION_HANDLERS.VOTE.ERROR.TITLE,
+            description: MESSAGES.DAY_ACTION_HANDLERS.VOTE.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -137,8 +137,8 @@ export async function handleMayorVote(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE.TITLE,
+            description: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -152,8 +152,8 @@ export async function handleMayorVote(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.TITLE,
+            description: MESSAGES.DAY_ACTION_HANDLERS.VOTE.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -177,8 +177,8 @@ export async function handleMayorVote(interaction) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.SUCCESS.DESCRIPTION(target)
+          title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.SUCCESS.TITLE,
+          description: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.SUCCESS.DESCRIPTION(target)
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -214,8 +214,8 @@ export async function handleMayorVote(interaction) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.ERROR.DESCRIPTION
+            title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.ERROR.TITLE,
+            description: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_VOTE.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -240,9 +240,9 @@ export async function handleMayorDecision(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE.TITLE,
+            title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE.TITLE,
             description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE.DESCRIPTION
+              MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -258,9 +258,9 @@ export async function handleMayorDecision(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION.TITLE,
+            title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION.TITLE,
             description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION.DESCRIPTION
+              MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -278,9 +278,9 @@ export async function handleMayorDecision(interaction, client) {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.DECISION_ANNOUNCEMENT.TITLE,
+            title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.DECISION_ANNOUNCEMENT.TITLE,
             description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.DECISION_ANNOUNCEMENT.DESCRIPTION(
+              MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.DECISION_ANNOUNCEMENT.DESCRIPTION(
                 'Tất cả được tha!'
               )
           })
@@ -290,9 +290,9 @@ export async function handleMayorDecision(interaction, client) {
       await interaction.reply({
         embeds: [
           createSuccessEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.TITLE,
+            title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.TITLE,
             description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.DESCRIPTION
+              MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -315,9 +315,9 @@ export async function handleMayorDecision(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.TITLE,
+            title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.TITLE,
             description:
-              WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.DESCRIPTION
+              MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -333,8 +333,8 @@ export async function handleMayorDecision(interaction, client) {
     await discussionChannel.send({
       embeds: [
         createInfoEmbed({
-          title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT.TITLE,
-          description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT.DESCRIPTION(
+          title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT.TITLE,
+          description: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ANNOUNCEMENT.DESCRIPTION(
             `<@${target}> sẽ bị treo cổ!`
           )
         })
@@ -344,9 +344,9 @@ export async function handleMayorDecision(interaction, client) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION.TITLE,
+          title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION.TITLE,
           description:
-            WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION.DESCRIPTION(target)
+            MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.TARGET_DECISION.DESCRIPTION(target)
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -386,8 +386,8 @@ export async function handleMayorDecision(interaction, client) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR.DESCRIPTION
+            title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR.TITLE,
+            description: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]

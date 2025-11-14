@@ -9,7 +9,7 @@
  */
 
 import { Confession } from '../../../database/models/Confession.js';
-import { ERROR_CODES } from '../utils/constants.js';
+import { ERROR_CODES } from '../utils/config.js';
 
 class ConfessionRepository {
   /**

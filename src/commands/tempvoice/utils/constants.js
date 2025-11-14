@@ -1,6 +1,6 @@
 /**
- * TempVoice Module Constants
- * Centralized constants for temporary voice channel system
+ * TempVoice Module Configuration
+ * Centralized constants and config for temporary voice channel system
  */
 
 // ============================================
@@ -32,4 +32,14 @@ export const TIMING = {
 export const DISCORD_TYPES = {
   GUILD_CATEGORY: 4, // Discord ChannelType for categories
   GUILD_VOICE: 2 // Discord ChannelType for voice channels
+};
+
+// ============================================
+// CONFIG ALIASES (for backward compatibility)
+// ============================================
+export const TEMPVOICE_CONFIG = {
+  MAX_NAME_LENGTH: LIMITS.MAX_NAME_LENGTH,
+  MIN_LIMIT: LIMITS.MIN_USER_LIMIT,
+  MAX_LIMIT: LIMITS.MAX_USER_LIMIT,
+  DELETE_GRACE_MS: TIMING.DELETE_GRACE_MS
 };

@@ -19,8 +19,8 @@ import {
 
 // Feature imports
 import { confessionService, validationService } from '../services/index.js';
-import { CONFESSION_MESSAGES } from '../utils/messages.js';
-import { BUTTON_PREFIXES } from '../utils/constants.js';
+import { MESSAGES } from '../utils/messages.js';
+import { BUTTON_PREFIXES } from '../utils/config.js';
 
 export default {
   name: 'cfssetup',
@@ -37,8 +37,8 @@ export default {
       // Validation: Check arguments
       if (args.length < 2) {
         const embed = createWarningEmbed({
-          ...CONFESSION_MESSAGES.ERRORS.MISSING_ARGS_SETUP,
-          fields: [CONFESSION_MESSAGES.FIELDS.USAGE_SETUP, CONFESSION_MESSAGES.FIELDS.EXAMPLE_SETUP]
+          ...MESSAGES.ERRORS.MISSING_ARGS_SETUP,
+          fields: [MESSAGES.FIELDS.USAGE_SETUP, MESSAGES.FIELDS.EXAMPLE_SETUP]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -52,11 +52,11 @@ export default {
         let errorMsg;
         if (!threadChannel) {
           errorMsg = {
-            title: CONFESSION_MESSAGES.ERRORS.NOT_FOUND_CHANNEL.TITLE,
-            description: CONFESSION_MESSAGES.ERRORS.NOT_FOUND_CHANNEL.DESCRIPTION(threadChannelId)
+            title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.TITLE,
+            description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.DESCRIPTION(threadChannelId)
           };
         } else {
-          errorMsg = CONFESSION_MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_THREAD;
+          errorMsg = MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_THREAD;
         }
         const embed = createErrorEmbed(errorMsg);
         return message.reply({ embeds: [embed] });
@@ -69,11 +69,11 @@ export default {
         let errorMsg;
         if (!approvalChannel) {
           errorMsg = {
-            title: CONFESSION_MESSAGES.ERRORS.NOT_FOUND_CHANNEL.TITLE,
-            description: CONFESSION_MESSAGES.ERRORS.NOT_FOUND_CHANNEL.DESCRIPTION(approvalChannelId)
+            title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.TITLE,
+            description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.DESCRIPTION(approvalChannelId)
           };
         } else {
-          errorMsg = CONFESSION_MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_APPROVAL;
+          errorMsg = MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_APPROVAL;
         }
         const embed = createErrorEmbed(errorMsg);
         return message.reply({ embeds: [embed] });
@@ -86,7 +86,7 @@ export default {
         PermissionFlagsBits.ViewChannel
       ]);
       if (!threadPermValidation.success) {
-        const embed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD);
+        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD);
         return message.reply({ embeds: [embed] });
       }
 
@@ -97,22 +97,22 @@ export default {
         [PermissionFlagsBits.SendMessages, PermissionFlagsBits.ViewChannel]
       );
       if (!approvalPermValidation.success) {
-        const embed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL);
+        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL);
         return message.reply({ embeds: [embed] });
       }
 
       // Create guide embed
-      const guideEmbed = createInfoEmbed(CONFESSION_MESSAGES.EMBEDS.GUIDE);
+      const guideEmbed = createInfoEmbed(MESSAGES.EMBEDS.GUIDE);
 
       // Create submit buttons
       const buttonsRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`${BUTTON_PREFIXES.SUBMIT}named`)
-          .setLabel(CONFESSION_MESSAGES.BUTTON_LABELS.SUBMIT_NAMED)
+          .setLabel(MESSAGES.BUTTON_LABELS.SUBMIT_NAMED)
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`${BUTTON_PREFIXES.SUBMIT}anonymous`)
-          .setLabel(CONFESSION_MESSAGES.BUTTON_LABELS.SUBMIT_ANONYMOUS)
+          .setLabel(MESSAGES.BUTTON_LABELS.SUBMIT_ANONYMOUS)
           .setStyle(ButtonStyle.Secondary)
       );
 
@@ -136,13 +136,13 @@ export default {
       const saveResult = await confessionService.saveConfessionConfig(message.guild.id, config);
 
       if (!saveResult.success) {
-        const embed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_SETUP);
+        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
         return message.reply({ embeds: [embed] });
       }
 
       // Success message
       const successEmbed = createSuccessEmbed({
-        ...CONFESSION_MESSAGES.SUCCESS.SETUP_COMPLETE,
+        ...MESSAGES.SUCCESS.SETUP_COMPLETE,
         fields: [
           {
             name: 'Thread hướng dẫn',
@@ -160,7 +160,7 @@ export default {
       await message.reply({ embeds: [successEmbed] });
     } catch (error) {
       console.error('[CFSSETUP] Command error:', error);
-      const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_SETUP);
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

@@ -1,5 +1,5 @@
 // External dependencies
-import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
+import { WORDCHAIN_CONFIG } from '../utils/config.js';
 
 // Utilities
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';

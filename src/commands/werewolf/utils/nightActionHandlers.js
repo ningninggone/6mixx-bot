@@ -6,8 +6,8 @@ import {
   createSuccessEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
-import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
-import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
+import { WEREWOLF_CONFIG } from './config.js';
+import { MESSAGES } from './messages.js';
 
 /**
  * Xử lý Guard action
@@ -22,8 +22,8 @@ export async function handleGuardAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -40,8 +40,8 @@ export async function handleGuardAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -62,8 +62,8 @@ export async function handleGuardAction(interaction) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SUCCESS.DESCRIPTION(targetName)
+          title: MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SUCCESS.TITLE,
+          description: MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SUCCESS.DESCRIPTION(targetName)
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -77,8 +77,8 @@ export async function handleGuardAction(interaction) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -100,8 +100,8 @@ export async function handleSeerAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -117,8 +117,8 @@ export async function handleSeerAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -130,8 +130,8 @@ export async function handleSeerAction(interaction) {
       await interaction.reply({
         embeds: [
           createSuccessEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -160,8 +160,8 @@ export async function handleSeerAction(interaction) {
     await interaction.reply({
       embeds: [
         createInfoEmbed({
-          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.TITLE,
-          description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.DESCRIPTION(
+          title: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.TITLE,
+          description: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.DESCRIPTION(
             `<@${target}>`,
             isWolf,
             targetPlayerName
@@ -178,8 +178,8 @@ export async function handleSeerAction(interaction) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -201,8 +201,8 @@ export async function handleSleepWolfAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -219,8 +219,8 @@ export async function handleSleepWolfAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -240,9 +240,9 @@ export async function handleSleepWolfAction(interaction) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SUCCESS.TITLE,
+          title: MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SUCCESS.TITLE,
           description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SUCCESS.DESCRIPTION(targetName)
+            MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SUCCESS.DESCRIPTION(targetName)
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -255,8 +255,8 @@ export async function handleSleepWolfAction(interaction) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -278,8 +278,8 @@ export async function handleWolvesAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -302,8 +302,8 @@ export async function handleWolvesAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -370,9 +370,9 @@ export async function handleWolvesAction(interaction) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WOLVES.SUCCESS.TITLE,
+          title: MESSAGES.NIGHT_ACTION_HANDLERS.WOLVES.SUCCESS.TITLE,
           description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WOLVES.SUCCESS.DESCRIPTION(targetName)
+            MESSAGES.NIGHT_ACTION_HANDLERS.WOLVES.SUCCESS.DESCRIPTION(targetName)
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -411,8 +411,8 @@ export async function handleWolvesAction(interaction) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -434,8 +434,8 @@ export async function handleCurseWolfAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -452,8 +452,8 @@ export async function handleCurseWolfAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -472,9 +472,9 @@ export async function handleCurseWolfAction(interaction) {
       await interaction.reply({
         embeds: [
           createSuccessEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SUCCESS.TITLE,
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SUCCESS.TITLE,
             description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SUCCESS.DESCRIPTION(targetName)
+              MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SUCCESS.DESCRIPTION(targetName)
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -486,8 +486,8 @@ export async function handleCurseWolfAction(interaction) {
       await interaction.reply({
         embeds: [
           createSuccessEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.SKIP.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -501,8 +501,8 @@ export async function handleCurseWolfAction(interaction) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -528,8 +528,8 @@ export async function handleWitchAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -545,8 +545,8 @@ export async function handleWitchAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -568,9 +568,9 @@ export async function handleWitchAction(interaction) {
         await interaction.reply({
           embeds: [
             createSuccessEmbed({
-              title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.TITLE,
+              title: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.TITLE,
               description:
-                WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.DESCRIPTION(saveTarget)
+                MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.DESCRIPTION(saveTarget)
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -584,8 +584,8 @@ export async function handleWitchAction(interaction) {
         await interaction.reply({
           embeds: [
             createSuccessEmbed({
-              title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.TITLE,
-              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.DESCRIPTION
+              title: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.TITLE,
+              description: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE_SKIP.DESCRIPTION
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -601,8 +601,8 @@ export async function handleWitchAction(interaction) {
         await interaction.reply({
           embeds: [
             createSuccessEmbed({
-              title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.TITLE,
-              description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.DESCRIPTION
+              title: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.TITLE,
+              description: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON_SKIP.DESCRIPTION
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -624,9 +624,9 @@ export async function handleWitchAction(interaction) {
       await interaction.reply({
         embeds: [
           createSuccessEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.TITLE,
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.TITLE,
             description:
-              WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.DESCRIPTION(poisonTarget)
+              MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.DESCRIPTION(poisonTarget)
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -640,8 +640,8 @@ export async function handleWitchAction(interaction) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -663,8 +663,8 @@ export async function handleHunterAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.PERMISSIONS.INVALID_PHASE.TITLE,
+            description: MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -680,8 +680,8 @@ export async function handleHunterAction(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.TITLE,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -700,9 +700,9 @@ export async function handleHunterAction(interaction) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SUCCESS.TITLE,
+          title: MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SUCCESS.TITLE,
           description:
-            WEREWOLF_MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SUCCESS.DESCRIPTION(targetName)
+            MESSAGES.NIGHT_ACTION_HANDLERS.HUNTER.SUCCESS.DESCRIPTION(targetName)
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -715,8 +715,8 @@ export async function handleHunterAction(interaction) {
       .reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]

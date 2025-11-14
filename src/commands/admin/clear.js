@@ -1,11 +1,11 @@
 import { hasManageMessagesPermission } from '../../utils/checkPermissions.js';
-import { ADMIN_CONFIG } from '../../config/admin.js';
+import { ADMIN_CONFIG } from './utils/config.js';
 import {
   createErrorEmbed,
   createWarningEmbed,
   createSuccessEmbed
 } from '../../utils/createEmbed.js';
-import { ADMIN_MESSAGES } from '../../messages/admin.js';
+import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'clear',
@@ -17,8 +17,8 @@ export default {
       // Kiểm tra quyền Manage Messages
       if (!hasManageMessagesPermission(message.member)) {
         const embed = createErrorEmbed({
-          title: ADMIN_MESSAGES.PERMISSIONS.MANAGE_MESSAGES.TITLE,
-          description: ADMIN_MESSAGES.PERMISSIONS.MANAGE_MESSAGES.DESCRIPTION
+          title: MESSAGES.PERMISSIONS.MANAGE_MESSAGES.TITLE,
+          description: MESSAGES.PERMISSIONS.MANAGE_MESSAGES.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
@@ -27,8 +27,8 @@ export default {
       const amount = parseInt(args[0]);
       if (isNaN(amount) || amount < 1 || amount > 300) {
         const warningEmbed = createWarningEmbed({
-          title: ADMIN_MESSAGES.VALIDATION.INVALID_AMOUNT.TITLE,
-          description: ADMIN_MESSAGES.VALIDATION.INVALID_AMOUNT.DESCRIPTION
+          title: MESSAGES.VALIDATION.INVALID_AMOUNT.TITLE,
+          description: MESSAGES.VALIDATION.INVALID_AMOUNT.DESCRIPTION
         });
         return message.reply({ embeds: [warningEmbed] });
       }
@@ -92,7 +92,7 @@ export default {
       }
 
       // Tạo embed kết quả
-      const baseDescription = ADMIN_MESSAGES.CLEAR.SUCCESS.DESCRIPTION(deletedCount);
+      const baseDescription = MESSAGES.CLEAR.SUCCESS.DESCRIPTION(deletedCount);
       const fields = [];
 
       if (hasUserFilter) {
@@ -100,14 +100,14 @@ export default {
           .map(u => `<@${u.id}>`)
           .join(', ');
         fields.push({
-          name: ADMIN_MESSAGES.CLEAR.SUCCESS.USER_FIELD,
+          name: MESSAGES.CLEAR.SUCCESS.USER_FIELD,
           value: userMentions,
           inline: false
         });
       }
 
       const resultEmbed = createSuccessEmbed({
-        title: ADMIN_MESSAGES.CLEAR.SUCCESS.TITLE,
+        title: MESSAGES.CLEAR.SUCCESS.TITLE,
         description: baseDescription,
         fields: fields
       });
@@ -119,8 +119,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ]
       });

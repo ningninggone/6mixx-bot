@@ -3,19 +3,24 @@
  */
 
 // External dependencies
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { createErrorEmbed, createWarningEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+  createInfoEmbed
+} from '../../../utils/createEmbed.js';
 
 // Feature imports
 import { confessionService } from '../services/index.js';
-import { CONFESSION_MESSAGES } from '../utils/messages.js';
-import { BUTTON_PREFIXES, FILTERS } from '../utils/constants.js';
-import { parsePageNumber, parseFilter, createConfessionListField, getStatusText } from '../utils/helpers.js';
+import { MESSAGES } from '../utils/messages.js';
+import { BUTTON_PREFIXES, FILTERS } from '../utils/config.js';
+import {
+  parsePageNumber,
+  parseFilter,
+  createConfessionListField,
+  getStatusText
+} from '../utils/helpers.js';
 
 export default {
   name: 'cfslist',
@@ -39,15 +44,15 @@ export default {
       if (!result.success) {
         if (result.error === 'INVALID_PAGE' && result.details?.totalPages) {
           const embed = createWarningEmbed({
-            title: CONFESSION_MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.TITLE,
-            description: CONFESSION_MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.DESCRIPTION(
+            title: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.TITLE,
+            description: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.DESCRIPTION(
               result.details.totalPages
             )
           });
           return message.reply({ embeds: [embed] });
         }
 
-        const embed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_LOAD_LIST);
+        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
         return message.reply({ embeds: [embed] });
       }
 
@@ -55,13 +60,13 @@ export default {
 
       // Check if empty
       if (total === 0) {
-        const embed = createWarningEmbed(CONFESSION_MESSAGES.WARNINGS.NO_CONFESSIONS);
+        const embed = createWarningEmbed(MESSAGES.WARNINGS.NO_CONFESSIONS);
         return message.reply({ embeds: [embed] });
       }
 
       // Build embed
       const embed = createInfoEmbed({
-        title: CONFESSION_MESSAGES.INFO.LIST_TITLE,
+        title: MESSAGES.INFO.LIST_TITLE,
         fields: [],
         footer: {
           text: `Trang ${currentPage}/${totalPages} | Tổng: ${total} confession${
@@ -85,7 +90,7 @@ export default {
       });
     } catch (error) {
       console.error('[CFSLIST] Command error:', error);
-      const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_LOAD_LIST);
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }
@@ -102,25 +107,25 @@ function createNavigationButtons(filter, currentPage, totalPages) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.LIST_FIRST}${filter}_${currentPage}`,
-      label: CONFESSION_MESSAGES.BUTTON_LABELS.FIRST,
+      label: MESSAGES.BUTTON_LABELS.FIRST,
       style: ButtonStyle.Secondary,
       disabled: currentPage === 1
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.LIST_PREV}${filter}_${currentPage}`,
-      label: CONFESSION_MESSAGES.BUTTON_LABELS.PREV,
+      label: MESSAGES.BUTTON_LABELS.PREV,
       style: ButtonStyle.Secondary,
       disabled: currentPage === 1
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.LIST_NEXT}${filter}_${currentPage}`,
-      label: CONFESSION_MESSAGES.BUTTON_LABELS.NEXT,
+      label: MESSAGES.BUTTON_LABELS.NEXT,
       style: ButtonStyle.Secondary,
       disabled: currentPage >= totalPages
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.LIST_LAST}${filter}_${currentPage}`,
-      label: CONFESSION_MESSAGES.BUTTON_LABELS.LAST,
+      label: MESSAGES.BUTTON_LABELS.LAST,
       style: ButtonStyle.Secondary,
       disabled: currentPage >= totalPages
     })
@@ -136,28 +141,27 @@ function createFilterButtons(currentFilter) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_ALL}`,
-      label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_ALL,
+      label: MESSAGES.BUTTON_LABELS.FILTER_ALL,
       style: ButtonStyle.Secondary,
       disabled: currentFilter === FILTERS.ALL
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_APPROVED}`,
-      label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_APPROVED,
+      label: MESSAGES.BUTTON_LABELS.FILTER_APPROVED,
       style: ButtonStyle.Success,
       disabled: currentFilter === FILTERS.APPROVED
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_PENDING}`,
-      label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_PENDING,
+      label: MESSAGES.BUTTON_LABELS.FILTER_PENDING,
       style: ButtonStyle.Primary,
       disabled: currentFilter === FILTERS.PENDING
     }),
     new ButtonBuilder({
       customId: `${BUTTON_PREFIXES.FILTER_DELETED}`,
-      label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_DELETED,
+      label: MESSAGES.BUTTON_LABELS.FILTER_DELETED,
       style: ButtonStyle.Danger,
       disabled: currentFilter === FILTERS.DELETED
     })
   );
 }
-

@@ -15,8 +15,8 @@ import { EMBED_COLORS } from '../../../config/embeds.js';
 
 // Feature imports
 import { confessionService } from '../services/index.js';
-import { CONFESSION_MESSAGES } from '../utils/messages.js';
-import { BUTTON_PREFIXES, STATUS } from '../utils/constants.js';
+import { MESSAGES } from '../utils/messages.js';
+import { BUTTON_PREFIXES, STATUS } from '../utils/config.js';
 import { getStatusText } from '../utils/helpers.js';
 
 export default {
@@ -34,8 +34,8 @@ export default {
       // Validation: Check arguments
       if (args.length < 1) {
         const embed = createWarningEmbed({
-          ...CONFESSION_MESSAGES.ERRORS.MISSING_ARGS_INFO,
-          fields: [CONFESSION_MESSAGES.FIELDS.USAGE_INFO, CONFESSION_MESSAGES.FIELDS.EXAMPLE_INFO]
+          ...MESSAGES.ERRORS.MISSING_ARGS_INFO,
+          fields: [MESSAGES.FIELDS.USAGE_INFO, MESSAGES.FIELDS.EXAMPLE_INFO]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -43,9 +43,9 @@ export default {
       const confessionId = parseInt(args[0], 10);
       if (isNaN(confessionId) || confessionId < 1) {
         const embed = createWarningEmbed({
-          title: CONFESSION_MESSAGES.ERRORS.INVALID_ID.TITLE,
-          description: CONFESSION_MESSAGES.ERRORS.INVALID_ID.DESCRIPTION,
-          fields: [CONFESSION_MESSAGES.FIELDS.EXAMPLE_INFO]
+          title: MESSAGES.ERRORS.INVALID_ID.TITLE,
+          description: MESSAGES.ERRORS.INVALID_ID.DESCRIPTION,
+          fields: [MESSAGES.FIELDS.EXAMPLE_INFO]
         });
         return message.reply({ embeds: [embed] });
       }
@@ -55,8 +55,8 @@ export default {
 
       if (!result.success) {
         const embed = createErrorEmbed({
-          title: CONFESSION_MESSAGES.ERRORS.NOT_FOUND_INFO.TITLE,
-          description: CONFESSION_MESSAGES.ERRORS.NOT_FOUND_INFO.DESCRIPTION(confessionId)
+          title: MESSAGES.ERRORS.NOT_FOUND_INFO.TITLE,
+          description: MESSAGES.ERRORS.NOT_FOUND_INFO.DESCRIPTION(confessionId)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -92,7 +92,7 @@ export default {
       });
     } catch (error) {
       console.error('[CFSINFO] Command error:', error);
-      const embed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_LOAD_INFO);
+      const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_INFO);
       await message.reply({ embeds: [embed] }).catch(() => {});
     }
   }
@@ -111,17 +111,17 @@ function createInfoButtons(status, confessionId) {
     buttonsRow.addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.INFO_APPROVE}${confessionId}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.APPROVE,
+        label: MESSAGES.BUTTON_LABELS.APPROVE,
         style: ButtonStyle.Success
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.INFO_REJECT}${confessionId}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.REJECT,
+        label: MESSAGES.BUTTON_LABELS.REJECT,
         style: ButtonStyle.Danger
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE,
+        label: MESSAGES.BUTTON_LABELS.DELETE,
         style: ButtonStyle.Danger
       })
     );
@@ -129,7 +129,7 @@ function createInfoButtons(status, confessionId) {
     buttonsRow.addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE,
+        label: MESSAGES.BUTTON_LABELS.DELETE,
         style: ButtonStyle.Danger
       })
     );

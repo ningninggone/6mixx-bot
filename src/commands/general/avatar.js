@@ -1,5 +1,5 @@
 import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
-import { GENERAL_MESSAGES } from '../../messages/general.js';
+import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'avatar',
@@ -21,7 +21,7 @@ export default {
         });
 
         const baseEmbed = createInfoEmbed({
-          description: GENERAL_MESSAGES.AVATAR.DISPLAYED.DESCRIPTION(user.id)
+          description: MESSAGES.AVATAR.DISPLAYED.DESCRIPTION(user.id)
         });
 
         // Add image using EmbedBuilder method since createEmbed doesn't support image
@@ -34,8 +34,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh avatar:', error);
       const errorEmbed = createErrorEmbed({
-        title: GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.TITLE,
+        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }

@@ -67,3 +67,24 @@ export const FILTERS = {
   OPEN: 'open',
   CLOSED: 'closed'
 };
+
+// ============================================
+// ERROR CODES
+// ============================================
+export const ERROR_CODES = {
+  NOT_FOUND: 'NOT_FOUND',
+  NOT_SETUP: 'NOT_SETUP',
+  PERMISSION_DENIED: 'PERMISSION_DENIED',
+  INVALID_INPUT: 'INVALID_INPUT',
+  SYSTEM_ERROR: 'SYSTEM_ERROR',
+  ALREADY_CLOSED: 'ALREADY_CLOSED',
+  NOT_AUTHORIZED: 'NOT_AUTHORIZED'
+};
+
+// ============================================
+// ALIASES
+// ============================================
+export const STATUS = TICKET_STATUS;
+export const TYPE = TICKET_TYPE;
+export const LIMITS = VALIDATION;
+

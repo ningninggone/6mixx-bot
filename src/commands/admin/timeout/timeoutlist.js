@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { hasModerateMembersPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
-import { ADMIN_MESSAGES } from '../../../messages/admin.js';
+import { MESSAGES } from '../../../commands/admin/utils/messages.js';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -70,7 +70,7 @@ const createTimeoutListEmbed = (timeoutArray, page, guild, author) => {
   }
 
   const embed = createInfoEmbed({
-    title: `${ADMIN_MESSAGES.TIMEOUTLIST.LIST.TITLE} - ${guild.name}`,
+    title: `${MESSAGES.TIMEOUTLIST.LIST.TITLE} - ${guild.name}`,
     description: description,
     fields: [
       {
@@ -138,8 +138,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.KICK_MEMBERS.TITLE,
+              description: MESSAGES.PERMISSIONS.KICK_MEMBERS.DESCRIPTION
             })
           ]
         });
@@ -150,8 +150,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION
             })
           ]
         });
@@ -166,7 +166,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
+              title: MESSAGES.SYSTEM.ERROR.TITLE,
               description: 'Không thể tải danh sách thành viên. Vui lòng thử lại sau.'
             })
           ]
@@ -186,8 +186,8 @@ export default {
         return message.reply({
           embeds: [
             createInfoEmbed({
-              title: ADMIN_MESSAGES.TIMEOUTLIST.EMPTY.TITLE,
-              description: ADMIN_MESSAGES.TIMEOUTLIST.EMPTY.DESCRIPTION,
+              title: MESSAGES.TIMEOUTLIST.EMPTY.TITLE,
+              description: MESSAGES.TIMEOUTLIST.EMPTY.DESCRIPTION,
               fields: [
                 {
                   name: 'Không có hạn chế',
@@ -315,8 +315,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ]
       }).catch(() => {});

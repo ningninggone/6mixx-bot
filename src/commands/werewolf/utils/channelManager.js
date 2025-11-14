@@ -1,8 +1,8 @@
 import { ChannelType } from 'discord.js';
 import { getRoleInfo } from '../../../database/data/werewolf.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
-import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
-import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
+import { WEREWOLF_CONFIG } from './config.js';
+import { MESSAGES } from './messages.js';
 
 /**
  * Tạo private threads cho game Ma Sói dưới kênh discussion
@@ -55,9 +55,9 @@ export async function createGameChannels(guild, game, discussionChannelId) {
     await wolvesThread.send({
       embeds: [
         createInfoEmbed({
-          title: WEREWOLF_MESSAGES.ROLE_INFO.WOLF_DEN.TITLE,
-          description: WEREWOLF_MESSAGES.ROLE_INFO.WOLF_DEN.DESCRIPTION(wolves, getRoleInfo),
-          footer: { text: WEREWOLF_MESSAGES.ROLE_INFO.WOLF_DEN.FOOTER }
+          title: MESSAGES.ROLE_INFO.WOLF_DEN.TITLE,
+          description: MESSAGES.ROLE_INFO.WOLF_DEN.DESCRIPTION(wolves, getRoleInfo),
+          footer: { text: MESSAGES.ROLE_INFO.WOLF_DEN.FOOTER }
         })
       ]
     });

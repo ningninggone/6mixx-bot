@@ -3,7 +3,7 @@
  * All UI strings, embed messages, and button labels
  */
 
-export const TICKET_MESSAGES = {
+export const MESSAGES = {
   // ============================================
   // ERROR MESSAGES - Format: KHÔNG THỂ + [verb]
   // ============================================

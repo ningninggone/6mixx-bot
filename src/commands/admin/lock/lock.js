@@ -1,6 +1,6 @@
 import { hasManageChannelsPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
-import { ADMIN_MESSAGES } from '../../../messages/admin.js';
+import { MESSAGES } from '../../../commands/admin/utils/messages.js';
 
 export default {
   name: 'lock',
@@ -35,11 +35,11 @@ export default {
       });
 
       const successEmbed = createSuccessEmbed({
-        title: ADMIN_MESSAGES.LOCK.SUCCESS.TITLE,
-        description: ADMIN_MESSAGES.LOCK.SUCCESS.DESCRIPTION(`<#${targetChannel.id}>`),
+        title: MESSAGES.LOCK.SUCCESS.TITLE,
+        description: MESSAGES.LOCK.SUCCESS.DESCRIPTION(`<#${targetChannel.id}>`),
         fields: [
           {
-            name: ADMIN_MESSAGES.LOCK.SUCCESS.REASON_FIELD,
+            name: MESSAGES.LOCK.SUCCESS.REASON_FIELD,
             value: reason || 'Không có lý do'
           }
         ]
@@ -60,8 +60,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ]
       });

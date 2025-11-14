@@ -1,9 +1,10 @@
 /**
- * Confession Messages
- * All UI strings, embed messages, and button labels
+ * Centralized messages cho Confession System
+ * Tổ chức tất cả embed messages, modal titles, button labels theo categories
+ * Không chứa emoji/icon theo yêu cầu
  */
 
-export const CONFESSION_MESSAGES = {
+export const MESSAGES = {
   // ============================================
   // ERROR MESSAGES
   // ============================================
@@ -404,4 +405,3 @@ export const CONFESSION_MESSAGES = {
     }
   }
 };
-

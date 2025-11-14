@@ -7,7 +7,9 @@ import {
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
-import { ADMIN_CONFIG } from '../../../config/admin.js';
+import { ADMIN_CONFIG } from '../../../commands/admin/utils/config.js';
+
+
 
 /**
  * Format thời gian còn lại của timeout

@@ -9,7 +9,7 @@
 
 import { Guild } from '../../../database/models/Guild.js';
 import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
-import { ERROR_CODES } from '../utils/constants.js';
+import { ERROR_CODES } from '../utils/config.js';
 
 class GuildRepository {
   /**

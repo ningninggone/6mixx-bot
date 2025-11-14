@@ -24,8 +24,8 @@ import {
 import { confessionService, validationService } from '../services/index.js';
 
 // Utils
-import { BUTTON_PREFIXES, MODAL_PREFIXES, LIMITS, STATUS, FILTERS } from '../utils/constants.js';
-import { CONFESSION_MESSAGES } from '../utils/messages.js';
+import { BUTTON_PREFIXES, MODAL_PREFIXES, LIMITS, STATUS, FILTERS } from '../utils/config.js';
+import { MESSAGES } from '../utils/messages.js';
 import {
   parseConfessionId,
   splitForPosting,
@@ -176,7 +176,7 @@ class ConfessionHandler {
 
       const modal = new ModalBuilder({
         customId: `${isAnonymous ? MODAL_PREFIXES.SUBMIT_ANONYMOUS : MODAL_PREFIXES.SUBMIT_NAMED}${user.id}`,
-        title: CONFESSION_MESSAGES.MODAL_TITLES.SUBMIT,
+        title: MESSAGES.MODAL_TITLES.SUBMIT,
         components: [
           new ActionRowBuilder().addComponents(
             new TextInputBuilder({
@@ -195,7 +195,7 @@ class ConfessionHandler {
     } catch (error) {
       console.error('[ConfessionHandler] Error showing submit modal:', error);
       if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_OPEN_SUBMIT_FORM);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_SUBMIT_FORM);
         await interaction
           .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
           .catch(() => {});
@@ -225,7 +225,7 @@ class ConfessionHandler {
 
       const userValidation = validationService.validateUserAuthorization(user.id, userId);
       if (!userValidation.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_AUTHORIZED_USER);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_USER);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
@@ -236,7 +236,7 @@ class ConfessionHandler {
 
       const configResult = await confessionService.getConfessionConfig(guild.id);
       if (!configResult.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_SETUP);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -255,7 +255,7 @@ class ConfessionHandler {
 
       const createResult = await confessionService.createConfession(confessionData);
       if (!createResult.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_SUBMIT);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SUBMIT);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -266,7 +266,7 @@ class ConfessionHandler {
         .fetch(config.approvalChannelId)
         .catch(() => null);
       if (!approvalChannel) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_APPROVAL_CHANNEL);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_APPROVAL_CHANNEL);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -285,12 +285,12 @@ class ConfessionHandler {
         approvalMessage.id
       );
 
-      const successEmbed = createSuccessEmbed(CONFESSION_MESSAGES.SUCCESS.SUBMITTED);
+      const successEmbed = createSuccessEmbed(MESSAGES.SUCCESS.SUBMITTED);
       await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
       console.error('[ConfessionHandler] Error handling submit modal:', error);
       if (interaction.deferred) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_SUBMIT);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SUBMIT);
         await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
       }
     }
@@ -314,13 +314,13 @@ class ConfessionHandler {
       const confessionId = parseInt(customId.split('_')[2], 10);
       const idValidation = validationService.validateConfessionId(confessionId);
       if (!idValidation.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
 
       if (!hasAdministratorPermission(interaction.member)) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -331,7 +331,7 @@ class ConfessionHandler {
         STATUS.PENDING
       );
       if (!confessionResult.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -340,7 +340,7 @@ class ConfessionHandler {
 
       const configResult = await confessionService.getConfessionConfig(guild.id);
       if (!configResult.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_CONFIG);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CONFIG);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -349,7 +349,7 @@ class ConfessionHandler {
 
       const postChannel = await guild.channels.fetch(config.postThreadChannelId).catch(() => null);
       if (!postChannel || postChannel.type !== ChannelType.GuildForum) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_POST);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_POST);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -419,22 +419,22 @@ class ConfessionHandler {
       const author = await client.users.fetch(confession.authorId).catch(() => null);
       if (author) {
         const dmEmbed = createSuccessEmbed({
-          title: CONFESSION_MESSAGES.SUCCESS.APPROVED_DM.TITLE,
-          description: CONFESSION_MESSAGES.SUCCESS.APPROVED_DM.DESCRIPTION(confessionId)
+          title: MESSAGES.SUCCESS.APPROVED_DM.TITLE,
+          description: MESSAGES.SUCCESS.APPROVED_DM.DESCRIPTION(confessionId)
         });
         await sendDM(author, dmEmbed);
       }
 
       const successEmbed = createSuccessEmbed({
-        title: CONFESSION_MESSAGES.SUCCESS.APPROVED.TITLE,
-        description: CONFESSION_MESSAGES.SUCCESS.APPROVED.DESCRIPTION(confessionId, thread.id)
+        title: MESSAGES.SUCCESS.APPROVED.TITLE,
+        description: MESSAGES.SUCCESS.APPROVED.DESCRIPTION(confessionId, thread.id)
       });
       await interaction.editReply({ embeds: [successEmbed] });
 
       await message.edit({ embeds: [successEmbed], components: [] }).catch(() => {});
     } catch (error) {
       console.error('[ConfessionHandler] Error handling approve button:', error);
-      const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_APPROVE);
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_APPROVE);
       await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }
@@ -453,13 +453,13 @@ class ConfessionHandler {
       const confessionId = parseInt(customId.split('_')[2], 10);
       const idValidation = validationService.validateConfessionId(confessionId);
       if (!idValidation.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
 
       if (!hasAdministratorPermission(interaction.member)) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -470,7 +470,7 @@ class ConfessionHandler {
         STATUS.PENDING
       );
       if (!confessionResult.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -482,22 +482,22 @@ class ConfessionHandler {
       const author = await client.users.fetch(confession.authorId).catch(() => null);
       if (author) {
         const dmEmbed = createWarningEmbed({
-          title: CONFESSION_MESSAGES.WARNINGS.REJECTED_DM.TITLE,
-          description: CONFESSION_MESSAGES.WARNINGS.REJECTED_DM.DESCRIPTION(confessionId)
+          title: MESSAGES.WARNINGS.REJECTED_DM.TITLE,
+          description: MESSAGES.WARNINGS.REJECTED_DM.DESCRIPTION(confessionId)
         });
         await sendDM(author, dmEmbed);
       }
 
       const rejectedEmbed = createSuccessEmbed({
-        title: CONFESSION_MESSAGES.SUCCESS.REJECTED.TITLE,
-        description: CONFESSION_MESSAGES.SUCCESS.REJECTED.DESCRIPTION(confessionId)
+        title: MESSAGES.SUCCESS.REJECTED.TITLE,
+        description: MESSAGES.SUCCESS.REJECTED.DESCRIPTION(confessionId)
       });
       await interaction.editReply({ embeds: [rejectedEmbed] });
 
       await message.edit({ embeds: [rejectedEmbed], components: [] }).catch(() => {});
     } catch (error) {
       console.error('[ConfessionHandler] Error handling reject button:', error);
-      const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_REJECT);
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_REJECT);
       await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }
@@ -516,20 +516,20 @@ class ConfessionHandler {
 
       const confessionId = parseConfessionId(customId, BUTTON_PREFIXES.DELETE);
       if (!confessionId) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
 
       if (!hasAdministratorPermission(interaction.member)) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
 
       const confessionResult = await confessionService.getConfessionById(guild.id, confessionId);
       if (!confessionResult.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
@@ -538,8 +538,8 @@ class ConfessionHandler {
       const statusText = getStatusText(confession.status);
 
       const confirmEmbed = createWarningEmbed({
-        title: CONFESSION_MESSAGES.WARNINGS.DELETE_CONFIRM.TITLE,
-        description: CONFESSION_MESSAGES.WARNINGS.DELETE_CONFIRM.DESCRIPTION(
+        title: MESSAGES.WARNINGS.DELETE_CONFIRM.TITLE,
+        description: MESSAGES.WARNINGS.DELETE_CONFIRM.DESCRIPTION(
           confessionId,
           statusText
         )
@@ -555,7 +555,7 @@ class ConfessionHandler {
     } catch (error) {
       console.error('[ConfessionHandler] Error showing delete confirmation:', error);
       if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.SYSTEM_ERROR);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.SYSTEM_ERROR);
         await interaction
           .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
           .catch(() => {});
@@ -573,20 +573,20 @@ class ConfessionHandler {
 
       const confessionId = parseConfessionId(customId, BUTTON_PREFIXES.DELETE_CONFIRM);
       if (!confessionId) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
 
       if (!hasAdministratorPermission(interaction.member)) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
 
       const deleteResult = await confessionService.deleteConfession(guild.id, confessionId);
       if (!deleteResult.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
@@ -617,15 +617,15 @@ class ConfessionHandler {
       }
 
       const successEmbed = createSuccessEmbed({
-        title: CONFESSION_MESSAGES.SUCCESS.DELETED.TITLE,
-        description: CONFESSION_MESSAGES.SUCCESS.DELETED.DESCRIPTION(confessionId)
+        title: MESSAGES.SUCCESS.DELETED.TITLE,
+        description: MESSAGES.SUCCESS.DELETED.DESCRIPTION(confessionId)
       });
 
       await interaction.update({ embeds: [successEmbed], components: [] });
     } catch (error) {
       console.error('[ConfessionHandler] Error deleting confession:', error);
       if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_DELETE);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE);
         await interaction
           .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
           .catch(() => {});
@@ -643,21 +643,21 @@ class ConfessionHandler {
 
       const confessionId = parseConfessionId(customId, BUTTON_PREFIXES.DELETE_CANCEL);
       if (!confessionId) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
 
       const cancelEmbed = createInfoEmbed({
-        title: CONFESSION_MESSAGES.INFO.DELETE_CANCELED.TITLE,
-        description: CONFESSION_MESSAGES.INFO.DELETE_CANCELED.DESCRIPTION(confessionId)
+        title: MESSAGES.INFO.DELETE_CANCELED.TITLE,
+        description: MESSAGES.INFO.DELETE_CANCELED.DESCRIPTION(confessionId)
       });
 
       await interaction.update({ embeds: [cancelEmbed], components: [] });
     } catch (error) {
       console.error('[ConfessionHandler] Error canceling delete:', error);
       if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.SYSTEM_ERROR);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.SYSTEM_ERROR);
         await interaction
           .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
           .catch(() => {});
@@ -679,7 +679,7 @@ class ConfessionHandler {
 
       const confessionId = parseConfessionId(customId, BUTTON_PREFIXES.COMMENT);
       if (!confessionId) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_ID);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
@@ -690,21 +690,21 @@ class ConfessionHandler {
         STATUS.APPROVED
       );
       if (!confessionResult.success || !confessionResult.data.threadId) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_THREAD);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_THREAD);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
 
       const thread = await guild.channels.fetch(confessionResult.data.threadId).catch(() => null);
       if (!thread) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_THREAD);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_THREAD);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
 
       const modal = new ModalBuilder({
         customId: `${MODAL_PREFIXES.COMMENT}${confessionId}_${user.id}`,
-        title: CONFESSION_MESSAGES.MODAL_TITLES.COMMENT,
+        title: MESSAGES.MODAL_TITLES.COMMENT,
         components: [
           new ActionRowBuilder().addComponents(
             new TextInputBuilder({
@@ -723,7 +723,7 @@ class ConfessionHandler {
     } catch (error) {
       console.error('[ConfessionHandler] Error showing comment modal:', error);
       if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_OPEN_COMMENT_FORM);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_COMMENT_FORM);
         await interaction
           .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
           .catch(() => {});
@@ -747,7 +747,7 @@ class ConfessionHandler {
 
       const userValidation = validationService.validateUserAuthorization(user.id, userId);
       if (!userValidation.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_AUTHORIZED_USER);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_USER);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
@@ -758,7 +758,7 @@ class ConfessionHandler {
         LIMITS.COMMENT_MAX_LENGTH
       );
       if (!contentValidation.success) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_COMMENT_CONTENT);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.INVALID_COMMENT_CONTENT);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
@@ -769,7 +769,7 @@ class ConfessionHandler {
         STATUS.APPROVED
       );
       if (!confessionResult.success || !confessionResult.data.threadId) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_THREAD);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_THREAD);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
@@ -777,7 +777,7 @@ class ConfessionHandler {
       const confession = confessionResult.data;
       const thread = await guild.channels.fetch(confession.threadId).catch(() => null);
       if (!thread) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_THREAD);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_THREAD);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
@@ -793,12 +793,12 @@ class ConfessionHandler {
 
       await thread.send({ embeds: [commentEmbed] });
 
-      const successEmbed = createSuccessEmbed(CONFESSION_MESSAGES.SUCCESS.COMMENT_SENT);
+      const successEmbed = createSuccessEmbed(MESSAGES.SUCCESS.COMMENT_SENT);
       await interaction.reply({ embeds: [successEmbed], flags: MessageFlags.Ephemeral });
     } catch (error) {
       console.error('[ConfessionHandler] Error handling comment modal:', error);
       if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_COMMENT);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_COMMENT);
         await interaction
           .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
           .catch(() => {});
@@ -857,7 +857,7 @@ class ConfessionHandler {
       const totalPages = Math.ceil(total / LIMITS.ITEMS_PER_PAGE);
 
       if (total === 0) {
-        const embed = createWarningEmbed(CONFESSION_MESSAGES.WARNINGS.NO_CONFESSIONS_FILTER);
+        const embed = createWarningEmbed(MESSAGES.WARNINGS.NO_CONFESSIONS_FILTER);
         const filterRow = this.#createFilterButtons(filter);
         await interaction.update({ embeds: [embed], components: [filterRow] });
         return;
@@ -878,7 +878,7 @@ class ConfessionHandler {
         .lean();
 
       const embed = createInfoEmbed({
-        title: CONFESSION_MESSAGES.INFO.LIST_TITLE,
+        title: MESSAGES.INFO.LIST_TITLE,
         fields: [],
         footer: {
           text: `Trang ${currentPage}/${totalPages} | Tổng: ${total} confession${
@@ -898,7 +898,7 @@ class ConfessionHandler {
     } catch (error) {
       console.error('[ConfessionHandler] Error handling list interaction:', error);
       if (!interaction.replied && !interaction.deferred) {
-        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
         await interaction
           .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
           .catch(() => {});
@@ -951,12 +951,12 @@ class ConfessionHandler {
     return new ActionRowBuilder().addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.APPROVE}${confessionId}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.APPROVE,
+        label: MESSAGES.BUTTON_LABELS.APPROVE,
         style: ButtonStyle.Success
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.REJECT}${confessionId}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.REJECT,
+        label: MESSAGES.BUTTON_LABELS.REJECT,
         style: ButtonStyle.Danger
       })
     );
@@ -966,7 +966,7 @@ class ConfessionHandler {
     return new ActionRowBuilder().addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.COMMENT}${confessionId}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.COMMENT_ANONYMOUS,
+        label: MESSAGES.BUTTON_LABELS.COMMENT_ANONYMOUS,
         style: ButtonStyle.Secondary
       })
     );
@@ -976,12 +976,12 @@ class ConfessionHandler {
     return new ActionRowBuilder().addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.DELETE_CONFIRM}${confessionId}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE_CONFIRM,
+        label: MESSAGES.BUTTON_LABELS.DELETE_CONFIRM,
         style: ButtonStyle.Success
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.DELETE_CANCEL}${confessionId}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE_CANCEL,
+        label: MESSAGES.BUTTON_LABELS.DELETE_CANCEL,
         style: ButtonStyle.Danger
       })
     );
@@ -991,25 +991,25 @@ class ConfessionHandler {
     return new ActionRowBuilder().addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.LIST_FIRST}${filter}_${currentPage}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.FIRST,
+        label: MESSAGES.BUTTON_LABELS.FIRST,
         style: ButtonStyle.Secondary,
         disabled: currentPage === 1
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.LIST_PREV}${filter}_${currentPage}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.PREV,
+        label: MESSAGES.BUTTON_LABELS.PREV,
         style: ButtonStyle.Secondary,
         disabled: currentPage === 1
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.LIST_NEXT}${filter}_${currentPage}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.NEXT,
+        label: MESSAGES.BUTTON_LABELS.NEXT,
         style: ButtonStyle.Secondary,
         disabled: currentPage >= totalPages
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.LIST_LAST}${filter}_${currentPage}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.LAST,
+        label: MESSAGES.BUTTON_LABELS.LAST,
         style: ButtonStyle.Secondary,
         disabled: currentPage >= totalPages
       })
@@ -1020,25 +1020,25 @@ class ConfessionHandler {
     return new ActionRowBuilder().addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.FILTER_ALL}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_ALL,
+        label: MESSAGES.BUTTON_LABELS.FILTER_ALL,
         style: ButtonStyle.Secondary,
         disabled: currentFilter === FILTERS.ALL
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.FILTER_APPROVED}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_APPROVED,
+        label: MESSAGES.BUTTON_LABELS.FILTER_APPROVED,
         style: ButtonStyle.Success,
         disabled: currentFilter === FILTERS.APPROVED
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.FILTER_PENDING}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_PENDING,
+        label: MESSAGES.BUTTON_LABELS.FILTER_PENDING,
         style: ButtonStyle.Primary,
         disabled: currentFilter === FILTERS.PENDING
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.FILTER_DELETED}`,
-        label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_DELETED,
+        label: MESSAGES.BUTTON_LABELS.FILTER_DELETED,
         style: ButtonStyle.Danger,
         disabled: currentFilter === FILTERS.DELETED
       })
@@ -1067,17 +1067,17 @@ class ConfessionHandler {
         buttonsRow.addComponents(
           new ButtonBuilder({
             customId: `${BUTTON_PREFIXES.INFO_APPROVE}${confessionId}`,
-            label: CONFESSION_MESSAGES.BUTTON_LABELS.APPROVE,
+            label: MESSAGES.BUTTON_LABELS.APPROVE,
             style: ButtonStyle.Success
           }),
           new ButtonBuilder({
             customId: `${BUTTON_PREFIXES.INFO_REJECT}${confessionId}`,
-            label: CONFESSION_MESSAGES.BUTTON_LABELS.REJECT,
+            label: MESSAGES.BUTTON_LABELS.REJECT,
             style: ButtonStyle.Danger
           }),
           new ButtonBuilder({
             customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
-            label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE,
+            label: MESSAGES.BUTTON_LABELS.DELETE,
             style: ButtonStyle.Danger
           })
         );
@@ -1085,7 +1085,7 @@ class ConfessionHandler {
         buttonsRow.addComponents(
           new ButtonBuilder({
             customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
-            label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE,
+            label: MESSAGES.BUTTON_LABELS.DELETE,
             style: ButtonStyle.Danger
           })
         );

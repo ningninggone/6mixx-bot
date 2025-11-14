@@ -10,7 +10,7 @@
 
 import { confessionRepository, guildRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
-import { ERROR_CODES, STATUS, LIMITS } from '../utils/constants.js';
+import { ERROR_CODES, STATUS, LIMITS } from '../utils/config.js';
 import { buildConfessionQuery } from '../utils/helpers.js';
 
 class ConfessionService {

@@ -1,6 +1,6 @@
 /**
- * Ticket System Constants
- * All magic numbers and configuration values
+ * Ticket System Configuration
+ * Validation rules, constants, and config values for ticket system
  */
 
 // ============================================
@@ -20,21 +20,21 @@ export const TICKET_TYPE = {
 };
 
 // ============================================
-// VALIDATION RULES
+// STATUS MAPPING (Vietnamese text)
 // ============================================
-export const VALIDATION = {
-  ITEMS_PER_PAGE: 10,
-  MIN_PAGE: 1
+export const STATUS_TEXT_MAP = {
+  [TICKET_STATUS.OPEN]: 'Đang mở',
+  [TICKET_STATUS.CLOSED]: 'Đã đóng'
 };
 
-// ============================================
-// FILTER OPTIONS
-// ============================================
-export const FILTERS = {
-  ALL: 'all',
-  OPEN: 'open',
-  CLOSED: 'closed'
-};
+/**
+ * Get Vietnamese text cho status
+ * @param {string} status - Ticket status
+ * @returns {string} Vietnamese text
+ */
+export function getStatusText(status) {
+  return STATUS_TEXT_MAP[status] || status;
+}
 
 // ============================================
 // BUTTON CUSTOM ID PATTERNS
@@ -53,11 +53,19 @@ export const BUTTON_PREFIXES = {
 };
 
 // ============================================
-// STATUS TEXT MAPPING (Vietnamese)
+// VALIDATION RULES
 // ============================================
-export const STATUS_TEXT_MAP = {
-  [TICKET_STATUS.OPEN]: 'Đang mở',
-  [TICKET_STATUS.CLOSED]: 'Đã đóng'
+export const VALIDATION = {
+  ITEMS_PER_PAGE: 10
+};
+
+// ============================================
+// FILTER OPTIONS
+// ============================================
+export const FILTERS = {
+  ALL: 'all',
+  OPEN: 'open',
+  CLOSED: 'closed'
 };
 
 // ============================================
@@ -72,4 +80,11 @@ export const ERROR_CODES = {
   ALREADY_CLOSED: 'ALREADY_CLOSED',
   NOT_AUTHORIZED: 'NOT_AUTHORIZED'
 };
+
+// ============================================
+// ALIASES
+// ============================================
+export const STATUS = TICKET_STATUS;
+export const TYPE = TICKET_TYPE;
+export const LIMITS = VALIDATION;
 

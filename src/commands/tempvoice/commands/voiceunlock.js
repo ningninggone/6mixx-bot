@@ -4,7 +4,7 @@
  */
 
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
-import { TEMPVOICE_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { tempVoiceRepository } from '../repositories/index.js';
 import { validationService, permissionService } from '../services/index.js';
 

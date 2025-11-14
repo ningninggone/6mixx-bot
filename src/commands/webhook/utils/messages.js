@@ -3,7 +3,7 @@
  * All embed messages, button labels organized by categories
  */
 
-export const WEBHOOK_MESSAGES = {
+export const MESSAGES = {
   // ============================================
   // ERROR MESSAGES
   // ============================================

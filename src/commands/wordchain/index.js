@@ -50,3 +50,4 @@ export {
 } from './utils/constants.js';
 
 export { WORDCHAIN_MESSAGES } from './utils/messages.js';
+export * from './utils/config.js';

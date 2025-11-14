@@ -9,8 +9,8 @@ import {
   createSuccessEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
-import { WEREWOLF_CONFIG } from '../../../config/werewolf.js';
-import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
+import { WEREWOLF_CONFIG } from './config.js';
+import { MESSAGES } from './messages.js';
 
 /**
  * Xử lý nút "Tham gia"
@@ -28,8 +28,8 @@ export async function handleJoinButton(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -43,8 +43,8 @@ export async function handleJoinButton(interaction) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -78,8 +78,8 @@ export async function handleJoinButton(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.DESCRIPTION(
+            title: MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.DESCRIPTION(
               WEREWOLF_CONFIG.MAX_PLAYERS
             )
           })
@@ -109,8 +109,8 @@ export async function handleJoinButton(interaction) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.DESCRIPTION
+          title: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.TITLE,
+          description: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.DESCRIPTION
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -120,8 +120,8 @@ export async function handleJoinButton(interaction) {
     await interaction.reply({
       embeds: [
         createErrorEmbed({
-          title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.DESCRIPTION
+          title: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.TITLE,
+          description: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.DESCRIPTION
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -144,8 +144,8 @@ export async function handleLeaveButton(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -159,8 +159,8 @@ export async function handleLeaveButton(interaction) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.NOT_JOINED.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.NOT_JOINED.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.LEAVE.NOT_JOINED.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.LEAVE.NOT_JOINED.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -178,8 +178,8 @@ export async function handleLeaveButton(interaction) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.DESCRIPTION
+          title: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.TITLE,
+          description: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.DESCRIPTION
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -189,8 +189,8 @@ export async function handleLeaveButton(interaction) {
     await interaction.reply({
       embeds: [
         createErrorEmbed({
-          title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.DESCRIPTION
+          title: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.TITLE,
+          description: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.DESCRIPTION
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -214,8 +214,8 @@ export async function handleStartButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.TITLE,
-            description: WEREWOLF_MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION
+            title: MESSAGES.PERMISSIONS.INVALID_PHASE.TITLE,
+            description: MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -228,8 +228,8 @@ export async function handleStartButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -243,8 +243,8 @@ export async function handleStartButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.DESCRIPTION(
+            title: MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.DESCRIPTION(
               WEREWOLF_CONFIG.MIN_PLAYERS,
               playerCount
             )
@@ -259,8 +259,8 @@ export async function handleStartButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createWarningEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.DESCRIPTION(
+            title: MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.DESCRIPTION(
               WEREWOLF_CONFIG.MAX_PLAYERS,
               playerCount
             )
@@ -275,8 +275,8 @@ export async function handleStartButton(interaction, client) {
     await interaction.reply({
       embeds: [
         createInfoEmbed({
-          title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.PREPARING.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.PREPARING.DESCRIPTION
+          title: MESSAGES.LOBBY_HANDLERS.START.PREPARING.TITLE,
+          description: MESSAGES.LOBBY_HANDLERS.START.PREPARING.DESCRIPTION
         })
       ]
     });
@@ -330,8 +330,8 @@ export async function handleStartButton(interaction, client) {
     await channel.send({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.DESCRIPTION,
+          title: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.TITLE,
+          description: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.DESCRIPTION,
           footer: { text: 'Chúc các bạn may mắn!' }
         })
       ]
@@ -351,8 +351,8 @@ export async function handleStartButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ERROR.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.START.ERROR.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.START.ERROR.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.START.ERROR.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -376,8 +376,8 @@ export async function handleCancelButton(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -390,8 +390,8 @@ export async function handleCancelButton(interaction) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.TITLE,
-            description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -406,8 +406,8 @@ export async function handleCancelButton(interaction) {
     await interaction.message.edit({
       embeds: [
         createInfoEmbed({
-          title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_EMBED_TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_EMBED_DESC
+          title: MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_EMBED_TITLE,
+          description: MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_EMBED_DESC
         })
       ],
       components: []
@@ -416,8 +416,8 @@ export async function handleCancelButton(interaction) {
     await interaction.reply({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.DESCRIPTION
+          title: MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.TITLE,
+          description: MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.DESCRIPTION
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -427,8 +427,8 @@ export async function handleCancelButton(interaction) {
     await interaction.reply({
       embeds: [
         createErrorEmbed({
-          title: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.TITLE,
-          description: WEREWOLF_MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.DESCRIPTION
+          title: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.TITLE,
+          description: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.DESCRIPTION
         })
       ],
       flags: [MessageFlags.Ephemeral]
@@ -445,36 +445,36 @@ async function updateLobbyEmbed(interaction, game) {
   const playerCount = game.players.length;
 
   // Danh sách người chơi
-  let playerList = WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NO_PLAYERS;
+  let playerList = MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NO_PLAYERS;
   if (playerCount > 0) {
     playerList = game.players.map(p => `<@${p.userId}>`).join('\n');
   }
 
   // Danh sách vai trò
-  let roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
+  let roleList = MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
   if (playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS && playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS) {
     roleList = formatRoleList(playerCount);
   } else if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
-    roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;
+    roleList = MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;
   }
 
   const embed = createInfoEmbed({
-    title: WEREWOLF_MESSAGES.WWSTART.LOBBY.TITLE,
-    description: WEREWOLF_MESSAGES.WWSTART.LOBBY.DESCRIPTION(game.hostId, playerCount),
+    title: MESSAGES.WWSTART.LOBBY.TITLE,
+    description: MESSAGES.WWSTART.LOBBY.DESCRIPTION(game.hostId, playerCount),
     fields: [
       {
-        name: WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NAME,
-        value: playerList || WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.EMPTY_VALUE,
+        name: MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NAME,
+        value: playerList || MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.EMPTY_VALUE,
         inline: false
       },
       {
-        name: WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NAME,
+        name: MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NAME,
         value: roleList,
         inline: false
       },
       {
-        name: WEREWOLF_MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.NAME,
-        value: WEREWOLF_MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.VALUE(
+        name: MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.NAME,
+        value: MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.VALUE(
           game.settings.discussionTime,
           game.settings.votingTime
         ),
@@ -482,7 +482,7 @@ async function updateLobbyEmbed(interaction, game) {
       }
     ],
     footer: {
-      text: WEREWOLF_MESSAGES.WWSTART.LOBBY.FOOTER
+      text: MESSAGES.WWSTART.LOBBY.FOOTER
     }
   });
 

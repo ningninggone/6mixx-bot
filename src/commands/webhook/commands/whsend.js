@@ -5,7 +5,7 @@
 
 import { SlashCommandBuilder, MessageFlags } from 'discord.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { webhookRepository, cacheRepository, WEBHOOK_MESSAGES } from '../index.js';
+import { webhookRepository, cacheRepository, MESSAGES } from '../index.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import axios from 'axios';
 import FormData from 'form-data';
@@ -73,8 +73,8 @@ export async function execute(interaction) {
     const findResult = await webhookRepository.findByIdAndGuild(webhookId, interaction.guild.id);
     if (!findResult.success || !findResult.data) {
       const embed = createErrorEmbed({
-        title: WEBHOOK_MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.title,
-        description: WEBHOOK_MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.description(webhookId)
+        title: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.title,
+        description: MESSAGES.ERRORS.NOT_FOUND_WEBHOOK.description(webhookId)
       });
       return interaction.editReply({ embeds: [embed] });
     }
@@ -156,12 +156,12 @@ export async function execute(interaction) {
       }
     } catch (webhookError) {
       console.error('❌ [whsend] Webhook send error:', webhookError);
-      const embed = createErrorEmbed(WEBHOOK_MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
+      const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
       return interaction.editReply({ embeds: [embed] });
     }
   } catch (error) {
     console.error('❌ [whsend] Unexpected error:', error);
-    const errorEmbed = createErrorEmbed(WEBHOOK_MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
+    const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
     await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
   }
 }

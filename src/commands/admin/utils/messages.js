@@ -2,7 +2,7 @@
 // All embed titles and descriptions for consistent messaging across admin commands
 // Format: Titles ALL CAPS, Vietnamese only, following standardized patterns
 
-export const ADMIN_MESSAGES = {
+export const MESSAGES = {
   // Common permission errors - Format: KHÔNG THỂ + [verb]
   PERMISSIONS: {
     ADMINISTRATOR: {

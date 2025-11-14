@@ -10,7 +10,7 @@ import { createErrorEmbed } from '../../../utils/createEmbed.js';
 
 // Feature imports
 import { ticketService, validationService } from '../services/index.js';
-import { TICKET_MESSAGES } from '../utils/messages.js';
+import { MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'closeticket',
@@ -28,21 +28,21 @@ export default {
       // Validation: Check channel type
       const channelValidation = validationService.validateChannel(channel);
       if (!channelValidation.success || channel.type === ChannelType.DM) {
-        const embed = createErrorEmbed(TICKET_MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL);
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL);
         return message.reply({ embeds: [embed] });
       }
 
       // Validation: Get ticket config
       const configResult = await ticketService.getConfig(message.guild.id);
       if (!configResult.success) {
-        const embed = createErrorEmbed(TICKET_MESSAGES.ERRORS.NOT_SETUP);
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP);
         return message.reply({ embeds: [embed] });
       }
 
       // Validation: Check channel is in ticket category
       const locationValidation = ticketService.validateTicketChannel(channel, configResult.data);
       if (!locationValidation.success) {
-        const embed = createErrorEmbed(TICKET_MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL);
+        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL);
         return message.reply({ embeds: [embed] });
       }
 
@@ -53,11 +53,11 @@ export default {
       const result = await ticketService.closeTicket(channel.id, message.author.id, note);
 
       if (!result.success) {
-        let errorMsg = TICKET_MESSAGES.ERRORS.CANNOT_CLOSE_TICKET;
+        let errorMsg = MESSAGES.ERRORS.CANNOT_CLOSE_TICKET;
         if (result.error === 'NOT_FOUND') {
-          errorMsg = TICKET_MESSAGES.ERRORS.NOT_FOUND_TICKET;
+          errorMsg = MESSAGES.ERRORS.NOT_FOUND_TICKET;
         } else if (result.error === 'ALREADY_CLOSED') {
-          errorMsg = TICKET_MESSAGES.ERRORS.TICKET_ALREADY_CLOSED;
+          errorMsg = MESSAGES.ERRORS.TICKET_ALREADY_CLOSED;
         }
 
         const embed = createErrorEmbed(errorMsg);
@@ -70,7 +70,7 @@ export default {
       });
     } catch (error) {
       console.error('[CLOSETICKET] Command error:', error);
-      const errorEmbed = createErrorEmbed(TICKET_MESSAGES.ERRORS.CANNOT_CLOSE_TICKET);
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CLOSE_TICKET);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

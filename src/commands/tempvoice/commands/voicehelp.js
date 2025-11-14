@@ -5,7 +5,7 @@
 
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
-import { TEMPVOICE_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'voicehelp',

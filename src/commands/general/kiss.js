@@ -1,5 +1,5 @@
 import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
-import { GENERAL_MESSAGES } from '../../messages/general.js';
+import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'kiss',
@@ -13,8 +13,8 @@ export default {
       const isSelf = !targetUser || targetUser.id === author.id;
 
       const description = isSelf
-        ? GENERAL_MESSAGES.KISS.SUCCESS.DESCRIPTION_SELF(author.id)
-        : GENERAL_MESSAGES.KISS.SUCCESS.DESCRIPTION_TARGET(author.id, targetUser.id);
+        ? MESSAGES.KISS.SUCCESS.DESCRIPTION_SELF(author.id)
+        : MESSAGES.KISS.SUCCESS.DESCRIPTION_TARGET(author.id, targetUser.id);
 
       const imageUrl = 'https://c.tenor.com/Np8Pqe5K_8QAAAAd/tenor.gif';
 
@@ -33,8 +33,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh kiss:', error);
       const errorEmbed = createErrorEmbed({
-        title: GENERAL_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: GENERAL_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.TITLE,
+        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }

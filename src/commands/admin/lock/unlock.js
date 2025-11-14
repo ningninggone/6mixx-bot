@@ -1,6 +1,6 @@
 import { hasManageChannelsPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
-import { ADMIN_MESSAGES } from '../../../messages/admin.js';
+import { MESSAGES } from '../../../commands/admin/utils/messages.js';
 
 export default {
   name: 'unlock',
@@ -36,11 +36,11 @@ export default {
 
       // Tạo embed thông báo
       const successEmbed = createSuccessEmbed({
-        title: ADMIN_MESSAGES.UNLOCK.SUCCESS.TITLE,
-        description: ADMIN_MESSAGES.UNLOCK.SUCCESS.DESCRIPTION(`<#${targetChannel.id}>`),
+        title: MESSAGES.UNLOCK.SUCCESS.TITLE,
+        description: MESSAGES.UNLOCK.SUCCESS.DESCRIPTION(`<#${targetChannel.id}>`),
         fields: [
           {
-            name: ADMIN_MESSAGES.UNLOCK.SUCCESS.REASON_FIELD,
+            name: MESSAGES.UNLOCK.SUCCESS.REASON_FIELD,
             value: reason || 'Không có lý do'
           }
         ]
@@ -59,8 +59,8 @@ export default {
     } catch (error) {
       console.error('Lỗi lệnh unlock:', error);
       const errorEmbed = createErrorEmbed({
-        title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.TITLE,
+        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }

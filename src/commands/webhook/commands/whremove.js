@@ -9,7 +9,7 @@ import {
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { WEBHOOK_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { MESSAGES as MESSAGES } from '../utils/messages.js';
 import { webhookRepository, cacheRepository } from '../repositories/index.js';
 import { validationService, webhookService } from '../services/index.js';
 

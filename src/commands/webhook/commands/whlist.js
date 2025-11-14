@@ -10,7 +10,7 @@ import {
 } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { formatWebhookList } from '../utils/helpers.js';
-import { WEBHOOK_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { MESSAGES as MESSAGES } from '../utils/messages.js';
 import { EMBED_LIMITS } from '../utils/constants.js';
 import { webhookRepository } from '../repositories/index.js';
 

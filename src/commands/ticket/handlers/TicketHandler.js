@@ -12,7 +12,7 @@
 import { MessageFlags } from 'discord.js';
 import { createErrorEmbed, createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { ticketService, validationService } from '../services/index.js';
-import { TICKET_MESSAGES } from '../utils/messages.js';
+import { MESSAGES } from '../utils/messages.js';
 import { TICKET_TYPE, BUTTON_PREFIXES, FILTERS } from '../utils/constants.js';
 import { createTicketListField, getStatusText } from '../utils/helpers.js';
 
@@ -32,7 +32,7 @@ class TicketHandler {
       // Get config
       const configResult = await ticketService.getConfig(guild.id);
       if (!configResult.success) {
-        const errorEmbed = createErrorEmbed(TICKET_MESSAGES.ERRORS.NOT_SETUP_REPORT);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP_REPORT);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -43,7 +43,7 @@ class TicketHandler {
         'report'
       );
       if (!configValidation.success) {
-        const errorEmbed = createErrorEmbed(TICKET_MESSAGES.ERRORS.NOT_SETUP_REPORT);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP_REPORT);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -64,20 +64,20 @@ class TicketHandler {
       }
 
       // Send welcome message to channel
-      const welcomeEmbed = createInfoEmbed(TICKET_MESSAGES.EMBEDS.REPORT_WELCOME);
+      const welcomeEmbed = createInfoEmbed(MESSAGES.EMBEDS.REPORT_WELCOME);
       await result.data.channel.send({ embeds: [welcomeEmbed] });
 
       // Reply success to user
       const successEmbed = createSuccessEmbed({
-        title: TICKET_MESSAGES.SUCCESS.TICKET_CREATED.title,
-        description: TICKET_MESSAGES.SUCCESS.TICKET_CREATED.description(
+        title: MESSAGES.SUCCESS.TICKET_CREATED.title,
+        description: MESSAGES.SUCCESS.TICKET_CREATED.description(
           result.data.ticket.ticketId
         )
       });
       await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
       console.error('[TicketHandler] Error in handleReportButton:', error);
-      await this.#handleError(interaction, TICKET_MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
+      await this.#handleError(interaction, MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
     }
   }
 
@@ -96,7 +96,7 @@ class TicketHandler {
       // Get config
       const configResult = await ticketService.getConfig(guild.id);
       if (!configResult.success) {
-        const errorEmbed = createErrorEmbed(TICKET_MESSAGES.ERRORS.NOT_SETUP_FEEDBACK);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP_FEEDBACK);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -107,7 +107,7 @@ class TicketHandler {
         'feedback'
       );
       if (!configValidation.success) {
-        const errorEmbed = createErrorEmbed(TICKET_MESSAGES.ERRORS.NOT_SETUP_FEEDBACK);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP_FEEDBACK);
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -128,20 +128,20 @@ class TicketHandler {
       }
 
       // Send welcome message to channel
-      const welcomeEmbed = createInfoEmbed(TICKET_MESSAGES.EMBEDS.FEEDBACK_WELCOME);
+      const welcomeEmbed = createInfoEmbed(MESSAGES.EMBEDS.FEEDBACK_WELCOME);
       await result.data.channel.send({ embeds: [welcomeEmbed] });
 
       // Reply success to user
       const successEmbed = createSuccessEmbed({
-        title: TICKET_MESSAGES.SUCCESS.TICKET_CREATED.title,
-        description: TICKET_MESSAGES.SUCCESS.TICKET_CREATED.description(
+        title: MESSAGES.SUCCESS.TICKET_CREATED.title,
+        description: MESSAGES.SUCCESS.TICKET_CREATED.description(
           result.data.ticket.ticketId
         )
       });
       await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
       console.error('[TicketHandler] Error in handleFeedbackButton:', error);
-      await this.#handleError(interaction, TICKET_MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
+      await this.#handleError(interaction, MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
     }
   }
 
@@ -181,7 +181,7 @@ class TicketHandler {
       // Validate user authorization
       const authValidation = validationService.validateUserAuthorization(user.id, userId);
       if (!authValidation.success) {
-        const errorEmbed = createErrorEmbed(TICKET_MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND);
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND);
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }
@@ -237,7 +237,7 @@ class TicketHandler {
       });
     } catch (error) {
       console.error('[TicketHandler] Error in handleListInteraction:', error);
-      await this.#handleError(interaction, TICKET_MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
+      await this.#handleError(interaction, MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
     }
   }
 
@@ -251,13 +251,13 @@ class TicketHandler {
     // Build embed
     const listTitle =
       type === TICKET_TYPE.REPORT
-        ? TICKET_MESSAGES.INFO.LIST_TITLE_REPORT
-        : TICKET_MESSAGES.INFO.LIST_TITLE_FEEDBACK;
+        ? MESSAGES.INFO.LIST_TITLE_REPORT
+        : MESSAGES.INFO.LIST_TITLE_FEEDBACK;
 
     if (tickets.length === 0) {
       const embed = createInfoEmbed({
         title: listTitle,
-        description: TICKET_MESSAGES.WARNINGS.NO_TICKETS_FILTER.description
+        description: MESSAGES.WARNINGS.NO_TICKETS_FILTER.description
       });
 
       const filterRow = this.#createFilterButtons(filter, userId, ButtonBuilder, ActionRowBuilder, ButtonStyle);
@@ -302,25 +302,25 @@ class TicketHandler {
     return new ActionRowBuilder().addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.LIST_FIRST}${filter}_${userId}`,
-        label: TICKET_MESSAGES.BUTTON_LABELS.FIRST,
+        label: MESSAGES.BUTTON_LABELS.FIRST,
         style: ButtonStyle.Secondary,
         disabled: currentPage === 1
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.LIST_PREV}${filter}_${userId}`,
-        label: TICKET_MESSAGES.BUTTON_LABELS.PREV,
+        label: MESSAGES.BUTTON_LABELS.PREV,
         style: ButtonStyle.Secondary,
         disabled: currentPage === 1
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.LIST_NEXT}${filter}_${userId}`,
-        label: TICKET_MESSAGES.BUTTON_LABELS.NEXT,
+        label: MESSAGES.BUTTON_LABELS.NEXT,
         style: ButtonStyle.Secondary,
         disabled: currentPage >= totalPages
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.LIST_LAST}${filter}_${userId}`,
-        label: TICKET_MESSAGES.BUTTON_LABELS.LAST,
+        label: MESSAGES.BUTTON_LABELS.LAST,
         style: ButtonStyle.Secondary,
         disabled: currentPage >= totalPages
       })
@@ -335,19 +335,19 @@ class TicketHandler {
     return new ActionRowBuilder().addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.FILTER_ALL}${userId}`,
-        label: TICKET_MESSAGES.BUTTON_LABELS.FILTER_ALL,
+        label: MESSAGES.BUTTON_LABELS.FILTER_ALL,
         style: ButtonStyle.Secondary,
         disabled: currentFilter === FILTERS.ALL
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.FILTER_OPEN}${userId}`,
-        label: TICKET_MESSAGES.BUTTON_LABELS.FILTER_OPEN,
+        label: MESSAGES.BUTTON_LABELS.FILTER_OPEN,
         style: ButtonStyle.Success,
         disabled: currentFilter === FILTERS.OPEN
       }),
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.FILTER_CLOSED}${userId}`,
-        label: TICKET_MESSAGES.BUTTON_LABELS.FILTER_CLOSED,
+        label: MESSAGES.BUTTON_LABELS.FILTER_CLOSED,
         style: ButtonStyle.Danger,
         disabled: currentFilter === FILTERS.CLOSED
       })
@@ -360,13 +360,13 @@ class TicketHandler {
    */
   #getErrorMessage(errorCode) {
     const errorMap = {
-      NOT_FOUND: TICKET_MESSAGES.ERRORS.NOT_FOUND_CATEGORY,
-      NOT_SETUP: TICKET_MESSAGES.ERRORS.NOT_SETUP,
-      PERMISSION_DENIED: TICKET_MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY,
-      SYSTEM_ERROR: TICKET_MESSAGES.ERRORS.SYSTEM_ERROR
+      NOT_FOUND: MESSAGES.ERRORS.NOT_FOUND_CATEGORY,
+      NOT_SETUP: MESSAGES.ERRORS.NOT_SETUP,
+      PERMISSION_DENIED: MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY,
+      SYSTEM_ERROR: MESSAGES.ERRORS.SYSTEM_ERROR
     };
 
-    return errorMap[errorCode] || TICKET_MESSAGES.ERRORS.SYSTEM_ERROR;
+    return errorMap[errorCode] || MESSAGES.ERRORS.SYSTEM_ERROR;
   }
 
   /**

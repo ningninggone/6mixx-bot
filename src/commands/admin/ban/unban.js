@@ -5,9 +5,9 @@ import {
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
-import { ADMIN_CONFIG } from '../../../config/admin.js';
+import { ADMIN_CONFIG } from '../../../commands/admin/utils/config.js';
+import { MESSAGES } from '../../../commands/admin/utils/messages.js';
 import { hasBanMembersPermission } from '../../../utils/checkPermissions.js';
-import { ADMIN_MESSAGES } from '../../../messages/admin.js';
 
 /**
  * Parse user ID or mention to get user ID
@@ -39,8 +39,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
+              description: MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
             })
           ]
         });
@@ -51,8 +51,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              description: ADMIN_MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
             })
           ]
         });
@@ -63,7 +63,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ADMIN_MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              title: MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
               description:
                 `**Cách dùng:** \`${DEFAULT_PREFIX}unban <user_id|@user> [lý_do]\`\n\n` +
                 `**Ví dụ:**\n` +
@@ -239,16 +239,16 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed({
-                title: ADMIN_MESSAGES.UNBAN.SUCCESS.TITLE,
-                description: ADMIN_MESSAGES.UNBAN.SUCCESS.DESCRIPTION(userMention),
+                title: MESSAGES.UNBAN.SUCCESS.TITLE,
+                description: MESSAGES.UNBAN.SUCCESS.DESCRIPTION(userMention),
                 fields: [
                   {
-                    name: ADMIN_MESSAGES.UNBAN.SUCCESS.USER_FIELD,
+                    name: MESSAGES.UNBAN.SUCCESS.USER_FIELD,
                     value: userMention,
                     inline: true
                   },
                   {
-                    name: ADMIN_MESSAGES.UNBAN.SUCCESS.ID_FIELD,
+                    name: MESSAGES.UNBAN.SUCCESS.ID_FIELD,
                     value: bannedUser.id,
                     inline: true
                   },
@@ -312,8 +312,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-            description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.TITLE,
+            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
           })
         ]
       }).catch(() => {});

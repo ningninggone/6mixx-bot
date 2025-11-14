@@ -3,7 +3,7 @@
  * All embed messages organized by categories
  */
 
-export const TEMPVOICE_MESSAGES = {
+export const TV_MESSAGES = {
   // ============================================
   // ERROR MESSAGES
   // ============================================

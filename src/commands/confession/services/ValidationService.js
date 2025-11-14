@@ -4,7 +4,7 @@
  */
 
 import { ChannelType, PermissionFlagsBits } from 'discord.js';
-import { ERROR_CODES, LIMITS } from '../utils/constants.js';
+import { ERROR_CODES, LIMITS } from '../utils/config.js';
 
 class ValidationService {
   /**

@@ -6,7 +6,7 @@ import {
   createWarningEmbed,
   createSuccessEmbed
 } from '../../../utils/createEmbed.js';
-import { WEREWOLF_MESSAGES } from '../../../messages/werewolf.js';
+import { MESSAGES } from './messages.js';
 
 /**
  * Xử lý nút "Bắt đầu lại" - Xóa kênh và đặt lại trò chơi
@@ -22,8 +22,8 @@ export async function handleRestartButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.TITLE,
-            description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.DESCRIPTION
+            title: MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.TITLE,
+            description: MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -39,8 +39,8 @@ export async function handleRestartButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.TITLE,
+            description: MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -51,8 +51,8 @@ export async function handleRestartButton(interaction, client) {
     await interaction.reply({
       embeds: [
         createWarningEmbed({
-          title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.TITLE,
-          description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.DESCRIPTION
+          title: MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.TITLE,
+          description: MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.DESCRIPTION
         })
       ]
     });
@@ -71,9 +71,9 @@ export async function handleRestartButton(interaction, client) {
     await channel.send({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.DESCRIPTION,
-          footer: { text: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.FOOTER }
+          title: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.TITLE,
+          description: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.DESCRIPTION,
+          footer: { text: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.FOOTER }
         })
       ]
     });
@@ -85,8 +85,8 @@ export async function handleRestartButton(interaction, client) {
         .reply({
           embeds: [
             createErrorEmbed({
-              title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.TITLE,
-              description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.DESCRIPTION
+              title: MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.TITLE,
+              description: MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.DESCRIPTION
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -110,8 +110,8 @@ export async function handleCleanupButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.TITLE,
-            description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.DESCRIPTION
+            title: MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.TITLE,
+            description: MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -127,8 +127,8 @@ export async function handleCleanupButton(interaction, client) {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.TITLE,
-            description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.DESCRIPTION
+            title: MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.TITLE,
+            description: MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.DESCRIPTION
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -139,8 +139,8 @@ export async function handleCleanupButton(interaction, client) {
     await interaction.reply({
       embeds: [
         createWarningEmbed({
-          title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.TITLE,
-          description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.DESCRIPTION
+          title: MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.TITLE,
+          description: MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.DESCRIPTION
         })
       ]
     });
@@ -159,9 +159,9 @@ export async function handleCleanupButton(interaction, client) {
     await channel.send({
       embeds: [
         createSuccessEmbed({
-          title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.TITLE,
-          description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.DESCRIPTION,
-          footer: { text: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.FOOTER }
+          title: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.TITLE,
+          description: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.DESCRIPTION,
+          footer: { text: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.FOOTER }
         })
       ]
     });
@@ -173,8 +173,8 @@ export async function handleCleanupButton(interaction, client) {
         .reply({
           embeds: [
             createErrorEmbed({
-              title: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.TITLE,
-              description: WEREWOLF_MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.DESCRIPTION
+              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.TITLE,
+              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.DESCRIPTION
             })
           ],
           flags: [MessageFlags.Ephemeral]

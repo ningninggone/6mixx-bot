@@ -38,5 +38,5 @@ export {
   formatTrustedList
 } from './utils/helpers.js';
 
-export { TEMPVOICE_MESSAGES } from './utils/messages.js';
-export { LIMITS, TIMING, DISCORD_TYPES } from './utils/constants.js';
+export { TV_MESSAGES } from './utils/messages.js';
+export { LIMITS, TIMING, DISCORD_TYPES, TEMPVOICE_CONFIG } from './utils/config.js';

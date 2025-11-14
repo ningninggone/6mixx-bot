@@ -69,7 +69,7 @@ export const MODAL_PREFIXES = {
 // ============================================
 // VALIDATION RULES
 // ============================================
-export const VALIDATION = {
+export const LIMITS = {
   CONTENT_MAX_LENGTH: 3800,
   COMMENT_MAX_LENGTH: 1800,
   ITEMS_PER_PAGE: 10,
@@ -85,3 +85,27 @@ export const FILTERS = {
   APPROVED: 'approved',
   DELETED: 'deleted'
 };
+
+// ============================================
+// ERROR CODES
+// ============================================
+export const ERROR_CODES = {
+  // Database errors
+  DATABASE_ERROR: 'DATABASE_ERROR',
+  NOT_FOUND: 'NOT_FOUND',
+  DUPLICATE: 'DUPLICATE',
+
+  // Validation errors
+  INVALID_DATA: 'INVALID_DATA',
+  MISSING_DATA: 'MISSING_DATA',
+
+  // Permission errors
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN'
+};
+
+// ============================================
+// ALIASES
+// ============================================
+export const STATUS = CONFESSION_STATUS;
+export const VALIDATION = LIMITS;

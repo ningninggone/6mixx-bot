@@ -2,8 +2,8 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
 import { WerewolfGame } from '../../database/models/WerewolfGame.js';
 import { formatRoleList } from '../../database/data/werewolf.js';
-import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
-import { WEREWOLF_CONFIG } from '../../config/werewolf.js';
+import { MESSAGES } from './utils/messages.js';
+import { WEREWOLF_CONFIG } from './utils/config.js';
 
 /**
  * Command: wwstart
@@ -27,8 +27,8 @@ export default {
 
       if (existingGame) {
         const errorEmbed = createErrorEmbed({
-          title: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.TITLE,
-          description: WEREWOLF_MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION
+          title: MESSAGES.WWSTART.GAME_ALREADY_RUNNING.TITLE,
+          description: MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION
         });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -55,19 +55,19 @@ export default {
       const buttons = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`ww_join_${newGame._id}`)
-          .setLabel(WEREWOLF_MESSAGES.WWSTART.BUTTONS.JOIN)
+          .setLabel(MESSAGES.WWSTART.BUTTONS.JOIN)
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId(`ww_leave_${newGame._id}`)
-          .setLabel(WEREWOLF_MESSAGES.WWSTART.BUTTONS.LEAVE)
+          .setLabel(MESSAGES.WWSTART.BUTTONS.LEAVE)
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId(`ww_start_${newGame._id}`)
-          .setLabel(WEREWOLF_MESSAGES.WWSTART.BUTTONS.START)
+          .setLabel(MESSAGES.WWSTART.BUTTONS.START)
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`ww_cancel_${newGame._id}`)
-          .setLabel(WEREWOLF_MESSAGES.WWSTART.BUTTONS.CANCEL)
+          .setLabel(MESSAGES.WWSTART.BUTTONS.CANCEL)
           .setStyle(ButtonStyle.Danger)
       );
 
@@ -86,8 +86,8 @@ export default {
       console.error('❌ Lỗi lệnh wwstart:', error);
 
       const errorEmbed = createErrorEmbed({
-        title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.TITLE,
+        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -106,36 +106,36 @@ function createLobbyEmbed(host, game) {
   const playerCount = game.players.length;
 
   // Danh sách người chơi
-  let playerList = WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NO_PLAYERS;
+  let playerList = MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NO_PLAYERS;
   if (playerCount > 0) {
     playerList = game.players.map(p => `<@${p.userId}>`).join('\n');
   }
 
   // Danh sách vai trò (tự động hiện theo số người)
-  let roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
+  let roleList = MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
   if (playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS && playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS) {
     roleList = formatRoleList(playerCount);
   } else if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
-    roleList = WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;
+    roleList = MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;
   }
 
   const embed = createInfoEmbed({
-    title: WEREWOLF_MESSAGES.WWSTART.LOBBY.TITLE,
-    description: WEREWOLF_MESSAGES.WWSTART.LOBBY.DESCRIPTION(host.id, playerCount),
+    title: MESSAGES.WWSTART.LOBBY.TITLE,
+    description: MESSAGES.WWSTART.LOBBY.DESCRIPTION(host.id, playerCount),
     fields: [
       {
-        name: WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NAME,
-        value: playerList || WEREWOLF_MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.EMPTY_VALUE,
+        name: MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NAME,
+        value: playerList || MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.EMPTY_VALUE,
         inline: false
       },
       {
-        name: WEREWOLF_MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NAME,
+        name: MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NAME,
         value: roleList,
         inline: false
       },
       {
-        name: WEREWOLF_MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.NAME,
-        value: WEREWOLF_MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.VALUE(
+        name: MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.NAME,
+        value: MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.VALUE(
           game.settings.discussionTime,
           game.settings.votingTime
         ),
@@ -143,7 +143,7 @@ function createLobbyEmbed(host, game) {
       }
     ],
     footer: {
-      text: WEREWOLF_MESSAGES.WWSTART.LOBBY.FOOTER
+      text: MESSAGES.WWSTART.LOBBY.FOOTER
     }
   });
 

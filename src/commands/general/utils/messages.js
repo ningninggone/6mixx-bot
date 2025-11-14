@@ -2,7 +2,7 @@
 // All embed titles and descriptions for consistent messaging across general commands
 // Format: Titles ALL CAPS, Vietnamese only, following standardized patterns
 
-export const GENERAL_MESSAGES = {
+export const MESSAGES = {
   // System errors - Format: KHÔNG THỂ + [verb]
   SYSTEM: {
     ERROR: {

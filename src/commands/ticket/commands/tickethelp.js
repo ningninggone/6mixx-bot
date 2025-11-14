@@ -8,7 +8,7 @@ import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 
 // Feature imports
-import { TICKET_MESSAGES } from '../utils/messages.js';
+import { MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'tickethelp',
@@ -24,27 +24,27 @@ export default {
 
       const fields = [
         {
-          name: TICKET_MESSAGES.HELP.SECTIONS.SETUP.NAME,
-          value: TICKET_MESSAGES.HELP.SECTIONS.SETUP.VALUE,
+          name: MESSAGES.HELP.SECTIONS.SETUP.NAME,
+          value: MESSAGES.HELP.SECTIONS.SETUP.VALUE,
           inline: false
         },
         {
-          name: TICKET_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
-          value: TICKET_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
+          name: MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
+          value: MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
           inline: false
         }
       ];
 
       const embed = createInfoEmbed({
-        title: TICKET_MESSAGES.HELP.MAIN_TITLE,
-        description: TICKET_MESSAGES.HELP.MAIN_DESCRIPTION,
+        title: MESSAGES.HELP.MAIN_TITLE,
+        description: MESSAGES.HELP.MAIN_DESCRIPTION,
         fields
       });
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
       console.error('[TICKETHELP] Command error:', error);
-      const errorEmbed = createErrorEmbed(TICKET_MESSAGES.ERRORS.SYSTEM_ERROR);
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }
   }

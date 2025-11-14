@@ -7,7 +7,8 @@ import {
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
-import { ADMIN_CONFIG } from '../../../config/admin.js';
+import { ADMIN_CONFIG } from '../../../commands/admin/utils/config.js';
+
 const MAX_TIMEOUT_DURATION = 28 * 24 * 60 * 60 * 1000; // 28 ngày (giới hạn Discord)
 
 /**

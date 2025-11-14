@@ -1,6 +1,6 @@
 import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
-import { HELP_MESSAGES } from '../../messages/help.js';
+import { HELP_MESSAGES } from '../general/utils/help-messages.js';
 
 export default {
   name: 'helpadmin',

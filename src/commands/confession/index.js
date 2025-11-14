@@ -21,7 +21,7 @@ export { confessionHandler } from './handlers/index.js';
 // ============================================
 // UTILITIES
 // ============================================
-export * from './utils/constants.js';
-export { CONFESSION_MESSAGES } from './utils/messages.js';
+export * from './utils/config.js';
+export { MESSAGES } from './utils/messages.js';
 export * from './utils/helpers.js';
 

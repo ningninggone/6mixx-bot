@@ -4,7 +4,7 @@ import {
   createSuccessEmbed,
   createWarningEmbed
 } from '../../utils/createEmbed.js';
-import { ADMIN_MESSAGES } from '../../messages/admin.js';
+import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'ping',
@@ -15,16 +15,16 @@ export default {
       // Kiểm tra quyền Quản trị viên
       if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed({
-          title: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
-          description: ADMIN_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
+          title: MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
+          description: MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Tạo embed ban đầu để hiển thị đang kiểm tra
       const checkingEmbed = createWarningEmbed({
-        title: ADMIN_MESSAGES.PING.CHECKING.TITLE,
-        description: ADMIN_MESSAGES.PING.CHECKING.DESCRIPTION
+        title: MESSAGES.PING.CHECKING.TITLE,
+        description: MESSAGES.PING.CHECKING.DESCRIPTION
       });
 
       // Gửi tin nhắn để tính latency
@@ -36,16 +36,16 @@ export default {
 
       // Tạo embed kết quả với createSuccessEmbed
       const resultEmbed = createSuccessEmbed({
-        title: ADMIN_MESSAGES.PING.RESULT.TITLE,
-        description: ADMIN_MESSAGES.PING.RESULT.DESCRIPTION,
+        title: MESSAGES.PING.RESULT.TITLE,
+        description: MESSAGES.PING.RESULT.DESCRIPTION,
         fields: [
           {
-            name: ADMIN_MESSAGES.PING.RESULT.MESSAGE_LATENCY,
+            name: MESSAGES.PING.RESULT.MESSAGE_LATENCY,
             value: `\`${messageLatency}ms\``,
             inline: true
           },
           {
-            name: ADMIN_MESSAGES.PING.RESULT.API_LATENCY,
+            name: MESSAGES.PING.RESULT.API_LATENCY,
             value: `\`${apiLatency}ms\``,
             inline: true
           }
@@ -57,8 +57,8 @@ export default {
     } catch (error) {
       console.error('Lỗi lệnh ping:', error);
       const errorEmbed = createErrorEmbed({
-        title: ADMIN_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: ADMIN_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.TITLE,
+        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }

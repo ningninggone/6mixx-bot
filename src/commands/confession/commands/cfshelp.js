@@ -6,7 +6,7 @@
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 
 // Feature imports
-import { CONFESSION_MESSAGES } from '../utils/messages.js';
+import { MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'cfshelp',
@@ -16,22 +16,22 @@ export default {
   async execute(message) {
     try {
       const embed = createInfoEmbed({
-        title: CONFESSION_MESSAGES.HELP.MAIN_TITLE,
-        description: CONFESSION_MESSAGES.HELP.MAIN_DESCRIPTION,
+        title: MESSAGES.HELP.MAIN_TITLE,
+        description: MESSAGES.HELP.MAIN_DESCRIPTION,
         fields: [
           {
-            name: CONFESSION_MESSAGES.HELP.SECTIONS.SETUP.NAME,
-            value: CONFESSION_MESSAGES.HELP.SECTIONS.SETUP.VALUE,
+            name: MESSAGES.HELP.SECTIONS.SETUP.NAME,
+            value: MESSAGES.HELP.SECTIONS.SETUP.VALUE,
             inline: false
           },
           {
-            name: CONFESSION_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
-            value: CONFESSION_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
+            name: MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
+            value: MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
             inline: false
           },
           {
-            name: CONFESSION_MESSAGES.HELP.SECTIONS.USAGE.NAME,
-            value: CONFESSION_MESSAGES.HELP.SECTIONS.USAGE.VALUE,
+            name: MESSAGES.HELP.SECTIONS.USAGE.NAME,
+            value: MESSAGES.HELP.SECTIONS.USAGE.VALUE,
             inline: false
           }
         ]
@@ -40,7 +40,7 @@ export default {
       await message.reply({ embeds: [embed] });
     } catch (error) {
       console.error('[CFSHELP] Command error:', error);
-      const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.SYSTEM_ERROR);
+      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

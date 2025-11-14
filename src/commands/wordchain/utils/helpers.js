@@ -4,7 +4,7 @@
  */
 
 import { vietnameseDictionary } from '../../../database/data/vietnamese-dictionary.js';
-import { WORDCHAIN_CONFIG } from '../../../config/wordchain.js';
+import { WORDCHAIN_CONFIG } from './config.js';
 
 /**
  * Kiểm tra từ có trong từ điển không

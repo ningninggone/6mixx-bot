@@ -3,7 +3,7 @@
  * All pure functions, formatting, and utility logic consolidated in one place
  */
 
-import { STATUS, LIMITS } from './constants.js';
+import { STATUS, LIMITS } from './config.js';
 
 // ============================================
 // STATUS HELPERS

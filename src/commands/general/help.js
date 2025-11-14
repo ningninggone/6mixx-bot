@@ -1,5 +1,5 @@
 import { createInfoEmbed } from '../../utils/createEmbed.js';
-import { HELP_MESSAGES } from '../../messages/help.js';
+import { HELP_MESSAGES } from './utils/help-messages.js';
 
 export default {
   name: 'help',

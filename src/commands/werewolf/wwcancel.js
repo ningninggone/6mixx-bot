@@ -6,7 +6,7 @@ import {
   createSuccessEmbed,
   createWarningEmbed
 } from '../../utils/createEmbed.js';
-import { WEREWOLF_MESSAGES } from '../../messages/werewolf.js';
+import { MESSAGES } from './utils/messages.js';
 
 /**
  * Command: wwcancel
@@ -22,8 +22,8 @@ export default {
       // Validation 1: Kiểm tra quyền admin
       if (!hasAdministratorPermission(message.member)) {
         const errorEmbed = createErrorEmbed({
-          title: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
-          description: WEREWOLF_MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
+          title: MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
+          description: MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
         });
 
         const errorMsg = await message.reply({ embeds: [errorEmbed] });
@@ -41,8 +41,8 @@ export default {
 
       if (!activeGame) {
         const embed = createWarningEmbed({
-          title: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.TITLE,
-          description: WEREWOLF_MESSAGES.WWCANCEL.NO_ACTIVE_GAME.DESCRIPTION
+          title: MESSAGES.WWCANCEL.NO_ACTIVE_GAME.TITLE,
+          description: MESSAGES.WWCANCEL.NO_ACTIVE_GAME.DESCRIPTION
         });
 
         const errorMsg = await message.reply({ embeds: [embed] });
@@ -60,12 +60,12 @@ export default {
 
       // Tạo embed thông báo thành công
       const successEmbed = createSuccessEmbed({
-        title: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.TITLE,
-        description: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.DESCRIPTION(activeGame.hostId),
+        title: MESSAGES.WWCANCEL.SUCCESS.TITLE,
+        description: MESSAGES.WWCANCEL.SUCCESS.DESCRIPTION(activeGame.hostId),
         fields: [
           {
-            name: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.NAME,
-            value: WEREWOLF_MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.VALUE,
+            name: MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.NAME,
+            value: MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.VALUE,
             inline: false
           }
         ]
@@ -79,8 +79,8 @@ export default {
       console.error('❌ Lỗi lệnh wwcancel:', error);
 
       const errorEmbed = createErrorEmbed({
-        title: WEREWOLF_MESSAGES.SYSTEM.ERROR.TITLE,
-        description: WEREWOLF_MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.TITLE,
+        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
       });
 
       const errorMsg = await message.reply({ embeds: [errorEmbed] });

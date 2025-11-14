@@ -21,7 +21,7 @@ export { pinHandler } from './handlers/index.js';
 // ============================================
 // UTILITIES
 // ============================================
-export * from './utils/constants.js';
+export * from './utils/config.js';
 export { PIN_MESSAGES } from './utils/messages.js';
 export * from './utils/helpers.js';
 

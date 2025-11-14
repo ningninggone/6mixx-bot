@@ -4,7 +4,7 @@
  * @deprecated Import from 'commands/pin' instead
  */
 
-import { TIMING, LIMITS } from '../commands/pin/utils/constants.js';
+import { TIMING, LIMITS } from './constants.js';
 
 export const PIN_CONFIG = {
   REFRESH_DELAY_MS: TIMING.REFRESH_DELAY,
