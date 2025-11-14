@@ -1,0 +1,140 @@
+/**
+ * cfsinfo - View confession details and manage
+ */
+
+// External dependencies
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder
+} from 'discord.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { createErrorEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
+import { EMBED_COLORS } from '../../../config/embeds.js';
+
+// Feature imports
+import { confessionService } from '../services/index.js';
+import { CONFESSION_MESSAGES } from '../utils/messages.js';
+import { BUTTON_PREFIXES, STATUS } from '../utils/constants.js';
+import { getStatusText } from '../utils/helpers.js';
+
+export default {
+  name: 'cfsinfo',
+  aliases: ['cfs'],
+  description: 'Xem chi tiết confession và quản lý',
+
+  async execute(message, args) {
+    try {
+      // Validation: Check Administrator permission (SILENT FAIL)
+      if (!hasAdministratorPermission(message.member)) {
+        return;
+      }
+
+      // Validation: Check arguments
+      if (args.length < 1) {
+        const embed = createWarningEmbed({
+          ...CONFESSION_MESSAGES.ERRORS.MISSING_ARGS_INFO,
+          fields: [CONFESSION_MESSAGES.FIELDS.USAGE_INFO, CONFESSION_MESSAGES.FIELDS.EXAMPLE_INFO]
+        });
+        return message.reply({ embeds: [embed] });
+      }
+
+      const confessionId = parseInt(args[0], 10);
+      if (isNaN(confessionId) || confessionId < 1) {
+        const embed = createWarningEmbed({
+          title: CONFESSION_MESSAGES.ERRORS.INVALID_ID.TITLE,
+          description: CONFESSION_MESSAGES.ERRORS.INVALID_ID.DESCRIPTION,
+          fields: [CONFESSION_MESSAGES.FIELDS.EXAMPLE_INFO]
+        });
+        return message.reply({ embeds: [embed] });
+      }
+
+      // Get confession from service
+      const result = await confessionService.getConfessionById(message.guild.id, confessionId);
+
+      if (!result.success) {
+        const embed = createErrorEmbed({
+          title: CONFESSION_MESSAGES.ERRORS.NOT_FOUND_INFO.TITLE,
+          description: CONFESSION_MESSAGES.ERRORS.NOT_FOUND_INFO.DESCRIPTION(confessionId)
+        });
+        return message.reply({ embeds: [embed] });
+      }
+
+      const confession = result.data;
+
+      // Create embed
+      const embed = new EmbedBuilder()
+        .setColor(EMBED_COLORS.INFO)
+        .setTitle(`Confession #${confession.confessionId}`)
+        .setDescription(confession.content)
+        .addFields(
+          {
+            name: 'Tác giả',
+            value: confession.isAnonymous ? 'Ẩn danh' : confession.authorName,
+            inline: true
+          },
+          {
+            name: 'Trạng thái',
+            value: getStatusText(confession.status || 'pending'),
+            inline: true
+          }
+        )
+        .setTimestamp(confession.createdAt || new Date());
+
+      // Create buttons based on status
+      const buttonsRow = createInfoButtons(confession.status, confessionId);
+
+      // Send reply
+      await message.reply({
+        embeds: [embed],
+        components: buttonsRow ? [buttonsRow] : []
+      });
+    } catch (error) {
+      console.error('[CFSINFO] Command error:', error);
+      const embed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_LOAD_INFO);
+      await message.reply({ embeds: [embed] }).catch(() => {});
+    }
+  }
+};
+
+/**
+ * Create info buttons based on confession status
+ * @param {string} status - Confession status
+ * @param {number} confessionId - Confession ID
+ * @returns {ActionRowBuilder|null}
+ */
+function createInfoButtons(status, confessionId) {
+  const buttonsRow = new ActionRowBuilder();
+
+  if (status === STATUS.PENDING) {
+    buttonsRow.addComponents(
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.INFO_APPROVE}${confessionId}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.APPROVE,
+        style: ButtonStyle.Success
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.INFO_REJECT}${confessionId}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.REJECT,
+        style: ButtonStyle.Danger
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE,
+        style: ButtonStyle.Danger
+      })
+    );
+  } else if (status === STATUS.APPROVED) {
+    buttonsRow.addComponents(
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE,
+        style: ButtonStyle.Danger
+      })
+    );
+  }
+
+  return buttonsRow.components.length > 0 ? buttonsRow : null;
+}
+

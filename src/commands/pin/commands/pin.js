@@ -4,7 +4,6 @@ import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed
 
 // Feature imports
 import { pinService } from '../services/index.js';
-import { pinHandler } from '../handlers/index.js';
 import { PIN_MESSAGES } from '../utils/messages.js';
 import { TIMING } from '../utils/constants.js';
 

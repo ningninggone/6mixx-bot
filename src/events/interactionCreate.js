@@ -23,24 +23,7 @@ import {
   handleRestartButton,
   handleCleanupButton
 } from '../commands/werewolf/utils/endGameHandlers.js';
-import {
-  handleSubmitButtons,
-  handleConfessionModal
-} from '../commands/confession/utils/handleSubmitButtons.js';
-import {
-  handleApproveButton,
-  handleRejectButton
-} from '../commands/confession/utils/handleApprovalButtons.js';
-import { handleListInteractions } from '../commands/confession/utils/handleListInteractions.js';
-import {
-  handleCommentButton,
-  handleCommentModal
-} from '../commands/confession/utils/handleCommentButton.js';
-import {
-  handleDeleteConfirmButton,
-  handleDeleteCancelButton
-} from '../commands/confession/utils/handleDeleteConfessionButton.js';
-import { handleInfoButtons } from '../commands/confession/utils/handleInfoButtons.js';
+import { confessionHandler } from '../commands/confession/index.js';
 import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
 import { handleCoinLeaderboardButtons } from '../commands/coin/utils/handleCoinLeaderboardButtons.js';
 import { handleCoinLogButtons } from '../commands/coin/utils/handleCoinLogButtons.js';
@@ -95,14 +78,8 @@ export default {
         const customId = interaction.customId;
 
         // Confession modal submissions
-        if (customId.startsWith('cfs_modal_')) {
-          await handleConfessionModal(interaction);
-          return;
-        }
-
-        // Comment modal submissions
-        if (customId.startsWith('cfs_comment_modal_')) {
-          await handleCommentModal(interaction);
+        if (customId.startsWith('cfs_')) {
+          await confessionHandler.handleModalSubmit(interaction);
           return;
         }
 
@@ -211,52 +188,9 @@ export default {
       // ============================================
       // CONFESSION BUTTONS
       // ============================================
-      // Submit buttons (show modal)
-      if (customId.startsWith('cfs_submit_')) {
-        await handleSubmitButtons(interaction);
-        return;
-      }
-
-      // Approval buttons
-      if (customId.startsWith('cfs_approve_')) {
-        await handleApproveButton(interaction, client);
-        return;
-      }
-
-      if (customId.startsWith('cfs_reject_')) {
-        await handleRejectButton(interaction, client);
-        return;
-      }
-
-      // List pagination/filter buttons
-      if (customId.startsWith('cfs_list_') || customId.startsWith('cfs_filter_')) {
-        await handleListInteractions(interaction);
-        return;
-      }
-
-      // Comment button (show modal)
-      if (customId.startsWith('cfs_comment_anonymous_')) {
-        await handleCommentButton(interaction);
-        return;
-      }
-
-      // ============================================
-      // CFSINFO BUTTONS (from cfsinfo command)
-      // ============================================
-      // Delete confirmation buttons (xử lý trước handleInfoButtons)
-      if (customId.startsWith('cfs_info_delete_confirm_')) {
-        await handleDeleteConfirmButton(interaction);
-        return;
-      }
-
-      if (customId.startsWith('cfs_info_delete_cancel_')) {
-        await handleDeleteCancelButton(interaction);
-        return;
-      }
-
-      // Handle buttons từ cfsinfo command (approve, reject, edit_title, edit_content, delete)
-      if (customId.startsWith('cfs_info_')) {
-        await handleInfoButtons(interaction, client);
+      // All confession buttons routed through handler
+      if (customId.startsWith('cfs_')) {
+        await confessionHandler.handleButtonInteraction(interaction, client);
         return;
       }
 

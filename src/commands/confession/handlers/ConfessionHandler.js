@@ -1,0 +1,1104 @@
+/**
+ * ConfessionHandler - Handle Discord events/messages for confession feature
+ * Singleton pattern
+ *
+ * Responsibilities:
+ * - Handle button interactions
+ * - Handle modal submissions
+ * - Coordinate with services and send Discord responses
+ */
+
+import {
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  MessageFlags,
+  ChannelType
+} from 'discord.js';
+
+// Services
+import { confessionService, validationService } from '../services/index.js';
+
+// Utils
+import { BUTTON_PREFIXES, MODAL_PREFIXES, LIMITS, STATUS, FILTERS } from '../utils/constants.js';
+import { CONFESSION_MESSAGES } from '../utils/messages.js';
+import {
+  parseConfessionId,
+  splitForPosting,
+  splitIntoChunks,
+  getStatusText,
+  buildConfessionQuery,
+  createConfessionListField
+} from '../utils/helpers.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createWarningEmbed,
+  createInfoEmbed
+} from '../../../utils/createEmbed.js';
+import { EMBED_COLORS } from '../../../config/embeds.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+
+// Database
+import { Confession } from '../../../database/models/Confession.js';
+
+// Coin integration
+import { User } from '../../../database/models/User.js';
+import { logTransaction } from '../../coin/utils/coinService.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
+
+/**
+ * Send DM notification with error handling
+ * @param {Object} user - Discord user
+ * @param {Object} embed - Embed to send
+ * @returns {Promise<boolean>}
+ */
+async function sendDM(user, embed) {
+  try {
+    if (!user || !embed) return false;
+    await user.send({ embeds: [embed] });
+    return true;
+  } catch (error) {
+    if (error.code === 50007) {
+      console.error(`⚠️ Cannot DM ${user.username}: User blocked bot or DMs disabled`);
+    } else {
+      console.error(`❌ Error sending DM to ${user.username}:`, error);
+    }
+    return false;
+  }
+}
+
+class ConfessionHandler {
+  // ============================================
+  // MAIN ROUTER
+  // ============================================
+
+  /**
+   * Route button interactions
+   * @param {Object} interaction - Discord button interaction
+   * @param {Object} client - Discord client
+   */
+  async handleButtonInteraction(interaction, client) {
+    const { customId } = interaction;
+
+    // Submit buttons
+    if (customId.startsWith(BUTTON_PREFIXES.SUBMIT)) {
+      return this.handleSubmitButton(interaction);
+    }
+
+    // Approval buttons
+    if (customId.startsWith(BUTTON_PREFIXES.APPROVE)) {
+      return this.handleApproveButton(interaction, client);
+    }
+    if (customId.startsWith(BUTTON_PREFIXES.REJECT)) {
+      return this.handleRejectButton(interaction, client);
+    }
+
+    // Info buttons (from cfsinfo command)
+    if (customId.startsWith(BUTTON_PREFIXES.INFO_APPROVE)) {
+      // Rewrite customId to reuse approval handler
+      interaction.customId = customId.replace(
+        BUTTON_PREFIXES.INFO_APPROVE,
+        BUTTON_PREFIXES.APPROVE
+      );
+      await this.handleApproveButton(interaction, client);
+      return this.#updateInfoMessage(interaction);
+    }
+    if (customId.startsWith(BUTTON_PREFIXES.INFO_REJECT)) {
+      // Rewrite customId to reuse rejection handler
+      interaction.customId = customId.replace(BUTTON_PREFIXES.INFO_REJECT, BUTTON_PREFIXES.REJECT);
+      await this.handleRejectButton(interaction, client);
+      return this.#updateInfoMessage(interaction);
+    }
+
+    // Delete buttons
+    if (customId.startsWith(BUTTON_PREFIXES.DELETE_CONFIRM)) {
+      return this.handleDeleteConfirm(interaction);
+    }
+    if (customId.startsWith(BUTTON_PREFIXES.DELETE_CANCEL)) {
+      return this.handleDeleteCancel(interaction);
+    }
+    if (customId.startsWith(BUTTON_PREFIXES.DELETE)) {
+      return this.handleDeleteButton(interaction);
+    }
+
+    // Comment button
+    if (customId.startsWith(BUTTON_PREFIXES.COMMENT)) {
+      return this.handleCommentButton(interaction);
+    }
+
+    // List pagination buttons
+    if (customId.startsWith('cfs_list_') || customId.startsWith('cfs_filter_')) {
+      return this.handleListInteraction(interaction);
+    }
+  }
+
+  /**
+   * Route modal submissions
+   * @param {Object} interaction - Discord modal submit interaction
+   */
+  async handleModalSubmit(interaction) {
+    const { customId } = interaction;
+
+    // Submit confession modals
+    if (
+      customId.startsWith(MODAL_PREFIXES.SUBMIT_ANONYMOUS) ||
+      customId.startsWith(MODAL_PREFIXES.SUBMIT_NAMED)
+    ) {
+      return this.handleSubmitModal(interaction);
+    }
+
+    // Comment modal
+    if (customId.startsWith(MODAL_PREFIXES.COMMENT)) {
+      return this.handleCommentModal(interaction);
+    }
+  }
+
+  // ============================================
+  // SUBMIT BUTTONS & MODALS
+  // ============================================
+
+  /**
+   * Handle submit confession buttons (named/anonymous)
+   * @param {Object} interaction - Discord button interaction
+   */
+  async handleSubmitButton(interaction) {
+    try {
+      const { customId, user } = interaction;
+
+      if (!customId.startsWith(BUTTON_PREFIXES.SUBMIT)) return;
+
+      const isAnonymous = customId === `${BUTTON_PREFIXES.SUBMIT}anonymous`;
+
+      const modal = new ModalBuilder({
+        customId: `${isAnonymous ? MODAL_PREFIXES.SUBMIT_ANONYMOUS : MODAL_PREFIXES.SUBMIT_NAMED}${user.id}`,
+        title: CONFESSION_MESSAGES.MODAL_TITLES.SUBMIT,
+        components: [
+          new ActionRowBuilder().addComponents(
+            new TextInputBuilder({
+              customId: 'cfs_content',
+              label: 'Nội dung confession',
+              style: TextInputStyle.Paragraph,
+              placeholder: `Nhập nội dung confession của bạn (tối đa ${LIMITS.CONTENT_MAX_LENGTH} ký tự)...`,
+              maxLength: LIMITS.CONTENT_MAX_LENGTH,
+              required: true
+            })
+          )
+        ]
+      });
+
+      await interaction.showModal(modal);
+    } catch (error) {
+      console.error('[ConfessionHandler] Error showing submit modal:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_OPEN_SUBMIT_FORM);
+        await interaction
+          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+          .catch(() => {});
+      }
+    }
+  }
+
+  /**
+   * Handle confession modal submission
+   * @param {Object} interaction - Discord modal submit interaction
+   */
+  async handleSubmitModal(interaction) {
+    try {
+      const { customId, user, fields, guild, member } = interaction;
+
+      let isAnonymous = false;
+      let userId = '';
+
+      if (customId.startsWith(MODAL_PREFIXES.SUBMIT_ANONYMOUS)) {
+        isAnonymous = true;
+        userId = customId.slice(MODAL_PREFIXES.SUBMIT_ANONYMOUS.length);
+      } else if (customId.startsWith(MODAL_PREFIXES.SUBMIT_NAMED)) {
+        userId = customId.slice(MODAL_PREFIXES.SUBMIT_NAMED.length);
+      } else {
+        return;
+      }
+
+      const userValidation = validationService.validateUserAuthorization(user.id, userId);
+      if (!userValidation.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_AUTHORIZED_USER);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+      const content = fields.getTextInputValue('cfs_content').trim();
+
+      const configResult = await confessionService.getConfessionConfig(guild.id);
+      if (!configResult.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_SETUP);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      const config = configResult.data;
+      const authorName = member?.displayName || user.displayName || user.username;
+
+      const confessionData = {
+        guildId: guild.id,
+        authorId: user.id,
+        authorName,
+        isAnonymous,
+        content,
+        approvalChannelId: config.approvalChannelId
+      };
+
+      const createResult = await confessionService.createConfession(confessionData);
+      if (!createResult.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_SUBMIT);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      const confession = createResult.data;
+
+      const approvalChannel = await guild.channels
+        .fetch(config.approvalChannelId)
+        .catch(() => null);
+      if (!approvalChannel) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_APPROVAL_CHANNEL);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      const approvalEmbed = this.#createConfessionEmbed(confession, true);
+      const approvalButtons = this.#createApprovalButtons(confession.confessionId);
+
+      const approvalMessage = await approvalChannel.send({
+        embeds: [approvalEmbed],
+        components: [approvalButtons]
+      });
+
+      await confessionService.updateApprovalMessageId(
+        guild.id,
+        confession.confessionId,
+        approvalMessage.id
+      );
+
+      const successEmbed = createSuccessEmbed(CONFESSION_MESSAGES.SUCCESS.SUBMITTED);
+      await interaction.editReply({ embeds: [successEmbed] });
+    } catch (error) {
+      console.error('[ConfessionHandler] Error handling submit modal:', error);
+      if (interaction.deferred) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_SUBMIT);
+        await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
+      }
+    }
+  }
+
+  // ============================================
+  // APPROVAL BUTTONS
+  // ============================================
+
+  /**
+   * Handle approve button
+   * @param {Object} interaction - Discord button interaction
+   * @param {Object} client - Discord client
+   */
+  async handleApproveButton(interaction, client) {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+    try {
+      const { customId, user, guild, message } = interaction;
+
+      const confessionId = parseInt(customId.split('_')[2], 10);
+      const idValidation = validationService.validateConfessionId(confessionId);
+      if (!idValidation.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      if (!hasAdministratorPermission(interaction.member)) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      const confessionResult = await confessionService.getConfessionById(
+        guild.id,
+        confessionId,
+        STATUS.PENDING
+      );
+      if (!confessionResult.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      const confession = confessionResult.data;
+
+      const configResult = await confessionService.getConfessionConfig(guild.id);
+      if (!configResult.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_CONFIG);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      const config = configResult.data;
+
+      const postChannel = await guild.channels.fetch(config.postThreadChannelId).catch(() => null);
+      if (!postChannel || postChannel.type !== ChannelType.GuildForum) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_POST);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      const { posting, remaining } = splitForPosting(confession.content);
+      const creditEmbed = this.#createCreditEmbed(confession);
+      const commentButton = this.#createCommentButton(confessionId);
+
+      const thread = await postChannel.threads.create({
+        name: `Confession #${confessionId}`,
+        message: remaining ? { content: posting } : { content: posting, embeds: [creditEmbed] },
+        autoArchiveDuration: 4320
+      });
+
+      if (remaining) {
+        const chunks = splitIntoChunks(remaining);
+        for (let i = 0; i < chunks.length; i++) {
+          const isLastChunk = i === chunks.length - 1;
+          if (isLastChunk) {
+            await thread.send({
+              content: chunks[i],
+              embeds: [creditEmbed],
+              components: [commentButton]
+            });
+          } else {
+            await thread.send({ content: chunks[i] });
+          }
+        }
+      } else {
+        await thread.send({ components: [commentButton] });
+      }
+
+      const approvalData = {
+        threadId: thread.id,
+        threadMessageId: thread.lastMessageId || thread.lastMessage?.id,
+        approvedBy: user.id
+      };
+
+      await confessionService.approveConfession(guild.id, confessionId, approvalData);
+
+      // Award coins
+      try {
+        const coinReward = COIN_CONFIG.CONFESSION_APPROVE_REWARD;
+        await User.findOneAndUpdate(
+          { userId: confession.authorId },
+          { $inc: { coins: coinReward } },
+          { upsert: true }
+        );
+
+        await logTransaction({
+          toUserId: confession.authorId,
+          amount: coinReward,
+          type: 'confession_approve',
+          description: `Confession #${confessionId} được duyệt`,
+          channelId: thread.id,
+          messageId: thread.id
+        });
+
+        console.log(
+          `🎉 Confession #${confessionId} approved: +${coinReward} ${COIN_CONFIG.EMOJI_MIXX_COIN} for user ${confession.authorId}`
+        );
+      } catch (error) {
+        console.error('[ConfessionHandler] Error awarding coins:', error);
+      }
+
+      // Send DM
+      const author = await client.users.fetch(confession.authorId).catch(() => null);
+      if (author) {
+        const dmEmbed = createSuccessEmbed({
+          title: CONFESSION_MESSAGES.SUCCESS.APPROVED_DM.TITLE,
+          description: CONFESSION_MESSAGES.SUCCESS.APPROVED_DM.DESCRIPTION(confessionId)
+        });
+        await sendDM(author, dmEmbed);
+      }
+
+      const successEmbed = createSuccessEmbed({
+        title: CONFESSION_MESSAGES.SUCCESS.APPROVED.TITLE,
+        description: CONFESSION_MESSAGES.SUCCESS.APPROVED.DESCRIPTION(confessionId, thread.id)
+      });
+      await interaction.editReply({ embeds: [successEmbed] });
+
+      await message.edit({ embeds: [successEmbed], components: [] }).catch(() => {});
+    } catch (error) {
+      console.error('[ConfessionHandler] Error handling approve button:', error);
+      const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_APPROVE);
+      await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
+    }
+  }
+
+  /**
+   * Handle reject button
+   * @param {Object} interaction - Discord button interaction
+   * @param {Object} client - Discord client
+   */
+  async handleRejectButton(interaction, client) {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+    try {
+      const { customId, guild, message } = interaction;
+
+      const confessionId = parseInt(customId.split('_')[2], 10);
+      const idValidation = validationService.validateConfessionId(confessionId);
+      if (!idValidation.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      if (!hasAdministratorPermission(interaction.member)) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      const confessionResult = await confessionService.getConfessionById(
+        guild.id,
+        confessionId,
+        STATUS.PENDING
+      );
+      if (!confessionResult.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND);
+        await interaction.editReply({ embeds: [errorEmbed] });
+        return;
+      }
+
+      const confession = confessionResult.data;
+
+      await confessionService.rejectConfession(guild.id, confessionId);
+
+      const author = await client.users.fetch(confession.authorId).catch(() => null);
+      if (author) {
+        const dmEmbed = createWarningEmbed({
+          title: CONFESSION_MESSAGES.WARNINGS.REJECTED_DM.TITLE,
+          description: CONFESSION_MESSAGES.WARNINGS.REJECTED_DM.DESCRIPTION(confessionId)
+        });
+        await sendDM(author, dmEmbed);
+      }
+
+      const rejectedEmbed = createSuccessEmbed({
+        title: CONFESSION_MESSAGES.SUCCESS.REJECTED.TITLE,
+        description: CONFESSION_MESSAGES.SUCCESS.REJECTED.DESCRIPTION(confessionId)
+      });
+      await interaction.editReply({ embeds: [rejectedEmbed] });
+
+      await message.edit({ embeds: [rejectedEmbed], components: [] }).catch(() => {});
+    } catch (error) {
+      console.error('[ConfessionHandler] Error handling reject button:', error);
+      const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_REJECT);
+      await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
+    }
+  }
+
+  // ============================================
+  // DELETE BUTTONS
+  // ============================================
+
+  /**
+   * Handle delete button (show confirmation dialog)
+   * @param {Object} interaction - Discord button interaction
+   */
+  async handleDeleteButton(interaction) {
+    try {
+      const { customId, guild } = interaction;
+
+      const confessionId = parseConfessionId(customId, BUTTON_PREFIXES.DELETE);
+      if (!confessionId) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      if (!hasAdministratorPermission(interaction.member)) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const confessionResult = await confessionService.getConfessionById(guild.id, confessionId);
+      if (!confessionResult.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const confession = confessionResult.data;
+      const statusText = getStatusText(confession.status);
+
+      const confirmEmbed = createWarningEmbed({
+        title: CONFESSION_MESSAGES.WARNINGS.DELETE_CONFIRM.TITLE,
+        description: CONFESSION_MESSAGES.WARNINGS.DELETE_CONFIRM.DESCRIPTION(
+          confessionId,
+          statusText
+        )
+      });
+
+      const confirmButtons = this.#createDeleteConfirmButtons(confessionId);
+
+      await interaction.reply({
+        embeds: [confirmEmbed],
+        components: [confirmButtons],
+        flags: MessageFlags.Ephemeral
+      });
+    } catch (error) {
+      console.error('[ConfessionHandler] Error showing delete confirmation:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.SYSTEM_ERROR);
+        await interaction
+          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+          .catch(() => {});
+      }
+    }
+  }
+
+  /**
+   * Handle delete confirm button
+   * @param {Object} interaction - Discord button interaction
+   */
+  async handleDeleteConfirm(interaction) {
+    try {
+      const { customId, guild } = interaction;
+
+      const confessionId = parseConfessionId(customId, BUTTON_PREFIXES.DELETE_CONFIRM);
+      if (!confessionId) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      if (!hasAdministratorPermission(interaction.member)) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INSUFFICIENT_PERMISSION);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const deleteResult = await confessionService.deleteConfession(guild.id, confessionId);
+      if (!deleteResult.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const confession = deleteResult.data;
+
+      // Delete thread
+      if (confession.threadId) {
+        const thread = await guild.channels.fetch(confession.threadId).catch(() => null);
+        if (thread) {
+          await thread.delete('Confession đã bị xóa bởi admin').catch(() => {});
+        }
+      }
+
+      // Delete approval message
+      if (confession.approvalChannelId && confession.approvalMessageId) {
+        const approvalChannel = await guild.channels
+          .fetch(confession.approvalChannelId)
+          .catch(() => null);
+        if (approvalChannel) {
+          const approvalMessage = await approvalChannel.messages
+            .fetch(confession.approvalMessageId)
+            .catch(() => null);
+          if (approvalMessage) {
+            await approvalMessage.delete().catch(() => {});
+          }
+        }
+      }
+
+      const successEmbed = createSuccessEmbed({
+        title: CONFESSION_MESSAGES.SUCCESS.DELETED.TITLE,
+        description: CONFESSION_MESSAGES.SUCCESS.DELETED.DESCRIPTION(confessionId)
+      });
+
+      await interaction.update({ embeds: [successEmbed], components: [] });
+    } catch (error) {
+      console.error('[ConfessionHandler] Error deleting confession:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_DELETE);
+        await interaction
+          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+          .catch(() => {});
+      }
+    }
+  }
+
+  /**
+   * Handle delete cancel button
+   * @param {Object} interaction - Discord button interaction
+   */
+  async handleDeleteCancel(interaction) {
+    try {
+      const { customId } = interaction;
+
+      const confessionId = parseConfessionId(customId, BUTTON_PREFIXES.DELETE_CANCEL);
+      if (!confessionId) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const cancelEmbed = createInfoEmbed({
+        title: CONFESSION_MESSAGES.INFO.DELETE_CANCELED.TITLE,
+        description: CONFESSION_MESSAGES.INFO.DELETE_CANCELED.DESCRIPTION(confessionId)
+      });
+
+      await interaction.update({ embeds: [cancelEmbed], components: [] });
+    } catch (error) {
+      console.error('[ConfessionHandler] Error canceling delete:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.SYSTEM_ERROR);
+        await interaction
+          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+          .catch(() => {});
+      }
+    }
+  }
+
+  // ============================================
+  // COMMENT BUTTON & MODAL
+  // ============================================
+
+  /**
+   * Handle comment button
+   * @param {Object} interaction - Discord button interaction
+   */
+  async handleCommentButton(interaction) {
+    try {
+      const { customId, user, guild } = interaction;
+
+      const confessionId = parseConfessionId(customId, BUTTON_PREFIXES.COMMENT);
+      if (!confessionId) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_ID);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const confessionResult = await confessionService.getConfessionById(
+        guild.id,
+        confessionId,
+        STATUS.APPROVED
+      );
+      if (!confessionResult.success || !confessionResult.data.threadId) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_THREAD);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const thread = await guild.channels.fetch(confessionResult.data.threadId).catch(() => null);
+      if (!thread) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_THREAD);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const modal = new ModalBuilder({
+        customId: `${MODAL_PREFIXES.COMMENT}${confessionId}_${user.id}`,
+        title: CONFESSION_MESSAGES.MODAL_TITLES.COMMENT,
+        components: [
+          new ActionRowBuilder().addComponents(
+            new TextInputBuilder({
+              customId: 'cfs_comment_content',
+              label: 'Nội dung bình luận',
+              style: TextInputStyle.Paragraph,
+              placeholder: `Nhập bình luận của bạn (tối đa ${LIMITS.COMMENT_MAX_LENGTH} ký tự)...`,
+              maxLength: LIMITS.COMMENT_MAX_LENGTH,
+              required: true
+            })
+          )
+        ]
+      });
+
+      await interaction.showModal(modal);
+    } catch (error) {
+      console.error('[ConfessionHandler] Error showing comment modal:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_OPEN_COMMENT_FORM);
+        await interaction
+          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+          .catch(() => {});
+      }
+    }
+  }
+
+  /**
+   * Handle comment modal submission
+   * @param {Object} interaction - Discord modal submit interaction
+   */
+  async handleCommentModal(interaction) {
+    try {
+      const { customId, user, guild, fields } = interaction;
+
+      const parts = customId.split('_');
+      if (parts.length < 5) return;
+
+      const confessionId = parseInt(parts[3], 10);
+      const userId = parts[4];
+
+      const userValidation = validationService.validateUserAuthorization(user.id, userId);
+      if (!userValidation.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_AUTHORIZED_USER);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const content = fields.getTextInputValue('cfs_comment_content').trim();
+      const contentValidation = validationService.validateContent(
+        content,
+        LIMITS.COMMENT_MAX_LENGTH
+      );
+      if (!contentValidation.success) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.INVALID_COMMENT_CONTENT);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const confessionResult = await confessionService.getConfessionById(
+        guild.id,
+        confessionId,
+        STATUS.APPROVED
+      );
+      if (!confessionResult.success || !confessionResult.data.threadId) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_THREAD);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const confession = confessionResult.data;
+      const thread = await guild.channels.fetch(confession.threadId).catch(() => null);
+      if (!thread) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.NOT_FOUND_THREAD);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+        return;
+      }
+
+      const isAuthor = user.id === confession.authorId;
+
+      const commentEmbed = new EmbedBuilder()
+        .setColor(EMBED_COLORS.INFO)
+        .setDescription(content)
+        .setFooter({
+          text: isAuthor ? 'Bình luận bởi tác giả' : 'Bình luận ẩn danh'
+        });
+
+      await thread.send({ embeds: [commentEmbed] });
+
+      const successEmbed = createSuccessEmbed(CONFESSION_MESSAGES.SUCCESS.COMMENT_SENT);
+      await interaction.reply({ embeds: [successEmbed], flags: MessageFlags.Ephemeral });
+    } catch (error) {
+      console.error('[ConfessionHandler] Error handling comment modal:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_COMMENT);
+        await interaction
+          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+          .catch(() => {});
+      }
+    }
+  }
+
+  // ============================================
+  // LIST INTERACTIONS
+  // ============================================
+
+  /**
+   * Handle list pagination and filter buttons
+   * @param {Object} interaction - Discord button interaction
+   */
+  async handleListInteraction(interaction) {
+    try {
+      const { customId, guild, message } = interaction;
+
+      const parts = customId.split('_');
+      if (parts.length < 3) return;
+
+      const type = parts[1]; // 'list' or 'filter'
+      const actionOrFilter = parts[2];
+
+      let filter = FILTERS.ALL;
+      let currentPage = 1;
+
+      if (type === 'filter') {
+        filter = actionOrFilter;
+        currentPage = 1;
+      } else {
+        filter = parts[3];
+        currentPage = parseInt(parts[4]) || 1;
+
+        // Get current page from footer
+        const footerText = message.embeds[0]?.footer?.text || '';
+        const pageMatch = footerText.match(/Trang (\d+)\//);
+        if (pageMatch) {
+          currentPage = parseInt(pageMatch[1], 10);
+        }
+
+        // Calculate new page
+        if (actionOrFilter === 'first') {
+          currentPage = 1;
+        } else if (actionOrFilter === 'prev') {
+          currentPage = Math.max(1, currentPage - 1);
+        } else if (actionOrFilter === 'next') {
+          currentPage = currentPage + 1;
+        }
+        // 'last' will be calculated after getting totalPages
+      }
+
+      const query = buildConfessionQuery(guild.id, filter);
+      const total = await Confession.countDocuments(query);
+      const totalPages = Math.ceil(total / LIMITS.ITEMS_PER_PAGE);
+
+      if (total === 0) {
+        const embed = createWarningEmbed(CONFESSION_MESSAGES.WARNINGS.NO_CONFESSIONS_FILTER);
+        const filterRow = this.#createFilterButtons(filter);
+        await interaction.update({ embeds: [embed], components: [filterRow] });
+        return;
+      }
+
+      if (type === 'list' && actionOrFilter === 'last') {
+        currentPage = totalPages;
+      }
+
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const skip = (currentPage - 1) * LIMITS.ITEMS_PER_PAGE;
+      const confessions = await Confession.find(query)
+        .sort({ confessionId: -1 })
+        .skip(skip)
+        .limit(LIMITS.ITEMS_PER_PAGE)
+        .lean();
+
+      const embed = createInfoEmbed({
+        title: CONFESSION_MESSAGES.INFO.LIST_TITLE,
+        fields: [],
+        footer: {
+          text: `Trang ${currentPage}/${totalPages} | Tổng: ${total} confession${
+            filter !== FILTERS.ALL ? ` (${getStatusText(filter)})` : ''
+          }`
+        },
+        hasTimestamp: true
+      });
+
+      const fields = confessions.map(createConfessionListField);
+      embed.addFields(fields);
+
+      const navRow = this.#createNavigationButtons(filter, currentPage, totalPages);
+      const filterRow = this.#createFilterButtons(filter);
+
+      await interaction.update({ embeds: [embed], components: [navRow, filterRow] });
+    } catch (error) {
+      console.error('[ConfessionHandler] Error handling list interaction:', error);
+      if (!interaction.replied && !interaction.deferred) {
+        const errorEmbed = createErrorEmbed(CONFESSION_MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
+        await interaction
+          .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
+          .catch(() => {});
+      }
+    }
+  }
+
+  // ============================================
+  // PRIVATE HELPER METHODS
+  // ============================================
+
+  #createConfessionEmbed(confession, showStatus = true) {
+    const embed = new EmbedBuilder()
+      .setColor(EMBED_COLORS.INFO)
+      .setTitle(`Confession #${confession.confessionId}`)
+      .setDescription(confession.content)
+      .addFields({
+        name: 'Tác giả',
+        value: confession.isAnonymous ? 'Ẩn danh' : confession.authorName,
+        inline: true
+      });
+
+    if (showStatus) {
+      embed.addFields({
+        name: 'Trạng thái',
+        value: getStatusText(confession.status || 'pending'),
+        inline: true
+      });
+    }
+
+    if (confession.createdAt) {
+      embed.setTimestamp(confession.createdAt);
+    } else {
+      embed.setTimestamp();
+    }
+
+    return embed;
+  }
+
+  #createCreditEmbed(confession) {
+    return new EmbedBuilder()
+      .setColor(EMBED_COLORS.INFO)
+      .setFooter({
+        text: confession.isAnonymous ? 'Ẩn danh' : confession.authorName
+      })
+      .setTimestamp(confession.createdAt || new Date());
+  }
+
+  #createApprovalButtons(confessionId) {
+    return new ActionRowBuilder().addComponents(
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.APPROVE}${confessionId}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.APPROVE,
+        style: ButtonStyle.Success
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.REJECT}${confessionId}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.REJECT,
+        style: ButtonStyle.Danger
+      })
+    );
+  }
+
+  #createCommentButton(confessionId) {
+    return new ActionRowBuilder().addComponents(
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.COMMENT}${confessionId}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.COMMENT_ANONYMOUS,
+        style: ButtonStyle.Secondary
+      })
+    );
+  }
+
+  #createDeleteConfirmButtons(confessionId) {
+    return new ActionRowBuilder().addComponents(
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.DELETE_CONFIRM}${confessionId}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE_CONFIRM,
+        style: ButtonStyle.Success
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.DELETE_CANCEL}${confessionId}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE_CANCEL,
+        style: ButtonStyle.Danger
+      })
+    );
+  }
+
+  #createNavigationButtons(filter, currentPage, totalPages) {
+    return new ActionRowBuilder().addComponents(
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.LIST_FIRST}${filter}_${currentPage}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.FIRST,
+        style: ButtonStyle.Secondary,
+        disabled: currentPage === 1
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.LIST_PREV}${filter}_${currentPage}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.PREV,
+        style: ButtonStyle.Secondary,
+        disabled: currentPage === 1
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.LIST_NEXT}${filter}_${currentPage}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.NEXT,
+        style: ButtonStyle.Secondary,
+        disabled: currentPage >= totalPages
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.LIST_LAST}${filter}_${currentPage}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.LAST,
+        style: ButtonStyle.Secondary,
+        disabled: currentPage >= totalPages
+      })
+    );
+  }
+
+  #createFilterButtons(currentFilter) {
+    return new ActionRowBuilder().addComponents(
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.FILTER_ALL}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_ALL,
+        style: ButtonStyle.Secondary,
+        disabled: currentFilter === FILTERS.ALL
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.FILTER_APPROVED}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_APPROVED,
+        style: ButtonStyle.Success,
+        disabled: currentFilter === FILTERS.APPROVED
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.FILTER_PENDING}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_PENDING,
+        style: ButtonStyle.Primary,
+        disabled: currentFilter === FILTERS.PENDING
+      }),
+      new ButtonBuilder({
+        customId: `${BUTTON_PREFIXES.FILTER_DELETED}`,
+        label: CONFESSION_MESSAGES.BUTTON_LABELS.FILTER_DELETED,
+        style: ButtonStyle.Danger,
+        disabled: currentFilter === FILTERS.DELETED
+      })
+    );
+  }
+
+  async #updateInfoMessage(interaction) {
+    try {
+      const { guild, message, customId } = interaction;
+
+      // Parse confession ID
+      const parts = customId.split('_');
+      const confessionId = parseInt(parts[parts.length - 1], 10);
+      if (isNaN(confessionId)) return;
+
+      const confessionResult = await confessionService.getConfessionById(guild.id, confessionId);
+      if (!confessionResult.success) return;
+
+      const confession = confessionResult.data;
+      const updatedEmbed = this.#createConfessionEmbed(confession, true);
+
+      // Create buttons based on status
+      let buttonsRow = new ActionRowBuilder();
+
+      if (confession.status === STATUS.PENDING) {
+        buttonsRow.addComponents(
+          new ButtonBuilder({
+            customId: `${BUTTON_PREFIXES.INFO_APPROVE}${confessionId}`,
+            label: CONFESSION_MESSAGES.BUTTON_LABELS.APPROVE,
+            style: ButtonStyle.Success
+          }),
+          new ButtonBuilder({
+            customId: `${BUTTON_PREFIXES.INFO_REJECT}${confessionId}`,
+            label: CONFESSION_MESSAGES.BUTTON_LABELS.REJECT,
+            style: ButtonStyle.Danger
+          }),
+          new ButtonBuilder({
+            customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
+            label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE,
+            style: ButtonStyle.Danger
+          })
+        );
+      } else if (confession.status === STATUS.APPROVED) {
+        buttonsRow.addComponents(
+          new ButtonBuilder({
+            customId: `${BUTTON_PREFIXES.DELETE}${confessionId}`,
+            label: CONFESSION_MESSAGES.BUTTON_LABELS.DELETE,
+            style: ButtonStyle.Danger
+          })
+        );
+      }
+
+      await message.edit({
+        embeds: [updatedEmbed],
+        components: buttonsRow.components.length > 0 ? [buttonsRow] : []
+      });
+    } catch (error) {
+      console.error('[ConfessionHandler] Error updating info message:', error);
+    }
+  }
+}
+
+export const confessionHandler = new ConfessionHandler();
