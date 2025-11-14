@@ -12,11 +12,7 @@ export default {
     try {
       // Check permissions
       if (!hasModerateMembersPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: COIN_MESSAGES.ERROR.PERMISSION_DENIED.title,
-          description: COIN_MESSAGES.ERROR.PERMISSION_DENIED.description
-        });
-        return await message.reply({ embeds: [embed] });
+        return;
       }
 
       // Send initial message
