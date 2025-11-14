@@ -1,5 +1,5 @@
-import { createInfoEmbed } from '../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../messages/coin.js';
+import { createInfoEmbed } from '../../../utils/createEmbed.js';
+import { COIN_MESSAGES } from '../../../messages/coin.js';
 
 export default {
   name: 'coinhelp',
@@ -46,3 +46,4 @@ export default {
     }
   }
 };
+

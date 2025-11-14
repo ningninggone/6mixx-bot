@@ -48,7 +48,7 @@ import { Confession } from '../../../database/models/Confession.js';
 
 // Coin integration
 import { User } from '../../../database/models/User.js';
-import { logTransaction } from '../../coin/utils/coinService.js';
+import { transactionService } from '../../coin/index.js';
 import { COIN_CONFIG } from '../../../config/coin.js';
 
 /**
@@ -399,7 +399,7 @@ class ConfessionHandler {
           { upsert: true }
         );
 
-        await logTransaction({
+        await transactionService.logTransaction({
           toUserId: confession.authorId,
           amount: coinReward,
           type: 'confession_approve',

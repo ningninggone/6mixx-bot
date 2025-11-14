@@ -1,0 +1,386 @@
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { createSuccessEmbed, createWarningEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { leaderboardService, transactionService } from '../services/index.js';
+import { COIN_MESSAGES } from '../../../messages/coin.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
+import { formatDate } from '../utils/helpers.js';
+
+/**
+ * CoinHandler - Handle coin button interactions
+ * Singleton pattern
+ */
+class CoinHandler {
+  /**
+   * Handle leaderboard button interactions
+   * @param {ButtonInteraction} interaction - Discord button interaction
+   * @returns {Promise<boolean>} True if handled
+   */
+  async handleLeaderboardButton(interaction) {
+    try {
+      const customId = interaction.customId;
+      const parts = customId.split('_');
+      if (parts.length !== 3 || parts[0] !== 'coinlb') return false;
+
+      const action = parts[1]; // 'first', 'prev', 'next', 'last'
+      const currentPage = parseInt(parts[2]);
+
+      // Calculate new page
+      let newPage = currentPage;
+      if (action === 'first') {
+        newPage = 1;
+      } else if (action === 'prev') {
+        newPage = Math.max(1, currentPage - 1);
+      } else if (action === 'next') {
+        newPage = currentPage + 1;
+      } else if (action === 'last') {
+        newPage = await leaderboardService.getTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+      }
+
+      // Get new leaderboard data
+      const result = await leaderboardService.getLeaderboard(newPage, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+
+      if (!result.success || result.data.users.length === 0) {
+        const embed = createWarningEmbed({
+          title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
+          description: COIN_MESSAGES.INFO.LEADERBOARD_NO_USERS
+        });
+
+        await interaction.update({
+          embeds: [embed],
+          components: []
+        });
+        return true;
+      }
+
+      // Create description
+      let description = '';
+      for (const user of result.data.users) {
+        const displayName = `<@${user.userId}>`;
+        description += `**#${user.rank}** ${displayName} — **${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
+      }
+
+      // Create embed
+      const embed = createSuccessEmbed({
+        title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
+        description: description.trim(),
+        footer: { text: `Trang ${result.data.currentPage}/${result.data.totalPages}` }
+      });
+
+      // Create buttons
+      const components = [];
+      if (result.data.totalPages > 1) {
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder({
+            customId: `coinlb_first_${result.data.currentPage}`,
+            label: '⏪ Đầu',
+            style: ButtonStyle.Secondary,
+            disabled: result.data.currentPage === 1
+          }),
+          new ButtonBuilder({
+            customId: `coinlb_prev_${result.data.currentPage}`,
+            label: '⬅️ Trước',
+            style: ButtonStyle.Secondary,
+            disabled: result.data.currentPage === 1
+          }),
+          new ButtonBuilder({
+            customId: `coinlb_next_${result.data.currentPage}`,
+            label: 'Tiếp ➡️',
+            style: ButtonStyle.Secondary,
+            disabled: result.data.currentPage >= result.data.totalPages
+          }),
+          new ButtonBuilder({
+            customId: `coinlb_last_${result.data.currentPage}`,
+            label: 'Cuối ⏩',
+            style: ButtonStyle.Secondary,
+            disabled: result.data.currentPage >= result.data.totalPages
+          })
+        );
+        components.push(row);
+      }
+
+      // Update interaction
+      try {
+        if (interaction.replied) {
+          await interaction.followUp({
+            embeds: [embed],
+            components,
+            ephemeral: true
+          });
+        } else {
+          await interaction.update({
+            embeds: [embed],
+            components
+          });
+        }
+      } catch (error) {
+        const errorCode = error.code;
+        const errorMessage = error.message?.toLowerCase() || '';
+
+        if (errorCode === 10062 || errorMessage.includes('unknown interaction')) {
+          try {
+            await interaction.followUp({
+              embeds: [embed],
+              components,
+              ephemeral: true
+            });
+          } catch {
+            try {
+              await interaction.reply({
+                embeds: [embed],
+                components,
+                ephemeral: true
+              });
+            } catch (replyError) {
+              console.error('❌ Không thể update leaderboard buttons:', replyError.message);
+            }
+          }
+        } else if (errorCode === 40060 || errorMessage.includes('already been acknowledged')) {
+          console.log('ℹ️ Interaction already acknowledged, skipping update');
+        } else {
+          console.error('❌ Lỗi update leaderboard:', error.message);
+        }
+      }
+
+      return true;
+    } catch (error) {
+      console.error('[CoinHandler] Error handling leaderboard button:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Handle log button interactions
+   * @param {ButtonInteraction} interaction - Discord button interaction
+   * @returns {Promise<boolean>} True if handled
+   */
+  async handleLogButton(interaction) {
+    try {
+      const customId = interaction.customId;
+      const parts = customId.split('_');
+      if (parts.length < 4 || parts[0] !== 'coinlog') return false;
+
+      const action = parts[1];
+      let filter = parts[2];
+      const targetUserId = parts[3];
+      let currentPage = 1;
+
+      // Handle navigation buttons
+      if (['first', 'prev', 'next', 'last'].includes(action) && parts.length >= 5) {
+        currentPage = parseInt(parts[4]);
+      }
+
+      // Handle filter change
+      if (action === 'filter') {
+        currentPage = 1;
+      }
+
+      // Calculate new page
+      let newPage = currentPage;
+      const initialResult = await transactionService.getTransactionHistory(
+        targetUserId,
+        filter,
+        1,
+        10,
+        interaction.guild
+      );
+
+      if (!initialResult.success || initialResult.data.totalTransactions === 0) {
+        const embed = createWarningEmbed({
+          title: 'Không có giao dịch',
+          description: 'Không có giao dịch nào cho bộ lọc này.'
+        });
+
+        await interaction.update({
+          embeds: [embed],
+          components: []
+        });
+        return true;
+      }
+
+      switch (action) {
+        case 'first':
+          newPage = 1;
+          break;
+        case 'prev':
+          newPage = Math.max(1, currentPage - 1);
+          break;
+        case 'next':
+          newPage = Math.min(initialResult.data.totalPages, currentPage + 1);
+          break;
+        case 'last':
+          newPage = initialResult.data.totalPages;
+          break;
+        case 'filter':
+          newPage = 1;
+          break;
+      }
+
+      // Get new data
+      const result = await transactionService.getTransactionHistory(
+        targetUserId,
+        filter,
+        newPage,
+        10,
+        interaction.guild
+      );
+
+      // Get target user info
+      let targetUsername = 'Unknown';
+      try {
+        const targetUser = await interaction.guild.members.fetch(targetUserId).catch(() => null);
+        targetUsername = targetUser?.user?.username || targetUserId;
+      } catch {
+        // Keep default
+      }
+
+      // Create embed
+      const filterText = filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
+      const embed = createInfoEmbed({
+        title: `📊 Lịch sử giao dịch ${targetUsername}`,
+        fields: [],
+        footer: {
+          text: `Trang ${result.data.currentPage}/${result.data.totalPages} | Bộ lọc: ${filterText} | Tổng: ${result.data.totalTransactions} giao dịch`
+        },
+        hasTimestamp: true
+      });
+
+      // Add fields for each transaction
+      const fields = result.data.transactions.map(tx =>
+        this.#createTransactionField(tx, targetUserId)
+      );
+      embed.addFields(fields);
+
+      // Create buttons
+      const navRow = this.#createNavigationButtons(
+        filter,
+        targetUserId,
+        result.data.currentPage,
+        result.data.totalPages
+      );
+      const filterRow = this.#createFilterButtons(filter, targetUserId);
+
+      await interaction.update({
+        embeds: [embed],
+        components: [navRow, filterRow]
+      });
+
+      return true;
+    } catch (error) {
+      console.error('[CoinHandler] Error handling log button:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Create transaction field for embed
+   * @private
+   */
+  #createTransactionField(transaction, userId) {
+    const timestamp = formatDate(transaction.createdAt);
+    const typeText = this.#getTransactionTypeText(transaction.type);
+    const amount = transaction.amount.toLocaleString();
+
+    let description = '';
+
+    if (transaction.type === 'transfer') {
+      if (transaction.fromUserId === userId) {
+        description = `➡️ Chuyển ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN} cho <@${transaction.toUserId}>`;
+      } else {
+        const received = transaction.amount - transaction.fee;
+        description = `⬅️ Nhận ${received}${COIN_CONFIG.EMOJI_MIXX_COIN} từ <@${transaction.fromUserId}>`;
+      }
+    } else if (transaction.type === 'award') {
+      description = `🎯 ${typeText}: +${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    } else if (transaction.type === 'admin_add') {
+      const adminDisplay = transaction.fromUserId
+        ? `<@${transaction.fromUserId}>`
+        : 'Unknown Admin';
+      description = `Quản trị viên ${adminDisplay} cộng ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    } else if (transaction.type === 'admin_remove') {
+      const adminDisplay = transaction.fromUserId
+        ? `<@${transaction.fromUserId}>`
+        : 'Unknown Admin';
+      description = `Quản trị viên ${adminDisplay} trừ ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    }
+
+    return {
+      name: timestamp,
+      value: description,
+      inline: false
+    };
+  }
+
+  /**
+   * Get transaction type display text
+   * @private
+   */
+  #getTransactionTypeText(type) {
+    const typeMap = {
+      award: 'Nhận từ chat',
+      transfer: 'Chuyển coin',
+      admin_add: 'Admin cộng',
+      admin_remove: 'Admin trừ'
+    };
+    return typeMap[type] || type;
+  }
+
+  /**
+   * Create navigation buttons
+   * @private
+   */
+  #createNavigationButtons(filter, targetUserId, currentPage, totalPages) {
+    return new ActionRowBuilder().addComponents(
+      new ButtonBuilder({
+        customId: `coinlog_first_${filter}_${targetUserId}_${currentPage}`,
+        label: '⏪ Đầu',
+        style: ButtonStyle.Secondary,
+        disabled: currentPage === 1
+      }),
+      new ButtonBuilder({
+        customId: `coinlog_prev_${filter}_${targetUserId}_${currentPage}`,
+        label: '⬅️ Trước',
+        style: ButtonStyle.Secondary,
+        disabled: currentPage === 1
+      }),
+      new ButtonBuilder({
+        customId: `coinlog_next_${filter}_${targetUserId}_${currentPage}`,
+        label: 'Tiếp ➡️',
+        style: ButtonStyle.Secondary,
+        disabled: currentPage >= totalPages
+      }),
+      new ButtonBuilder({
+        customId: `coinlog_last_${filter}_${targetUserId}_${currentPage}`,
+        label: 'Cuối ⏩',
+        style: ButtonStyle.Secondary,
+        disabled: currentPage >= totalPages
+      })
+    );
+  }
+
+  /**
+   * Create filter buttons
+   * @private
+   */
+  #createFilterButtons(currentFilter, targetUserId) {
+    return new ActionRowBuilder().addComponents(
+      new ButtonBuilder({
+        customId: `coinlog_filter_all_${targetUserId}`,
+        label: 'Tất cả',
+        style: currentFilter === 'all' ? ButtonStyle.Primary : ButtonStyle.Secondary
+      }),
+      new ButtonBuilder({
+        customId: `coinlog_filter_incoming_${targetUserId}`,
+        label: 'Nhận vào',
+        style: currentFilter === 'incoming' ? ButtonStyle.Primary : ButtonStyle.Secondary
+      }),
+      new ButtonBuilder({
+        customId: `coinlog_filter_outgoing_${targetUserId}`,
+        label: 'Chuyển đi',
+        style: currentFilter === 'outgoing' ? ButtonStyle.Primary : ButtonStyle.Secondary
+      })
+    );
+  }
+}
+
+export const coinHandler = new CoinHandler();
+

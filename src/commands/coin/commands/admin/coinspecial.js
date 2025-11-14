@@ -1,12 +1,12 @@
-import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
   createInfoEmbed
-} from '../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../../messages/coin.js';
-import { COIN_CONFIG } from '../../../config/coin.js';
-import { updateExcludedItems } from '../utils/getCoinConfig.js';
+} from '../../../../utils/createEmbed.js';
+import { COIN_MESSAGES } from '../../../../messages/coin.js';
+import { COIN_CONFIG } from '../../../../config/coin.js';
+import { guildRepository } from '../../repositories/index.js';
+import { validationService } from '../../services/index.js';
 
 export default {
   name: 'coinspecial',
@@ -15,10 +15,10 @@ export default {
 
   async execute(message, args) {
     try {
-      // Check permission
-      if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(COIN_MESSAGES.ERRORS.PERMISSION_DENIED);
-        return message.reply({ embeds: [embed] });
+      // Check permission - Silent fail
+      const permCheck = validationService.validateAdminPermission(message.member);
+      if (!permCheck.success) {
+        return; // Silent fail
       }
 
       const subcommand = args[0]?.toLowerCase();
@@ -78,9 +78,7 @@ export default {
  */
 async function handleList(message, guildId) {
   try {
-    const { getCoinConfig } = await import('../../../commands/coin/utils/getCoinConfig.js');
-    const config = await getCoinConfig(guildId);
-
+    const config = await guildRepository.getCoinConfig(guildId);
     const specialChannelIds = config?.specialChannelIds || [];
 
     let description;
@@ -136,8 +134,8 @@ async function handleAdd(message, args, guildId) {
       return message.reply({ embeds: [embed] });
     }
 
-    // Add channels
-    await updateExcludedItems(guildId, 'specialChannelIds', channelIds, 'add');
+    // Add channels using repository
+    await guildRepository.updateSpecialChannels(guildId, channelIds, 'add');
 
     const channelNames = channelIds.map(id => `<#${id}>`).join(', ');
     const embed = createSuccessEmbed({
@@ -187,8 +185,8 @@ async function handleRemove(message, args, guildId) {
       return message.reply({ embeds: [embed] });
     }
 
-    // Remove channels
-    await updateExcludedItems(guildId, 'specialChannelIds', channelIds, 'remove');
+    // Remove channels using repository
+    await guildRepository.updateSpecialChannels(guildId, channelIds, 'remove');
 
     const channelNames = channelIds.map(id => `<#${id}>`).join(', ');
     const embed = createSuccessEmbed({
@@ -202,3 +200,4 @@ async function handleRemove(message, args, guildId) {
     throw error;
   }
 }
+

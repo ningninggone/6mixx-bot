@@ -1,7 +1,6 @@
-import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../../messages/coin.js';
-import { removeCoins } from '../utils/coinService.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../../../utils/createEmbed.js';
+import { COIN_MESSAGES } from '../../../../messages/coin.js';
+import { coinService, validationService } from '../../services/index.js';
 
 export default {
   name: 'coinremove',
@@ -10,10 +9,10 @@ export default {
 
   async execute(message, args) {
     try {
-      // Check permission
-      if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(COIN_MESSAGES.ERRORS.PERMISSION_DENIED);
-        return message.reply({ embeds: [embed] });
+      // Check permission - Silent fail
+      const permCheck = validationService.validateAdminPermission(message.member);
+      if (!permCheck.success) {
+        return; // Silent fail
       }
 
       // Parse arguments
@@ -28,7 +27,8 @@ export default {
 
       // Parse amount
       const amount = parseInt(amountStr);
-      if (isNaN(amount) || amount <= 0) {
+      const amountValidation = validationService.validateAmount(amount, 1);
+      if (!amountValidation.success) {
         const embed = createErrorEmbed({
           title: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.title,
           description: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.description
@@ -37,10 +37,10 @@ export default {
       }
 
       // Thực hiện remove coin
-      const result = await removeCoins(targetUser.id, amount, message.author.id);
+      const result = await coinService.removeCoinsAdmin(targetUser.id, amount, message.author.id);
 
       if (!result.success) {
-        if (result.reason === 'INSUFFICIENT_BALANCE') {
+        if (result.error === 'INSUFFICIENT_BALANCE') {
           const embed = createErrorEmbed({
             title: COIN_MESSAGES.WARNINGS.INSUFFICIENT_BALANCE_REMOVE.title,
             description: COIN_MESSAGES.WARNINGS.INSUFFICIENT_BALANCE_REMOVE.description(
@@ -80,3 +80,4 @@ export default {
     }
   }
 };
+

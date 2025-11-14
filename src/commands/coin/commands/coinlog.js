@@ -1,8 +1,9 @@
-import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
-import { createErrorEmbed, createWarningEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
-import { getTransactionHistory, getUserDisplayString } from './utils/coinService.js';
-import { COIN_CONFIG } from '../../config/coin.js';
-import { COIN_MESSAGES } from '../../messages/coin.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { createErrorEmbed, createWarningEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { transactionService } from '../services/index.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
+import { COIN_MESSAGES } from '../../../messages/coin.js';
+import { formatDate } from '../utils/helpers.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 
 // Transaction types
@@ -16,8 +17,6 @@ const ITEMS_PER_PAGE = 10;
 
 /**
  * Parse page number from args
- * @param {string[]} args - Command arguments
- * @returns {number} Page number (default: 1)
  */
 function parsePageNumber(args) {
   const pageArg = args.find(arg => !isNaN(arg) && parseInt(arg) > 0);
@@ -26,8 +25,6 @@ function parsePageNumber(args) {
 
 /**
  * Parse filter from args
- * @param {string[]} args - Command arguments
- * @returns {string} Filter type
  */
 function parseFilter(args) {
   if (args.includes('incoming') || args.includes('nhan') || args.includes('in')) {
@@ -41,8 +38,6 @@ function parseFilter(args) {
 
 /**
  * Get transaction type text
- * @param {string} type - Transaction type
- * @returns {string} Display text
  */
 function getTransactionTypeText(type) {
   switch (type) {
@@ -61,13 +56,9 @@ function getTransactionTypeText(type) {
 
 /**
  * Create field for transaction list
- * @param {Object} transaction - Transaction object
- * @param {string} userId - User ID để highlight
- * @param {Object} guild - Guild object để fetch user info
- * @returns {Promise<Object>} Field object
  */
-async function createTransactionField(transaction, userId, guild) {
-  const timestamp = new Date(transaction.createdAt).toLocaleString('vi-VN');
+function createTransactionField(transaction, userId) {
+  const timestamp = formatDate(transaction.createdAt);
   const typeText = getTransactionTypeText(transaction.type);
   const amount = transaction.amount.toLocaleString();
 
@@ -85,12 +76,12 @@ async function createTransactionField(transaction, userId, guild) {
     description = `🎯 ${typeText}: +${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'admin_add') {
     const adminDisplay = transaction.fromUserId
-      ? await getUserDisplayString(transaction.fromUserId, guild)
+      ? `<@${transaction.fromUserId}>`
       : 'Unknown Admin';
     description = `Quản trị viên ${adminDisplay} cộng ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'admin_remove') {
     const adminDisplay = transaction.fromUserId
-      ? await getUserDisplayString(transaction.fromUserId, guild)
+      ? `<@${transaction.fromUserId}>`
       : 'Unknown Admin';
     description = `Quản trị viên ${adminDisplay} trừ ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
@@ -104,11 +95,6 @@ async function createTransactionField(transaction, userId, guild) {
 
 /**
  * Create navigation buttons
- * @param {string} filter - Current filter
- * @param {string} targetUserId - User ID whose history is being viewed
- * @param {number} currentPage - Current page
- * @param {number} totalPages - Total pages
- * @returns {ActionRowBuilder} Navigation row
  */
 function createNavigationButtons(filter, targetUserId, currentPage, totalPages) {
   return new ActionRowBuilder().addComponents(
@@ -141,9 +127,6 @@ function createNavigationButtons(filter, targetUserId, currentPage, totalPages) 
 
 /**
  * Create filter buttons
- * @param {string} currentFilter - Current filter
- * @param {string} targetUserId - User ID whose history is being viewed
- * @returns {ActionRowBuilder} Filter row
  */
 function createFilterButtons(currentFilter, targetUserId) {
   return new ActionRowBuilder().addComponents(
@@ -200,7 +183,7 @@ export default {
       }
 
       // Lấy transaction history
-      const result = await getTransactionHistory(
+      const result = await transactionService.getTransactionHistory(
         targetUserId,
         filter,
         page,
@@ -208,7 +191,7 @@ export default {
         message.guild
       );
 
-      if (result.totalTransactions === 0) {
+      if (!result.success || result.data.totalTransactions === 0) {
         const embed = createWarningEmbed({
           title: 'Không có giao dịch',
           description:
@@ -220,10 +203,10 @@ export default {
       }
 
       // Validate page
-      if (page > result.totalPages) {
+      if (page > result.data.totalPages) {
         const embed = createWarningEmbed({
           title: 'Trang không tồn tại',
-          description: `Chỉ có ${result.totalPages} trang.`
+          description: `Chỉ có ${result.data.totalPages} trang.`
         });
         return message.reply({ embeds: [embed] });
       }
@@ -236,14 +219,14 @@ export default {
         title: `📊 Lịch sử giao dịch ${targetUser.username}`,
         fields: [],
         footer: {
-          text: `Trang ${result.currentPage}/${result.totalPages} | Bộ lọc: ${filterText} | Tổng: ${result.totalTransactions} giao dịch`
+          text: `Trang ${result.data.currentPage}/${result.data.totalPages} | Bộ lọc: ${filterText} | Tổng: ${result.data.totalTransactions} giao dịch`
         },
         hasTimestamp: true
       });
 
       // Thêm fields cho mỗi transaction
-      const fields = await Promise.all(
-        result.transactions.map(tx => createTransactionField(tx, targetUserId, message.guild))
+      const fields = result.data.transactions.map(tx =>
+        createTransactionField(tx, targetUserId)
       );
       embed.addFields(fields);
 
@@ -251,8 +234,8 @@ export default {
       const navRow = createNavigationButtons(
         filter,
         targetUserId,
-        result.currentPage,
-        result.totalPages
+        result.data.currentPage,
+        result.data.totalPages
       );
       const filterRow = createFilterButtons(filter, targetUserId);
 
@@ -270,3 +253,4 @@ export default {
     }
   }
 };
+

@@ -1,11 +1,11 @@
-import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
   createSuccessEmbed,
   createInfoEmbed
-} from '../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../../messages/coin.js';
-import { getCoinConfig, updateExcludedItems } from '../utils/getCoinConfig.js';
+} from '../../../../utils/createEmbed.js';
+import { COIN_MESSAGES } from '../../../../messages/coin.js';
+import { guildRepository } from '../../repositories/index.js';
+import { validationService } from '../../services/index.js';
 
 export default {
   name: 'coinsetup',
@@ -14,10 +14,10 @@ export default {
 
   async execute(message, args) {
     try {
-      // Check permission
-      if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(COIN_MESSAGES.ERRORS.PERMISSION_DENIED);
-        return message.reply({ embeds: [embed] });
+      // Check permission - Silent fail
+      const permCheck = validationService.validateAdminPermission(message.member);
+      if (!permCheck.success) {
+        return; // Silent fail
       }
 
       const subcommand = args[0]?.toLowerCase();
@@ -63,7 +63,7 @@ export default {
  * Handle list subcommand - show current excluded items
  */
 async function handleList(message, guildId) {
-  const config = await getCoinConfig(guildId);
+  const config = await guildRepository.getCoinConfig(guildId);
 
   const embed = createInfoEmbed({
     title: COIN_MESSAGES.SUCCESS.ADMIN_SETUP.title,
@@ -109,8 +109,12 @@ async function handleExclude(message, subArgs, guildId) {
     return message.reply({ embeds: [embed] });
   }
 
-  // Update config
-  await updateExcludedItems(guildId, type, ids, 'add');
+  // Update config using repository
+  if (type === 'channel') {
+    await guildRepository.updateExcludedChannels(guildId, ids, 'add');
+  } else {
+    await guildRepository.updateExcludedRoles(guildId, ids, 'add');
+  }
 
   const embed = createSuccessEmbed({
     title: COIN_MESSAGES.SUCCESS.ADMIN_SETUP.title,
@@ -145,8 +149,12 @@ async function handleRemove(message, subArgs, guildId) {
     return message.reply({ embeds: [embed] });
   }
 
-  // Update config
-  await updateExcludedItems(guildId, type, ids, 'remove');
+  // Update config using repository
+  if (type === 'channel') {
+    await guildRepository.updateExcludedChannels(guildId, ids, 'remove');
+  } else {
+    await guildRepository.updateExcludedRoles(guildId, ids, 'remove');
+  }
 
   const embed = createSuccessEmbed({
     title: COIN_MESSAGES.SUCCESS.ADMIN_SETUP.title,
@@ -155,3 +163,4 @@ async function handleRemove(message, subArgs, guildId) {
 
   await message.reply({ embeds: [embed] });
 }
+

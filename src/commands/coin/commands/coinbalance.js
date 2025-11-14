@@ -1,12 +1,8 @@
-import {
-  createSuccessEmbed,
-  createErrorEmbed,
-  createWarningEmbed
-} from '../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../messages/coin.js';
-import { COIN_CONFIG } from '../../config/coin.js';
-import { getUserBalance, getUserRank } from './utils/coinService.js';
-import { hasAdministratorPermission } from '../../utils/checkPermissions.js';
+import { createSuccessEmbed, createErrorEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
+import { COIN_MESSAGES } from '../../../messages/coin.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
+import { coinService, leaderboardService } from '../services/index.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 
 export default {
   name: 'coinbalance',
@@ -32,10 +28,11 @@ export default {
       const userToCheck = targetUser || message.author;
 
       // Lấy balance
-      const balance = await getUserBalance(userToCheck.id);
+      const balance = await coinService.getUserBalance(userToCheck.id);
 
-      // Lấy rank (luôn lấy được vì đây là coin của chính mình hoặc admin xem)
-      const rank = await getUserRank(userToCheck.id);
+      // Lấy rank
+      const rankResult = await leaderboardService.getUserRank(userToCheck.id);
+      const rank = rankResult.success ? rankResult.rank : null;
 
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
@@ -72,3 +69,4 @@ export default {
     }
   }
 };
+

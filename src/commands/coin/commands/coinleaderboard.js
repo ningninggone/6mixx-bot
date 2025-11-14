@@ -1,8 +1,8 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { createSuccessEmbed, createWarningEmbed } from '../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../messages/coin.js';
-import { COIN_CONFIG } from '../../config/coin.js';
-import { getLeaderboard } from './utils/coinService.js';
+import { createSuccessEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
+import { COIN_MESSAGES } from '../../../messages/coin.js';
+import { COIN_CONFIG } from '../../../config/coin.js';
+import { leaderboardService } from '../services/index.js';
 
 export default {
   name: 'coinleaderboard',
@@ -18,9 +18,9 @@ export default {
       }
 
       // Lấy leaderboard
-      const result = await getLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+      const result = await leaderboardService.getLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
 
-      if (result.users.length === 0) {
+      if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
           title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
           description: COIN_MESSAGES.INFO.LEADERBOARD_NO_USERS
@@ -31,7 +31,7 @@ export default {
       // Tạo description với clickable mentions
       let description = '';
 
-      for (const user of result.users) {
+      for (const user of result.data.users) {
         // Dùng mention format trực tiếp - Discord tự động render clickable
         const displayName = `<@${user.userId}>`;
 
@@ -42,12 +42,12 @@ export default {
       const embed = createSuccessEmbed({
         title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
         description: description.trim(),
-        footer: { text: `Trang ${page}/${result.totalPages}` }
+        footer: { text: `Trang ${page}/${result.data.totalPages}` }
       });
 
       // Tạo buttons nếu có nhiều trang
       let components = [];
-      if (result.totalPages > 1) {
+      if (result.data.totalPages > 1) {
         const row = new ActionRowBuilder().addComponents(
           new ButtonBuilder({
             customId: `coinlb_first_${page}`,
@@ -65,13 +65,13 @@ export default {
             customId: `coinlb_next_${page}`,
             label: 'Tiếp ➡️',
             style: ButtonStyle.Secondary,
-            disabled: page >= result.totalPages
+            disabled: page >= result.data.totalPages
           }),
           new ButtonBuilder({
             customId: `coinlb_last_${page}`,
             label: 'Cuối ⏩',
             style: ButtonStyle.Secondary,
-            disabled: page >= result.totalPages
+            disabled: page >= result.data.totalPages
           })
         );
         components = [row];
@@ -88,3 +88,4 @@ export default {
     }
   }
 };
+

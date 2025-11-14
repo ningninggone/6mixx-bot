@@ -1,5 +1,5 @@
 import { User } from '../../../database/models/User.js';
-import { logTransaction } from '../../coin/utils/coinService.js';
+import { transactionService } from '../../coin/index.js';
 import { COIN_CONFIG } from '../../../config/coin.js';
 
 /**
@@ -74,7 +74,7 @@ class RewardService {
             );
 
             // Log transaction
-            await logTransaction({
+            await transactionService.logTransaction({
               toUserId: reward.userId,
               amount: Math.abs(reward.total),
               type: 'wordchain',

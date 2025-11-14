@@ -1,0 +1,59 @@
+/**
+ * Coin feature constants
+ * All magic numbers and constants centralized here
+ */
+
+export const ERROR_CODES = {
+  COOLDOWN_ACTIVE: 'COOLDOWN_ACTIVE',
+  DATABASE_ERROR: 'DATABASE_ERROR',
+  INVALID_AMOUNT: 'INVALID_AMOUNT',
+  AMOUNT_TOO_HIGH: 'AMOUNT_TOO_HIGH',
+  MINIMUM_AMOUNT: 'MINIMUM_AMOUNT',
+  INSUFFICIENT_BALANCE: 'INSUFFICIENT_BALANCE',
+  USER_NOT_FOUND: 'USER_NOT_FOUND',
+  USER_NOT_RANKED: 'USER_NOT_RANKED',
+  PERMISSION_DENIED: 'PERMISSION_DENIED',
+  INVALID_CHANNELS: 'INVALID_CHANNELS',
+  INVALID_ROLES: 'INVALID_ROLES',
+  TRANSACTION_LOG_FAILED: 'TRANSACTION_LOG_FAILED',
+  HISTORY_FETCH_FAILED: 'HISTORY_FETCH_FAILED',
+  LEADERBOARD_FETCH_FAILED: 'LEADERBOARD_FETCH_FAILED',
+  RANK_FETCH_FAILED: 'RANK_FETCH_FAILED',
+  COOLDOWN_UPDATE_FAILED: 'COOLDOWN_UPDATE_FAILED'
+};
+
+export const TRANSACTION_TYPES = {
+  AWARD: 'award',
+  TRANSFER: 'transfer',
+  ADMIN_ADD: 'admin_add',
+  ADMIN_REMOVE: 'admin_remove',
+  WORDCHAIN_REWARD: 'wordchain_reward',
+  WORDCHAIN_PENALTY: 'wordchain_penalty',
+  WORDCHAIN_WINNER: 'wordchain_winner',
+  CONFESSION_REWARD: 'confession_reward'
+};
+
+export const TRANSACTION_FILTERS = {
+  ALL: 'all',
+  INCOMING: 'incoming',
+  OUTGOING: 'outgoing'
+};
+
+export const BUTTON_ACTIONS = {
+  PREV: 'prev',
+  NEXT: 'next'
+};
+
+export const LEADERBOARD_MEDALS = {
+  1: '🥇',
+  2: '🥈',
+  3: '🥉'
+};
+
+export const TIME_CONSTANTS = {
+  SECOND: 1000,
+  MINUTE: 60 * 1000,
+  HOUR: 60 * 60 * 1000,
+  DAY: 24 * 60 * 60 * 1000
+};
+

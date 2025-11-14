@@ -25,8 +25,7 @@ import {
 } from '../commands/werewolf/utils/endGameHandlers.js';
 import { confessionHandler } from '../commands/confession/index.js';
 import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
-import { handleCoinLeaderboardButtons } from '../commands/coin/utils/handleCoinLeaderboardButtons.js';
-import { handleCoinLogButtons } from '../commands/coin/utils/handleCoinLogButtons.js';
+import { coinHandler } from '../commands/coin/index.js';
 
 /**
  * Event: interactionCreate
@@ -213,7 +212,7 @@ export default {
       // COIN LEADERBOARD BUTTONS
       // ============================================
       if (customId.startsWith('coinlb_')) {
-        const handled = await handleCoinLeaderboardButtons(interaction);
+        const handled = await coinHandler.handleLeaderboardButton(interaction);
         if (handled) return;
       }
 
@@ -221,7 +220,7 @@ export default {
       // COIN LOG BUTTONS
       // ============================================
       if (customId.startsWith('coinlog_')) {
-        const handled = await handleCoinLogButtons(interaction);
+        const handled = await coinHandler.handleLogButton(interaction);
         if (handled) return;
       }
 

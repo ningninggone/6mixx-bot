@@ -1,0 +1,185 @@
+import { User } from '../../../database/models/User.js';
+
+/**
+ * UserRepository - Data access layer for User model
+ * Singleton pattern
+ *
+ * Responsibilities:
+ * - All database operations for User
+ * - Coin balance CRUD
+ * - Leaderboard queries
+ */
+class UserRepository {
+  /**
+   * Find user by userId
+   * @param {string} userId - Discord user ID
+   * @returns {Promise<Object|null>}
+   */
+  async findByUserId(userId) {
+    try {
+      const user = await User.findOne({ userId }).lean();
+      return user;
+    } catch (error) {
+      console.error(`[UserRepository] Error finding user ${userId}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Get user coin balance
+   * @param {string} userId - Discord user ID
+   * @returns {Promise<number>}
+   */
+  async getUserBalance(userId) {
+    try {
+      const user = await User.findOne({ userId }, 'coins').lean();
+      return user?.coins || 0;
+    } catch (error) {
+      console.error('[UserRepository] Error getting balance:', error);
+      return 0;
+    }
+  }
+
+  /**
+   * Add coins to user
+   * @param {string} userId - Discord user ID
+   * @param {number} amount - Amount to add
+   * @returns {Promise<{success: boolean, newBalance?: number, error?: string}>}
+   */
+  async addCoins(userId, amount) {
+    try {
+      const result = await User.findOneAndUpdate(
+        { userId },
+        { $inc: { coins: amount } },
+        { upsert: true, new: true }
+      );
+
+      return { success: true, newBalance: result.coins };
+    } catch (error) {
+      console.error('[UserRepository] Error adding coins:', error);
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Remove coins from user
+   * @param {string} userId - Discord user ID
+   * @param {number} amount - Amount to remove
+   * @returns {Promise<{success: boolean, newBalance?: number, error?: string}>}
+   */
+  async removeCoins(userId, amount) {
+    try {
+      const result = await User.findOneAndUpdate(
+        { userId },
+        { $inc: { coins: -amount } },
+        { new: true }
+      );
+
+      if (!result) {
+        return { success: false, error: 'USER_NOT_FOUND' };
+      }
+
+      return { success: true, newBalance: result.coins };
+    } catch (error) {
+      console.error('[UserRepository] Error removing coins:', error);
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Update user cooldown timestamp
+   * @param {string} userId - Discord user ID
+   * @param {Date} timestamp - Cooldown timestamp
+   * @returns {Promise<{success: boolean, error?: string}>}
+   */
+  async updateCooldown(userId, timestamp) {
+    try {
+      await User.findOneAndUpdate(
+        { userId },
+        { $set: { lastCoinAwardAt: timestamp } },
+        { upsert: true, new: true }
+      );
+
+      return { success: true };
+    } catch (error) {
+      console.error('[UserRepository] Error updating cooldown:', error);
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Get user rank by coins
+   * @param {string} userId - Discord user ID
+   * @returns {Promise<number|null>}
+   */
+  async getUserRank(userId) {
+    try {
+      const user = await User.findOne({ userId }, 'coins').lean();
+      if (!user || user.coins <= 0) return null;
+
+      // Count users with more coins
+      const usersWithMoreCoins = await User.countDocuments({
+        coins: { $gt: user.coins }
+      });
+
+      return usersWithMoreCoins + 1;
+    } catch (error) {
+      console.error('[UserRepository] Error getting user rank:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Get leaderboard with pagination
+   * @param {number} page - Page number (1-based)
+   * @param {number} limit - Items per page
+   * @returns {Promise<{users: Array, totalUsers: number, totalPages: number}>}
+   */
+  async getLeaderboard(page = 1, limit = 10) {
+    try {
+      // Validate
+      if (page < 1) page = 1;
+      if (limit < 1) limit = 10;
+
+      const skip = (page - 1) * limit;
+
+      // Query with pagination
+      const users = await User.find({ coins: { $gt: 0 } })
+        .sort({ coins: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean();
+
+      // Count total
+      const totalUsers = await User.countDocuments({ coins: { $gt: 0 } });
+      const totalPages = Math.ceil(totalUsers / limit);
+
+      return {
+        users,
+        totalUsers,
+        totalPages
+      };
+    } catch (error) {
+      console.error('[UserRepository] Error getting leaderboard:', error);
+      return { users: [], totalUsers: 0, totalPages: 0 };
+    }
+  }
+
+  /**
+   * Get user lastCoinAwardAt timestamp
+   * @param {string} userId - Discord user ID
+   * @returns {Promise<Date|null>}
+   */
+  async getLastCoinAwardAt(userId) {
+    try {
+      const user = await User.findOne({ userId }, 'lastCoinAwardAt').lean();
+      return user?.lastCoinAwardAt || null;
+    } catch (error) {
+      console.error('[UserRepository] Error getting lastCoinAwardAt:', error);
+      return null;
+    }
+  }
+}
+
+export const userRepository = new UserRepository();
+

@@ -1,12 +1,7 @@
 import { messageHandler } from '../commands/wordchain/handlers/index.js';
 import { onlyMediaHandler } from '../commands/onlymedia/index.js';
 import { pinHandler } from '../commands/pin/handlers/index.js';
-import { addCoins, logTransaction } from '../commands/coin/utils/coinService.js';
-import {
-  canAwardCoinForMessage,
-  isSpecialChannel,
-  isPremiumChannel
-} from '../commands/coin/utils/getCoinConfig.js';
+import { coinService, guildRepository as coinGuildRepo } from '../commands/coin/index.js';
 import { COIN_CONFIG } from '../config/coin.js';
 
 export default {
@@ -41,71 +36,25 @@ export default {
 
       // Award coin cho user nếu đủ điều kiện (không phải command)
       try {
-        const coinConfig = await import('../commands/coin/utils/getCoinConfig.js').then(m =>
-          m.getCoinConfig(message.guild.id)
-        );
-        if (canAwardCoinForMessage(message, coinConfig)) {
-          // Check cooldown per-user (từ awardCoin logic)
-          const { canAwardCoin } = await import('../commands/coin/utils/cooldownManager.js');
-          const canAward = await canAwardCoin(message.author.id);
+        const coinConfig = await coinGuildRepo.getCoinConfig(message.guild.id);
 
-          if (canAward) {
-            // Update cooldown
-            const { updateCooldown } = await import('../commands/coin/utils/cooldownManager.js');
-            await updateCooldown(message.author.id);
+        if (coinService.canAwardCoinForMessage(message, coinConfig)) {
+          const result = await coinService.awardCoinForMessage(
+            message.author.id,
+            message.channel.id,
+            coinConfig
+          );
 
-            // Xác định số coin dựa trên kênh
-            let coinAmount;
-            if (isPremiumChannel(message.channel.id)) {
-              // Premium channel: random 800-1000 coin
-              coinAmount =
-                Math.floor(
-                  Math.random() *
-                    (COIN_CONFIG.PREMIUM_CHANNEL_MAX - COIN_CONFIG.PREMIUM_CHANNEL_MIN + 1)
-                ) + COIN_CONFIG.PREMIUM_CHANNEL_MIN;
-            } else if (isSpecialChannel(message.channel.id, coinConfig)) {
-              coinAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS; // 1000 coin cố định
-            } else {
-              // Normal channel: random 200-500 coin
-              coinAmount =
-                Math.floor(
-                  Math.random() * (COIN_CONFIG.COIN_AMOUNT_MAX - COIN_CONFIG.COIN_AMOUNT_MIN + 1)
-                ) + COIN_CONFIG.COIN_AMOUNT_MIN;
-            }
-
-            // Award coin
-            await addCoins(message.author.id, coinAmount);
-
-            // Log transaction cho premium/special channel bonus
-            if (isPremiumChannel(message.channel.id)) {
-              await logTransaction({
-                toUserId: message.author.id,
-                amount: coinAmount,
-                type: 'premium_channel_bonus',
-                description: `Premium channel bonus trong <#${message.channel.id}>`,
-                channelId: message.channel.id,
-                messageId: message.id
-              });
-            } else if (isSpecialChannel(message.channel.id, coinConfig)) {
-              await logTransaction({
-                toUserId: message.author.id,
-                amount: coinAmount,
-                type: 'special_channel_bonus',
-                description: `Special channel bonus trong <#${message.channel.id}>`,
-                channelId: message.channel.id,
-                messageId: message.id
-              });
-            }
-
+          if (result.success) {
             // Log với thông tin kênh
             let channelInfo = '';
-            if (isPremiumChannel(message.channel.id)) {
+            if (result.channelType === 'premium') {
               channelInfo = ' từ kênh premium';
-            } else if (isSpecialChannel(message.channel.id, coinConfig)) {
+            } else if (result.channelType === 'special') {
               channelInfo = ' từ kênh đặc biệt';
             }
 
-            console.log(`🎉 ${message.author.username} nhận ${coinAmount} coin${channelInfo}`);
+            console.log(`🎉 ${message.author.username} nhận ${result.awarded} coin${channelInfo}`);
 
             // Gửi thông báo vào kênh notification
             try {
@@ -114,7 +63,7 @@ export default {
               );
               if (notificationChannel && notificationChannel.isTextBased()) {
                 await notificationChannel.send(
-                  `🎉 **${message.author.username}** nhận **${coinAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}${channelInfo}!`
+                  `🎉 **${message.author.username}** nhận **${result.awarded}** ${COIN_CONFIG.EMOJI_MIXX_COIN}${channelInfo}!`
                 );
               }
             } catch (error) {

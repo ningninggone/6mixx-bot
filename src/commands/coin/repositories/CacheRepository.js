@@ -1,0 +1,121 @@
+/**
+ * CacheRepository - In-memory cache management for cooldown
+ * Singleton pattern
+ */
+class CacheRepository {
+  #cooldownCache = new Map(); // userId -> { timestamp: number, expiresAt: number }
+  #locks = new Map();
+  #cacheTTL = 24 * 60 * 60 * 1000; // 24 hours
+
+  /**
+   * Get cooldown entry from cache
+   * @param {string} userId - User ID
+   * @returns {Object|null} Cache entry or null
+   */
+  getCooldown(userId) {
+    const entry = this.#cooldownCache.get(userId);
+    if (!entry) return null;
+
+    // Check if expired
+    const now = Date.now();
+    if (entry.expiresAt < now) {
+      this.#cooldownCache.delete(userId);
+      return null;
+    }
+
+    return entry;
+  }
+
+  /**
+   * Set cooldown entry in cache
+   * @param {string} userId - User ID
+   * @param {number} timestamp - Cooldown timestamp
+   */
+  setCooldown(userId, timestamp) {
+    const now = Date.now();
+    this.#cooldownCache.set(userId, {
+      timestamp,
+      expiresAt: now + this.#cacheTTL
+    });
+  }
+
+  /**
+   * Delete cooldown entry
+   * @param {string} userId - User ID
+   */
+  deleteCooldown(userId) {
+    this.#cooldownCache.delete(userId);
+  }
+
+  /**
+   * Clear all cooldown cache
+   */
+  clearAll() {
+    this.#cooldownCache.clear();
+  }
+
+  /**
+   * Get cache statistics
+   * @returns {Object} Statistics
+   */
+  getStats() {
+    return {
+      cachedUsers: this.#cooldownCache.size,
+      cacheTTL: this.#cacheTTL
+    };
+  }
+
+  /**
+   * Cleanup expired cache entries
+   */
+  cleanupExpired() {
+    const now = Date.now();
+    let cleanedCount = 0;
+
+    for (const [userId, entry] of this.#cooldownCache.entries()) {
+      if (entry.expiresAt < now) {
+        this.#cooldownCache.delete(userId);
+        cleanedCount++;
+      }
+    }
+
+    if (cleanedCount > 0) {
+      console.log(`🧹 Cleaned ${cleanedCount} expired cooldown cache entries`);
+    }
+  }
+
+  /**
+   * Execute function with lock
+   * @param {string} key - Lock key
+   * @param {Function} fn - Function to execute
+   * @returns {Promise<any>}
+   */
+  async withLock(key, fn) {
+    let lock = this.#locks.get(key);
+    if (!lock) {
+      lock = Promise.resolve();
+      this.#locks.set(key, lock);
+    }
+
+    const newLock = lock.then(async () => {
+      try {
+        return await fn();
+      } finally {
+        const currentLock = this.#locks.get(key);
+        if (currentLock === newLock) {
+          this.#locks.delete(key);
+        }
+      }
+    });
+
+    this.#locks.set(key, newLock);
+    return newLock;
+  }
+}
+
+// Singleton instance
+export const cacheRepository = new CacheRepository();
+
+// Cleanup expired entries every hour
+setInterval(() => cacheRepository.cleanupExpired(), 60 * 60 * 1000);
+

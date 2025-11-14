@@ -1,0 +1,29 @@
+/**
+ * Coin Feature Public API
+ * Exports all public-facing services, repositories, handlers, and utilities
+ */
+
+// Export repositories
+export {
+  userRepository,
+  transactionRepository,
+  guildRepository,
+  cacheRepository
+} from './repositories/index.js';
+
+// Export services
+export {
+  coinService,
+  transactionService,
+  leaderboardService,
+  cooldownService,
+  validationService
+} from './services/index.js';
+
+// Export handlers
+export { coinHandler } from './handlers/index.js';
+
+// Export utilities
+export * as coinHelpers from './utils/helpers.js';
+export * as coinConstants from './utils/constants.js';
+
