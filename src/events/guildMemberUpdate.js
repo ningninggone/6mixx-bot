@@ -1,5 +1,5 @@
 import { AuditLogEvent } from 'discord.js';
-import { sendModerationLog } from '../commands/log/utils/sendModerationLog.js';
+import { logService } from '../commands/log/index.js';
 import { statService } from '../commands/stat/index.js';
 
 function formatDuration(ms) {
@@ -51,7 +51,7 @@ export default {
 
           if (newTs > Date.now() && oldTs <= Date.now()) {
             const durationMs = newTs - Date.now();
-            await sendModerationLog(guild, 'TIMEOUT', {
+            await logService.sendModerationLog(guild, 'TIMEOUT', {
               targetId: targetUser.id,
               targetMention: `<@${targetUser.id}>`,
               moderatorId,
@@ -60,7 +60,7 @@ export default {
               duration: formatDuration(durationMs)
             });
           } else if (oldTs > Date.now() && (newTs <= Date.now() || newTs === 0)) {
-            await sendModerationLog(guild, 'UNTIMEOUT', {
+            await logService.sendModerationLog(guild, 'UNTIMEOUT', {
               targetId: targetUser.id,
               targetMention: `<@${targetUser.id}>`,
               moderatorId,

@@ -1,5 +1,5 @@
 import { AuditLogEvent } from 'discord.js';
-import { sendModerationLog } from '../commands/log/utils/sendModerationLog.js';
+import { logService } from '../commands/log/index.js';
 
 export default {
   name: 'guildBanRemove',
@@ -26,7 +26,7 @@ export default {
         // ignore audit failures
       }
 
-      await sendModerationLog(guild, 'UNBAN', {
+      await logService.sendModerationLog(guild, 'UNBAN', {
         targetId: user.id,
         targetMention: `<@${user.id}>`,
         moderatorId,

@@ -1,9 +1,5 @@
 import { messageHandler } from '../commands/wordchain/handlers/index.js';
-import { getOnlyMediaConfig } from '../commands/onlymedia/utils/getOnlyMediaConfig.js';
-import { hasMediaAttachments } from '../commands/onlymedia/utils/onlyMediaHelpers.js';
-import { createWarningEmbed } from '../utils/createEmbed.js';
-import { MESSAGES } from '../messages/onlymedia.js';
-import { VALIDATION } from '../config/onlymedia.js';
+import { onlyMediaHandler } from '../commands/onlymedia/index.js';
 import { pinHandler } from '../commands/pin/handlers/index.js';
 import { addCoins, logTransaction } from '../commands/coin/utils/coinService.js';
 import {
@@ -24,40 +20,15 @@ export default {
     const prefix = process.env.DEFAULT_PREFIX ?? '.';
 
     // Kiểm tra onlyMedia channels TRƯỚC xử lý commands
-    try {
-      const onlyMediaConfig = await getOnlyMediaConfig(message.guild.id);
-
-      if (onlyMediaConfig?.channelIds?.includes(message.channel.id)) {
-        // Nếu là command thì cho phép
-        if (!message.content.startsWith(prefix)) {
-          // Kiểm tra tin nhắn có media không
-          if (!hasMediaAttachments(message)) {
-            // Xóa message
-            await message.delete().catch(() => {});
-
-            // Gửi warning tạm thời
-            const warningEmbed = createWarningEmbed(MESSAGES.WARNINGS.MISSING_MEDIA);
-            const warningMsg = await message.channel
-              .send({
-                content: `<@${message.author.id}>`,
-                embeds: [warningEmbed]
-              })
-              .catch(() => null);
-
-            // Tự xóa sau 5 giây
-            if (warningMsg) {
-              setTimeout(
-                () => warningMsg.delete().catch(() => {}),
-                VALIDATION.DELETE_WARNING_TIMEOUT
-              );
-            }
-
-            return;
-          }
-        }
+    // Chỉ xử lý nếu không phải command
+    if (!message.content.startsWith(prefix)) {
+      try {
+        await onlyMediaHandler.handleMessage(message);
+        // If message was deleted by handler, return early
+        if (message.deletedTimestamp) return;
+      } catch (error) {
+        console.error('❌ Lỗi khi xử lý onlyMedia:', error);
       }
-    } catch (error) {
-      console.error('❌ Lỗi khi xử lý onlyMedia:', error);
     }
 
     // Auto Pin: lên lịch refresh nếu không phải command

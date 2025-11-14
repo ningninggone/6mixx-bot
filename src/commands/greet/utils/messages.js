@@ -1,0 +1,111 @@
+/**
+ * Greet Messages
+ * Centralized messages for Greet System
+ */
+
+export const GREET_MESSAGES = {
+  // ============================================
+  // ERROR MESSAGES
+  // ============================================
+  ERRORS: {
+    PERMISSION: {
+      title: 'KHÔNG THỂ THỰC HIỆN LỆNH',
+      description: 'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ Quản trị viên.'
+    },
+    INVALID_CHANNEL: {
+      title: 'KHÔNG THỂ THIẾT LẬP',
+      description: 'Kênh không hợp lệ. Vui lòng chọn kênh văn bản/thông báo và thử lại.'
+    },
+    NOT_FOUND_CHANNEL: id => ({
+      title: 'KHÔNG TÌM THẤY KÊNH',
+      description: `Không tìm thấy kênh với ID: \`${id}\`.`
+    }),
+    SYSTEM: {
+      title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+      description: 'Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau hoặc liên hệ Quản trị viên.'
+    },
+    INVALID_SYNTAX: prefix => ({
+      title: 'KHÔNG THỂ XỬ LÝ LỆNH',
+      description: `Cú pháp không đúng. Hãy dùng: \`${prefix}greet hello <#kênh>\` hoặc \`${prefix}greet goodbye <#kênh>\``
+    })
+  },
+
+  // ============================================
+  // SUCCESS MESSAGES
+  // ============================================
+  SUCCESS: {
+    HELLO_SET: mention => ({
+      title: 'ĐÃ THIẾT LẬP KÊNH CHÀO MỪNG',
+      description: `Kênh chào mừng: ${mention}.`
+    }),
+    GOODBYE_SET: mention => ({
+      title: 'ĐÃ THIẾT LẬP KÊNH TẠM BIỆT',
+      description: `Kênh tạm biệt: ${mention}.`
+    })
+  },
+
+  // ============================================
+  // INFO MESSAGES
+  // ============================================
+  INFO: {
+    LIST_TITLE: 'CẤU HÌNH HỆ THỐNG GREET',
+    NO_CONFIG: 'Chưa có cấu hình nào',
+
+    FIELDS: {
+      HELLO_GREETING: 'Chào Mừng (Hello)',
+      GOODBYE_GREETING: 'Tạm Biệt (Goodbye)',
+      CHANNEL: 'Kênh',
+      MESSAGE: 'Thông điệp',
+      DEFAULT_MESSAGE: 'Thông điệp mặc định'
+    }
+  },
+
+  // ============================================
+  // WARNING MESSAGES
+  // ============================================
+  WARNINGS: {
+    NO_CONFIGURATION: {
+      title: 'CHƯA CÓ CẤU HÌNH',
+      description: 'Chưa có kênh greet nào được thiết lập. Sử dụng lệnh `.greet` để cấu hình.'
+    }
+  },
+
+  // ============================================
+  // HELP MESSAGES
+  // ============================================
+  HELP: {
+    TITLE: 'HƯỚNG DẪN HỆ THỐNG GREET',
+    DESCRIPTION: 'Hệ thống greet gửi thông báo khi thành viên tham gia hoặc rời server.',
+
+    SECTIONS: {
+      SETUP: {
+        NAME: 'THIẾT LẬP',
+        VALUE: prefix =>
+          `\`${prefix}greet hello <kênh_log> <message>\` - Thiết lập kênh + thông điệp chào mừng\n` +
+          `\`${prefix}greet goodbye <kênh_log> <message>\` - Thiết lập kênh + thông điệp tạm biệt`
+      },
+      USAGE: {
+        NAME: 'CÁCH DÙNG',
+        VALUE:
+          '1) Chỉ Admin mới dùng được lệnh `greet`.\n' +
+          '2) `<message>` có thể dùng placeholder `<tag>` để mention thành viên.\n' +
+          '3) Ví dụ: `Bạn <tag> vừa tham gia máy chủ.`'
+      },
+      EXAMPLES: {
+        NAME: 'VÍ DỤ',
+        VALUE: prefix =>
+          `• \`${prefix}greet hello #chao-mung Bạn <tag> vừa tham gia máy chủ.\`\n` +
+          `• \`${prefix}greet goodbye #tam-biet <tag> vừa rời khỏi máy chủ\``
+      }
+    }
+  },
+
+  // ============================================
+  // DEFAULT TEMPLATES
+  // ============================================
+  TEMPLATES: {
+    HELLO: userId => `<@${userId}> vừa hạ cánh thành công.`,
+    GOODBYE: userId => `<@${userId}> vừa rời khỏi máy chủ`
+  }
+};
+

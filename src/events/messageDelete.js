@@ -1,9 +1,6 @@
 import { createErrorEmbed } from '../utils/createEmbed.js';
 import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
-import {
-  getMessageLogChannelId,
-  getMessageLogSourceChannelIds
-} from '../commands/log/utils/getLogConfig.js';
+import { guildRepository } from '../commands/log/index.js';
 
 function truncate(text, max = 1900) {
   if (!text) return '';
@@ -23,11 +20,11 @@ export default {
       if (author?.bot || message.webhookId) return;
 
       // Lấy config kênh log từ cache
-      const channelId = await getMessageLogChannelId(message.guild.id);
+      const channelId = await guildRepository.getMessageLogChannelId(message.guild.id);
       if (!channelId) return; // Chưa cấu hình → bỏ qua
 
       // Kiểm tra kênh nguồn (nếu có cấu hình)
-      const sourceIds = await getMessageLogSourceChannelIds(message.guild.id);
+      const sourceIds = await guildRepository.getMessageLogSourceChannelIds(message.guild.id);
       if (Array.isArray(sourceIds) && sourceIds.length > 0) {
         if (!sourceIds.includes(message.channel.id)) return;
       }
