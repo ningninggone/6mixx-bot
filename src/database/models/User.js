@@ -16,6 +16,21 @@ const userSchema = new mongoose.Schema(
     lastCoinAwardAt: {
       type: Date,
       default: null
+    },
+    ownedAlbums: {
+      type: [
+        {
+          albumId: {
+            type: String,
+            required: true
+          },
+          purchasedAt: {
+            type: Date,
+            default: Date.now
+          }
+        }
+      ],
+      default: []
     }
   },
   {

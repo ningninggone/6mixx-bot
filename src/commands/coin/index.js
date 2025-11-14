@@ -17,7 +17,8 @@ export {
   transactionService,
   leaderboardService,
   cooldownService,
-  validationService
+  validationService,
+  shopService
 } from './services/index.js';
 
 // Export handlers
@@ -26,4 +27,3 @@ export { coinHandler } from './handlers/index.js';
 // Export utilities
 export * as coinHelpers from './utils/helpers.js';
 export * as coinConstants from './utils/constants.js';
-
