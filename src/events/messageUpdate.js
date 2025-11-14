@@ -43,12 +43,12 @@ export default {
 
       const fields = [
         {
-          name: LOG_MESSAGES.INFO.AUTHOR_FIELD,
+          name: LOG_MESSAGES.INFO.FIELDS.AUTHOR,
           value: `<@${author.id}>`,
           inline: true
         },
         {
-          name: LOG_MESSAGES.INFO.CHANNEL_FIELD,
+          name: LOG_MESSAGES.INFO.FIELDS.CHANNEL,
           value: `<#${msg.channel.id}>`,
           inline: true
         }
