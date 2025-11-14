@@ -1,4 +1,4 @@
-import { COIN_CONFIG } from '../config/coin.js';
+import { COIN_CONFIG } from './config.js';
 
 /**
  * Centralized messages cho Coin System
@@ -247,3 +247,4 @@ export const COIN_MESSAGES = {
     OUTGOING: 'CHUYỂN ĐI'
   }
 };
+

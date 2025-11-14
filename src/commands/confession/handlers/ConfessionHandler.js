@@ -49,7 +49,7 @@ import { Confession } from '../../../database/models/Confession.js';
 // Coin integration
 import { User } from '../../../database/models/User.js';
 import { transactionService } from '../../coin/index.js';
-import { COIN_CONFIG } from '../../../config/coin.js';
+import { COIN_CONFIG } from '../../coin/utils/config.js';
 
 /**
  * Send DM notification with error handling

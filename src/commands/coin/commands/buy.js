@@ -3,7 +3,7 @@ import {
   createErrorEmbed,
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
-import { COIN_CONFIG } from '../../../config/coin.js';
+import { COIN_CONFIG } from '../utils/config.js';
 import { shopService } from '../services/index.js';
 
 export default {

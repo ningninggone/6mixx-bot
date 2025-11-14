@@ -2,7 +2,7 @@ import { messageHandler } from '../commands/wordchain/handlers/index.js';
 import { onlyMediaHandler } from '../commands/onlymedia/index.js';
 import { pinHandler } from '../commands/pin/handlers/index.js';
 import { coinService, guildRepository as coinGuildRepo } from '../commands/coin/index.js';
-import { COIN_CONFIG } from '../config/coin.js';
+import { COIN_CONFIG } from '../commands/coin/utils/config.js';
 
 export default {
   name: 'messageCreate',

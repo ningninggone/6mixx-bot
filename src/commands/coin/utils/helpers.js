@@ -1,4 +1,4 @@
-import { COIN_CONFIG } from '../../../config/coin.js';
+import { COIN_CONFIG } from './config.js';
 import { LEADERBOARD_MEDALS, TIME_CONSTANTS } from './constants.js';
 
 /**
@@ -154,4 +154,3 @@ export function truncate(text, maxLength = 100) {
   if (text.length <= maxLength) return text;
   return text.substring(0, maxLength - 3) + '...';
 }
-

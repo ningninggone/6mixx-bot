@@ -3,7 +3,7 @@ import {
   createSuccessEmbed,
   createInfoEmbed
 } from '../../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../../../messages/coin.js';
+import { COIN_MESSAGES } from '../../utils/messages.js';
 import { guildRepository } from '../../repositories/index.js';
 import { validationService } from '../../services/index.js';
 

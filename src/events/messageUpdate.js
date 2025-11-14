@@ -1,5 +1,5 @@
 import { createWarningEmbed } from '../utils/createEmbed.js';
-import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
+import { LOG_MESSAGES } from '../commands/log/utils/messages.js';
 import { guildRepository } from '../commands/log/index.js';
 
 function truncate(text, max = 950) {
@@ -43,12 +43,12 @@ export default {
 
       const fields = [
         {
-          name: MESSAGE_LOG_MESSAGES.INFO.AUTHOR_FIELD,
+          name: LOG_MESSAGES.INFO.AUTHOR_FIELD,
           value: `<@${author.id}>`,
           inline: true
         },
         {
-          name: MESSAGE_LOG_MESSAGES.INFO.CHANNEL_FIELD,
+          name: LOG_MESSAGES.INFO.CHANNEL_FIELD,
           value: `<#${msg.channel.id}>`,
           inline: true
         }
@@ -56,14 +56,14 @@ export default {
 
       const link = `https://discord.com/channels/${msg.guild.id}/${msg.channel.id}/${msg.id}`;
       fields.push({
-        name: MESSAGE_LOG_MESSAGES.INFO.MESSAGE_LINK_FIELD,
+        name: LOG_MESSAGES.INFO.MESSAGE_LINK_FIELD,
         value: link,
         inline: false
       });
 
       if (before) {
         fields.push({
-          name: MESSAGE_LOG_MESSAGES.INFO.BEFORE_FIELD,
+          name: LOG_MESSAGES.INFO.BEFORE_FIELD,
           value: truncate(before),
           inline: false
         });
@@ -71,14 +71,14 @@ export default {
 
       if (after) {
         fields.push({
-          name: MESSAGE_LOG_MESSAGES.INFO.AFTER_FIELD,
+          name: LOG_MESSAGES.INFO.AFTER_FIELD,
           value: truncate(after),
           inline: false
         });
       }
 
       const embed = createWarningEmbed({
-        title: MESSAGE_LOG_MESSAGES.INFO.EDIT_TITLE,
+        title: LOG_MESSAGES.INFO.EDIT_TITLE,
         fields,
         hasTimestamp: true
       });

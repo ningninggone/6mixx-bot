@@ -1,8 +1,8 @@
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createWarningEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { transactionService } from '../services/index.js';
-import { COIN_CONFIG } from '../../../config/coin.js';
-import { COIN_MESSAGES } from '../../../messages/coin.js';
+import { COIN_CONFIG } from '../utils/config.js';
+import { COIN_MESSAGES } from '../utils/messages.js';
 import { formatDate } from '../utils/helpers.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 

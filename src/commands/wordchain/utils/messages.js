@@ -2,7 +2,7 @@
 // All embed titles and descriptions for consistent messaging across commands
 // Format: Titles ALL CAPS, Vietnamese only, following standardized patterns
 
-import { COIN_CONFIG } from '../../../config/coin.js';
+import { COIN_CONFIG } from '../../coin/utils/config.js';
 
 export const WORDCHAIN_MESSAGES = {
   // Error messages - Format: KHÔNG THỂ + [verb]

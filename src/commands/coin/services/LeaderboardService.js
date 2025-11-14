@@ -1,5 +1,5 @@
 import { userRepository } from '../repositories/index.js';
-import { COIN_CONFIG } from '../../../config/coin.js';
+import { COIN_CONFIG } from '../utils/config.js';
 
 /**
  * LeaderboardService - Leaderboard operations

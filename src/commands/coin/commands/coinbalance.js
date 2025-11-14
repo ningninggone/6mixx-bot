@@ -1,6 +1,6 @@
 import { createSuccessEmbed, createErrorEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../../messages/coin.js';
-import { COIN_CONFIG } from '../../../config/coin.js';
+import { COIN_MESSAGES } from '../utils/messages.js';
+import { COIN_CONFIG } from '../utils/config.js';
 import { coinService, leaderboardService } from '../services/index.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 

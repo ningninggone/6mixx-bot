@@ -3,8 +3,8 @@ import {
   createSuccessEmbed,
   createInfoEmbed
 } from '../../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../../../messages/coin.js';
-import { COIN_CONFIG } from '../../../../config/coin.js';
+import { COIN_MESSAGES } from '../../utils/messages.js';
+import { COIN_CONFIG } from '../../utils/config.js';
 import { guildRepository } from '../../repositories/index.js';
 import { validationService } from '../../services/index.js';
 

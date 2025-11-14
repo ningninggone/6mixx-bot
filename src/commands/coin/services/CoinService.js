@@ -1,7 +1,7 @@
 import { userRepository } from '../repositories/index.js';
 import { transactionService } from './TransactionService.js';
 import { cooldownService } from './CooldownService.js';
-import { COIN_CONFIG } from '../../../config/coin.js';
+import { COIN_CONFIG } from '../utils/config.js';
 
 /**
  * CoinService - Core coin operations

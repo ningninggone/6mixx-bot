@@ -1,6 +1,6 @@
 import { ChannelType } from 'discord.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { COIN_CONFIG } from '../../../config/coin.js';
+import { COIN_CONFIG } from '../utils/config.js';
 
 /**
  * ValidationService - Input validation logic
@@ -144,4 +144,3 @@ class ValidationService {
 }
 
 export const validationService = new ValidationService();
-

@@ -1,5 +1,5 @@
 import { createErrorEmbed } from '../utils/createEmbed.js';
-import { MESSAGE_LOG_MESSAGES } from '../messages/messagelog.js';
+import { LOG_MESSAGES } from '../commands/log/utils/messages.js';
 import { guildRepository } from '../commands/log/index.js';
 
 function truncate(text, max = 1900) {
@@ -45,12 +45,12 @@ export default {
 
       const fields = [
         {
-          name: MESSAGE_LOG_MESSAGES.INFO.AUTHOR_FIELD,
+          name: LOG_MESSAGES.INFO.AUTHOR_FIELD,
           value: userMention,
           inline: true
         },
         {
-          name: MESSAGE_LOG_MESSAGES.INFO.CHANNEL_FIELD,
+          name: LOG_MESSAGES.INFO.CHANNEL_FIELD,
           value: `<#${message.channel.id}>`,
           inline: true
         }
@@ -58,7 +58,7 @@ export default {
 
       if (content) {
         fields.push({
-          name: MESSAGE_LOG_MESSAGES.INFO.CONTENT_FIELD,
+          name: LOG_MESSAGES.INFO.CONTENT_FIELD,
           value: content,
           inline: false
         });
@@ -66,14 +66,14 @@ export default {
 
       if (attachmentInfo) {
         fields.push({
-          name: MESSAGE_LOG_MESSAGES.INFO.ATTACHMENTS_FIELD,
+          name: LOG_MESSAGES.INFO.ATTACHMENTS_FIELD,
           value: attachmentInfo,
           inline: false
         });
       }
 
       const embed = createErrorEmbed({
-        title: MESSAGE_LOG_MESSAGES.INFO.DELETE_TITLE,
+        title: LOG_MESSAGES.INFO.DELETE_TITLE,
         fields,
         hasTimestamp: true
       });
