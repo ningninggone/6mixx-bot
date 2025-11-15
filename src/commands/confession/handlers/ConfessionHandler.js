@@ -433,7 +433,10 @@ class ConfessionHandler {
       await message.edit({ embeds: [successEmbed], components: [] }).catch(() => {});
     } catch (error) {
       console.error('[ConfessionHandler] Error handling approve button:', error);
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_APPROVE);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_APPROVE.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_APPROVE.DESCRIPTION
+      });
       await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

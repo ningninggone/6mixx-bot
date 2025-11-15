@@ -70,8 +70,9 @@ export const MODAL_PREFIXES = {
 // VALIDATION RULES
 // ============================================
 export const LIMITS = {
-  CONTENT_MAX_LENGTH: 3800,
+  CONTENT_MAX_LENGTH: 3600,
   COMMENT_MAX_LENGTH: 1800,
+  POSTING_MAX_LENGTH: 1800, // Discord message limit
   ITEMS_PER_PAGE: 10,
   CONTENT_PREVIEW_LENGTH: 100 // For list display
 };
