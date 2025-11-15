@@ -197,9 +197,12 @@ class CoinHandler {
           description: 'Không có giao dịch nào cho bộ lọc này.'
         });
 
+        // Giữ filter buttons để user có thể chuyển sang filter khác
+        const filterRow = this.#createFilterButtons(filter, targetUserId);
+
         await interaction.update({
           embeds: [embed],
-          components: []
+          components: [filterRow]
         });
         return true;
       }
