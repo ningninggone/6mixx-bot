@@ -288,32 +288,42 @@ class CoinHandler {
    */
   #createTransactionField(transaction, userId) {
     const timestamp = formatDate(transaction.createdAt);
-    const amount = transaction.amount.toLocaleString();
+    const absAmount = Math.abs(transaction.amount).toLocaleString();
 
-    let description = '';
+    let title = '';
+    let amountInfo = `Số tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    let timeInfo = `Thời gian: ${timestamp}`;
 
     if (transaction.type === 'transfer') {
       if (transaction.fromUserId === userId) {
-        description = `➡️ Chuyển ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN} cho <@${transaction.toUserId}>`;
+        const toUserDisplay = transaction.toUserDisplay || `<@${transaction.toUserId}>`;
+        title = `➖ Chuyển tiền tới ${toUserDisplay}`;
       } else {
-        const received = transaction.amount - transaction.fee;
-        description = `⬅️ Nhận ${received}${COIN_CONFIG.EMOJI_MIXX_COIN} từ <@${transaction.fromUserId}>`;
+        const fromUserDisplay = transaction.fromUserDisplay || `<@${transaction.fromUserId}>`;
+        const receivedAmount = (transaction.amount - (transaction.fee || 0)).toLocaleString();
+        title = `➕ Nhận tiền từ ${fromUserDisplay}`;
+        amountInfo = `Số tiền: ${receivedAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       }
     } else if (transaction.type === 'admin_add') {
-      const adminDisplay = transaction.fromUserId
-        ? `<@${transaction.fromUserId}>`
-        : 'Unknown Admin';
-      description = `Quản trị viên ${adminDisplay} cộng ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Admin';
+      title = `➕ Cộng tiền bởi ${adminDisplay}`;
     } else if (transaction.type === 'admin_remove') {
-      const adminDisplay = transaction.fromUserId
-        ? `<@${transaction.fromUserId}>`
-        : 'Unknown Admin';
-      description = `Quản trị viên ${adminDisplay} trừ ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Admin';
+      title = `➖ Trừ tiền bởi ${adminDisplay}`;
+    } else if (transaction.type === 'wordchain') {
+      const prefix = transaction.amount > 0 ? '➕' : '➖';
+      const action = transaction.amount > 0 ? 'Thưởng' : 'Phạt';
+      title = `${prefix} ${action} trò chơi Nối Từ`;
+    } else if (transaction.type === 'confession_approve') {
+      title = `➕ Thưởng bài đăng Confession`;
+    } else if (transaction.type === 'shop_purchase_album') {
+      const albumName = transaction.description || 'Album';
+      title = `➖ Thanh toán mua ${albumName}`;
     }
 
     return {
-      name: timestamp,
-      value: description,
+      name: title,
+      value: `${amountInfo}\n${timeInfo}`,
       inline: false
     };
   }
