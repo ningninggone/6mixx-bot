@@ -48,7 +48,6 @@ export function formatDuration(ms) {
  */
 export function formatTransactionType(type) {
   const typeMap = {
-    award: '📥 Nhận coin',
     transfer: '💸 Chuyển coin',
     admin_add: '➕ Admin thêm',
     admin_remove: '➖ Admin trừ',

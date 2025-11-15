@@ -118,21 +118,19 @@ export const COIN_MESSAGES = {
       MECHANISM: {
         NAME: 'CÁCH NHẬN COIN',
         VALUE:
-          '**💬 Từ Chat:**\n' +
-          `• Chat thường: **${COIN_CONFIG.COIN_AMOUNT_MIN}-${COIN_CONFIG.COIN_AMOUNT_MAX} coin** ngẫu nhiên\n` +
-          `• Kênh đặc biệt: **${COIN_CONFIG.SPECIAL_CHANNEL_BONUS} coin** cố định (không cooldown)\n` +
-          `• Kênh premium: **${COIN_CONFIG.PREMIUM_CHANNEL_MIN}-${COIN_CONFIG.PREMIUM_CHANNEL_MAX} coin** ngẫu nhiên\n` +
-          `• Cooldown: **${Math.floor(COIN_CONFIG.COOLDOWN_MS / 60000)} phút** (trừ kênh đặc biệt)\n\n` +
           '**🎮 Từ Game WordChain:**\n' +
           '• **+100 coin** mỗi từ nối được\n' +
           '• **+1000 coin** cho người thắng\n' +
           '• **-100 coin** mỗi lần search\n\n' +
           '**📝 Từ Confession:**\n' +
           `• **+${COIN_CONFIG.CONFESSION_APPROVE_REWARD} coin** khi confession được duyệt\n\n` +
+          '**💸 Chuyển coin:**\n' +
+          '• Chuyển coin cho người khác (phí 5%)\n\n' +
+          '**🛒 Shop:**\n' +
+          '• Mua album để nhận role đặc biệt\n\n' +
           '**⚠️ Lưu ý:**\n' +
-          '• Không tính tin nhắn command (bắt đầu bằng `.`)\n' +
-          '• Không tính kênh bị loại trừ\n' +
-          '• Kênh đặc biệt nhận coin mỗi tin nhắn không giới hạn!'
+          '• Chat thường không được log transaction\n' +
+          '• Chỉ log các giao dịch quan trọng như game, transfer, shop'
       },
       COMMANDS: {
         NAME: 'LỆNH CƠ BẢN',

@@ -23,7 +23,6 @@ export const ERROR_CODES = {
 };
 
 export const TRANSACTION_TYPES = {
-  AWARD: 'award',
   TRANSFER: 'transfer',
   ADMIN_ADD: 'admin_add',
   ADMIN_REMOVE: 'admin_remove',

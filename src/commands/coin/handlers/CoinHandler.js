@@ -289,8 +289,6 @@ class CoinHandler {
         const received = transaction.amount - transaction.fee;
         description = `⬅️ Nhận ${received}${COIN_CONFIG.EMOJI_MIXX_COIN} từ <@${transaction.fromUserId}>`;
       }
-    } else if (transaction.type === 'award') {
-      description = `🎯 ${typeText}: +${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else if (transaction.type === 'admin_add') {
       const adminDisplay = transaction.fromUserId
         ? `<@${transaction.fromUserId}>`
@@ -316,7 +314,6 @@ class CoinHandler {
    */
   #getTransactionTypeText(type) {
     const typeMap = {
-      award: 'Nhận từ chat',
       transfer: 'Chuyển coin',
       admin_add: 'Admin cộng',
       admin_remove: 'Admin trừ'

@@ -68,11 +68,6 @@ const guildSchema = new mongoose.Schema(
     tempVoiceConfig: {
       lobbyChannelId: { type: String, default: null },
       categoryId: { type: String, default: null }
-    },
-    coinConfig: {
-      excludedChannelIds: [{ type: String }], // Array channel IDs không tính coin
-      excludedRoleIds: [{ type: String }], // Array role IDs không nhận coin
-      specialChannelIds: [{ type: String }] // Array channel IDs nhận bonus 1000 coin
     }
   },
   {

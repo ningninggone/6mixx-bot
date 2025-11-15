@@ -1,5 +1,9 @@
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { createErrorEmbed, createWarningEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+  createInfoEmbed
+} from '../../../utils/createEmbed.js';
 import { transactionService } from '../services/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
@@ -37,29 +41,10 @@ function parseFilter(args) {
 }
 
 /**
- * Get transaction type text
- */
-function getTransactionTypeText(type) {
-  switch (type) {
-    case 'award':
-      return 'Nhận từ chat';
-    case 'transfer':
-      return 'Chuyển coin';
-    case 'admin_add':
-      return 'Admin cộng';
-    case 'admin_remove':
-      return 'Admin trừ';
-    default:
-      return type;
-  }
-}
-
-/**
  * Create field for transaction list
  */
 function createTransactionField(transaction, userId) {
   const timestamp = formatDate(transaction.createdAt);
-  const typeText = getTransactionTypeText(transaction.type);
   const amount = transaction.amount.toLocaleString();
 
   let description = '';
@@ -72,17 +57,11 @@ function createTransactionField(transaction, userId) {
       const fromUserDisplay = transaction.fromUserDisplay || `<@${transaction.fromUserId}>`;
       description = `⬅️ Nhận ${transaction.amount - transaction.fee}${COIN_CONFIG.EMOJI_MIXX_COIN} từ ${fromUserDisplay}`;
     }
-  } else if (transaction.type === 'award') {
-    description = `🎯 ${typeText}: +${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'admin_add') {
-    const adminDisplay = transaction.fromUserId
-      ? `<@${transaction.fromUserId}>`
-      : 'Unknown Admin';
+    const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Unknown Admin';
     description = `Quản trị viên ${adminDisplay} cộng ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'admin_remove') {
-    const adminDisplay = transaction.fromUserId
-      ? `<@${transaction.fromUserId}>`
-      : 'Unknown Admin';
+    const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Unknown Admin';
     description = `Quản trị viên ${adminDisplay} trừ ${amount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
 
@@ -225,9 +204,7 @@ export default {
       });
 
       // Thêm fields cho mỗi transaction
-      const fields = result.data.transactions.map(tx =>
-        createTransactionField(tx, targetUserId)
-      );
+      const fields = result.data.transactions.map(tx => createTransactionField(tx, targetUserId));
       embed.addFields(fields);
 
       // Tạo buttons
@@ -253,4 +230,3 @@ export default {
     }
   }
 };
-

@@ -264,14 +264,7 @@ class CoinService {
         return { success: false, error: result.error };
       }
 
-      // Log transaction
-      await transactionService.logTransaction({
-        toUserId: userId,
-        amount: coinAmount,
-        type: transactionType,
-        description
-      });
-
+      // Không log transaction cho chat (để giảm database bloat)
       return {
         success: true,
         awarded: coinAmount,
