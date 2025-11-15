@@ -30,7 +30,9 @@ class WerewolfActionService {
       }
 
       const game = gameResult.data;
-      const guard = game.players.find(p => p.userId === userId && p.role === WEREWOLF_CONFIG.ROLES.GUARD && p.isAlive);
+      const guard = game.players.find(
+        p => p.userId === userId && p.role === WEREWOLF_CONFIG.ROLES.GUARD && p.isAlive
+      );
 
       if (!guard) {
         return { success: false, error: 'INVALID_GUARD' };
@@ -45,6 +47,7 @@ class WerewolfActionService {
       const nightActions = {
         ...game.currentNightActions,
         guardProtected: targetUserId,
+        guardLastProtected: targetUserId, // ✅ Fix: Update for next night restriction
         guardVoted: true
       };
 
@@ -54,7 +57,8 @@ class WerewolfActionService {
       }
 
       // Send confirmation DM to guard
-      const targetName = game.players.find(p => p.userId === targetUserId)?.displayName || 'Unknown';
+      const targetName =
+        game.players.find(p => p.userId === targetUserId)?.displayName || 'Unknown';
       await this.sendGuardResultDM(userId, targetName, client);
 
       return { success: true };
@@ -81,7 +85,9 @@ class WerewolfActionService {
       }
 
       const game = gameResult.data;
-      const seer = game.players.find(p => p.userId === userId && p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive);
+      const seer = game.players.find(
+        p => p.userId === userId && p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive
+      );
 
       if (!seer) {
         return { success: false, error: 'INVALID_SEER' };

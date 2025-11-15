@@ -1,6 +1,11 @@
 import { werewolfLobbyService, werewolfGameRepository } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
-import { createErrorEmbed, createWarningEmbed, createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+  createSuccessEmbed,
+  createInfoEmbed
+} from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
 
 /**
@@ -43,43 +48,49 @@ class LobbyHandler {
             errorMessage = MESSAGES.SYSTEM.ERROR.DESCRIPTION;
         }
 
-        await interaction.reply({
-          embeds: [
-            createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.TITLE,
-              description: errorMessage
-            })
-          ],
-          flags: [MessageFlags.Ephemeral]
-        });
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({
+            embeds: [
+              createErrorEmbed({
+                title: MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.TITLE,
+                description: errorMessage
+              })
+            ],
+            flags: [MessageFlags.Ephemeral]
+          });
+        }
         return true;
       }
 
       // Update lobby embed
       await this.updateLobbyEmbed(interaction, gameId);
 
-      await interaction.reply({
-        embeds: [
-          createSuccessEmbed({
-            title: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.TITLE,
-            description: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.DESCRIPTION
-          })
-        ],
-        flags: [MessageFlags.Ephemeral]
-      });
+      if (!interaction.replied && !interaction.deferred) {
+        await interaction.reply({
+          embeds: [
+            createSuccessEmbed({
+              title: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.TITLE,
+              description: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+      }
 
       return true;
     } catch (error) {
       console.error('[LobbyHandler] Error handling join button:', error);
-      await interaction.reply({
-        embeds: [
-          createErrorEmbed({
-            title: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.TITLE,
-            description: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.DESCRIPTION
-          })
-        ],
-        flags: [MessageFlags.Ephemeral]
-      });
+      if (!interaction.replied && !interaction.deferred) {
+        await interaction.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.TITLE,
+              description: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+      }
       return true;
     }
   }
@@ -109,43 +120,49 @@ class LobbyHandler {
             errorMessage = MESSAGES.SYSTEM.ERROR.DESCRIPTION;
         }
 
-        await interaction.reply({
-          embeds: [
-            createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.TITLE,
-              description: errorMessage
-            })
-          ],
-          flags: [MessageFlags.Ephemeral]
-        });
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({
+            embeds: [
+              createErrorEmbed({
+                title: MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.TITLE,
+                description: errorMessage
+              })
+            ],
+            flags: [MessageFlags.Ephemeral]
+          });
+        }
         return true;
       }
 
       // Update lobby embed
       await this.updateLobbyEmbed(interaction, gameId);
 
-      await interaction.reply({
-        embeds: [
-          createSuccessEmbed({
-            title: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.TITLE,
-            description: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.DESCRIPTION
-          })
-        ],
-        flags: [MessageFlags.Ephemeral]
-      });
+      if (!interaction.replied && !interaction.deferred) {
+        await interaction.reply({
+          embeds: [
+            createSuccessEmbed({
+              title: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.TITLE,
+              description: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+      }
 
       return true;
     } catch (error) {
       console.error('[LobbyHandler] Error handling leave button:', error);
-      await interaction.reply({
-        embeds: [
-          createErrorEmbed({
-            title: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.TITLE,
-            description: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.DESCRIPTION
-          })
-        ],
-        flags: [MessageFlags.Ephemeral]
-      });
+      if (!interaction.replied && !interaction.deferred) {
+        await interaction.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.TITLE,
+              description: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+      }
       return true;
     }
   }
@@ -191,12 +208,16 @@ class LobbyHandler {
 
       // Check player count
       const playerCount = gameResult.data.players.length;
-      if (playerCount < 5) { // WEREWOLF_CONFIG.MIN_PLAYERS
+      if (playerCount < 5) {
+        // WEREWOLF_CONFIG.MIN_PLAYERS
         await interaction.reply({
           embeds: [
             createWarningEmbed({
               title: MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.DESCRIPTION(5, playerCount)
+              description: MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.DESCRIPTION(
+                5,
+                playerCount
+              )
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -204,12 +225,16 @@ class LobbyHandler {
         return true;
       }
 
-      if (playerCount > 20) { // WEREWOLF_CONFIG.MAX_PLAYERS
+      if (playerCount > 20) {
+        // WEREWOLF_CONFIG.MAX_PLAYERS
         await interaction.reply({
           embeds: [
             createWarningEmbed({
               title: MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.DESCRIPTION(20, playerCount)
+              description: MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.DESCRIPTION(
+                20,
+                playerCount
+              )
             })
           ],
           flags: [MessageFlags.Ephemeral]
