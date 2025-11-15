@@ -17,7 +17,7 @@ export const WORDCHAIN_CONFIG = {
   MAX_RANDOM_WORD_ATTEMPTS: 100,
 
   // Thời gian xóa tin nhắn lỗi (ms)
-  ERROR_MESSAGE_DELETE_DELAY: 1500,
+  ERROR_MESSAGE_DELETE_DELAY: 1000,
 
   // Thời gian xóa tin nhắn lệnh help (ms)
   HELP_MESSAGE_DELETE_DELAY: 2000
