@@ -16,4 +16,7 @@ const tempVoiceSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Add compound unique index for guildId + ownerId
+tempVoiceSchema.index({ guildId: 1, ownerId: 1 }, { unique: true });
+
 export const TempVoice = mongoose.model('TempVoice', tempVoiceSchema);
