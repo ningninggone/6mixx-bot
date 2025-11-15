@@ -1,7 +1,7 @@
 import { messageHandler } from '../commands/wordchain/handlers/index.js';
 import { onlyMediaHandler } from '../commands/onlymedia/index.js';
 import { pinHandler } from '../commands/pin/handlers/index.js';
-import { coinService, guildRepository as coinGuildRepo } from '../commands/coin/index.js';
+import { coinService } from '../commands/coin/index.js';
 import { COIN_CONFIG } from '../commands/coin/utils/config.js';
 
 export default {
@@ -36,13 +36,10 @@ export default {
 
       // Award coin cho user nếu đủ điều kiện (không phải command)
       try {
-        const coinConfig = await coinGuildRepo.getCoinConfig(message.guild.id);
-
-        if (coinService.canAwardCoinForMessage(message, coinConfig)) {
+        if (coinService.canAwardCoinForMessage(message)) {
           const result = await coinService.awardCoinForMessage(
             message.author.id,
-            message.channel.id,
-            coinConfig
+            message.channel.id
           );
 
           if (result.success) {

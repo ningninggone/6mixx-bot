@@ -8,6 +8,18 @@ export const COIN_CONFIG = {
   PREMIUM_CHANNEL_ID: '1401221639403864238', // Kênh premium với random thưởng lớn
   PREMIUM_CHANNEL_MIN: 800, // Số coin thưởng tối thiểu cho kênh premium
   PREMIUM_CHANNEL_MAX: 1000, // Số coin thưởng tối đa cho kênh premium
+  SPECIAL_CHANNEL_IDS: [
+    // Thêm ID các kênh đặc biệt vào đây (nhận 1000 coin cố định)
+    // Ví dụ: '1234567890123456789', '9876543210987654321'
+  ], // Danh sách ID các kênh đặc biệt
+  EXCLUDED_CHANNEL_IDS: [
+    // Thêm ID các kênh loại trừ vào đây (không nhận coin)
+    // Ví dụ: '1234567890123456789', '9876543210987654321'
+  ], // Danh sách ID kênh loại trừ
+  EXCLUDED_ROLE_IDS: [
+    // Thêm ID các role loại trừ vào đây (không nhận coin)
+    // Ví dụ: '1234567890123456789', '9876543210987654321'
+  ], // Danh sách ID role loại trừ
   COOLDOWN_MS: 2 * 60 * 1000, // Cooldown 2 phút giữa các lần thưởng coin
 
   // Transfer settings

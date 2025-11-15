@@ -194,21 +194,20 @@ class CoinService {
   /**
    * Check if message qualifies for coin award
    * @param {Object} message - Discord message
-   * @param {Object} config - Coin config
    * @returns {boolean}
    */
-  canAwardCoinForMessage(message, config) {
+  canAwardCoinForMessage(message) {
     // Check if author is bot
     if (message.author.bot) return false;
 
     // Check if in excluded channel
-    if (config.excludedChannelIds?.includes(message.channel.id)) {
+    if (COIN_CONFIG.EXCLUDED_CHANNEL_IDS.includes(message.channel.id)) {
       return false;
     }
 
     // Check if author has excluded role
-    if (config.excludedRoleIds && message.member?.roles) {
-      const hasExcludedRole = config.excludedRoleIds.some(roleId =>
+    if (message.member?.roles) {
+      const hasExcludedRole = COIN_CONFIG.EXCLUDED_ROLE_IDS.some(roleId =>
         message.member.roles.cache.has(roleId)
       );
       if (hasExcludedRole) return false;
@@ -221,10 +220,9 @@ class CoinService {
    * Award coin for message with channel-specific logic
    * @param {string} userId - Discord user ID
    * @param {string} channelId - Discord channel ID
-   * @param {Object} coinConfig - Coin configuration
    * @returns {Promise<{success: boolean, awarded?: number, newBalance?: number, error?: string}>}
    */
-  async awardCoinForMessage(userId, channelId, coinConfig) {
+  async awardCoinForMessage(userId, channelId) {
     try {
       // Check cooldown
       const canAward = await cooldownService.canAwardCoin(userId);
@@ -250,7 +248,7 @@ class CoinService {
         description = `Premium channel bonus trong <#${channelId}>`;
       }
       // Check if special channel (from config)
-      else if (coinConfig.specialChannelIds?.includes(channelId)) {
+      else if (COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)) {
         coinAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS;
         transactionType = 'special_channel_bonus';
         description = `Special channel bonus trong <#${channelId}>`;

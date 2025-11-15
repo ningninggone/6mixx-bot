@@ -165,12 +165,7 @@ export const COIN_MESSAGES = {
         VALUE:
           '• `.coinadd @user 500` — Thêm coin cho user\n' +
           '• `.coinremove @user 100` — Trừ coin của user\n' +
-          `• \`.coinspecial add #kênh\` — Thêm kênh đặc biệt (${COIN_CONFIG.SPECIAL_CHANNEL_BONUS} coin)\n` +
-          '• `.coinspecial remove #kênh` — Xóa kênh đặc biệt\n' +
-          '• `.coinspecial list` — Xem kênh đặc biệt\n' +
-          '• `.coinsetup exclude channel #kênh` — Loại trừ kênh\n' +
-          '• `.coinsetup exclude role @role` — Loại trừ role\n' +
-          '• `.coinsetup list` — Xem cấu hình hiện tại'
+          '• `.coinbalance @user` — Xem coin của người khác'
       }
     }
   },
@@ -195,36 +190,6 @@ export const COIN_MESSAGES = {
       title: 'CÚ PHÁP SAI',
       description:
         '**Cách dùng:** `.coinremove @user <số_coin>`\n\n' + '**Ví dụ:** `.coinremove @user 100`'
-    },
-    ADMIN_SETUP_SYNTAX: {
-      title: 'CÚ PHÁP SAI',
-      description:
-        '**Cách dùng:**\n' +
-        '• `.coinsetup exclude channel <#kênh1> <#kênh2>...` — Loại trừ kênh\n' +
-        '• `.coinsetup exclude role <@role1> <@role2>...` — Loại trừ role\n' +
-        '• `.coinsetup remove channel <#kênh1> <#kênh2>...` — Bỏ loại trừ kênh\n' +
-        '• `.coinsetup remove role <@role1> <@role2>...` — Bỏ loại trừ role\n' +
-        '• `.coinsetup list` — Xem danh sách loại trừ hiện tại'
-    }
-  },
-
-  // ============================================
-  // ADMIN INFO MESSAGES
-  // ============================================
-  ADMIN_INFO: {
-    EXCLUDED_CHANNELS: {
-      title: 'KÊNH LOẠI TRỪ COIN',
-      description: channels =>
-        channels.length > 0
-          ? `Các kênh sau **không** được cộng coin khi chat:\n${channels.map(id => `<#${id}>`).join(', ')}`
-          : 'Không có kênh nào bị loại trừ.'
-    },
-    EXCLUDED_ROLES: {
-      title: 'ROLE LOẠI TRỪ COIN',
-      description: roles =>
-        roles.length > 0
-          ? `Các role sau **không** được cộng coin khi chat:\n${roles.map(id => `<@&${id}>`).join(', ')}`
-          : 'Không có role nào bị loại trừ.'
     }
   },
 
@@ -247,4 +212,3 @@ export const COIN_MESSAGES = {
     OUTGOING: 'CHUYỂN ĐI'
   }
 };
-

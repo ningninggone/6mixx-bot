@@ -64,15 +64,13 @@ export const HELP_MESSAGES = {
         '- `log message|moderation ...` — Thiết lập nhật ký\n' +
         '- `greet hello|goodbye ...` — Thiết lập chào mừng\n' +
         '- `statsetup ...` — Thiết lập thống kê\n' +
-        '- `reportsetup ...`, `feedbacksetup ...` — Thiết lập phiếu\n' +
-        '- `coinsetup exclude|remove ...` — Thiết lập coin'
+        '- `reportsetup ...`, `feedbacksetup ...` — Thiết lập phiếu\n'
     },
     COIN_ADMIN: {
       name: 'QUẢN TRỊ COIN',
       value:
         '- `coinadd @user <số_coin>` — Thêm coin cho user\n' +
         '- `coinremove @user <số_coin>` — Trừ coin của user\n' +
-        '- `coinsetup list` — Xem cấu hình coin hiện tại\n' +
         '- `coinlog @user [filter] [trang]` — Xem lịch sử giao dịch user'
     }
   }
