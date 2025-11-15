@@ -36,57 +36,57 @@ class TransactionRepository {
    */
   async getTransactionHistory(userId, filter = 'all', page = 1, limit = 10) {
     try {
-      // Validate
-      if (page < 1) page = 1;
-      if (limit < 1) limit = 10;
+      page = Math.max(1, parseInt(page));
+      limit = Math.min(100, Math.max(1, parseInt(limit)));
 
-      // Build query based on filter
-      let query = {};
-      switch (filter) {
-        case 'incoming':
-          query.toUserId = userId;
-          query.type = { $ne: 'admin_remove' };
-          break;
-
-        case 'outgoing':
-          query.$or = [
-            { fromUserId: userId, type: { $nin: ['admin_add', 'admin_remove'] } },
-            { toUserId: userId, type: 'admin_remove' }
-          ];
-          break;
-
-        case 'all':
-          query.$or = [
-            { toUserId: userId },
-            {
-              fromUserId: userId,
-              type: { $nin: ['admin_add', 'admin_remove'] }
-            },
-            { toUserId: userId, type: 'admin_remove' }
-          ];
-          break;
-      }
-
-      // Count total
-      const totalTransactions = await CoinTransaction.countDocuments(query);
-      const totalPages = Math.ceil(totalTransactions / limit);
-
-      // Query with pagination
+      const query = this._buildTransactionQuery(userId, filter);
       const skip = (page - 1) * limit;
-      const transactions = await CoinTransaction.find(query)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .lean();
+
+      const [transactions, totalTransactions] = await Promise.all([
+        CoinTransaction.find(query)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .select('-__v')
+          .lean(),
+        CoinTransaction.countDocuments(query)
+      ]);
 
       return {
         transactions,
         totalTransactions,
-        totalPages
+        totalPages: Math.ceil(totalTransactions / limit),
+        currentPage: page
       };
     } catch (error) {
-      console.error('[TransactionRepository] Error getting transaction history:', error);
-      return { transactions: [], totalTransactions: 0, totalPages: 0 };
+      console.error('[TransactionRepository] Error:', error);
+      throw error;
+    }
+  }
+
+  _buildTransactionQuery(userId, filter) {
+    const adminTypes = ['admin_add', 'admin_remove'];
+
+    switch (filter) {
+      case 'incoming':
+        return {
+          toUserId: userId,
+          type: { $ne: 'admin_remove' }
+        };
+
+      case 'outgoing':
+        return {
+          $or: [
+            { fromUserId: userId, type: { $nin: adminTypes } },
+            { toUserId: userId, type: 'admin_remove' }
+          ]
+        };
+
+      case 'all':
+      default:
+        return {
+          $or: [{ toUserId: userId }, { fromUserId: userId, type: { $nin: adminTypes } }]
+        };
     }
   }
 
