@@ -198,20 +198,8 @@ class CoinService {
    */
   canAwardCoinForMessage(message) {
     // Check if author is bot
-    if (message.author.bot) return false;
-
-    // Check if in excluded channel
-    if (COIN_CONFIG.EXCLUDED_CHANNEL_IDS.includes(message.channel.id)) {
+    if (message.author.bot || COIN_CONFIG.EXCLUDED_CHANNEL_IDS.includes(message.channel.id))
       return false;
-    }
-
-    // Check if author has excluded role
-    if (message.member?.roles) {
-      const hasExcludedRole = COIN_CONFIG.EXCLUDED_ROLE_IDS.some(roleId =>
-        message.member.roles.cache.has(roleId)
-      );
-      if (hasExcludedRole) return false;
-    }
 
     return true;
   }
@@ -224,22 +212,28 @@ class CoinService {
    */
   async awardCoinForMessage(userId, channelId) {
     try {
-      // Check cooldown
-      const canAward = await cooldownService.canAwardCoin(userId);
-      if (!canAward) {
-        return { success: false, error: 'COOLDOWN_ACTIVE' };
-      }
-
-      // Update cooldown immediately
-      await cooldownService.updateCooldown(userId);
-
-      // Determine coin amount based on channel type
+      // Determine coin amount and cooldown logic based on channel type
       let coinAmount;
       let transactionType = 'award';
       let description = 'Nhận coin từ chat';
 
-      // Check if premium channel (hardcoded ID)
-      if (channelId === COIN_CONFIG.PREMIUM_CHANNEL_ID) {
+      // Special channels: +1000 coin, NO cooldown
+      if (COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)) {
+        coinAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS;
+        transactionType = 'special_channel_bonus';
+        description = `Special channel bonus trong <#${channelId}>`;
+      }
+      // Premium channels: random + cooldown
+      else if (COIN_CONFIG.PREMIUM_CHANNEL_IDS.includes(channelId)) {
+        // Check cooldown
+        const canAward = await cooldownService.canAwardCoin(userId);
+        if (!canAward) {
+          return { success: false, error: 'COOLDOWN_ACTIVE' };
+        }
+
+        // Update cooldown immediately
+        await cooldownService.updateCooldown(userId);
+
         coinAmount =
           Math.floor(
             Math.random() * (COIN_CONFIG.PREMIUM_CHANNEL_MAX - COIN_CONFIG.PREMIUM_CHANNEL_MIN + 1)
@@ -247,14 +241,17 @@ class CoinService {
         transactionType = 'premium_channel_bonus';
         description = `Premium channel bonus trong <#${channelId}>`;
       }
-      // Check if special channel (from config)
-      else if (COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)) {
-        coinAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS;
-        transactionType = 'special_channel_bonus';
-        description = `Special channel bonus trong <#${channelId}>`;
-      }
-      // Normal channel
+      // Normal channels: random + cooldown
       else {
+        // Check cooldown
+        const canAward = await cooldownService.canAwardCoin(userId);
+        if (!canAward) {
+          return { success: false, error: 'COOLDOWN_ACTIVE' };
+        }
+
+        // Update cooldown immediately
+        await cooldownService.updateCooldown(userId);
+
         coinAmount =
           Math.floor(
             Math.random() * (COIN_CONFIG.COIN_AMOUNT_MAX - COIN_CONFIG.COIN_AMOUNT_MIN + 1)

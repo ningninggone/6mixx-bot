@@ -1,50 +1,140 @@
-// Coin system configuration constants
+/**
+ * Coin System Configuration
+ *
+ * Tất cả cấu hình cho hệ thống coin được tập trung tại đây.
+ * Chỉnh sửa các giá trị này để tùy chỉnh cách thức hoạt động của hệ thống.
+ *
+ * Để lấy ID kênh/role: Bật Developer Mode trong Discord > Right-click > Copy ID
+ */
 
 export const COIN_CONFIG = {
-  // Coin award settings
-  COIN_AMOUNT_MIN: 200, // Số coin thưởng tối thiểu mỗi lần chat
-  COIN_AMOUNT_MAX: 500, // Số coin thưởng tối đa mỗi lần chat
-  SPECIAL_CHANNEL_BONUS: 1000, // Coin thưởng cho kênh đặc biệt
-  PREMIUM_CHANNEL_ID: '1401221639403864238', // Kênh premium với random thưởng lớn
-  PREMIUM_CHANNEL_MIN: 800, // Số coin thưởng tối thiểu cho kênh premium
-  PREMIUM_CHANNEL_MAX: 1000, // Số coin thưởng tối đa cho kênh premium
+  // ============================================
+  // CHAT REWARD SETTINGS (Thưởng khi chat)
+  // ============================================
+
+  /**
+   * Coin thưởng khi chat thông thường
+   * Random từ MIN đến MAX mỗi lần chat
+   */
+  COIN_AMOUNT_MIN: 300, // Coin tối thiểu mỗi lần chat
+  COIN_AMOUNT_MAX: 500, // Coin tối đa mỗi lần chat
+
+  /**
+   * Cooldown giữa các lần thưởng coin
+   * Đơn vị: milliseconds (1 phút = 60,000 ms)
+   */
+  COOLDOWN_MS: 2 * 60 * 1000, // 2 phút
+
+  /**
+   * Kênh Premium (cấu hình trong array này)
+   * Nhận thưởng random cao hơn kênh thường
+   */
+  PREMIUM_CHANNEL_IDS: [
+    // Thêm ID các kênh premium vào đây
+    // Ví dụ: '1401221639403864238'
+    // Để trống [] nếu không có kênh premium
+    '1401221639403864238', // xóm trộn
+    '1399608832828772466' // mixx-lore
+  ],
+  PREMIUM_CHANNEL_MIN: 800, // Coin tối thiểu cho kênh premium
+  PREMIUM_CHANNEL_MAX: 1000, // Coin tối đa cho kênh premium
+
+  /**
+   * Kênh Đặc Biệt (cấu hình trong array này)
+   * Nhận thưởng cố định cao
+   */
+  SPECIAL_CHANNEL_BONUS: 1000, // Coin cố định cho kênh đặc biệt
   SPECIAL_CHANNEL_IDS: [
-    // Thêm ID các kênh đặc biệt vào đây (nhận 1000 coin cố định)
-    // Ví dụ: '1234567890123456789', '9876543210987654321'
-  ], // Danh sách ID các kênh đặc biệt
+    // Thêm ID các kênh đặc biệt vào đây
+    // Ví dụ: '1234567890123456789'
+    // Để trống [] nếu không có kênh đặc biệt
+    '1422812713247047771', // ảnh chụp
+    '1422812790401273866', // tranh vẽ
+    '1398866104172019732' // flex
+  ],
+
+  /**
+   * Loại trừ kênh (không nhận coin khi chat)
+   */
   EXCLUDED_CHANNEL_IDS: [
-    // Thêm ID các kênh loại trừ vào đây (không nhận coin)
-    // Ví dụ: '1234567890123456789', '9876543210987654321'
-  ], // Danh sách ID kênh loại trừ
-  EXCLUDED_ROLE_IDS: [
-    // Thêm ID các role loại trừ vào đây (không nhận coin)
-    // Ví dụ: '1234567890123456789', '9876543210987654321'
-  ], // Danh sách ID role loại trừ
-  COOLDOWN_MS: 2 * 60 * 1000, // Cooldown 2 phút giữa các lần thưởng coin
+    // Thêm ID các kênh MUỐN LOẠI TRỪ vào đây
+    // Ví dụ: '1234567890123456789'
+    // Để trống [] nếu không loại trừ kênh nào
+    '1398307381322191030', // wimo check
+    '1425734104053452820', // spam bot
+    '1432254570792484895' // nối từ
+  ],
 
-  // Transfer settings
-  TRANSFER_FEE_PERCENT: 5, // Phí chuyển coin 5%
-  MIN_TRANSFER_AMOUNT: 10, // Số coin tối thiểu để transfer
+  // ============================================
+  // TRANSFER SETTINGS (Chuyển coin)
+  // ============================================
 
-  // Leaderboard settings
-  LEADERBOARD_PAGE_SIZE: 10, // Số users hiển thị mỗi trang
-  MAX_LEADERBOARD_PAGES: 50, // Giới hạn số trang leaderboard tối đa
+  /**
+   * Phí chuyển coin (tính theo %)
+   */
+  TRANSFER_FEE_PERCENT: 5, // 5% phí chuyển coin
 
-  // WordChain settings
-  WORDCHAIN_WORD_REWARD: 100, // Coin thưởng mỗi từ nối được
+  /**
+   * Số coin tối thiểu để chuyển
+   */
+  MIN_TRANSFER_AMOUNT: 10, // Tối thiểu 10 coin
+
+  // ============================================
+  // LEADERBOARD SETTINGS (Bảng xếp hạng)
+  // ============================================
+
+  /**
+   * Số người hiển thị mỗi trang leaderboard
+   */
+  LEADERBOARD_PAGE_SIZE: 10,
+
+  /**
+   * Giới hạn số trang tối đa
+   */
+  MAX_LEADERBOARD_PAGES: 50,
+
+  // ============================================
+  // GAME REWARDS (Thưởng từ game)
+  // ============================================
+
+  /**
+   * WordChain Game Rewards
+   */
+  WORDCHAIN_WORD_REWARD: 100, // Coin mỗi từ nối được
   WORDCHAIN_SEARCH_PENALTY: 100, // Coin phạt mỗi lần search
-  WORDCHAIN_WINNER_BONUS: 1000, // Coin thưởng cho người thắng
+  WORDCHAIN_WINNER_BONUS: 1000, // Coin thưởng người thắng
 
-  // Confession settings
-  CONFESSION_APPROVE_REWARD: 5000, // Coin thưởng khi confession được duyệt
+  /**
+   * Confession System Rewards
+   */
+  CONFESSION_APPROVE_REWARD: 5000, // Coin khi confession được duyệt
 
-  // Transaction log settings
-  TRANSACTION_LOG_PAGE_SIZE: 10, // Số transactions mỗi trang
-  MAX_TRANSACTION_PAGES: 1000, // Giới hạn số trang transaction tối đa
+  // ============================================
+  // TRANSACTION LOG SETTINGS (Lịch sử giao dịch)
+  // ============================================
 
-  // Notification settings
-  COIN_NOTIFICATION_CHANNEL_ID: '1398307381322191030', // Kênh thông báo nhận coin
+  /**
+   * Số giao dịch hiển thị mỗi trang
+   */
+  TRANSACTION_LOG_PAGE_SIZE: 10,
 
-  // Emojis
+  /**
+   * Giới hạn số trang tối đa
+   */
+  MAX_TRANSACTION_PAGES: 1000,
+
+  // ============================================
+  // SYSTEM SETTINGS (Cài đặt hệ thống)
+  // ============================================
+
+  /**
+   * Kênh thông báo nhận coin
+   * Bot sẽ gửi thông báo vào kênh này khi ai đó nhận coin
+   */
+  COIN_NOTIFICATION_CHANNEL_ID: '1398307381322191030',
+
+  /**
+   * Emoji coin (custom emoji của server)
+   */
   EMOJI_MIXX_COIN: '<a:mixx_coin:1437095176362397821>'
 };
