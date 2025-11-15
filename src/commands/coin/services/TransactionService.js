@@ -6,14 +6,6 @@ import { transactionRepository } from '../repositories/index.js';
  */
 class TransactionService {
   /**
-   * Generate unique transaction ID
-   * @returns {string}
-   */
-  #generateTransactionId() {
-    return `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-  }
-
-  /**
    * Log a transaction
    * @param {Object} data - Transaction data
    * @returns {Promise<{success: boolean, transaction?: Object, error?: string}>}
@@ -21,7 +13,6 @@ class TransactionService {
   async logTransaction(data) {
     try {
       const transactionData = {
-        transactionId: this.#generateTransactionId(),
         ...data
       };
 
@@ -70,4 +61,3 @@ class TransactionService {
 }
 
 export const transactionService = new TransactionService();
-

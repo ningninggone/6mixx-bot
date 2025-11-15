@@ -2,12 +2,6 @@ import mongoose from 'mongoose';
 
 const coinTransactionSchema = new mongoose.Schema(
   {
-    transactionId: {
-      type: String,
-      required: true,
-      index: true,
-      unique: true
-    },
     fromUserId: {
       type: String,
       index: true
