@@ -66,6 +66,12 @@ class RewardService {
       await Promise.all(
         rewards.map(async reward => {
           try {
+            // Skip if no coin change (không log transaction 0 coin)
+            if (reward.total === 0) {
+              console.log(`⏭️ ${reward.username} không có thay đổi coin`);
+              return;
+            }
+
             // Update coin balance (có thể âm)
             await User.findOneAndUpdate(
               { userId: reward.userId },
@@ -74,16 +80,25 @@ class RewardService {
             );
 
             // Log transaction
-            await transactionService.logTransaction({
-              toUserId: reward.userId,
+            // Thưởng (positive): toUserId (incoming filter)
+            // Phạt (negative): fromUserId (outgoing filter)
+            const transactionData = {
               amount: Math.abs(reward.total),
               type: 'wordchain',
               channelId
-            });
+            };
+
+            if (reward.total > 0) {
+              transactionData.toUserId = reward.userId; // Thưởng -> incoming
+            } else {
+              transactionData.fromUserId = reward.userId; // Phạt -> outgoing
+            }
+
+            await transactionService.logTransaction(transactionData);
 
             // Log success
             console.log(
-              `🎉 ${reward.username} nhận ${reward.total} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+              `🎉 ${reward.username} ${reward.total > 0 ? 'nhận' : 'bị phạt'} ${Math.abs(reward.total)} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
             );
 
             totalAwarded += reward.total;
