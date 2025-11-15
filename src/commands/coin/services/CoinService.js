@@ -214,14 +214,10 @@ class CoinService {
     try {
       // Determine coin amount and cooldown logic based on channel type
       let coinAmount;
-      let transactionType = 'award';
-      let description = 'Nhận coin từ chat';
 
       // Special channels: +1000 coin, NO cooldown
       if (COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)) {
         coinAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS;
-        transactionType = 'special_channel_bonus';
-        description = `Special channel bonus trong <#${channelId}>`;
       }
       // Premium channels: random + cooldown
       else if (COIN_CONFIG.PREMIUM_CHANNEL_IDS.includes(channelId)) {
@@ -238,8 +234,6 @@ class CoinService {
           Math.floor(
             Math.random() * (COIN_CONFIG.PREMIUM_CHANNEL_MAX - COIN_CONFIG.PREMIUM_CHANNEL_MIN + 1)
           ) + COIN_CONFIG.PREMIUM_CHANNEL_MIN;
-        transactionType = 'premium_channel_bonus';
-        description = `Premium channel bonus trong <#${channelId}>`;
       }
       // Normal channels: random + cooldown
       else {
@@ -269,12 +263,11 @@ class CoinService {
         success: true,
         awarded: coinAmount,
         newBalance: result.newBalance,
-        channelType:
-          transactionType === 'premium_channel_bonus'
+        channelType: COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)
+          ? 'special'
+          : COIN_CONFIG.PREMIUM_CHANNEL_IDS.includes(channelId)
             ? 'premium'
-            : transactionType === 'special_channel_bonus'
-              ? 'special'
-              : 'normal'
+            : 'normal'
       };
     } catch (error) {
       console.error('[CoinService] Error awarding coin for message:', error);

@@ -1,5 +1,9 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { createSuccessEmbed, createWarningEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import {
+  createSuccessEmbed,
+  createWarningEmbed,
+  createInfoEmbed
+} from '../../../utils/createEmbed.js';
 import { leaderboardService, transactionService } from '../services/index.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
@@ -37,7 +41,10 @@ class CoinHandler {
       }
 
       // Get new leaderboard data
-      const result = await leaderboardService.getLeaderboard(newPage, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+      const result = await leaderboardService.getLeaderboard(
+        newPage,
+        COIN_CONFIG.LEADERBOARD_PAGE_SIZE
+      );
 
       if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
@@ -234,7 +241,8 @@ class CoinHandler {
       }
 
       // Create embed
-      const filterText = filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
+      const filterText =
+        filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
       const embed = createInfoEmbed({
         title: `📊 Lịch sử giao dịch ${targetUsername}`,
         fields: [],
@@ -277,7 +285,6 @@ class CoinHandler {
    */
   #createTransactionField(transaction, userId) {
     const timestamp = formatDate(transaction.createdAt);
-    const typeText = this.#getTransactionTypeText(transaction.type);
     const amount = transaction.amount.toLocaleString();
 
     let description = '';
@@ -306,19 +313,6 @@ class CoinHandler {
       value: description,
       inline: false
     };
-  }
-
-  /**
-   * Get transaction type display text
-   * @private
-   */
-  #getTransactionTypeText(type) {
-    const typeMap = {
-      transfer: 'Chuyển coin',
-      admin_add: 'Admin cộng',
-      admin_remove: 'Admin trừ'
-    };
-    return typeMap[type] || type;
   }
 
   /**
@@ -380,4 +374,3 @@ class CoinHandler {
 }
 
 export const coinHandler = new CoinHandler();
-
