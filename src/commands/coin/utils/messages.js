@@ -138,7 +138,7 @@ export const COIN_MESSAGES = {
           '**Xem thông tin:**\n' +
           '• `.coinbalance` — Xem coin và rank của bạn\n' +
           '• `.coinleaderboard` — Bảng xếp hạng coin\n' +
-          '• `.coinlog` — Lịch sử giao dịch\n\n' +
+          '• `.coinlog` — Lịch sử giao dịch (transfer, game, shop, admin)\n\n' +
           '**Trao đổi:**\n' +
           `• \`.cointransfer @user 100\` — Chuyển coin (phí ${COIN_CONFIG.TRANSFER_FEE_PERCENT}%)\n` +
           '• `.coinbalance @user` — Xem coin của người khác (chỉ admin)'

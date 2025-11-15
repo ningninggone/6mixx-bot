@@ -177,8 +177,8 @@ class ShopService {
         fromUserId: userId,
         toUserId: userId,
         amount: album.value,
-        type: 'shop_purchase',
-        description: `Mua album: ${album.name}`
+        type: 'shop_purchase_album',
+        description: album.name
       });
 
       return {

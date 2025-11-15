@@ -403,7 +403,6 @@ class ConfessionHandler {
           toUserId: confession.authorId,
           amount: coinReward,
           type: 'confession_approve',
-          description: `Confession #${confessionId} được duyệt`,
           channelId: thread.id,
           messageId: thread.id
         });
@@ -539,10 +538,7 @@ class ConfessionHandler {
 
       const confirmEmbed = createWarningEmbed({
         title: MESSAGES.WARNINGS.DELETE_CONFIRM.TITLE,
-        description: MESSAGES.WARNINGS.DELETE_CONFIRM.DESCRIPTION(
-          confessionId,
-          statusText
-        )
+        description: MESSAGES.WARNINGS.DELETE_CONFIRM.DESCRIPTION(confessionId, statusText)
       });
 
       const confirmButtons = this.#createDeleteConfirmButtons(confessionId);

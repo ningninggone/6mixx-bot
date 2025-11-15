@@ -39,7 +39,7 @@ const coinTransactionSchema = new mongoose.Schema(
         'admin_remove',
         'wordchain',
         'confession_approve',
-        'shop_purchase'
+        'shop_purchase_album'
       ],
       index: true
     },

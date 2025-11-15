@@ -78,7 +78,6 @@ class RewardService {
               toUserId: reward.userId,
               amount: Math.abs(reward.total),
               type: 'wordchain',
-              description: `WordChain reward: ${reward.wordsCount} từ${reward.winnerBonus > 0 ? ' + winner bonus' : ''}${reward.searchCount > 0 ? ` - ${reward.searchCount} search` : ''}`,
               channelId
             });
 

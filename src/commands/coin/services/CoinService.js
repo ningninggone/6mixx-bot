@@ -40,8 +40,7 @@ class CoinService {
       await transactionService.logTransaction({
         toUserId: userId,
         amount: awardedAmount,
-        type: 'award',
-        description: 'Nhận coin từ chat'
+        type: 'award'
       });
 
       return {
@@ -93,8 +92,7 @@ class CoinService {
         toUserId,
         amount,
         fee,
-        type: 'transfer',
-        description: `Chuyển coin từ ${fromUserId} đến ${toUserId}`
+        type: 'transfer'
       });
 
       return {
@@ -131,8 +129,7 @@ class CoinService {
         fromUserId: adminUserId,
         toUserId: userId,
         amount,
-        type: 'admin_add',
-        description: `Admin thêm ${amount} coin`
+        type: 'admin_add'
       });
 
       return { success: true, newBalance: result.newBalance };
@@ -171,8 +168,7 @@ class CoinService {
         fromUserId: adminUserId,
         toUserId: userId,
         amount,
-        type: 'admin_remove',
-        description: `Admin trừ ${amount} coin`
+        type: 'admin_remove'
       });
 
       return { success: true, newBalance: result.newBalance };
