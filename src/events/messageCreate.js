@@ -2,7 +2,6 @@ import { messageHandler } from '../commands/wordchain/handlers/index.js';
 import { onlyMediaHandler } from '../commands/onlymedia/index.js';
 import { pinHandler } from '../commands/pin/handlers/index.js';
 import { coinService } from '../commands/coin/index.js';
-import { COIN_CONFIG } from '../commands/coin/utils/config.js';
 
 export default {
   name: 'messageCreate',
@@ -52,20 +51,6 @@ export default {
             }
 
             console.log(`🎉 ${message.author.username} nhận ${result.awarded} coin${channelInfo}`);
-
-            // Gửi thông báo vào kênh notification
-            try {
-              const notificationChannel = message.guild.channels.cache.get(
-                COIN_CONFIG.COIN_NOTIFICATION_CHANNEL_ID
-              );
-              if (notificationChannel && notificationChannel.isTextBased()) {
-                await notificationChannel.send(
-                  `🎉 **${message.author.username}** nhận **${result.awarded}** ${COIN_CONFIG.EMOJI_MIXX_COIN}${channelInfo}!`
-                );
-              }
-            } catch (error) {
-              console.error('❌ Lỗi khi gửi thông báo coin:', error);
-            }
           }
         }
       } catch (error) {

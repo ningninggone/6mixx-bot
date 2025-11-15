@@ -1,0 +1,210 @@
+import { werewolfGameService, werewolfChannelService } from '../services/index.js';
+import { MessageFlags } from 'discord.js';
+import { createErrorEmbed, createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { MESSAGES } from '../utils/messages.js';
+
+/**
+ * EndGameHandler - Handle end-game interactions
+ * Singleton pattern
+ *
+ * Responsibilities:
+ * - Game restart buttons
+ * - Game cleanup buttons
+ */
+class EndGameHandler {
+  /**
+   * Handle restart button
+   * @param {ButtonInteraction} interaction - Discord button interaction
+   * @param {Client} client - Discord client
+   * @returns {Promise<boolean>} True if handled
+   */
+  async handleRestartButton(interaction, client) {
+    try {
+      const gameId = interaction.customId.split('_')[2];
+
+      // Get game data
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) {
+        await interaction.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.TITLE,
+              description: MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+        return true;
+      }
+
+      const game = gameResult.data;
+
+      // Check permissions (host or admin)
+      const isHost = game.hostId === interaction.user.id;
+      const isAdmin = interaction.member.permissions.has('Administrator');
+
+      if (!isHost && !isAdmin) {
+        await interaction.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.TITLE,
+              description: MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+        return true;
+      }
+
+      // Reply preparing
+      await interaction.reply({
+        embeds: [
+          createInfoEmbed({
+            title: MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.TITLE,
+            description: MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.DESCRIPTION
+          })
+        ]
+      });
+
+      // Cleanup channels
+      const cleanupResult = await werewolfChannelService.cleanupGameChannels(
+        game.guildId,
+        gameId,
+        true, // archiveOnly
+        client
+      );
+
+      if (cleanupResult.success) {
+        console.log(`🗑️ Đã archive threads của game Ma Sói`);
+      }
+
+      // Create new lobby (this would need to be implemented in lobby service)
+      // For now, just acknowledge
+      await interaction.editReply({
+        embeds: [
+          createSuccessEmbed({
+            title: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.TITLE,
+            description: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.DESCRIPTION,
+            footer: { text: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.FOOTER }
+          })
+        ]
+      });
+
+      return true;
+    } catch (error) {
+      console.error('[EndGameHandler] Error handling restart button:', error);
+
+      if (!interaction.replied) {
+        await interaction.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.TITLE,
+              description: MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+      }
+
+      return true;
+    }
+  }
+
+  /**
+   * Handle cleanup button
+   * @param {ButtonInteraction} interaction - Discord button interaction
+   * @param {Client} client - Discord client
+   * @returns {Promise<boolean>} True if handled
+   */
+  async handleCleanupButton(interaction, client) {
+    try {
+      const gameId = interaction.customId.split('_')[2];
+
+      // Get game data
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) {
+        await interaction.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.TITLE,
+              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+        return true;
+      }
+
+      const game = gameResult.data;
+
+      // Check permissions (host or admin)
+      const isHost = game.hostId === interaction.user.id;
+      const isAdmin = interaction.member.permissions.has('Administrator');
+
+      if (!isHost && !isAdmin) {
+        await interaction.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.TITLE,
+              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+        return true;
+      }
+
+      // Reply preparing
+      await interaction.reply({
+        embeds: [
+          createInfoEmbed({
+            title: MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.TITLE,
+            description: MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.DESCRIPTION
+          })
+        ]
+      });
+
+      // Cleanup channels
+      const cleanupResult = await werewolfChannelService.cleanupGameChannels(
+        game.guildId,
+        gameId,
+        true, // archiveOnly
+        client
+      );
+
+      if (cleanupResult.success) {
+        console.log(`🗑️ Đã archive threads của game Ma Sói`);
+      }
+
+      await interaction.editReply({
+        embeds: [
+          createSuccessEmbed({
+            title: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.TITLE,
+            description: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.DESCRIPTION,
+            footer: { text: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.FOOTER }
+          })
+        ]
+      });
+
+      return true;
+    } catch (error) {
+      console.error('[EndGameHandler] Error handling cleanup button:', error);
+
+      if (!interaction.replied) {
+        await interaction.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.TITLE,
+              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+      }
+
+      return true;
+    }
+  }
+}
+
+export const endGameHandler = new EndGameHandler();

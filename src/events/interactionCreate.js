@@ -1,28 +1,5 @@
 import { EmbedBuilder, MessageFlags } from 'discord.js';
-import {
-  handleJoinButton,
-  handleLeaveButton,
-  handleStartButton,
-  handleCancelButton
-} from '../commands/werewolf/utils/lobbyHandlers.js';
-import {
-  handleGuardAction,
-  handleSeerAction,
-  handleSleepWolfAction,
-  handleWolvesAction,
-  handleCurseWolfAction,
-  handleWitchAction,
-  handleHunterAction
-} from '../commands/werewolf/utils/nightActionHandlers.js';
-import {
-  handleDayVote,
-  handleMayorVote,
-  handleMayorDecision
-} from '../commands/werewolf/utils/dayActionHandlers.js';
-import {
-  handleRestartButton,
-  handleCleanupButton
-} from '../commands/werewolf/utils/endGameHandlers.js';
+import { werewolfHandler } from '../commands/werewolf/handlers/index.js';
 import { confessionHandler } from '../commands/confession/index.js';
 import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
 import { coinHandler } from '../commands/coin/index.js';
@@ -93,95 +70,11 @@ export default {
       const customId = interaction.customId;
 
       // ============================================
-      // LOBBY BUTTONS (Join/Leave/Start/Cancel)
+      // WEREWOLF BUTTONS
       // ============================================
-      if (customId.startsWith('ww_join_')) {
-        await handleJoinButton(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_leave_')) {
-        await handleLeaveButton(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_start_')) {
-        await handleStartButton(interaction, client);
-        return;
-      }
-
-      if (customId.startsWith('ww_cancel_')) {
-        await handleCancelButton(interaction);
-        return;
-      }
-
-      // ============================================
-      // NIGHT ACTION BUTTONS
-      // ============================================
-      if (customId.startsWith('ww_guard_')) {
-        await handleGuardAction(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_seer_')) {
-        await handleSeerAction(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_sleepwolf_')) {
-        await handleSleepWolfAction(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_wolves_')) {
-        await handleWolvesAction(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_cursewolf_')) {
-        await handleCurseWolfAction(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_witch_')) {
-        await handleWitchAction(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_hunter_')) {
-        await handleHunterAction(interaction);
-        return;
-      }
-
-      // ============================================
-      // DAY ACTION BUTTONS (Voting)
-      // ============================================
-      if (customId.startsWith('ww_dayvote_')) {
-        await handleDayVote(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_mayorvote_')) {
-        await handleMayorVote(interaction);
-        return;
-      }
-
-      if (customId.startsWith('ww_mayordecide_')) {
-        await handleMayorDecision(interaction, client);
-        return;
-      }
-
-      // ============================================
-      // END GAME BUTTONS (Restart/Cleanup)
-      // ============================================
-      if (customId.startsWith('ww_restart_')) {
-        await handleRestartButton(interaction, client);
-        return;
-      }
-
-      if (customId.startsWith('ww_cleanup_')) {
-        await handleCleanupButton(interaction, client);
-        return;
+      if (customId.startsWith('ww_')) {
+        const handled = await werewolfHandler.handleButtonInteraction(interaction, client);
+        if (handled) return;
       }
 
       // ============================================
