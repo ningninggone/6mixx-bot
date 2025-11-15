@@ -91,6 +91,14 @@ class WerewolfGameService {
    */
   async startGame(gameId, roles) {
     try {
+      // Fetch current game data to get players
+      const gameResult = await werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) {
+        return gameResult;
+      }
+
+      const currentGame = gameResult.data;
+
       const updateData = {
         status: 'night',
         phase: 'night-1',
@@ -102,7 +110,7 @@ class WerewolfGameService {
       const players = [];
       for (let i = 0; i < roles.length; i++) {
         players.push({
-          ...updateData.players[i],
+          ...currentGame.players[i],
           role: roles[i]
         });
       }
@@ -378,8 +386,11 @@ class WerewolfGameService {
    */
   getAliveWolves(game) {
     return this.getAlivePlayers(game).filter(p =>
-      [WEREWOLF_CONFIG.ROLES.WEREWOLF, WEREWOLF_CONFIG.ROLES.SLEEP_WOLF, WEREWOLF_CONFIG.ROLES.CURSE_WOLF]
-        .includes(p.role)
+      [
+        WEREWOLF_CONFIG.ROLES.WEREWOLF,
+        WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+        WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+      ].includes(p.role)
     );
   }
 
@@ -389,9 +400,13 @@ class WerewolfGameService {
    * @returns {Array} Array of alive villagers
    */
   getAliveVillagers(game) {
-    return this.getAlivePlayers(game).filter(p =>
-      ![WEREWOLF_CONFIG.ROLES.WEREWOLF, WEREWOLF_CONFIG.ROLES.SLEEP_WOLF, WEREWOLF_CONFIG.ROLES.CURSE_WOLF]
-        .includes(p.role)
+    return this.getAlivePlayers(game).filter(
+      p =>
+        ![
+          WEREWOLF_CONFIG.ROLES.WEREWOLF,
+          WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+          WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+        ].includes(p.role)
     );
   }
 
