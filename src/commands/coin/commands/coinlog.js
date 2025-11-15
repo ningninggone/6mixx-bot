@@ -47,40 +47,37 @@ function createTransactionField(transaction, userId) {
   const timestamp = formatDate(transaction.createdAt);
   const absAmount = Math.abs(transaction.amount).toLocaleString();
 
-  let title = '';
-  let amountInfo = `Số tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-  let timeInfo = `Thời gian: ${timestamp}`;
+  let description = '';
 
   if (transaction.type === 'transfer') {
     if (transaction.fromUserId === userId) {
       const toUserDisplay = transaction.toUserDisplay || `<@${transaction.toUserId}>`;
-      title = `➖ Chuyển tiền tới ${toUserDisplay}`;
+      description = `➖ Chuyển tiền tới ${toUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else {
       const fromUserDisplay = transaction.fromUserDisplay || `<@${transaction.fromUserId}>`;
       const receivedAmount = (transaction.amount - (transaction.fee || 0)).toLocaleString();
-      title = `➕ Nhận tiền từ ${fromUserDisplay}`;
-      amountInfo = `Số tiền: ${receivedAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      description = `➕ Nhận tiền từ ${fromUserDisplay}\nSố tiền: ${receivedAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
   } else if (transaction.type === 'admin_add') {
     const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Admin';
-    title = `➕ Cộng tiền bởi ${adminDisplay}`;
+    description = `➕ Cộng tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'admin_remove') {
     const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Admin';
-    title = `➖ Trừ tiền bởi ${adminDisplay}`;
+    description = `➖ Trừ tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'wordchain') {
     const prefix = transaction.amount > 0 ? '➕' : '➖';
     const action = transaction.amount > 0 ? 'Thưởng' : 'Phạt';
-    title = `${prefix} ${action} trò chơi Nối Từ`;
+    description = `${prefix} ${action} trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'confession_approve') {
-    title = `➕ Thưởng bài đăng Confession`;
+    description = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'shop_purchase_album') {
     const albumName = transaction.description || 'Album';
-    title = `➖ Thanh toán mua ${albumName}`;
+    description = `➖ Thanh toán mua ${albumName}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
 
   return {
-    name: title,
-    value: `${amountInfo}\n${timeInfo}`,
+    name: timestamp,
+    value: description,
     inline: false
   };
 }
