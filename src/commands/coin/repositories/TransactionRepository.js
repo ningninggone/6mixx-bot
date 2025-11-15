@@ -47,11 +47,20 @@ class TransactionRepository {
           query.toUserId = userId;
           break;
         case 'outgoing':
+          // Admin không thấy admin actions của chính mình trong outgoing
           query.fromUserId = userId;
+          query.type = { $nin: ['admin_add', 'admin_remove'] };
           break;
         case 'all':
         default:
-          query.$or = [{ toUserId: userId }, { fromUserId: userId }];
+          // Admin không thấy admin actions của chính mình
+          query.$or = [
+            { toUserId: userId },
+            {
+              fromUserId: userId,
+              type: { $nin: ['admin_add', 'admin_remove'] }
+            }
+          ];
           break;
       }
 
