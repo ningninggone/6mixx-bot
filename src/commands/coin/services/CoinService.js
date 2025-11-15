@@ -63,10 +63,6 @@ class CoinService {
    */
   async transferCoins(fromUserId, toUserId, amount) {
     try {
-      // Calculate fee
-      const fee = Math.floor(amount * (COIN_CONFIG.TRANSFER_FEE_PERCENT / 100));
-      const received = amount - fee;
-
       // Check sender balance
       const senderBalance = await userRepository.getUserBalance(fromUserId);
       if (senderBalance < amount) {
@@ -80,7 +76,7 @@ class CoinService {
       }
 
       // Add to receiver
-      const receiverResult = await userRepository.addCoins(toUserId, received);
+      const receiverResult = await userRepository.addCoins(toUserId, amount);
       if (!receiverResult.success) {
         // Rollback sender? Not ideal but we continue
         console.error('[CoinService] Failed to add coins to receiver, transaction incomplete');
@@ -91,15 +87,13 @@ class CoinService {
         fromUserId,
         toUserId,
         amount,
-        fee,
         type: 'transfer'
       });
 
       return {
         success: true,
         data: {
-          fee,
-          received,
+          received: amount,
           senderBalance: senderResult.newBalance,
           receiverBalance: receiverResult.newBalance
         }

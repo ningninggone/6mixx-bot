@@ -73,10 +73,8 @@ export const COIN_MESSAGES = {
     },
     TRANSFER: {
       title: 'CHUYỂN COIN THÀNH CÔNG',
-      description: (sender, receiver, amount, fee, received) =>
-        `✅ ${sender} đã chuyển **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${receiver}\n` +
-        `💰 Phí: **${fee}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
-        `📨 ${receiver} nhận được: **${received}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+      description: (sender, receiver, amount) =>
+        `✅ ${sender} đã chuyển **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${receiver}`
     },
     ADMIN_ADD: {
       title: 'THÊM COIN THÀNH CÔNG',
@@ -140,7 +138,7 @@ export const COIN_MESSAGES = {
           '• `.coinleaderboard` — Bảng xếp hạng coin\n' +
           '• `.coinlog` — Lịch sử giao dịch (transfer, game, shop, admin)\n\n' +
           '**Trao đổi:**\n' +
-          `• \`.cointransfer @user 100\` — Chuyển coin (phí ${COIN_CONFIG.TRANSFER_FEE_PERCENT}%)\n` +
+          '• `.cointransfer @user 100` — Chuyển coin\n' +
           '• `.coinbalance @user` — Xem coin của người khác (chỉ admin)'
       },
       PURPOSE: {
@@ -179,8 +177,7 @@ export const COIN_MESSAGES = {
       title: 'CÚ PHÁP SAI',
       description:
         '**Cách dùng:** `.cointransfer @user <số_coin>`\n\n' +
-        '**Ví dụ:** `.cointransfer @user 100`\n' +
-        `**Phí chuyển:** ${COIN_CONFIG.TRANSFER_FEE_PERCENT}% (làm tròn xuống)`
+        '**Ví dụ:** `.cointransfer @user 100`'
     },
     ADMIN_ADD_SYNTAX: {
       title: 'CÚ PHÁP SAI',

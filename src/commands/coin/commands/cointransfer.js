@@ -91,9 +91,7 @@ export default {
         description: COIN_MESSAGES.SUCCESS.TRANSFER.description(
           message.author.toString(),
           targetUser.toString(),
-          amount.toLocaleString(),
-          result.data.fee.toLocaleString(),
-          result.data.received.toLocaleString()
+          amount.toLocaleString()
         )
       });
 

@@ -55,8 +55,7 @@ function createTransactionField(transaction, userId) {
       description = `➖ Chuyển tiền tới ${toUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else {
       const fromUserDisplay = transaction.fromUserDisplay || `<@${transaction.fromUserId}>`;
-      const receivedAmount = (transaction.amount - (transaction.fee || 0)).toLocaleString();
-      description = `➕ Nhận tiền từ ${fromUserDisplay}\nSố tiền: ${receivedAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      description = `➕ Nhận tiền từ ${fromUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
   } else if (transaction.type === 'admin_add') {
     const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Admin';
