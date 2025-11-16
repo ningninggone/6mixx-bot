@@ -16,7 +16,10 @@ export default {
     try {
       // Check admin permission
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed(COIN_MESSAGES.PERMISSIONS.NO_PERMISSION('Quản trị viên'));
+        const embed = createErrorEmbed({
+          title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+          description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+        });
         return message.reply({ embeds: [embed] });
       }
 
