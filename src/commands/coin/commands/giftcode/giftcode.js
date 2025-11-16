@@ -2,7 +2,7 @@ import {
   createSuccessEmbed,
   createErrorEmbed,
   createWarningEmbed
-} from '../../../utils/createEmbed.js';
+} from '../../../../utils/createEmbed.js';
 import { giftcodeService } from '../../services/index.js';
 import { COIN_MESSAGES } from '../../utils/messages.js';
 
