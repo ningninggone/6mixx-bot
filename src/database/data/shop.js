@@ -8,7 +8,7 @@ export const SHOP_DATA = {
     {
       id: 'NMXX_ADM_22',
       name: 'AD MARE',
-      value: 240000,
+      value: 100000,
       emoji: '<:NMXX_ADM_22:1438131867881832539>'
     },
     {
@@ -20,19 +20,19 @@ export const SHOP_DATA = {
     {
       id: 'NMXX_EXP_23',
       name: 'expérgo',
-      value: 320000,
+      value: 350000,
       emoji: '<:NMXX_EXP_23:1438132196962471997>'
     },
     {
       id: 'NMXX_MSD_23',
       name: "A Midsummer NMIXX's Dream",
-      value: 280000,
+      value: 260000,
       emoji: '<:NMXX_MSD_23:1438132292701786153>'
     },
     {
       id: 'NMXX_BRK_24',
       name: 'Fe3O4: BREAK',
-      value: 400000,
+      value: 420000,
       emoji: '<:NMXX_BRK_24:1438132389107990590>'
     },
     {
@@ -50,7 +50,7 @@ export const SHOP_DATA = {
     {
       id: 'NMXX_BLV_25',
       name: 'Blue Valentine',
-      value: 700000,
+      value: 900000,
       emoji: '<:NMXX_BLV_25:1438132678401724416>'
     }
   ]
