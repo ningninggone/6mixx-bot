@@ -1,4 +1,4 @@
-import { userRepository } from '../repositories/index.js';
+import { userRepository, cacheRepository } from '../repositories/index.js';
 import { transactionService } from './TransactionService.js';
 import { cooldownService } from './CooldownService.js';
 import { COIN_CONFIG } from '../utils/config.js';
@@ -195,6 +195,29 @@ class CoinService {
   }
 
   /**
+   * Apply multiplier to coin amount
+   * @param {string} userId - Discord user ID
+   * @param {number} baseAmount - Base coin amount
+   * @returns {Promise<number>} Final amount after multiplier
+   */
+  async applyMultiplier(userId, baseAmount) {
+    try {
+      // Get multiplier from cache or DB
+      let multiplier = cacheRepository.getMultiplier(userId);
+      if (multiplier === null) {
+        const user = await userRepository.findByUserId(userId);
+        multiplier = user?.coinMultiplier || 1.0;
+        cacheRepository.setMultiplier(userId, multiplier);
+      }
+
+      return Math.round(baseAmount * multiplier);
+    } catch (error) {
+      console.error('[CoinService] Error applying multiplier:', error);
+      return baseAmount; // Return base amount on error
+    }
+  }
+
+  /**
    * Award coin for message with channel-specific logic
    * @param {string} userId - Discord user ID
    * @param {string} channelId - Discord channel ID
@@ -203,11 +226,11 @@ class CoinService {
   async awardCoinForMessage(userId, channelId) {
     try {
       // Determine coin amount and cooldown logic based on channel type
-      let coinAmount;
+      let baseAmount;
 
       // Special channels: +1000 coin, NO cooldown
       if (COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)) {
-        coinAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS;
+        baseAmount = COIN_CONFIG.SPECIAL_CHANNEL_BONUS;
       }
       // Premium channels: random + cooldown
       else if (COIN_CONFIG.PREMIUM_CHANNEL_IDS.includes(channelId)) {
@@ -220,7 +243,7 @@ class CoinService {
         // Update cooldown immediately
         await cooldownService.updateCooldown(userId);
 
-        coinAmount =
+        baseAmount =
           Math.floor(
             Math.random() * (COIN_CONFIG.PREMIUM_CHANNEL_MAX - COIN_CONFIG.PREMIUM_CHANNEL_MIN + 1)
           ) + COIN_CONFIG.PREMIUM_CHANNEL_MIN;
@@ -236,14 +259,17 @@ class CoinService {
         // Update cooldown immediately
         await cooldownService.updateCooldown(userId);
 
-        coinAmount =
+        baseAmount =
           Math.floor(
             Math.random() * (COIN_CONFIG.COIN_AMOUNT_MAX - COIN_CONFIG.COIN_AMOUNT_MIN + 1)
           ) + COIN_CONFIG.COIN_AMOUNT_MIN;
       }
 
+      // Apply multiplier
+      const finalAmount = await this.applyMultiplier(userId, baseAmount);
+
       // Award coins
-      const result = await userRepository.addCoins(userId, coinAmount);
+      const result = await userRepository.addCoins(userId, finalAmount);
       if (!result.success) {
         return { success: false, error: result.error };
       }
@@ -251,13 +277,15 @@ class CoinService {
       // Không log transaction cho chat (để giảm database bloat)
       return {
         success: true,
-        awarded: coinAmount,
+        awarded: finalAmount,
+        baseAmount,
+        multiplier: finalAmount / baseAmount,
         newBalance: result.newBalance,
         channelType: COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)
           ? 'special'
           : COIN_CONFIG.PREMIUM_CHANNEL_IDS.includes(channelId)
-            ? 'premium'
-            : 'normal'
+          ? 'premium'
+          : 'normal'
       };
     } catch (error) {
       console.error('[CoinService] Error awarding coin for message:', error);

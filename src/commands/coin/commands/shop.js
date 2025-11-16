@@ -21,13 +21,29 @@ export default {
         })
         .join('\n\n');
 
+      // Get upgrade packages
+      const { UPGRADE_PACKAGES } = await import('../../../database/data/shop.js');
+      const upgradeList = Object.values(UPGRADE_PACKAGES)
+        .map(upgrade => {
+          const price = upgrade.cost.toLocaleString();
+          return `🔥 **${upgrade.name}**\n\`${upgrade.id}\` - **${price}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        })
+        .join('\n\n');
+
       const embed = createInfoEmbed({
         title: COIN_MESSAGES.INFO.SHOP.TITLE,
         description: COIN_MESSAGES.INFO.SHOP.DESCRIPTION(albumList),
         fields: [
           {
+            name: '🎯 GÓI NÂNG CẤP COIN',
+            value: upgradeList + '\n\n**💡 Mua upgrade để tăng % coin nhận được từ tất cả nguồn!**',
+            inline: false
+          },
+          {
             name: COIN_MESSAGES.INFO.SHOP.NOTES_FIELD.NAME,
-            value: COIN_MESSAGES.INFO.SHOP.NOTES_FIELD.VALUE,
+            value:
+              COIN_MESSAGES.INFO.SHOP.NOTES_FIELD.VALUE +
+              '\n\n**⚠️ Upgrade:** Chỉ có thể mua 1 lần, không thể mua lại hoặc mua thấp hơn.',
             inline: false
           }
         ]

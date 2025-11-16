@@ -84,10 +84,10 @@ class GiftcodeService {
       }
 
       const giftcode = useResult.giftcode;
-      const coinAmount = giftcode.coinAmount;
+      const finalAmount = giftcode.coinAmount; // Giftcode không áp dụng multiplier
 
       // Award coins to user
-      const coinResult = await coinService.addCoinsAdmin(userId, coinAmount, null);
+      const coinResult = await coinService.addCoinsAdmin(userId, finalAmount, null);
       if (!coinResult.success) {
         // Rollback giftcode usage if coin award failed
         console.error(
@@ -99,7 +99,7 @@ class GiftcodeService {
       // Log transaction
       await transactionService.logTransaction({
         toUserId: userId,
-        amount: coinAmount,
+        amount: finalAmount,
         type: 'giftcode',
         description: `Giftcode: ${code}`
       });
@@ -111,7 +111,7 @@ class GiftcodeService {
         success: true,
         data: {
           code: giftcode.code,
-          coinAmount,
+          coinAmount: finalAmount,
           newBalance: coinResult.newBalance,
           remainingUses: usageStats?.remaining || 0,
           isExhausted: (usageStats?.remaining || 0) <= 0

@@ -63,12 +63,18 @@ function createTransactionField(transaction, userId) {
   } else if (transaction.type === 'admin_remove') {
     const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Admin';
     description = `➖ Trừ tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-  } else if (transaction.type === 'wordchain') {
-    const prefix = transaction.amount > 0 ? '➕' : '➖';
-    const action = transaction.amount > 0 ? 'Thưởng' : 'Phạt';
-    description = `${prefix} ${action} trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'confession_approve') {
-    description = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    let desc = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    if (transaction.description) {
+      desc += `\n${transaction.description}`;
+    }
+    description = desc;
+  } else if (transaction.type === 'wordchain') {
+    let desc = `${absAmount > 0 ? '➕' : '➖'} ${absAmount > 0 ? 'Thưởng' : 'Phạt'} trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    if (transaction.description) {
+      desc += `\n${transaction.description}`;
+    }
+    description = desc;
   } else if (transaction.type === 'shop_purchase_album') {
     const albumName = transaction.description || 'Album';
     description = `➖ Thanh toán mua ${albumName}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;

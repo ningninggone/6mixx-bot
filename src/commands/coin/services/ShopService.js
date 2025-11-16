@@ -1,4 +1,4 @@
-import { userRepository } from '../repositories/index.js';
+import { userRepository, cacheRepository } from '../repositories/index.js';
 import { transactionService } from './TransactionService.js';
 import { SHOP_DATA, ROLE_MAPPING } from '../../../database/data/shop.js';
 
@@ -193,6 +193,99 @@ class ShopService {
     } catch (error) {
       console.error('[ShopService] Error purchasing album:', error);
       return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Purchase an upgrade package
+   * @param {string} userId - Discord user ID
+   * @param {string} upgradeId - Upgrade package ID (e.g., 'UPGRADE_20')
+   * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
+   */
+  async purchaseUpgrade(userId, upgradeId) {
+    try {
+      // Validate upgrade exists
+      const { UPGRADE_PACKAGES } = await import('../../../database/data/shop.js');
+      const upgrade = Object.values(UPGRADE_PACKAGES).find(pkg => pkg.id === upgradeId);
+
+      if (!upgrade) {
+        return { success: false, error: 'UPGRADE_NOT_FOUND' };
+      }
+
+      // Get user current multiplier
+      const user = await userRepository.findByUserId(userId);
+      if (!user) {
+        return { success: false, error: 'USER_NOT_FOUND' };
+      }
+
+      const currentMultiplier = user.coinMultiplier || 1.0;
+
+      // Check if user already has higher or equal multiplier
+      if (currentMultiplier >= upgrade.multiplier) {
+        return { success: false, error: 'ALREADY_HAS_HIGHER_MULTIPLIER' };
+      }
+
+      // Check balance
+      if (user.coins < upgrade.cost) {
+        return {
+          success: false,
+          error: 'INSUFFICIENT_BALANCE',
+          currentBalance: user.coins,
+          required: upgrade.cost
+        };
+      }
+
+      // Deduct coins
+      const deductResult = await userRepository.removeCoins(userId, upgrade.cost);
+      if (!deductResult.success) {
+        return { success: false, error: deductResult.error };
+      }
+
+      // Update multiplier in database
+      const { User } = await import('../../../database/models/User.js');
+      await User.findOneAndUpdate({ userId }, { coinMultiplier: upgrade.multiplier });
+
+      // Update cache
+      cacheRepository.setMultiplier(userId, upgrade.multiplier);
+
+      // Log transaction
+      await transactionService.logTransaction({
+        fromUserId: userId,
+        toUserId: userId,
+        amount: upgrade.cost,
+        type: 'shop_purchase_upgrade',
+        description: upgrade.name
+      });
+
+      return {
+        success: true,
+        data: {
+          upgradeId: upgrade.id,
+          upgradeName: upgrade.name,
+          newMultiplier: upgrade.multiplier,
+          oldMultiplier: currentMultiplier,
+          cost: upgrade.cost,
+          newBalance: deductResult.newBalance
+        }
+      };
+    } catch (error) {
+      console.error('[ShopService] Error purchasing upgrade:', error);
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Get upgrade package by ID
+   * @param {string} upgradeId - Upgrade package ID
+   * @returns {Object|null} Upgrade package or null
+   */
+  async getUpgradeById(upgradeId) {
+    try {
+      const { UPGRADE_PACKAGES } = await import('../../../database/data/shop.js');
+      return Object.values(UPGRADE_PACKAGES).find(pkg => pkg.id === upgradeId) || null;
+    } catch (error) {
+      console.error('[ShopService] Error getting upgrade by ID:', error);
+      return null;
     }
   }
 }

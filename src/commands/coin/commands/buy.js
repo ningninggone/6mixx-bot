@@ -24,23 +24,40 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      // Validation 2: Check if album exists
-      const album = shopService.getAlbumById(albumId);
-      if (!album) {
-        const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.BUY.ALBUM_NOT_FOUND.TITLE,
-          description: COIN_MESSAGES.INFO.BUY.ALBUM_NOT_FOUND.DESCRIPTION(albumId)
-        });
-        return message.reply({ embeds: [embed] });
-      }
+      // Check if this is an upgrade purchase
+      if (albumId.startsWith('UPGRADE_')) {
+        // This is an upgrade purchase
+        const upgrade = await shopService.getUpgradeById(albumId);
+        if (!upgrade) {
+          const embed = createWarningEmbed({
+            title: 'GÓI NÂNG CẤP KHÔNG TỒN TẠI',
+            description: `Gói nâng cấp **${albumId}** không tồn tại.`
+          });
+          return message.reply({ embeds: [embed] });
+        }
 
-      // Purchase album
-      const result = await shopService.purchaseAlbum(message.author.id, albumId, message.member);
+        // Purchase upgrade
+        await shopService.purchaseUpgrade(message.author.id, albumId);
+      } else {
+        // This is an album purchase
+        const album = shopService.getAlbumById(albumId);
+        if (!album) {
+          const embed = createWarningEmbed({
+            title: COIN_MESSAGES.INFO.BUY.ALBUM_NOT_FOUND.TITLE,
+            description: COIN_MESSAGES.INFO.BUY.ALBUM_NOT_FOUND.DESCRIPTION(albumId)
+          });
+          return message.reply({ embeds: [embed] });
+        }
+
+        // Purchase album
+        var result = await shopService.purchaseAlbum(message.author.id, albumId, message.member);
+      }
 
       // Handle purchase result
       if (!result.success) {
         switch (result.error) {
           case 'ALREADY_OWNED': {
+            const album = shopService.getAlbumById(albumId);
             const embed = createWarningEmbed({
               title: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.TITLE,
               description: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.DESCRIPTION(album.name)
@@ -48,17 +65,48 @@ export default {
             return message.reply({ embeds: [embed] });
           }
 
-          case 'INSUFFICIENT_BALANCE': {
-            const shortBy = album.value - result.currentBalance;
-            const embed = createErrorEmbed({
-              title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.TITLE,
-              description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.DESCRIPTION(
-                album.value.toLocaleString(),
-                result.currentBalance.toLocaleString(),
-                shortBy.toLocaleString()
-              )
+          case 'ALREADY_HAS_HIGHER_MULTIPLIER': {
+            const embed = createWarningEmbed({
+              title: 'ĐÃ CÓ GÓI CAO HƠN',
+              description: 'Bạn đã có gói nâng cấp cao hơn hoặc bằng gói này rồi.'
             });
             return message.reply({ embeds: [embed] });
+          }
+
+          case 'UPGRADE_NOT_FOUND': {
+            const embed = createWarningEmbed({
+              title: 'GÓI NÂNG CẤP KHÔNG TỒN TẠI',
+              description: `Gói nâng cấp **${albumId}** không tồn tại.`
+            });
+            return message.reply({ embeds: [embed] });
+          }
+
+          case 'INSUFFICIENT_BALANCE': {
+            if (albumId.startsWith('UPGRADE_')) {
+              const upgrade = await shopService.getUpgradeById(albumId);
+              const shortBy = upgrade.cost - result.currentBalance;
+              const embed = createErrorEmbed({
+                title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.TITLE,
+                description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.DESCRIPTION(
+                  upgrade.cost.toLocaleString(),
+                  result.currentBalance.toLocaleString(),
+                  shortBy.toLocaleString()
+                )
+              });
+              return message.reply({ embeds: [embed] });
+            } else {
+              const album = shopService.getAlbumById(albumId);
+              const shortBy = album.value - result.currentBalance;
+              const embed = createErrorEmbed({
+                title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.TITLE,
+                description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.DESCRIPTION(
+                  album.value.toLocaleString(),
+                  result.currentBalance.toLocaleString(),
+                  shortBy.toLocaleString()
+                )
+              });
+              return message.reply({ embeds: [embed] });
+            }
           }
 
           case 'USER_NOT_FOUND': {
@@ -81,41 +129,74 @@ export default {
       }
 
       // Success - create notification embed
-      const fields = [
-        {
-          name: COIN_MESSAGES.INFO.BUY.SUCCESS.ALBUM_FIELD,
-          value: `${album.emoji} **${album.name}**`,
-          inline: false
-        },
-        {
-          name: COIN_MESSAGES.INFO.BUY.SUCCESS.BALANCE_FIELD,
-          value: `**${result.data.newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-          inline: true
-        },
-        {
-          name: COIN_MESSAGES.INFO.BUY.SUCCESS.TOTAL_ALBUMS_FIELD,
-          value: `**${result.data.totalAlbums}** album`,
-          inline: true
-        }
-      ];
+      let embed;
 
-      // Add role info if applicable
-      if (result.data.roleId) {
-        fields.push({
-          name: COIN_MESSAGES.INFO.BUY.SUCCESS.ROLE_FIELD,
-          value: `<@&${result.data.roleId}>`,
-          inline: false
+      if (albumId.startsWith('UPGRADE_')) {
+        // Upgrade purchase success
+        const fields = [
+          {
+            name: '🎯 GÓI NÂNG CẤP',
+            value: `**${result.data.upgradeName}**\nNhân: **${result.data.newMultiplier}x** coin\n`,
+            inline: false
+          },
+          {
+            name: '📊 THAY ĐỔI',
+            value: `Trước: **${result.data.oldMultiplier}x**\nSau: **${result.data.newMultiplier}x**`,
+            inline: true
+          },
+          {
+            name: '💰 SỐ DƯ MỚI',
+            value: `**${result.data.newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: true
+          }
+        ];
+
+        embed = createSuccessEmbed({
+          title: '🎉 NÂNG CẤP THÀNH CÔNG!',
+          description:
+            `${message.author.toString()} đã nâng cấp thành công!\n\n` +
+            `Bây giờ bạn nhận **${result.data.newMultiplier}x** coin từ chat và game!\n`,
+          fields
+        });
+      } else {
+        // Album purchase success
+        const album = shopService.getAlbumById(albumId);
+        const fields = [
+          {
+            name: COIN_MESSAGES.INFO.BUY.SUCCESS.ALBUM_FIELD,
+            value: `${album.emoji} **${album.name}**`,
+            inline: false
+          },
+          {
+            name: COIN_MESSAGES.INFO.BUY.SUCCESS.BALANCE_FIELD,
+            value: `**${result.data.newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: true
+          },
+          {
+            name: COIN_MESSAGES.INFO.BUY.SUCCESS.TOTAL_ALBUMS_FIELD,
+            value: `**${result.data.totalAlbums}** album`,
+            inline: true
+          }
+        ];
+
+        // Add role info if applicable
+        if (result.data.roleId) {
+          fields.push({
+            name: COIN_MESSAGES.INFO.BUY.SUCCESS.ROLE_FIELD,
+            value: `<@&${result.data.roleId}>`,
+            inline: false
+          });
+        }
+
+        embed = createSuccessEmbed({
+          title: COIN_MESSAGES.INFO.BUY.SUCCESS.TITLE,
+          description: COIN_MESSAGES.INFO.BUY.SUCCESS.DESCRIPTION(
+            message.author.toString(),
+            album.name
+          ),
+          fields
         });
       }
-
-      const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.INFO.BUY.SUCCESS.TITLE,
-        description: COIN_MESSAGES.INFO.BUY.SUCCESS.DESCRIPTION(
-          message.author.toString(),
-          album.name
-        ),
-        fields
-      });
 
       await message.reply({ embeds: [embed] });
     } catch (error) {

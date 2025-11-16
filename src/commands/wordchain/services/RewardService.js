@@ -1,5 +1,5 @@
 import { User } from '../../../database/models/User.js';
-import { transactionService } from '../../coin/index.js';
+import { transactionService, cacheRepository } from '../../coin/index.js';
 import { COIN_CONFIG } from '../../coin/utils/config.js';
 
 /**
@@ -72,10 +72,21 @@ class RewardService {
               return;
             }
 
-            // Update coin balance (có thể âm)
+            // Apply multiplier to reward amount
+            let multiplier = cacheRepository.getMultiplier(reward.userId);
+            if (multiplier === null) {
+              const user = await User.findOne({ userId: reward.userId });
+              multiplier = user?.coinMultiplier || 1.0;
+              cacheRepository.setMultiplier(reward.userId, multiplier);
+            }
+
+            const baseAmount = reward.total;
+            const finalAmount = Math.round(baseAmount * multiplier);
+
+            // Update coin balance with multiplier applied
             await User.findOneAndUpdate(
               { userId: reward.userId },
-              { $inc: { coins: reward.total } },
+              { $inc: { coins: finalAmount } },
               { upsert: true }
             );
 
@@ -83,9 +94,10 @@ class RewardService {
             // Thưởng (positive): toUserId (incoming filter)
             // Phạt (negative): fromUserId (outgoing filter)
             const transactionData = {
-              amount: Math.abs(reward.total),
+              amount: Math.abs(finalAmount),
               type: 'wordchain',
-              channelId
+              channelId,
+              description: multiplier !== 1.0 ? `Base: ${Math.abs(baseAmount)}, Multiplier: ${multiplier}x` : undefined
             };
 
             if (reward.total > 0) {
@@ -97,9 +109,12 @@ class RewardService {
             await transactionService.logTransaction(transactionData);
 
             // Log success
-            console.log(
-              `🎉 ${reward.username} ${reward.total > 0 ? 'nhận' : 'bị phạt'} ${Math.abs(reward.total)} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
-            );
+            const action = reward.total > 0 ? 'nhận' : 'bị phạt';
+            const amountText = multiplier !== 1.0
+              ? `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN} (${Math.abs(baseAmount)} × ${multiplier}x)`
+              : `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+
+            console.log(`🎉 ${reward.username} ${action} ${amountText}`);
 
             totalAwarded += reward.total;
           } catch (error) {

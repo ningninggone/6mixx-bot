@@ -48,7 +48,7 @@ import { Confession } from '../../../database/models/Confession.js';
 
 // Coin integration
 import { User } from '../../../database/models/User.js';
-import { transactionService } from '../../coin/index.js';
+import { transactionService, cacheRepository } from '../../coin/index.js';
 import { COIN_CONFIG } from '../../coin/utils/config.js';
 
 /**
@@ -392,23 +392,41 @@ class ConfessionHandler {
 
       // Award coins
       try {
-        const coinReward = COIN_CONFIG.CONFESSION_APPROVE_REWARD;
+        const baseReward = COIN_CONFIG.CONFESSION_APPROVE_REWARD;
+
+        // Apply multiplier
+        let multiplier = cacheRepository.getMultiplier(confession.authorId);
+        if (multiplier === null) {
+          const user = await User.findOne({ userId: confession.authorId });
+          multiplier = user?.coinMultiplier || 1.0;
+          cacheRepository.setMultiplier(confession.authorId, multiplier);
+        }
+
+        const finalReward = Math.round(baseReward * multiplier);
+
         await User.findOneAndUpdate(
           { userId: confession.authorId },
-          { $inc: { coins: coinReward } },
+          { $inc: { coins: finalReward } },
           { upsert: true }
         );
 
         await transactionService.logTransaction({
           toUserId: confession.authorId,
-          amount: coinReward,
+          amount: finalReward,
           type: 'confession_approve',
           channelId: thread.id,
-          messageId: thread.id
+          messageId: thread.id,
+          description:
+            multiplier !== 1.0 ? `Base: ${baseReward}, Multiplier: ${multiplier}x` : undefined
         });
 
+        const logAmount =
+          multiplier !== 1.0
+            ? `${finalReward} ${COIN_CONFIG.EMOJI_MIXX_COIN} (${baseReward} × ${multiplier}x)`
+            : `${finalReward} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+
         console.log(
-          `🎉 Confession #${confessionId} approved: +${coinReward} ${COIN_CONFIG.EMOJI_MIXX_COIN} for user ${confession.authorId}`
+          `🎉 Confession #${confessionId} approved: +${logAmount} for user ${confession.authorId}`
         );
       } catch (error) {
         console.error('[ConfessionHandler] Error awarding coins:', error);

@@ -2,7 +2,7 @@
  * Shop data - Album catalog and role mapping
  */
 
-import { COIN_CONFIG } from '../../commands/coin/utils/config';
+import { COIN_CONFIG } from '../../commands/coin/utils/config.js';
 
 export const SHOP_DATA = {
   // Danh sách album có thể mua
