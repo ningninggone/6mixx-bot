@@ -113,6 +113,8 @@ export const COIN_MESSAGES = {
     LEADERBOARD_NO_USERS: 'Chưa có ai có coin cả 💸',
     LEADERBOARD_PAGE: (page, totalPages) => `Trang **${page}**/${totalPages}`,
     LEADERBOARD_EMPTY_PAGE: 'Không có dữ liệu cho trang này.',
+
+    // 🎒 BALO - Chỉ chứa messages cho lệnh .balo
     BALO: {
       EMPTY_TITLE: '🎒 BALO TRỐNG',
       EMPTY_DESCRIPTION_NO_ACCOUNT:
@@ -133,103 +135,111 @@ export const COIN_MESSAGES = {
         NAME: '🛒 Cách mua album',
         VALUE:
           '• Xem cửa hàng: `.shop`\n• Mua album: `.buy <ID_ALBUM>`\n• Ví dụ: `.buy NMXX_ADM_22`'
+      }
+    },
+
+    // 🛒 SHOP - Messages cho lệnh .shop
+    SHOP: {
+      TITLE: 'CỬA HÀNG ALBUM',
+      DESCRIPTION: albumList =>
+        `Mua album để sưu tập và nhận role đặc biệt!\n\n` +
+        `**DANH SÁCH ALBUM**\n` +
+        `${albumList}\n\n` +
+        `**Cách mua:**\n` +
+        `• Sử dụng lệnh \`.buy <ID_ALBUM>\`\n` +
+        `• Ví dụ: \`.buy NMXX_ADM_22\`\n\n` +
+        `**Phần thưởng:**\n` +
+        `• Mỗi album bạn mua sẽ giúp bạn nhận role đặc biệt\n` +
+        `• Càng nhiều album, role càng cao cấp!`,
+      NOTES_FIELD: {
+        NAME: 'Lưu ý',
+        VALUE:
+          '• Mỗi album chỉ mua được 1 lần\n' +
+          '• Bạn có thể sở hữu tất cả các album\n' +
+          '• Role sẽ tự động cập nhật khi bạn mua thêm album'
       },
-      SHOP: {
-        TITLE: 'CỬA HÀNG ALBUM',
-        DESCRIPTION: albumList =>
-          `Mua album để sưu tập và nhận role đặc biệt!\n\n` +
-          `**DANH SÁCH ALBUM**\n` +
-          `${albumList}\n\n` +
-          `**Cách mua:**\n` +
-          `• Sử dụng lệnh \`.buy <ID_ALBUM>\`\n` +
-          `• Ví dụ: \`.buy NMXX_ADM_22\`\n\n` +
-          `**Phần thưởng:**\n` +
-          `• Mỗi album bạn mua sẽ giúp bạn nhận role đặc biệt\n` +
-          `• Càng nhiều album, role càng cao cấp!`,
-        NOTES_FIELD: {
-          NAME: 'Lưu ý',
-          VALUE:
-            '• Mỗi album chỉ mua được 1 lần\n' +
-            '• Bạn có thể sở hữu tất cả các album\n' +
-            '• Role sẽ tự động cập nhật khi bạn mua thêm album'
-        },
-        ERROR: {
-          TITLE: 'LỖI',
-          DESCRIPTION: 'Không thể tải cửa hàng. Vui lòng thử lại sau.'
-        }
+      ERROR: {
+        TITLE: 'LỖI',
+        DESCRIPTION: 'Không thể tải cửa hàng. Vui lòng thử lại sau.'
+      }
+    },
+
+    // 💰 COINBALANCE - Messages cho lệnh .coinbalance/.tk
+    COINBALANCE: {
+      PERMISSION_DENIED: {
+        TITLE: '❌ KHÔNG ĐỦ QUYỀN',
+        DESCRIPTION: 'Chỉ Quản trị viên mới có thể xem coin của người khác.'
       },
-      BUY: {
-        MISSING_INFO: {
-          TITLE: 'THIẾU THÔNG TIN',
-          DESCRIPTION:
-            '**Cách dùng:** `.buy <ID_ALBUM>`\n\n' +
-            '**Ví dụ:** `.buy NMXX_ADM_22`\n\n' +
-            '💡 Dùng lệnh `.shop` để xem danh sách album và ID!'
-        },
-        ALBUM_NOT_FOUND: {
-          TITLE: 'ALBUM KHÔNG TỒN TẠI',
-          DESCRIPTION: albumId =>
-            `Không tìm thấy album với ID **${albumId}**\n\n` +
-            '💡 Dùng lệnh `.shop` để xem danh sách album có sẵn!'
-        },
-        ALREADY_OWNED: {
-          TITLE: 'ĐÃ SỞ HỮU ALBUM',
-          DESCRIPTION: albumName => `Bạn đã sở hữu album **${albumName}** rồi!`
-        },
-        INSUFFICIENT_BALANCE: {
-          TITLE: 'KHÔNG ĐỦ COIN',
-          DESCRIPTION: (required, currentBalance, shortBy) =>
-            `Bạn cần **${required}** ${COIN_CONFIG.EMOJI_MIXX_COIN} để mua album này\n` +
-            `Số dư hiện tại: **${currentBalance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
-            `Còn thiếu: **${shortBy}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
-        },
-        USER_NOT_FOUND: {
-          TITLE: 'TÀI KHOẢN KHÔNG TỒN TẠI',
-          DESCRIPTION: 'Bạn chưa có tài khoản coin. Hãy chat để nhận coin!'
-        },
-        SUCCESS: {
-          TITLE: '✅ MUA ALBUM THÀNH CÔNG',
-          DESCRIPTION: (user, albumName) =>
-            `Chúc mừng ${user}! Bạn đã mua thành công album **${albumName}**!`,
-          ALBUM_FIELD: '💿 Album đã mua',
-          BALANCE_FIELD: '💰 Số dư còn lại',
-          TOTAL_ALBUMS_FIELD: '📀 Tổng số album',
-          ROLE_FIELD: '🎁 Role nhận được'
-        },
-        ERROR: {
-          TITLE: 'LỖI',
-          DESCRIPTION: 'Có lỗi không xác định xảy ra. Vui lòng thử lại sau.'
-        }
+      TITLE: 'THÔNG TIN TÀI KHOẢN',
+      USERNAME_FIELD: 'Họ và tên:',
+      BALANCE_FIELD: 'Số dư hiện tại:',
+      RANK_FIELD: 'Xếp hạng'
+    },
+
+    // 📊 COINLOG - Messages cho lệnh .coinlog/.lsgd
+    COINLOG: {
+      INVALID_PAGE: {
+        TITLE: 'Trang không hợp lệ',
+        DESCRIPTION: 'Số trang phải lớn hơn 0.'
       },
-      COINBALANCE: {
-        PERMISSION_DENIED: {
-          TITLE: '❌ KHÔNG ĐỦ QUYỀN',
-          DESCRIPTION: 'Chỉ Quản trị viên mới có thể xem coin của người khác.'
-        },
-        TITLE: 'THÔNG TIN TÀI KHOẢN',
-        USERNAME_FIELD: 'Họ và tên:',
-        BALANCE_FIELD: 'Số dư hiện tại:',
-        RANK_FIELD: 'Xếp hạng'
+      NO_TRANSACTIONS: {
+        TITLE: 'Không có giao dịch',
+        DESCRIPTION: (isSelf, targetUserId) =>
+          isSelf
+            ? 'Bạn chưa có giao dịch coin nào.'
+            : `<@${targetUserId}> chưa có giao dịch coin nào.`
       },
-      COINLOG: {
-        INVALID_PAGE: {
-          TITLE: 'Trang không hợp lệ',
-          DESCRIPTION: 'Số trang phải lớn hơn 0.'
-        },
-        NO_TRANSACTIONS: {
-          TITLE: 'Không có giao dịch',
-          DESCRIPTION: (isSelf, targetUserId) =>
-            isSelf
-              ? 'Bạn chưa có giao dịch coin nào.'
-              : `<@${targetUserId}> chưa có giao dịch coin nào.`
-        },
-        PAGE_NOT_FOUND: {
-          TITLE: 'Trang không tồn tại',
-          DESCRIPTION: totalPages => `Chỉ có ${totalPages} trang.`
-        },
-        TITLE: username => `📊 Lịch sử giao dịch ${username}`,
-        FILTER_TEXT: filter =>
-          filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi'
+      PAGE_NOT_FOUND: {
+        TITLE: 'Trang không tồn tại',
+        DESCRIPTION: totalPages => `Chỉ có ${totalPages} trang.`
+      },
+      TITLE: username => `📊 Lịch sử giao dịch ${username}`,
+      FILTER_TEXT: filter =>
+        filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi'
+    },
+
+    // 🛍️ BUY - Messages cho lệnh .buy
+    BUY: {
+      MISSING_INFO: {
+        TITLE: 'THIẾU THÔNG TIN',
+        DESCRIPTION:
+          '**Cách dùng:** `.buy <ID_ALBUM>`\n\n' +
+          '**Ví dụ:** `.buy NMXX_ADM_22`\n\n' +
+          '💡 Dùng lệnh `.shop` để xem danh sách album và ID!'
+      },
+      ALBUM_NOT_FOUND: {
+        TITLE: 'ALBUM KHÔNG TỒN TẠI',
+        DESCRIPTION: albumId =>
+          `Không tìm thấy album với ID **${albumId}**\n\n` +
+          '💡 Dùng lệnh `.shop` để xem danh sách album có sẵn!'
+      },
+      ALREADY_OWNED: {
+        TITLE: 'ĐÃ SỞ HỮU ALBUM',
+        DESCRIPTION: albumName => `Bạn đã sở hữu album **${albumName}** rồi!`
+      },
+      INSUFFICIENT_BALANCE: {
+        TITLE: 'KHÔNG ĐỦ COIN',
+        DESCRIPTION: (required, currentBalance, shortBy) =>
+          `Bạn cần **${required}** ${COIN_CONFIG.EMOJI_MIXX_COIN} để mua album này\n` +
+          `Số dư hiện tại: **${currentBalance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
+          `Còn thiếu: **${shortBy}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+      },
+      USER_NOT_FOUND: {
+        TITLE: 'TÀI KHOẢN KHÔNG TỒN TẠI',
+        DESCRIPTION: 'Bạn chưa có tài khoản coin. Hãy chat để nhận coin!'
+      },
+      SUCCESS: {
+        TITLE: '✅ MUA ALBUM THÀNH CÔNG',
+        DESCRIPTION: (user, albumName) =>
+          `Chúc mừng ${user}! Bạn đã mua thành công album **${albumName}**!`,
+        ALBUM_FIELD: '💿 Album đã mua',
+        BALANCE_FIELD: '💰 Số dư còn lại',
+        TOTAL_ALBUMS_FIELD: '📀 Tổng số album',
+        ROLE_FIELD: '🎁 Role nhận được'
+      },
+      ERROR: {
+        TITLE: 'LỖI',
+        DESCRIPTION: 'Có lỗi không xác định xảy ra. Vui lòng thử lại sau.'
       }
     }
   },
