@@ -109,8 +109,6 @@ export const TV_MESSAGES = {
   // ============================================
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Kênh Thoại Tạm Thời',
-    MAIN_DESCRIPTION:
-      'Hệ thống kênh thoại tạm thời cho phép mỗi thành viên tạo kênh thoại riêng khi nhấn vào kênh **Ấn Để Tạo kênh**.',
     SECTIONS: {
       SETUP: {
         NAME: 'Thiết lập',
