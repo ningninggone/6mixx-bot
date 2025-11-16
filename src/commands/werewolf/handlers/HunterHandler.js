@@ -1,6 +1,6 @@
 import { werewolfVoteService } from '../services/index.js';
-import { MessageFlags } from 'discord.js';
-import { createErrorEmbed } from '../../../utils/createEmbed.js';
+import { MessageFlags, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
 
 /**
@@ -23,7 +23,12 @@ class HunterHandler {
       const userId = interaction.user.id;
       const targetUserId = target === 'none' ? null : target;
 
-      const result = await werewolfVoteService.handleHunterShot(gameId, userId, targetUserId, interaction.client);
+      const result = await werewolfVoteService.handleHunterShot(
+        gameId,
+        userId,
+        targetUserId,
+        interaction.client
+      );
 
       if (!result.success) {
         await interaction.reply({
@@ -56,14 +61,93 @@ class HunterHandler {
    * @param {Channel} discussionChannel - Discussion channel
    * @returns {Promise<void>}
    */
-  async handleHunterDeath(hunterId, gameId, client, discussionChannel) { // eslint-disable-line no-unused-vars
+  async handleHunterDeath(hunterId, gameId, client, discussionChannel) {
     try {
-      // This is handled by the service when hunter dies
-      // The handler just provides the interface for user interactions
-      console.log(`[HunterHandler] Hunter ${hunterId} died in game ${gameId}`);
-      // Note: client and discussionChannel parameters are for future use
+      // Get game data
+      const { werewolfGameService } = await import('../services/index.js');
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
+
+      const game = gameResult.data;
+
+      // Get available targets (alive players except self)
+      const targets = game.players.filter(p => p.isAlive && p.userId !== hunterId);
+
+      // Send DM with shooting options
+      await this.sendHunterShootingDM(hunterId, targets, gameId, client);
+
+      // Wait for hunter action (give time for decision)
+      const { WEREWOLF_CONFIG } = await import('../utils/config.js');
+      await new Promise(resolve =>
+        setTimeout(resolve, WEREWOLF_CONFIG.TIMING.HUNTER_SHOOT_TIMEOUT)
+      );
+
+      // Check if hunter has made a choice
+      const updatedGameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (updatedGameResult.success && !updatedGameResult.data.currentNightActions.hunterVoted) {
+        // Hunter didn't choose, skip
+        await discussionChannel.send({
+          embeds: [
+            {
+              title: '🏹 Thợ Săn đã chọn không bắn ai',
+              description: 'Thợ Săn không chọn ai để bắn.',
+              color: 0x999999
+            }
+          ]
+        });
+      }
     } catch (error) {
       console.error('[HunterHandler] Error handling hunter death:', error);
+    }
+  }
+
+  /**
+   * Send hunter shooting DM with buttons
+   * @param {string} hunterId - Hunter user ID
+   * @param {Array} targets - Available targets
+   * @param {string} gameId - Game ID
+   * @param {Client} client - Discord client
+   * @returns {Promise<void>}
+   */
+  async sendHunterShootingDM(hunterId, targets, gameId, client) {
+    try {
+      const user = await client.users.fetch(hunterId);
+      const dmChannel = await user.createDM();
+
+      // Create player buttons
+      const playerButtons = targets.map(p =>
+        new ButtonBuilder()
+          .setCustomId(`ww_hunter_${p.userId}_${gameId}`)
+          .setLabel(p.displayName || p.username)
+          .setStyle(ButtonStyle.Danger)
+      );
+
+      // Add skip button
+      const skipButton = new ButtonBuilder()
+        .setCustomId(`ww_hunter_none_${gameId}`)
+        .setLabel('⏭️ Bỏ qua')
+        .setStyle(ButtonStyle.Secondary);
+
+      const allButtons = [...playerButtons, skipButton];
+
+      // Create rows (max 5 buttons per row)
+      const rows = [];
+      for (let i = 0; i < allButtons.length; i += 5) {
+        rows.push(new ActionRowBuilder().addComponents(allButtons.slice(i, i + 5)));
+      }
+
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title: '🏹 Thợ Săn - Lượt bắn cuối cùng!',
+            description:
+              'Bạn vừa bị treo cổ! Trước khi chết, bạn có thể bắn một người chơi. Chọn mục tiêu của bạn:\n\n⚠️ **Lưu ý:** Bạn không thể bắn chính mình.'
+          })
+        ],
+        components: rows
+      });
+    } catch (error) {
+      console.error('[HunterHandler] Error sending hunter shooting DM:', error);
     }
   }
 }

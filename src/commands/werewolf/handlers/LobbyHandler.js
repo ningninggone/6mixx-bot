@@ -267,17 +267,7 @@ class LobbyHandler {
         return true;
       }
 
-      // Send success message in channel
-      const channel = await client.channels.fetch(gameResult.data.channelId);
-      await channel.send({
-        embeds: [
-          createSuccessEmbed({
-            title: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.TITLE,
-            description: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.DESCRIPTION,
-            footer: { text: 'Chúc các bạn may mắn!' }
-          })
-        ]
-      });
+      // Note: Success message and night start are now handled in WerewolfLobbyService.startGame
 
       // Disable lobby buttons
       await interaction.message.edit({ components: [] });

@@ -5,6 +5,7 @@ import { createErrorEmbed, createWarningEmbed, createSuccessEmbed } from '../../
 // Feature imports
 import { werewolfGameService, werewolfChannelService, werewolfGameRepository } from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
+import { WEREWOLF_CONFIG } from '../utils/config.js';
 
 export default {
   name: 'wwcancel',
@@ -38,7 +39,7 @@ export default {
             })
           ]
         }).then(reply => {
-          setTimeout(() => reply.delete().catch(() => {}), 5000);
+          setTimeout(() => reply.delete().catch(() => {}), WEREWOLF_CONFIG.TIMING.LOBBY_MESSAGE_AUTO_DELETE);
         });
       }
 

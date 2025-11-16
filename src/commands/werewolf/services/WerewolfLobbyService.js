@@ -241,6 +241,33 @@ class WerewolfLobbyService {
         return channelResult;
       }
 
+      // Send role DMs to all players
+      await this.sendRoleDMs(gameId, client);
+
+      // Wait for role DM delay
+      await new Promise(resolve =>
+        setTimeout(resolve, WEREWOLF_CONFIG.TIMING.START_GAME_ROLE_DM_DELAY)
+      );
+
+      // Send game start message to main channel
+      const { createInfoEmbed } = await import('../../../utils/createEmbed.js');
+      const { MESSAGES } = await import('../utils/messages.js');
+
+      const mainChannel = await client.channels.fetch(game.channelId);
+      await mainChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.TITLE,
+            description: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.DESCRIPTION,
+            footer: { text: 'Hãy kiểm tra tin nhắn riêng để biết vai trò của mình!' }
+          })
+        ]
+      });
+
+      // Start night phase
+      const { werewolfNightService } = await import('./index.js');
+      await werewolfNightService.startNightPhase(gameId, client);
+
       return { success: true, data: startResult.data };
     } catch (error) {
       console.error('[WerewolfLobbyService] Error starting game:', error);
@@ -271,7 +298,10 @@ class WerewolfLobbyService {
 
       // Role list
       let roleList = MESSAGES.WWSTART.LOBBY.ROLES_FIELD.NOT_ENOUGH;
-      if (playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS && playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS) {
+      if (
+        playerCount >= WEREWOLF_CONFIG.MIN_PLAYERS &&
+        playerCount <= WEREWOLF_CONFIG.MAX_PLAYERS
+      ) {
         roleList = formatRoleList(playerCount);
       } else if (playerCount > WEREWOLF_CONFIG.MAX_PLAYERS) {
         roleList = MESSAGES.WWSTART.LOBBY.ROLES_FIELD.TOO_MANY;

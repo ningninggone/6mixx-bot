@@ -4,6 +4,7 @@ import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js
 // Feature imports
 import { werewolfLobbyService } from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
+import { WEREWOLF_CONFIG } from '../utils/config.js';
 
 export default {
   name: 'wwstart',
@@ -31,7 +32,7 @@ export default {
               })
             ]
           }).then(reply => {
-            setTimeout(() => reply.delete().catch(() => {}), 5000);
+            setTimeout(() => reply.delete().catch(() => {}), WEREWOLF_CONFIG.TIMING.LOBBY_MESSAGE_AUTO_DELETE);
           });
         }
 

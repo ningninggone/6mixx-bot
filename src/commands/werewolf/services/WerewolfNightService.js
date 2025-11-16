@@ -258,8 +258,8 @@ class WerewolfNightService {
       const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
       if (!gameResult.success) return;
 
-      const seer = gameResult.data.players.find(p =>
-        p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive
+      const seer = gameResult.data.players.find(
+        p => p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive
       );
       if (!seer) return;
 
@@ -342,23 +342,50 @@ class WerewolfNightService {
    * @returns {Promise<void>}
    */
   async executeWolvesAction(gameId, client, discussionChannel) {
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.WOLVES_WAKE.DESCRIPTION
-        })
-      ]
-    });
+    try {
+      // Send announcement
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.WOLVES_WAKE.DESCRIPTION
+          })
+        ]
+      });
 
-    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 10);
+      // Get wolves
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
 
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.WOLVES_ACTION.ACTION_COMPLETE.DESCRIPTION
-        })
-      ]
-    });
+      const wolves = gameResult.data.players.filter(
+        p =>
+          [
+            WEREWOLF_CONFIG.ROLES.WEREWOLF,
+            WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+            WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+          ].includes(p.role) && p.isAlive
+      );
+
+      // Get available targets (all alive players)
+      const targets = gameResult.data.players.filter(p => p.isAlive);
+
+      // Send DM to each wolf with voting buttons
+      for (const wolf of wolves) {
+        await this.sendWolvesVotingDM(wolf.userId, targets, gameId, client);
+      }
+
+      // Wait for wolves action time
+      await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 10);
+
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.WOLVES_ACTION.ACTION_COMPLETE.DESCRIPTION
+          })
+        ]
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error executing wolves action:', error);
+    }
   }
 
   /**
@@ -369,23 +396,66 @@ class WerewolfNightService {
    * @returns {Promise<void>}
    */
   async executeCurseWolfAction(gameId, client, discussionChannel) {
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.CURSE_WOLF_WAKE.DESCRIPTION
-        })
-      ]
-    });
+    try {
+      // Send announcement
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.CURSE_WOLF_WAKE.DESCRIPTION
+          })
+        ]
+      });
 
-    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 5);
+      // Get curse wolf
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
 
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.ACTION_COMPLETE.DESCRIPTION
-        })
-      ]
-    });
+      const curseWolf = gameResult.data.players.find(
+        p => p.role === WEREWOLF_CONFIG.ROLES.CURSE_WOLF && p.isAlive
+      );
+      if (!curseWolf) return;
+
+      // Check if curse already used
+      if (gameResult.data.currentNightActions.curseWolfUsed) {
+        // Fake: delay như bình thường mà không gửi DM hay tiết lộ gì
+        await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 5);
+      } else {
+        // Get wolves target
+        const wolvesTarget = gameResult.data.currentNightActions.wolvesTarget;
+        if (!wolvesTarget) {
+          await discussionChannel.send({
+            embeds: [
+              createInfoEmbed({
+                description: '🌙 Đàn sói chưa chọn người cắn, Sói Nguyền không thể hành động!'
+              })
+            ]
+          });
+          return;
+        }
+
+        // Send DM with curse options
+        await this.sendCurseWolfActionDM(
+          curseWolf.userId,
+          wolvesTarget,
+          gameId,
+          client,
+          gameResult.data
+        );
+
+        // Wait for curse wolf action time
+        await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 5);
+      }
+
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.ACTION_COMPLETE.DESCRIPTION
+          })
+        ]
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error executing curse wolf action:', error);
+    }
   }
 
   /**
@@ -396,23 +466,58 @@ class WerewolfNightService {
    * @returns {Promise<void>}
    */
   async executeWitchAction(gameId, client, discussionChannel) {
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.WITCH_WAKE.DESCRIPTION
-        })
-      ]
-    });
+    try {
+      // Send announcement
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.WITCH_WAKE.DESCRIPTION
+          })
+        ]
+      });
 
-    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 10);
+      // Get witch
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
 
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.DESCRIPTION
-        })
-      ]
-    });
+      const witch = gameResult.data.players.find(
+        p => p.role === WEREWOLF_CONFIG.ROLES.WITCH && p.isAlive
+      );
+      if (!witch) return;
+
+      // Get available targets for both actions
+      const curseTarget = gameResult.data.currentNightActions.curseWolfTarget;
+      const poisonTargets = gameResult.data.players.filter(
+        p => p.isAlive && p.userId !== witch.userId && p.userId !== curseTarget
+      );
+
+      // Get wolves target (for save action)
+      const wolvesTarget = gameResult.data.currentNightActions.wolvesTarget;
+      const saveTarget = wolvesTarget && wolvesTarget !== curseTarget ? wolvesTarget : null;
+
+      // Send DM with both poison and save options
+      await this.sendWitchActionDM(
+        witch.userId,
+        poisonTargets,
+        saveTarget,
+        gameId,
+        client,
+        gameResult.data
+      );
+
+      // Wait for witch action time
+      await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 10);
+
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.DESCRIPTION
+          })
+        ]
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error executing witch action:', error);
+    }
   }
 
   /**
@@ -539,13 +644,172 @@ class WerewolfNightService {
         embeds: [
           createInfoEmbed({
             title: '🔮 Tiên Tri - Đêm nay bạn muốn soi ai?',
-            description: 'Chọn một người chơi để soi (biết họ là dân hay sói). Bạn không thể soi chính mình.'
+            description:
+              'Chọn một người chơi để soi (biết họ là dân hay sói). Bạn không thể soi chính mình.'
           })
         ],
         components: buttonRows
       });
     } catch (error) {
       console.error('[WerewolfNightService] Error sending seer action DM:', error);
+    }
+  }
+
+  /**
+   * Send wolves voting DM with buttons
+   * @param {string} userId - Wolf user ID
+   * @param {Array} targets - Available targets
+   * @param {string} gameId - Game ID
+   * @param {Client} client - Discord client
+   * @returns {Promise<void>}
+   */
+  async sendWolvesVotingDM(userId, targets, gameId, client) {
+    try {
+      const user = await client.users.fetch(userId);
+      const dmChannel = await user.createDM();
+
+      const playerButtons = createPlayerButtons(targets, 'ww_wolves', gameId);
+      const buttonRows = createButtonRows(playerButtons);
+
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title: '🐺 Đàn Sói - Chọn người để cắn!',
+            description:
+              'Bạn và các sói khác sẽ cùng vote chọn một nạn nhân. Người nhận nhiều phiếu nhất sẽ bị cắn.'
+          })
+        ],
+        components: buttonRows
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error sending wolves voting DM:', error);
+    }
+  }
+
+  /**
+   * Send curse wolf action DM with buttons
+   * @param {string} userId - Curse wolf user ID
+   * @param {string} wolvesTarget - Target selected by wolves
+   * @param {string} gameId - Game ID
+   * @param {Client} client - Discord client
+   * @param {Object} game - Game data
+   * @returns {Promise<void>}
+   */
+  async sendCurseWolfActionDM(userId, wolvesTarget, gameId, client, game) {
+    try {
+      const user = await client.users.fetch(userId);
+      const dmChannel = await user.createDM();
+
+      const target = game.players.find(p => p.userId === wolvesTarget);
+      const targetName = target?.displayName || 'Unknown';
+
+      const yesButton = new (await import('discord.js')).ButtonBuilder()
+        .setCustomId(`ww_cursewolf_yes_${gameId}`)
+        .setLabel('🌙 Dùng Nguyền')
+        .setStyle((await import('discord.js')).ButtonStyle.Danger);
+
+      const noButton = new (await import('discord.js')).ButtonBuilder()
+        .setCustomId(`ww_cursewolf_no_${gameId}`)
+        .setLabel('❌ Không Dùng')
+        .setStyle((await import('discord.js')).ButtonStyle.Secondary);
+
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title: '🌙 Sói Nguyền - Quyết định nguyền!',
+            description: `Đàn sói đã chọn cắn **${targetName}**. Bạn có muốn nguyền người này thành sói không?\n\n⚠️ **Lưu ý:** Bạn chỉ có thể dùng nguyền 1 lần trong toàn bộ ván chơi!`
+          })
+        ],
+        components: [
+          new (await import('discord.js')).ActionRowBuilder().addComponents(yesButton, noButton)
+        ]
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error sending curse wolf action DM:', error);
+    }
+  }
+
+  /**
+   * Send witch action DM with poison and save options
+   * @param {string} userId - Witch user ID
+   * @param {Array} poisonTargets - Available targets for poison
+   * @param {string|null} saveTarget - Target for save action
+   * @param {string} gameId - Game ID
+   * @param {Client} client - Discord client
+   * @param {Object} game - Game data
+   * @returns {Promise<void>}
+   */
+  async sendWitchActionDM(userId, poisonTargets, saveTarget, gameId, client, game) {
+    try {
+      const user = await client.users.fetch(userId);
+      const dmChannel = await user.createDM();
+
+      const components = [];
+      let description = '';
+
+      // Poison section
+      if (!game.witchPoisonUsed && poisonTargets.length > 0) {
+        description += '**☠️ Bình Độc (chưa dùng):**\nChọn người để đầu độc (chỉ dùng 1 lần)\n\n';
+
+        const poisonButtons = createPlayerButtons(poisonTargets, 'ww_witch_poison', gameId);
+        const skipPoisonButton = new (await import('discord.js')).ButtonBuilder()
+          .setCustomId(`ww_witch_poison_none_${gameId}`)
+          .setLabel('⏭️ Bỏ qua')
+          .setStyle((await import('discord.js')).ButtonStyle.Secondary);
+
+        const allPoisonButtons = [...poisonButtons, skipPoisonButton];
+        const poisonRows = createButtonRows(allPoisonButtons);
+        components.push(...poisonRows);
+      } else if (game.witchPoisonUsed) {
+        description += '**☠️ Bình Độc: Đã dùng hết**\n\n';
+      }
+
+      // Save section
+      if (!game.witchSaveUsed && saveTarget) {
+        const target = game.players.find(p => p.userId === saveTarget);
+        const targetName = target?.displayName || 'Unknown';
+
+        description += `**💖 Bình Cứu (chưa dùng):**\nĐàn sói chọn: **${targetName}**\nBạn có muốn cứu người này không?\n`;
+
+        const saveButton = new (await import('discord.js')).ButtonBuilder()
+          .setCustomId(`ww_witch_save_${gameId}_${saveTarget}`)
+          .setLabel('💖 Cứu người')
+          .setStyle((await import('discord.js')).ButtonStyle.Success);
+
+        const noSaveButton = new (await import('discord.js')).ButtonBuilder()
+          .setCustomId(`ww_witch_save_none_${gameId}`)
+          .setLabel('❌ Không cứu')
+          .setStyle((await import('discord.js')).ButtonStyle.Secondary);
+
+        const skipSaveButton = new (await import('discord.js')).ButtonBuilder()
+          .setCustomId(`ww_witch_save_skip_${gameId}`)
+          .setLabel('⏭️ Bỏ qua')
+          .setStyle((await import('discord.js')).ButtonStyle.Secondary);
+
+        components.push(
+          new (await import('discord.js')).ActionRowBuilder().addComponents(
+            saveButton,
+            noSaveButton,
+            skipSaveButton
+          )
+        );
+      } else if (game.witchSaveUsed) {
+        description += '**💖 Bình Cứu: Đã dùng hết**\n';
+      } else {
+        description += '**💖 Bình Cứu: Không có ai để cứu**\n';
+      }
+
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title: '🧙 Phù Thủy - Sử dụng phép thuật!',
+            description: description
+          })
+        ],
+        components: components
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error sending witch action DM:', error);
     }
   }
 }

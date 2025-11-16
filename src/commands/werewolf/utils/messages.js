@@ -47,7 +47,7 @@ export const MESSAGES = {
     DM_TITLE: '🎭 Vai trò của bạn',
     DM_DESCRIPTION: (roleName, roleDescription) =>
       `Bạn là **${roleName || 'Không xác định'}**\n\n${roleDescription || 'Không có mô tả'}`,
-    DM_FOOTER: 'Chúc bạn chơi vui!'
+    DM_FOOTER: 'Chúc bạn chơi vui vẻ!'
   },
 
   // Wwcancel command
@@ -136,7 +136,7 @@ export const MESSAGES = {
       SUCCESS: {
         TITLE: 'ĐÃ THAM GIA',
         DESCRIPTION:
-          '**Chào mừng đến làng Sói!**\n\nBạn đã tham gia thành công. Hãy chuẩn bị tinh thần cho một đêm dài đầy bí ẩn...'
+          '**Chào mừng đến MixxVillage!**\n\nHãy chuẩn bị tinh thần cho một đêm dài lắm mộng...'
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
@@ -184,14 +184,14 @@ export const MESSAGES = {
           '**Đang chuẩn bị trò chơi...**\n\n' +
           '🎭 Đang phân phát vai trò bí mật...\n' +
           '🏠 Đang tạo các luồng trò chơi...\n\n' +
-          '_Vui lòng chờ 10 giây..._'
+          '_Vui lòng chờ 15 giây..._'
       },
       GAME_STARTED: {
         TITLE: 'TRÒ CHƠI ĐÃ ĐƯỢC KHỞI ĐỘNG',
         DESCRIPTION:
           '**🌙 TRÒ CHƠI MA SÓI BẮT ĐẦU!**\n\n' +
           'Màn đêm buông xuống, làng mạc yên bình. Nhưng trong bóng tối, những bí mật đang được che giấu...\n\n' +
-          'Hãy kiểm tra tin nhắn riêng để biết vai trò!'
+          'Hãy kiểm tra tin nhắn riêng để biết vai trò của mình!'
       },
       ERROR: {
         TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
@@ -440,7 +440,7 @@ export const MESSAGES = {
       TITLE: dayNumber => `ĐÊM THỨ ${dayNumber} ĐANG ĐƯỢC BẮT ĐẦU`,
       DESCRIPTION:
         `_"Đêm đã buông xuống làng mạc yên bình..._\n\n` +
-        `Những ánh đèn dần tắt lị. Tiếng gió rít qua kẽ cửa.\n` +
+        `Những ánh đèn dần tắt lịm. Tiếng gió rít qua khe cửa.\n` +
         `Dân làng đang chìm vào giấc ngủ, không hay biết rằng...\n\n` +
         `**Bóng tối đang cất giấu những bí mật đen tối.**\n\n` +
         `👁️ _Các vai trò đặc biệt, hãy tỉnh dậy và làm nhiệm vụ của mình..._"`,
@@ -452,8 +452,8 @@ export const MESSAGES = {
     GUARD_ACTION: {
       TITLE: 'BẢO VỆ HÀNH ĐỘNG',
       DESCRIPTION:
-        'Bạn là **Bảo Vệ**. Nhiệm vụ của bạn là bảo vệ người dân làng khỏi sói.\n\n' +
-        'Chọn người bạn muốn bảo vệ đêm nay (không thể bảo vệ cùng người 2 đêm liên tiếp).',
+        'Bạn là **Bảo Vệ**. Nhiệm vụ của bạn là bảo vệ người dân làng khỏi bị sói cắn.\n\n' +
+        'Chọn một người chơi để bảo vệ khỏi bị sói cắn.',
       ACTION_COMPLETE: {
         DESCRIPTION: '_Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._'
       }
@@ -465,7 +465,7 @@ export const MESSAGES = {
       TITLE: 'TIÊN TRI HÀNH ĐỘNG',
       DESCRIPTION:
         'Bạn là **Tiên Tri**. Nhiệm vụ của bạn là soi người dân làng để tìm ra sói.\n\n' +
-        'Chọn người bạn muốn soi đêm nay.',
+        'Chọn một người chơi để soi xem người đó có phải là sói hay không.',
       ACTION_COMPLETE: {
         DESCRIPTION: '_Tiên tri đã nhìn thấu sự thật, mời đi ngủ..._'
       }
@@ -477,7 +477,7 @@ export const MESSAGES = {
       TITLE: 'SÓI GÂY MÊ HÀNH ĐỘNG',
       DESCRIPTION:
         'Bạn là **Sói Gây Mê**. Nhiệm vụ của bạn là gây mê một người dân làng để họ không thể thực hiện hành động đêm nay.\n\n' +
-        'Chọn người bạn muốn gây mê đêm nay.',
+        'Bạn hãy chọn người để gây mê vào đêm nay, họ sẽ không thể tiết lộ bí mật vào sáng hôm sau.',
       ACTION_COMPLETE: {
         DESCRIPTION: '_Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'
       }
@@ -489,7 +489,7 @@ export const MESSAGES = {
       TITLE: 'ĐÀN SÓI HÀNH ĐỘNG',
       DESCRIPTION:
         'Bạn là **Sói**. Nhiệm vụ của bạn là tiêu diệt tất cả dân làng.\n\n' +
-        'Thảo luận và chọn con mồi của đêm nay.',
+        'Bạn và các sói khác sẽ cùng chọn một người để cắn trong đêm nay.',
       ACTION_COMPLETE: {
         DESCRIPTION: '_Đàn sói đã chọn xong con mồi, mời đi ngủ..._'
       }

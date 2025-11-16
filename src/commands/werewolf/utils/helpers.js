@@ -4,6 +4,9 @@ import { createInfoEmbed, createWarningEmbed } from '../../../utils/createEmbed.
 import { WEREWOLF_CONFIG } from './config.js';
 import { MESSAGES } from './messages.js';
 
+// Import config values for use in helper functions
+const { TIMING } = WEREWOLF_CONFIG;
+
 /**
  * Werewolf Utility Helpers
  * All pure functions, formatting, and utility logic
@@ -46,6 +49,17 @@ export async function createGameChannels(guild, game, discussionChannelId) {
     });
 
     threads.graveyardThread = graveyardThread.id;
+
+    // Gửi thông báo vào nghĩa địa
+    await graveyardThread.send({
+      embeds: [
+        createInfoEmbed({
+          title: '⚰️ NGHĨA ĐỊA',
+          description: `_"Nơi an nghỉ cuối cùng của những linh hồn đã khuất..."_\n\nĐây là nơi dành cho những người chơi đã chết. Bạn có thể theo dõi diễn biến game từ đây.\n\n**Lưu ý:** Người chết không thể nói chuyện hay vote.`,
+          footer: { text: 'Hãy nghỉ ngơi bình yên!' }
+        })
+      ]
+    });
 
     // ============================================
     // TẠO THREAD HANG SÓI (Private Thread)
@@ -204,7 +218,7 @@ export function delay(ms) {
  * @returns {Promise<boolean>} True nếu skip, false nếu timeout
  */
 export async function delayWithSkip(ms, checkFunction, channel = null) {
-  const checkInterval = 1000; // Check mỗi 1 giây
+  const checkInterval = TIMING.STATUS_CHECK_INTERVAL; // Check interval from config
   const maxIterations = Math.ceil(ms / checkInterval);
   const totalSeconds = Math.floor(ms / 1000);
 

@@ -1,4 +1,4 @@
-import { werewolfGameService } from './index.js';
+import { werewolfGameService, werewolfChannelService } from './index.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
 import { MESSAGES } from '../utils/messages.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
@@ -21,7 +21,7 @@ class WerewolfWolfService {
    * @param {string} targetUserId - Target user ID to vote
    * @returns {Promise<{success: boolean, error?: string}>}
    */
-  async executeWolvesVote(gameId, userId, targetUserId) {
+  async executeWolvesVote(gameId, userId, targetUserId, client) {
     try {
       // Validate wolf
       const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
@@ -87,6 +87,12 @@ class WerewolfWolfService {
       }
 
       const updateResult = await werewolfGameService.updateNightActions(gameId, nightActions);
+
+      if (updateResult.success) {
+        // Send realtime update to wolves thread
+        await this.sendWolvesVoteUpdate(gameId, userId, targetUserId, client);
+      }
+
       return updateResult;
     } catch (error) {
       console.error('[WerewolfWolfService] Error executing wolves vote:', error);
@@ -562,6 +568,78 @@ class WerewolfWolfService {
       });
     } catch (error) {
       console.error('[WerewolfWolfService] Error sending witch poison DM:', error);
+    }
+  }
+
+  /**
+   * Send wolves vote update to thread
+   * @param {string} gameId - Game ID
+   * @param {string} voterId - Voter user ID
+   * @param {string} targetId - Target user ID
+   * @param {Client} client - Discord client
+   * @returns {Promise<void>}
+   */
+  async sendWolvesVoteUpdate(gameId, voterId, targetId, client) {
+    try {
+      // Get game data
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
+
+      const game = gameResult.data;
+
+      // Get wolves thread
+      const threadResult = await werewolfChannelService.getWolfDenThread(
+        game.guildId,
+        gameId,
+        client
+      );
+      if (!threadResult.success) return;
+
+      const thread = threadResult.data;
+
+      // Get display names
+      const voter = game.players.find(p => p.userId === voterId);
+      const target = game.players.find(p => p.userId === targetId);
+
+      if (!voter || !target) return;
+
+      // Send vote announcement
+      await thread.send({
+        embeds: [
+          createInfoEmbed({
+            title: '🐺 Phiếu Vote Mới',
+            description: `<@${voterId}> đã chọn cắn **${target.displayName}**`,
+            footer: { text: 'Kết quả sẽ được công bố khi tất cả sói đã vote' }
+          })
+        ]
+      });
+
+      // Send current vote counts (exclude voter names for privacy)
+      const wolvesVotes = game.currentNightActions.wolvesVotes || new Map();
+      const voteCounts = {};
+
+      for (const votedTarget of wolvesVotes.values()) {
+        voteCounts[votedTarget] = (voteCounts[votedTarget] || 0) + 1;
+      }
+
+      const voteResults = Object.entries(voteCounts)
+        .map(([userId, count]) => {
+          const player = game.players.find(p => p.userId === userId);
+          return `${player?.displayName || 'Unknown'} - ${count} phiếu`;
+        })
+        .join('\n');
+
+      await thread.send({
+        embeds: [
+          createInfoEmbed({
+            title: '📊 Kết Quả Vote Hiện Tại',
+            description: voteResults || 'Chưa có phiếu vote nào',
+            color: 0xff6b6b
+          })
+        ]
+      });
+    } catch (error) {
+      console.error('[WerewolfWolfService] Error sending wolves vote update:', error);
     }
   }
 }

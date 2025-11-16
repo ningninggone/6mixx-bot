@@ -29,7 +29,12 @@ class NightActionHandler {
 
       let result;
       if (targetUserId) {
-        result = await werewolfActionService.executeGuardAction(gameId, userId, targetUserId, interaction.client);
+        result = await werewolfActionService.executeGuardAction(
+          gameId,
+          userId,
+          targetUserId,
+          interaction.client
+        );
       } else {
         result = await werewolfActionService.skipGuardAction(gameId, userId, interaction.client);
       }
@@ -71,7 +76,12 @@ class NightActionHandler {
 
       let result;
       if (targetUserId) {
-        result = await werewolfActionService.executeSeerAction(gameId, userId, targetUserId, interaction.client);
+        result = await werewolfActionService.executeSeerAction(
+          gameId,
+          userId,
+          targetUserId,
+          interaction.client
+        );
       } else {
         result = await werewolfActionService.skipSeerAction(gameId, userId, interaction.client);
       }
@@ -113,7 +123,12 @@ class NightActionHandler {
 
       let result;
       if (targetUserId) {
-        result = await werewolfWolfService.executeSleepWolfAction(gameId, userId, targetUserId, interaction.client);
+        result = await werewolfWolfService.executeSleepWolfAction(
+          gameId,
+          userId,
+          targetUserId,
+          interaction.client
+        );
       } else {
         result = await werewolfWolfService.skipSleepWolfAction(gameId, userId, interaction.client);
       }
@@ -153,7 +168,12 @@ class NightActionHandler {
       const userId = interaction.user.id;
       const targetUserId = target;
 
-      const result = await werewolfWolfService.executeWolvesVote(gameId, userId, targetUserId);
+      const result = await werewolfWolfService.executeWolvesVote(
+        gameId,
+        userId,
+        targetUserId,
+        interaction.client
+      );
 
       if (!result.success) {
         await interaction.reply({
@@ -187,7 +207,12 @@ class NightActionHandler {
       const userId = interaction.user.id;
       const useCurse = action === 'yes';
 
-      const result = await werewolfWolfService.executeCurseWolfAction(gameId, userId, useCurse, interaction.client);
+      const result = await werewolfWolfService.executeCurseWolfAction(
+        gameId,
+        userId,
+        useCurse,
+        interaction.client
+      );
 
       if (!result.success) {
         await interaction.reply({

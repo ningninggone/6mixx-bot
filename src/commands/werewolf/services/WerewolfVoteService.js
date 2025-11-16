@@ -466,7 +466,7 @@ class WerewolfVoteService {
         // Note: This would need client reference in real implementation
         // const { werewolfNightService } = await import('./WerewolfNightService.js');
         // await werewolfNightService.startNightPhase(gameId, client);
-      }, 3000);
+      }, WEREWOLF_CONFIG.TIMING.PHASE_TRANSITION_DELAY);
     } catch (error) {
       console.error('[WerewolfVoteService] Error advancing to next night:', error);
     }
