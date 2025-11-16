@@ -256,22 +256,26 @@ export const COIN_MESSAGES = {
           '3. `.coinlog` (`lsgd`, `ls`) — Lịch sử giao dịch (transfer, game, shop, admin)\n' +
           '4. `.cointransfer` (`ck`, `chuyenkhoan`, `gui`) `@user 100` — Chuyển coin\n' +
           '5. `.coinbalance @user` — Xem coin của người khác (chỉ admin)\n' +
-          '6. `.shop` (`cuahang`) — Xem cửa hàng album\n' +
-          '7. `.buy` (`mua`) `<ID_ALBUM>` — Mua album\n' +
-          '8. `.balo` (`tui`) — Xem balo và album đã sưu tập\n' +
-          '9. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode\n' +
-          '10. `.giftcodelist` (`gclist`) — Danh sách giftcode (có bộ lọc)\n' +
-          '11. `.giftcodeadd` (`gcadd`) `<mã> <số_lượt> <số_coin>` — Tạo giftcode\n' +
-          '12. `.giftcodepause` (`gcpause`) `<mã>` — Dừng giftcode',
+          '6. `.shop` (`cuahang`) — Xem menu cửa hàng\n' +
+          '7. `.shop album` — Xem cửa hàng album\n' +
+          '8. `.shop booster` — Xem gói nâng cấp coin\n' +
+          '9. `.buy` (`mua`) `<ID>` — Mua album hoặc upgrade\n' +
+          '10. `.balo` (`tui`) — Xem balo và album đã sưu tập\n' +
+          '11. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode\n' +
+          '12. `.giftcodelist` (`gclist`) — Danh sách giftcode (có bộ lọc)\n' +
+          '13. `.giftcodeadd` (`gcadd`) `<mã> <số_lượt> <số_coin>` — Tạo giftcode\n' +
+          '14. `.giftcodepause` (`gcpause`) `<mã>` — Dừng giftcode',
         VALUE_USER: () =>
           '1. `.coinbalance` (`tk`) — Xem coin và rank của bạn\n' +
           '2. `.coinleaderboard` (`bxh`, `rank`, `top`) — Bảng xếp hạng coin\n' +
           '3. `.coinlog` (`lsgd`, `ls`) — Lịch sử giao dịch\n' +
           '4. `.cointransfer` (`ck`, `chuyenkhoan`, `gui`) `@user 100` — Chuyển coin\n' +
-          '5. `.shop` (`cuahang`) — Xem cửa hàng album\n' +
-          '6. `.buy` (`mua`) `<ID_ALBUM>` — Mua album\n' +
-          '7. `.balo` (`tui`) — Xem balo và album đã sưu tập\n' +
-          '8. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode'
+          '5. `.shop` (`cuahang`) — Xem menu cửa hàng\n' +
+          '6. `.shop album` — Xem cửa hàng album\n' +
+          '7. `.shop booster` — Xem gói nâng cấp coin\n' +
+          '8. `.buy` (`mua`) `<ID>` — Mua album hoặc upgrade\n' +
+          '9. `.balo` (`tui`) — Xem balo và album đã sưu tập\n' +
+          '10. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode'
       },
       RULES: {
         NAME: 'Cách nhận coin',
