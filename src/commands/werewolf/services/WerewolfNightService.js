@@ -212,7 +212,19 @@ class WerewolfNightService {
       const guard = gameResult.data.players.find(
         p => p.role === WEREWOLF_CONFIG.ROLES.GUARD && p.isAlive
       );
-      if (!guard) return;
+
+      // If guard is dead, fake the timing to avoid revealing death
+      if (!guard) {
+        await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
+        await discussionChannel.send({
+          embeds: [
+            createInfoEmbed({
+              description: MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE.DESCRIPTION
+            })
+          ]
+        });
+        return;
+      }
 
       // Get available targets (exclude last protected)
       const targetsResult = await werewolfActionService.getGuardTargets(gameId);
@@ -261,7 +273,19 @@ class WerewolfNightService {
       const seer = gameResult.data.players.find(
         p => p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive
       );
-      if (!seer) return;
+
+      // If seer is dead, fake the timing to avoid revealing death
+      if (!seer) {
+        await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
+        await discussionChannel.send({
+          embeds: [
+            createInfoEmbed({
+              description: MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.DESCRIPTION
+            })
+          ]
+        });
+        return;
+      }
 
       // Get available targets (exclude self)
       const targetsResult = await werewolfActionService.getSeerTargets(gameId, seer.userId);
@@ -310,7 +334,19 @@ class WerewolfNightService {
       const sleepWolf = gameResult.data.players.find(
         p => p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF && p.isAlive
       );
-      if (!sleepWolf) return;
+
+      // If sleep wolf is dead, fake the timing to avoid revealing death
+      if (!sleepWolf) {
+        await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
+        await discussionChannel.send({
+          embeds: [
+            createInfoEmbed({
+              description: MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE.DESCRIPTION
+            })
+          ]
+        });
+        return;
+      }
 
       // Get available targets (exclude last muted)
       const targetsResult = await werewolfWolfService.getSleepWolfTargets(gameId);
@@ -364,6 +400,19 @@ class WerewolfNightService {
             WEREWOLF_CONFIG.ROLES.CURSE_WOLF
           ].includes(p.role) && p.isAlive
       );
+
+      // If no wolves are alive, fake the timing to avoid revealing death
+      if (wolves.length === 0) {
+        await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
+        await discussionChannel.send({
+          embeds: [
+            createInfoEmbed({
+              description: MESSAGES.GAME_LOOP.WOLVES_ACTION.ACTION_COMPLETE.DESCRIPTION
+            })
+          ]
+        });
+        return;
+      }
 
       // Get available targets (all alive players)
       const targets = gameResult.data.players.filter(p => p.isAlive);
@@ -483,7 +532,19 @@ class WerewolfNightService {
       const witch = gameResult.data.players.find(
         p => p.role === WEREWOLF_CONFIG.ROLES.WITCH && p.isAlive
       );
-      if (!witch) return;
+
+      // If witch is dead, fake the timing to avoid revealing death
+      if (!witch) {
+        await delay(WEREWOLF_CONFIG.TIMING.DEAD_ROLE_DELAY);
+        await discussionChannel.send({
+          embeds: [
+            createInfoEmbed({
+              description: MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.DESCRIPTION
+            })
+          ]
+        });
+        return;
+      }
 
       // Get available targets for both actions
       const curseTarget = gameResult.data.currentNightActions.curseWolfTarget;
