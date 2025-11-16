@@ -10,7 +10,8 @@ export const MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -130,14 +131,12 @@ export const MESSAGES = {
   // ============================================
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Webhook',
-    MAIN_DESCRIPTION:
-      'Hệ thống webhook giúp gửi tin nhắn với tên và avatar tùy chỉnh trong các kênh Discord.',
 
     SECTIONS: {
       SETUP: {
         NAME: 'Tạo webhook',
         VALUE:
-          '`.whcreate <id> <tên> <link_avatar>` - Tạo webhook mới\n' +
+          '`.whcreate <id> <tên> <link_avatar>` - Tạo webhook mới với các thông tin:\n' +
           '• ID: Tên định danh duy nhất (chỉ chữ cái, số, _, -)\n' +
           '• Tên: Tên hiển thị (tự động tách từ viết hoa)\n' +
           '• Avatar: Link ảnh đại diện hợp lệ'
@@ -145,9 +144,9 @@ export const MESSAGES = {
       MANAGEMENT: {
         NAME: 'Quản lý',
         VALUE:
-          '`/whsend webhook:<id> message:<nội_dung>` - Slash command với autocomplete & multiple files\n' +
-          '`.whlist` - Xem danh sách tất cả webhook\n' +
-          '`.whremove <id>` - Xóa webhook (người tạo hoặc admin)'
+          '`/whsend webhook:<id> message:<nội_dung>` - Gửi tin nhắn với mật danh là webhook\n' +
+          '`.whlist` - Xem danh sách các webhook\n' +
+          '`.whremove <id>` - Xóa webhook bất kỳ bằng ID'
       }
     }
   },
