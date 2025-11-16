@@ -1,5 +1,10 @@
-import { werewolfGameService, werewolfChannelService } from './index.js';
-import { delay } from '../utils/helpers.js';
+import {
+  werewolfGameService,
+  werewolfChannelService,
+  werewolfActionService,
+  werewolfWolfService
+} from './index.js';
+import { delay, createPlayerButtons, createButtonRows } from '../utils/helpers.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
 import { MESSAGES } from '../utils/messages.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
@@ -190,25 +195,45 @@ class WerewolfNightService {
    * @returns {Promise<void>}
    */
   async executeGuardAction(gameId, client, discussionChannel) {
-    // Guard action logic will be handled by handlers
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.GUARD_WAKE.DESCRIPTION
-        })
-      ]
-    });
+    try {
+      // Send announcement
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.GUARD_WAKE.DESCRIPTION
+          })
+        ]
+      });
 
-    // Wait for guard action time
-    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 5); // Placeholder
+      // Get guard player
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
 
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE.DESCRIPTION
-        })
-      ]
-    });
+      const guard = gameResult.data.players.find(
+        p => p.role === WEREWOLF_CONFIG.ROLES.GUARD && p.isAlive
+      );
+      if (!guard) return;
+
+      // Get available targets (exclude last protected)
+      const targetsResult = await werewolfActionService.getGuardTargets(gameId);
+      if (!targetsResult.success) return;
+
+      // Send DM with buttons
+      await this.sendGuardActionDM(guard.userId, targetsResult.data, gameId, client);
+
+      // Wait for guard action time
+      await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 5);
+
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE.DESCRIPTION
+          })
+        ]
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error executing guard action:', error);
+    }
   }
 
   /**
@@ -246,23 +271,45 @@ class WerewolfNightService {
    * @returns {Promise<void>}
    */
   async executeSleepWolfAction(gameId, client, discussionChannel) {
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.SLEEP_WOLF_WAKE.DESCRIPTION
-        })
-      ]
-    });
+    try {
+      // Send announcement
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.SLEEP_WOLF_WAKE.DESCRIPTION
+          })
+        ]
+      });
 
-    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 5);
+      // Get sleep wolf player
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
 
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE.DESCRIPTION
-        })
-      ]
-    });
+      const sleepWolf = gameResult.data.players.find(
+        p => p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF && p.isAlive
+      );
+      if (!sleepWolf) return;
+
+      // Get available targets (exclude last muted)
+      const targetsResult = await werewolfWolfService.getSleepWolfTargets(gameId);
+      if (!targetsResult.success) return;
+
+      // Send DM with buttons
+      await this.sendSleepWolfActionDM(sleepWolf.userId, targetsResult.data, gameId, client);
+
+      // Wait for sleep wolf action time
+      await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 5);
+
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE.DESCRIPTION
+          })
+        ]
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error executing sleep wolf action:', error);
+    }
   }
 
   /**
@@ -364,6 +411,82 @@ class WerewolfNightService {
     } catch (error) {
       console.error('[WerewolfNightService] Error ending night phase:', error);
       return { success: false, error: 'END_NIGHT_FAILED' };
+    }
+  }
+
+  /**
+   * Send guard action DM with buttons
+   * @param {string} userId - Guard user ID
+   * @param {Array} targets - Available targets
+   * @param {string} gameId - Game ID
+   * @param {Client} client - Discord client
+   * @returns {Promise<void>}
+   */
+  async sendGuardActionDM(userId, targets, gameId, client) {
+    try {
+      const user = await client.users.fetch(userId);
+      const dmChannel = await user.createDM();
+
+      // Add "Skip" option
+      const skipButton = new (await import('discord.js')).ButtonBuilder()
+        .setCustomId(`ww_guard_none_${gameId}`)
+        .setLabel('Bỏ Qua')
+        .setStyle((await import('discord.js')).ButtonStyle.Secondary);
+
+      const playerButtons = createPlayerButtons(targets, 'ww_guard', gameId);
+      const allButtons = [...playerButtons, skipButton];
+      const buttonRows = createButtonRows(allButtons);
+
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title: '🛡️ Bảo Vệ - Đêm nay bạn muốn bảo vệ ai?',
+            description:
+              'Chọn một người chơi để bảo vệ khỏi sói cắn. Bạn không thể bảo vệ cùng một người 2 đêm liên tiếp.'
+          })
+        ],
+        components: buttonRows
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error sending guard action DM:', error);
+    }
+  }
+
+  /**
+   * Send sleep wolf action DM with buttons
+   * @param {string} userId - Sleep wolf user ID
+   * @param {Array} targets - Available targets
+   * @param {string} gameId - Game ID
+   * @param {Client} client - Discord client
+   * @returns {Promise<void>}
+   */
+  async sendSleepWolfActionDM(userId, targets, gameId, client) {
+    try {
+      const user = await client.users.fetch(userId);
+      const dmChannel = await user.createDM();
+
+      // Add "Skip" option
+      const skipButton = new (await import('discord.js')).ButtonBuilder()
+        .setCustomId(`ww_sleepwolf_none_${gameId}`)
+        .setLabel('Bỏ Qua')
+        .setStyle((await import('discord.js')).ButtonStyle.Secondary);
+
+      const playerButtons = createPlayerButtons(targets, 'ww_sleepwolf', gameId);
+      const allButtons = [...playerButtons, skipButton];
+      const buttonRows = createButtonRows(allButtons);
+
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title: '😴 Sói Gây Mê - Đêm nay bạn muốn gây mê ai?',
+            description:
+              'Chọn một người chơi để gây mê (không nói được vào sáng hôm sau). Bạn không thể gây mê cùng một người 2 đêm liên tiếp.'
+          })
+        ],
+        components: buttonRows
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error sending sleep wolf action DM:', error);
     }
   }
 }

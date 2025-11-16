@@ -30,14 +30,15 @@ class WerewolfWolfService {
       }
 
       const game = gameResult.data;
-      const wolf = game.players.find(p =>
-        p.userId === userId &&
-        [
-          WEREWOLF_CONFIG.ROLES.WEREWOLF,
-          WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
-          WEREWOLF_CONFIG.ROLES.CURSE_WOLF
-        ].includes(p.role) &&
-        p.isAlive
+      const wolf = game.players.find(
+        p =>
+          p.userId === userId &&
+          [
+            WEREWOLF_CONFIG.ROLES.WEREWOLF,
+            WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+            WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+          ].includes(p.role) &&
+          p.isAlive
       );
 
       if (!wolf) {
@@ -54,13 +55,13 @@ class WerewolfWolfService {
       };
 
       // Check if all wolves have voted
-      const aliveWolves = game.players.filter(p =>
-        [
-          WEREWOLF_CONFIG.ROLES.WEREWOLF,
-          WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
-          WEREWOLF_CONFIG.ROLES.CURSE_WOLF
-        ].includes(p.role) &&
-        p.isAlive
+      const aliveWolves = game.players.filter(
+        p =>
+          [
+            WEREWOLF_CONFIG.ROLES.WEREWOLF,
+            WEREWOLF_CONFIG.ROLES.SLEEP_WOLF,
+            WEREWOLF_CONFIG.ROLES.CURSE_WOLF
+          ].includes(p.role) && p.isAlive
       );
 
       const allVoted = aliveWolves.every(w => wolvesVotes.has(w.userId));
@@ -110,10 +111,8 @@ class WerewolfWolfService {
       }
 
       const game = gameResult.data;
-      const sleepWolf = game.players.find(p =>
-        p.userId === userId &&
-        p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF &&
-        p.isAlive
+      const sleepWolf = game.players.find(
+        p => p.userId === userId && p.role === WEREWOLF_CONFIG.ROLES.SLEEP_WOLF && p.isAlive
       );
 
       if (!sleepWolf) {
@@ -134,6 +133,7 @@ class WerewolfWolfService {
       const nightActions = {
         ...game.currentNightActions,
         sleepWolfMuted: targetUserId,
+        sleepWolfLastMuted: targetUserId, // ✅ Fix: Update for next night restriction
         sleepWolfVoted: true
       };
 
@@ -170,10 +170,8 @@ class WerewolfWolfService {
       }
 
       const game = gameResult.data;
-      const curseWolf = game.players.find(p =>
-        p.userId === userId &&
-        p.role === WEREWOLF_CONFIG.ROLES.CURSE_WOLF &&
-        p.isAlive
+      const curseWolf = game.players.find(
+        p => p.userId === userId && p.role === WEREWOLF_CONFIG.ROLES.CURSE_WOLF && p.isAlive
       );
 
       if (!curseWolf) {
@@ -202,7 +200,8 @@ class WerewolfWolfService {
         }
 
         // Send confirmation DM
-        const targetName = game.players.find(p => p.userId === wolvesTarget)?.displayName || 'Unknown';
+        const targetName =
+          game.players.find(p => p.userId === wolvesTarget)?.displayName || 'Unknown';
         await this.sendCurseWolfResultDM(userId, targetName, client);
 
         return { success: true };
@@ -239,10 +238,8 @@ class WerewolfWolfService {
       }
 
       const game = gameResult.data;
-      const witch = game.players.find(p =>
-        p.userId === userId &&
-        p.role === WEREWOLF_CONFIG.ROLES.WITCH &&
-        p.isAlive
+      const witch = game.players.find(
+        p => p.userId === userId && p.role === WEREWOLF_CONFIG.ROLES.WITCH && p.isAlive
       );
 
       if (!witch) {
@@ -281,7 +278,8 @@ class WerewolfWolfService {
         await werewolfGameService.updatePlayer(gameId, userId, { witchSaveUsed: true });
 
         // Send confirmation DM
-        const targetName = game.players.find(p => p.userId === wolvesTarget)?.displayName || 'Unknown';
+        const targetName =
+          game.players.find(p => p.userId === wolvesTarget)?.displayName || 'Unknown';
         await this.sendWitchSaveResultDM(userId, targetName, client);
 
         return { success: true };
@@ -318,10 +316,8 @@ class WerewolfWolfService {
       }
 
       const game = gameResult.data;
-      const witch = game.players.find(p =>
-        p.userId === userId &&
-        p.role === WEREWOLF_CONFIG.ROLES.WITCH &&
-        p.isAlive
+      const witch = game.players.find(
+        p => p.userId === userId && p.role === WEREWOLF_CONFIG.ROLES.WITCH && p.isAlive
       );
 
       if (!witch) {
@@ -387,6 +383,66 @@ class WerewolfWolfService {
   }
 
   /**
+   * Skip sleep wolf action
+   * @param {string} gameId - Game ID
+   * @param {string} userId - Sleep wolf user ID
+   * @param {Client} client - Discord client
+   * @returns {Promise<{success: boolean, error?: string}>}
+   */
+  async skipSleepWolfAction(gameId, userId, client) {
+    try {
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) {
+        return gameResult;
+      }
+
+      const nightActions = {
+        ...gameResult.data.currentNightActions,
+        sleepWolfVoted: true
+      };
+
+      const updateResult = await werewolfGameService.updateNightActions(gameId, nightActions);
+      if (!updateResult.success) {
+        return updateResult;
+      }
+
+      // Send skip confirmation DM
+      await this.sendSleepWolfSkipDM(userId, client);
+
+      return { success: true };
+    } catch (error) {
+      console.error('[WerewolfWolfService] Error skipping sleep wolf action:', error);
+      return { success: false, error: 'SLEEP_WOLF_SKIP_FAILED' };
+    }
+  }
+
+  /**
+   * Get available sleep wolf targets
+   * @param {string} gameId - Game ID
+   * @returns {Promise<{success: boolean, data?: Array, error?: string}>}
+   */
+  async getSleepWolfTargets(gameId) {
+    try {
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) {
+        return gameResult;
+      }
+
+      const game = gameResult.data;
+      const alivePlayers = game.players.filter(p => p.isAlive);
+      const lastMuted = game.currentNightActions?.sleepWolfLastMuted;
+
+      // Exclude last muted target
+      const targets = alivePlayers.filter(p => p.userId !== lastMuted);
+
+      return { success: true, data: targets };
+    } catch (error) {
+      console.error('[WerewolfWolfService] Error getting sleep wolf targets:', error);
+      return { success: false, error: 'TARGETS_FAILED' };
+    }
+  }
+
+  /**
    * Send sleep wolf result DM
    * @param {string} userId - Sleep wolf user ID
    * @param {string} targetName - Target display name
@@ -408,6 +464,29 @@ class WerewolfWolfService {
       });
     } catch (error) {
       console.error('[WerewolfWolfService] Error sending sleep wolf DM:', error);
+    }
+  }
+
+  /**
+   * Send sleep wolf skip DM
+   * @param {string} userId - Sleep wolf user ID
+   * @param {Client} client - Discord client
+   * @returns {Promise<void>}
+   */
+  async sendSleepWolfSkipDM(userId, client) {
+    try {
+      const user = await client.users.fetch(userId);
+      const dmChannel = await user.createDM();
+
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SKIP.DESCRIPTION
+          })
+        ]
+      });
+    } catch (error) {
+      console.error('[WerewolfWolfService] Error sending sleep wolf skip DM:', error);
     }
   }
 

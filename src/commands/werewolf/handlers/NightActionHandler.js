@@ -111,7 +111,12 @@ class NightActionHandler {
       const userId = interaction.user.id;
       const targetUserId = target === 'none' ? null : target;
 
-      const result = await werewolfWolfService.executeSleepWolfAction(gameId, userId, targetUserId, interaction.client);
+      let result;
+      if (targetUserId) {
+        result = await werewolfWolfService.executeSleepWolfAction(gameId, userId, targetUserId, interaction.client);
+      } else {
+        result = await werewolfWolfService.skipSleepWolfAction(gameId, userId, interaction.client);
+      }
 
       if (!result.success) {
         await interaction.reply({
