@@ -49,11 +49,13 @@ export async function execute(interaction) {
     // Defer reply để tránh timeout (sẽ delete sau)
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    // Validation: Check Administrator permission (SILENT FAIL - no error message)
+    // Validation: Check Administrator permission
     if (!hasAdministratorPermission(interaction.member)) {
-      // For slash commands, delete the deferred reply to complete silently
-      await interaction.deleteReply().catch(() => {});
-      return;
+      const embed = createErrorEmbed({
+        title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+        description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+      });
+      return interaction.editReply({ embeds: [embed] });
     }
 
     // Lấy options từ interaction

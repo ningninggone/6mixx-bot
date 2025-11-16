@@ -4,7 +4,11 @@
  */
 
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { createErrorEmbed, createSuccessEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createWarningEmbed
+} from '../../../utils/createEmbed.js';
 import { STAT_MESSAGES } from '../utils/messages.js';
 import { validationService, channelService } from '../services/index.js';
 import { guildRepository } from '../repositories/index.js';
@@ -16,9 +20,16 @@ export default {
 
   async execute(message, args, client) {
     try {
-      // Validation: Check Administrator permission (SILENT FAIL - no error message)
+      // Validation: Check Administrator permission
       if (!hasAdministratorPermission(message.member)) {
-        return;
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: STAT_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: STAT_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+            })
+          ]
+        });
       }
 
       // Validation 1: Check arguments
@@ -105,4 +116,3 @@ export default {
     }
   }
 };
-

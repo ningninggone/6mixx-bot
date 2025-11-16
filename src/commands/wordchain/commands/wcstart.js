@@ -21,7 +21,14 @@ export default {
     try {
       // Validation: Check Administrator permission
       if (!hasAdministratorPermission(message.member)) {
-        return;
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+            })
+          ]
+        });
       }
 
       // Get current config

@@ -15,9 +15,16 @@ export default {
 
   async execute(message) {
     try {
-      // Validation: Check Administrator permission (SILENT FAIL)
+      // Validation: Check Administrator permission
       if (!hasAdministratorPermission(message.member)) {
-        return;
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: ONLYMEDIA_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: ONLYMEDIA_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+            })
+          ]
+        });
       }
 
       // Get channel list from service
@@ -50,4 +57,3 @@ export default {
     }
   }
 };
-
