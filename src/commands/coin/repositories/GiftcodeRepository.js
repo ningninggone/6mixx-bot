@@ -189,6 +189,91 @@ class GiftcodeRepository {
       return [];
     }
   }
+
+  /**
+   * Get filtered and paginated giftcode list
+   * @param {Object} filters - Filter options
+   * @param {string} filters.status - 'all', 'active', 'inactive'
+   * @param {string} filters.usage - 'all', 'exhausted', 'available'
+   * @param {string} filters.createdBy - Creator user ID (optional)
+   * @param {number} page - Page number (1-based)
+   * @param {number} limit - Items per page
+   * @returns {Promise<{giftcodes: Array, total: number, totalPages: number, currentPage: number}>}
+   */
+  async getFilteredList(filters = {}, page = 1, limit = 10) {
+    try {
+      const query = {};
+      const skip = (page - 1) * limit;
+
+      // Status filter
+      if (filters.status === 'active') {
+        query.isActive = true;
+      } else if (filters.status === 'inactive') {
+        query.isActive = false;
+      }
+      // 'all' means no filter on isActive
+
+      // Creator filter (if provided)
+      if (filters.createdBy) {
+        query.createdBy = filters.createdBy;
+      }
+
+      // Get total count first
+      const total = await Giftcode.countDocuments(query);
+      const totalPages = Math.ceil(total / limit);
+
+      // Get giftcodes with pagination
+      let giftcodes = await Giftcode.find(query)
+        .populate('createdBy', 'username')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean();
+
+      // Apply usage filter (since this requires aggregation)
+      if (filters.usage && filters.usage !== 'all') {
+        giftcodes = giftcodes.filter(giftcode => {
+          const usedCount = giftcode.usedBy?.length || 0;
+          const isExhausted = usedCount >= giftcode.maxUses;
+
+          if (filters.usage === 'exhausted') {
+            return isExhausted;
+          } else if (filters.usage === 'available') {
+            return !isExhausted;
+          }
+          return true;
+        });
+      }
+
+      // Add computed fields
+      giftcodes = giftcodes.map(giftcode => ({
+        code: giftcode.code,
+        maxUses: giftcode.maxUses,
+        coinAmount: giftcode.coinAmount,
+        usedCount: giftcode.usedBy?.length || 0,
+        remainingUses: Math.max(0, giftcode.maxUses - (giftcode.usedBy?.length || 0)),
+        isActive: giftcode.isActive,
+        isExhausted: (giftcode.usedBy?.length || 0) >= giftcode.maxUses,
+        createdAt: giftcode.createdAt,
+        createdBy: giftcode.createdBy
+      }));
+
+      return {
+        giftcodes,
+        total,
+        totalPages,
+        currentPage: page
+      };
+    } catch (error) {
+      console.error('[GiftcodeRepository] Error getting filtered giftcode list:', error);
+      return {
+        giftcodes: [],
+        total: 0,
+        totalPages: 0,
+        currentPage: page
+      };
+    }
+  }
 }
 
 export const giftcodeRepository = new GiftcodeRepository();

@@ -207,6 +207,40 @@ class GiftcodeService {
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
+
+  /**
+   * Pause (deactivate) giftcode - alias for deactivateGiftcode for clarity
+   * @param {string} code - Giftcode code
+   * @param {string} requesterId - User requesting pause
+   * @returns {Promise<{success: boolean, error?: string}>}
+   */
+  async pauseGiftcode(code, requesterId) {
+    return this.deactivateGiftcode(code, requesterId);
+  }
+
+  /**
+   * Get filtered and paginated giftcode list
+   * @param {Object} filters - Filter options
+   * @param {string} filters.status - 'all', 'active', 'inactive'
+   * @param {string} filters.usage - 'all', 'exhausted', 'available'
+   * @param {string} filters.createdBy - Creator user ID (optional)
+   * @param {number} page - Page number (1-based)
+   * @param {number} limit - Items per page
+   * @returns {Promise<{giftcodes: Array, total: number, totalPages: number, currentPage: number}>}
+   */
+  async getFilteredList(filters = {}, page = 1, limit = 10) {
+    try {
+      return await giftcodeRepository.getFilteredList(filters, page, limit);
+    } catch (error) {
+      console.error('[GiftcodeService] Error getting filtered giftcode list:', error);
+      return {
+        giftcodes: [],
+        total: 0,
+        totalPages: 0,
+        currentPage: page
+      };
+    }
+  }
 }
 
 export const giftcodeService = new GiftcodeService();

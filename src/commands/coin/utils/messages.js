@@ -258,7 +258,11 @@ export const COIN_MESSAGES = {
           '5. `.coinbalance @user` — Xem coin của người khác (chỉ admin)\n' +
           '6. `.shop` (`cuahang`) — Xem cửa hàng album\n' +
           '7. `.buy` (`mua`) `<ID_ALBUM>` — Mua album\n' +
-          '8. `.balo` (`tui`) — Xem balo và album đã sưu tập'
+          '8. `.balo` (`tui`) — Xem balo và album đã sưu tập\n' +
+          '9. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode\n' +
+          '10. `.giftcodelist` (`gclist`) — Danh sách giftcode (có bộ lọc)\n' +
+          '11. `.giftcodeadd` (`gcadd`) `<mã> <số_lượt> <số_coin>` — Tạo giftcode (chỉ admin)\n' +
+          '12. `.giftcodepause` (`gcpause`) `<mã>` — Dừng giftcode (chỉ admin/người tạo)'
       },
       RULES: {
         NAME: 'Cách nhận coin',
@@ -269,13 +273,13 @@ export const COIN_MESSAGES = {
           '• **-100 coin** mỗi lần search\n\n' +
           '**📝 Từ Confession:**\n' +
           `• **+${COIN_CONFIG.CONFESSION_APPROVE_REWARD} coin** khi confession được duyệt\n\n` +
+          '**🎁 Từ Giftcode:**\n' +
+          '• Nhận coin từ giftcode do admin tạo\n' +
+          '• Mỗi giftcode chỉ dùng được 1 lần\n\n' +
           '**💸 Chuyển coin:**\n' +
           '• Chuyển coin cho người khác\n\n' +
           '**🛒 Shop:**\n' +
-          '• Mua album để nhận vai trò đặc biệt\n\n' +
-          '**⚠️ Lưu ý:**\n' +
-          '• Chat thường không được log transaction\n' +
-          '• Chỉ log các giao dịch quan trọng như game, transfer, shop'
+          '• Mua album để nhận vai trò đặc biệt\n\n'
       },
       AWARD: {
         NAME: 'Mục đích coin',
@@ -285,11 +289,13 @@ export const COIN_MESSAGES = {
           '• Khuyến khích chat và tham gia cộng đồng\n' +
           '• Thưởng cho người chiến thắng game\n' +
           '• Trao đổi và tương tác giữa members\n' +
+          '• Phân phát phần thưởng qua giftcode\n' +
           '• Theo dõi đóng góp của từng thành viên\n\n' +
           '**💡 Lời khuyên:**\n' +
           '• Chat thường xuyên để nhận coin\n' +
           '• Tham gia WordChain để nhận thưởng lớn\n' +
           '• Chia sẻ confession để nhận 5000 coin\n' +
+          '• Theo dõi giftcode để nhận thưởng đặc biệt\n' +
           '• Kiểm tra rank của bạn trên leaderboard!'
       }
     }
@@ -423,6 +429,69 @@ export const COIN_MESSAGES = {
         INVALID_CODE_LENGTH: {
           title: 'MÃ GIFTCODE QUÁ DÀI',
           description: 'Mã giftcode không được vượt quá 20 ký tự.'
+        }
+      },
+
+      // Pause command messages
+      PAUSE: {
+        SUCCESS: {
+          TITLE: 'DỪNG GIFTCODE THÀNH CÔNG',
+          DESCRIPTION: code =>
+            `Giftcode **${code}** đã được dừng thành công!\n\n` +
+            `🔒 Người dùng sẽ không thể nhận coin từ giftcode này nữa.`
+        },
+
+        USAGE: {
+          TITLE: 'DỪNG GIFTCODE',
+          DESCRIPTION:
+            '**Cách dùng:** `.giftcodepause <mã_giftcode>`\n\n' +
+            '**Ví dụ:** `.giftcodepause WELCOME2024`\n\n' +
+            '**Lưu ý:** Chỉ người tạo hoặc Admin mới có thể dừng giftcode.'
+        },
+
+        ERRORS: {
+          NOT_AUTHORIZED: {
+            title: 'KHÔNG CÓ QUYỀN',
+            description: 'Chỉ người tạo giftcode hoặc Quản trị viên mới có thể dừng giftcode này.'
+          }
+        }
+      },
+
+      // List command messages
+      LIST: {
+        USAGE: {
+          TITLE: 'DANH SÁCH GIFTCODE',
+          DESCRIPTION:
+            '**Cách dùng:** `.giftcodelist [bộ_lọc_trạng_thái] [bộ_lọc_lượt_dùng] [trang]`\n\n' +
+            '**Ví dụ:**\n' +
+            `• \`.giftcodelist\` - Xem tất cả\n` +
+            `• \`.giftcodelist active\` - Chỉ giftcode đang chạy\n` +
+            `• \`.giftcodelist active available 2\` - Trang 2, giftcode đang chạy và chưa hết lượt\n\n` +
+            '**Bộ lọc trạng thái:**\n' +
+            `• \`all\` - Tất cả (mặc định)\n` +
+            `• \`active\` - Đang chạy\n` +
+            `• \`inactive\` - Đã dừng\n\n` +
+            '**Bộ lọc lượt dùng:**\n' +
+            `• \`all\` - Tất cả (mặc định)\n` +
+            `• \`available\` - Chưa hết lượt\n` +
+            `• \`exhausted\` - Đã hết lượt`
+        },
+
+        NO_GIFTCODES: {
+          TITLE: 'KHÔNG CÓ GIFTCODE',
+          DESCRIPTION_ADMIN: 'Không có giftcode nào trong hệ thống.',
+          DESCRIPTION_USER: 'Bạn chưa tạo giftcode nào.'
+        },
+
+        INVALID_PAGE: {
+          TITLE: 'TRANG KHÔNG HỢP LỆ',
+          DESCRIPTION: 'Số trang phải lớn hơn 0.'
+        },
+
+        PAGE_NOT_FOUND: {
+          TITLE: 'TRANG KHÔNG TỒN TẠI',
+          DESCRIPTION: totalPages =>
+            `Chỉ có ${totalPages} trang. Vui lòng chọn trang từ 1 đến ${totalPages}.`
         }
       }
     }
