@@ -61,29 +61,29 @@ async function showAlbums(message) {
  */
 async function showBoosters(message) {
   const { UPGRADE_PACKAGES } = await import('../../../database/data/shop.js');
-  const upgradeList = Object.values(UPGRADE_PACKAGES)
-    .map(upgrade => {
-      const price = upgrade.cost.toLocaleString();
-      return `🔥 **${upgrade.name}**\n\`${upgrade.id}\` - **${price}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-    })
-    .join('\n\n');
+
+  // Create a field for each upgrade package
+  const fields = Object.values(UPGRADE_PACKAGES).map(upgrade => {
+    const price = upgrade.cost.toLocaleString();
+    return {
+      name: `${upgrade.name}`,
+      value: `\`${upgrade.id}\` - **${price}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+      inline: false
+    };
+  });
+
+  // Add notes field
+  fields.push({
+    name: 'Lưu ý',
+    value:
+      '- Không thể mua gói thấp hơn gói hiện tại.\n- Khi mua gói cao cấp hơn, gói hiện tại sẽ bị xóa và tự động nâng cấp lên.',
+    inline: false
+  });
 
   const embed = createInfoEmbed({
     title: '🚀 CỬA HÀNG BOOSTER',
-    description: 'Nâng cấp khả năng nhận coin từ tất cả nguồn!',
-    fields: [
-      {
-        name: '🎯 GÓI NÂNG CẤP COIN',
-        value: upgradeList + '\n\n**💡 Mua upgrade để tăng % coin nhận được từ chat và game!**',
-        inline: false
-      },
-      {
-        name: '⚠️ LƯU Ý',
-        value:
-          '• Chỉ có thể mua 1 lần\n• Không thể mua lại hoặc mua thấp hơn\n• Hiệu ứng áp dụng cho tất cả nguồn coin',
-        inline: false
-      }
-    ]
+    description: 'Nâng cấp khả năng nhận coin từ các nguồn như nhắn tin, confession và nối từ!',
+    fields: fields
   });
 
   await message.reply({ embeds: [embed] });
