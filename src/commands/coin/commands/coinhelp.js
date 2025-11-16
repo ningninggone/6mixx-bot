@@ -12,23 +12,18 @@ export default {
         title: COIN_MESSAGES.HELP.MAIN_TITLE,
         fields: [
           {
-            name: COIN_MESSAGES.HELP.SECTIONS.MECHANISM.NAME,
-            value: COIN_MESSAGES.HELP.SECTIONS.MECHANISM.VALUE,
+            name: COIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
+            value: COIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
             inline: false
           },
           {
-            name: COIN_MESSAGES.HELP.SECTIONS.PURPOSE.NAME,
-            value: COIN_MESSAGES.HELP.SECTIONS.PURPOSE.VALUE,
+            name: COIN_MESSAGES.HELP.SECTIONS.RULES.NAME,
+            value: COIN_MESSAGES.HELP.SECTIONS.RULES.VALUE,
             inline: false
           },
           {
-            name: COIN_MESSAGES.HELP.SECTIONS.COMMANDS.NAME,
-            value: COIN_MESSAGES.HELP.SECTIONS.COMMANDS.VALUE,
-            inline: false
-          },
-          {
-            name: COIN_MESSAGES.HELP.SECTIONS.ADMIN.NAME,
-            value: COIN_MESSAGES.HELP.SECTIONS.ADMIN.VALUE,
+            name: COIN_MESSAGES.HELP.SECTIONS.AWARD.NAME,
+            value: COIN_MESSAGES.HELP.SECTIONS.AWARD.VALUE,
             inline: false
           }
         ]

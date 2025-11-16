@@ -19,18 +19,13 @@ export default {
         title: MESSAGES.HELP.MAIN_TITLE,
         fields: [
           {
-            name: MESSAGES.HELP.SECTIONS.SETUP.NAME,
-            value: MESSAGES.HELP.SECTIONS.SETUP.VALUE,
+            name: MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
+            value: MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
             inline: false
           },
           {
-            name: MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
-            value: MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
-            inline: false
-          },
-          {
-            name: MESSAGES.HELP.SECTIONS.USAGE.NAME,
-            value: MESSAGES.HELP.SECTIONS.USAGE.VALUE,
+            name: MESSAGES.HELP.SECTIONS.RULES.NAME,
+            value: MESSAGES.HELP.SECTIONS.RULES.VALUE,
             inline: false
           }
         ]
@@ -44,4 +39,3 @@ export default {
     }
   }
 };
-

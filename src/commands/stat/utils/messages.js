@@ -89,33 +89,27 @@ export const STAT_MESSAGES = {
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Thống Kê',
     SECTIONS: {
-      SETUP: {
-        NAME: 'Thiết lập',
-        VALUE:
-          '`.statsetup <category_id>` - Thiết lập danh mục chứa các kênh thoại thống kê\n' +
-          '**Lưu ý:** Khi thiết lập lại sẽ **xóa tất cả** kênh thống kê và cấu hình đã tạo trước đó.'
+      HELP_COMMANDS: {
+        NAME: 'Các lệnh thường dùng',
+        VALUE: () =>
+          '1. `.stat member` - Tạo kênh thoại hiển thị tổng số thành viên (không tính bots)\n' +
+          '2. `.stat role <role_id>` hoặc `.stat role @Role` - Tạo kênh thoại hiển thị số lượng thành viên có vai trò đó\n' +
+          '**Lưu ý:** Có thể tạo nhiều thống kê vai trò, mỗi vai trò một kênh riêng'
       },
-      MEMBER_STAT: {
-        NAME: 'Thống kê thành viên',
-        VALUE:
-          '`.stat member` - Tạo kênh thoại hiển thị tổng số thành viên (không tính bots)\n' +
-          'Bạn có thể đổi tên kênh, bot sẽ tự động cập nhật số lượng.'
-      },
-      ROLE_STAT: {
-        NAME: 'Thống kê vai trò',
-        VALUE:
-          '`.stat role <role_id>` hoặc `.stat role @Role` - Tạo kênh thoại hiển thị số lượng thành viên có vai trò đó\n' +
-          '**Có thể tạo nhiều thống kê vai trò:** Mỗi lần chạy lệnh với vai trò khác nhau sẽ tạo một kênh riêng\n' +
-          'Bạn có thể đổi tên kênh, bot sẽ tự động cập nhật số lượng.'
-      },
-      AUTO_UPDATE: {
-        NAME: 'TỰ ĐỘNG CẬP NHẬT',
+      RULES: {
+        NAME: 'Tự động cập nhật',
         VALUE:
           'Tên kênh thoại sẽ tự động cập nhật số lượng khi:\n' +
           '• Có thành viên mới tham gia máy chủ\n' +
           '• Có thành viên nâng cấp máy chủ\n' +
           '• Có thành viên được thêm/xóa vai trò\n\n' +
           'Bot tự động tìm số trong tên kênh và cập nhật, giữ nguyên phần text phía trước.'
+      },
+      AWARD: {
+        NAME: 'Thiết lập hệ thống',
+        VALUE:
+          '`.statsetup <category_id>` - Thiết lập danh mục chứa các kênh thoại thống kê\n' +
+          '**Lưu ý:** Khi thiết lập lại sẽ **xóa tất cả** kênh thống kê và cấu hình đã tạo trước đó.'
       }
     }
   }

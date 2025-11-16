@@ -239,14 +239,22 @@ export const COIN_MESSAGES = {
   // ============================================
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Coin',
-    COMMAND_ERROR: {
-      TITLE: 'LỖI',
-      DESCRIPTION: 'Không thể tải danh sách lệnh. Vui lòng thử lại sau.'
-    },
 
     SECTIONS: {
-      MECHANISM: {
-        NAME: 'CÁCH NHẬN COIN',
+      HELP_COMMANDS: {
+        NAME: 'Các lệnh thường dùng',
+        VALUE: () =>
+          '1. `.coinbalance` (`tk`) — Xem coin và rank của bạn\n' +
+          '2. `.coinleaderboard` (`bxh`, `rank`, `top`) — Bảng xếp hạng coin\n' +
+          '3. `.coinlog` (`lsgd`, `ls`) — Lịch sử giao dịch (transfer, game, shop, admin)\n' +
+          '4. `.cointransfer` (`ck`, `chuyenkhoan`, `gui`) `@user 100` — Chuyển coin\n' +
+          '5. `.coinbalance @user` — Xem coin của người khác (chỉ admin)\n' +
+          '6. `.shop` (`cuahang`) — Xem cửa hàng album\n' +
+          '7. `.buy` (`mua`) `<ID_ALBUM>` — Mua album\n' +
+          '8. `.balo` (`tui`) — Xem balo và album đã sưu tập'
+      },
+      RULES: {
+        NAME: 'Cách nhận coin',
         VALUE:
           '**🎮 Từ Game WordChain:**\n' +
           '• **+100 coin** mỗi từ nối được\n' +
@@ -262,23 +270,8 @@ export const COIN_MESSAGES = {
           '• Chat thường không được log transaction\n' +
           '• Chỉ log các giao dịch quan trọng như game, transfer, shop'
       },
-      COMMANDS: {
-        NAME: 'LỆNH CƠ BẢN',
-        VALUE:
-          '**Xem thông tin:**\n' +
-          '• `.coinbalance` (aliases: `tk`) — Xem coin và rank của bạn\n' +
-          '• `.coinleaderboard` (aliases: `bxh`, `rank`, `top`) — Bảng xếp hạng coin\n' +
-          '• `.coinlog` (aliases: `lsgd`, `ls`) — Lịch sử giao dịch (transfer, game, shop, admin)\n\n' +
-          '**Trao đổi:**\n' +
-          '• `.cointransfer` (aliases: `ck`, `chuyenkhoan`, `gui`) `@user 100` — Chuyển coin\n' +
-          '• `.coinbalance @user` — Xem coin của người khác (chỉ admin)\n\n' +
-          '**Cửa hàng:**\n' +
-          '• `.shop` (aliases: `cuahang`) — Xem cửa hàng album\n' +
-          '• `.buy` (aliases: `mua`) `<ID_ALBUM>` — Mua album\n' +
-          '• `.balo` (aliases: `tui`) — Xem balo và album đã sưu tập'
-      },
-      PURPOSE: {
-        NAME: 'MỤC ĐÍCH COIN',
+      AWARD: {
+        NAME: 'Mục đích coin',
         VALUE:
           'Coin là hệ thống thưởng cho sự tham gia và tương tác trong server:\n\n' +
           '**🎯 Mục đích:**\n' +
@@ -291,13 +284,6 @@ export const COIN_MESSAGES = {
           '• Tham gia WordChain để nhận thưởng lớn\n' +
           '• Chia sẻ confession để nhận 5000 coin\n' +
           '• Kiểm tra rank của bạn trên leaderboard!'
-      },
-      ADMIN: {
-        NAME: 'LỆNH QUẢN TRỊ',
-        VALUE:
-          '• `.coinadd` (aliases: `themcoin`) `@user 500` — Thêm coin cho user\n' +
-          '• `.coinremove` (aliases: `trucoin`) `@user 100` — Trừ coin của user\n' +
-          '• `.coinbalance @user` — Xem coin của người khác\n'
       }
     }
   },

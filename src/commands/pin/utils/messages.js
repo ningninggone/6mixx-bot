@@ -102,21 +102,17 @@ export const PIN_MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Ghim Tự Động',
 
     SECTIONS: {
-      SETUP: {
-        NAME: 'Thiết lập',
-        VALUE:
+      HELP_COMMANDS: {
+        NAME: 'Các lệnh thường dùng',
+        VALUE: () =>
           '1. `.pin <nội dung>` — Thiết lập/cập nhật nội dung ghim của kênh hiện tại\n' +
-          '2. `.unpin` — Xóa cấu hình ghim của kênh hiện tại'
+          '2. `.unpin` — Xóa cấu hình ghim của kênh hiện tại\n' +
+          '3. `.pinstop` — Tạm dừng cập nhật ghim (không xóa tin nhắn hiện tại)\n' +
+          '4. `.pinstart` — Bật lại cập nhật ghim\n' +
+          '5. `.pinlist` — Xem danh sách ghim trong toàn máy chủ\n' +
+          '6. `.pincancel` — Xóa toàn bộ cấu hình ghim trong máy chủ'
       },
-      MANAGEMENT: {
-        NAME: 'Quản lý',
-        VALUE:
-          '1. `.pinstop` — Tạm dừng cập nhật ghim (không xóa tin nhắn hiện tại)\n' +
-          '2. `.pinstart` — Bật lại cập nhật ghim\n' +
-          '3. `.pinlist` — Xem danh sách ghim trong toàn máy chủ\n' +
-          '4. `.pincancel` — Xóa toàn bộ cấu hình ghim trong máy chủ'
-      },
-      USAGE: {
+      RULES: {
         NAME: 'Cách hoạt động',
         VALUE:
           '1. Mỗi kênh chỉ có tối đa 1 ghim tự động\n' +

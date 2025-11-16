@@ -133,20 +133,20 @@ export const MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Webhook',
 
     SECTIONS: {
-      SETUP: {
-        NAME: 'Tạo webhook',
+      HELP_COMMANDS: {
+        NAME: 'Các lệnh thường dùng',
+        VALUE: () =>
+          '1. `.whcreate <id> <tên> <link_avatar>` - Tạo webhook mới\n' +
+          '2. `/whsend webhook:<id> message:<nội_dung>` - Gửi tin nhắn với mật danh là webhook\n' +
+          '3. `.whlist` - Xem danh sách các webhook\n' +
+          '4. `.whremove <id>` - Xóa webhook bất kỳ bằng ID'
+      },
+      RULES: {
+        NAME: 'Cách tạo webhook',
         VALUE:
-          '`.whcreate <id> <tên> <link_avatar>` - Tạo webhook mới với các thông tin:\n' +
           '• ID: Tên định danh duy nhất (chỉ chữ cái, số, _, -)\n' +
           '• Tên: Tên hiển thị (tự động tách từ viết hoa)\n' +
           '• Avatar: Link ảnh đại diện hợp lệ'
-      },
-      MANAGEMENT: {
-        NAME: 'Quản lý',
-        VALUE:
-          '1. `/whsend webhook:<id> message:<nội_dung>` - Gửi tin nhắn với mật danh là webhook\n' +
-          '2. `.whlist` - Xem danh sách các webhook\n' +
-          '3. `.whremove <id>` - Xóa webhook bất kỳ bằng ID'
       }
     }
   },

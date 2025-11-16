@@ -11,7 +11,8 @@ export const MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -300,28 +301,23 @@ export const MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Confession',
 
     SECTIONS: {
-      SETUP: {
-        NAME: 'Thiết lập',
-        VALUE:
-          '`.cfssetup` (aliases: `cfscaidat`) `<thread_channel_id> <approval_channel_id>` - Thiết lập kênh confession và kênh duyệt\n' +
-          'Lưu ý: Kênh bài đăng phải là Kênh diễn đàn'
-      },
-      MANAGEMENT: {
-        NAME: 'Quản lý (Chỉ Quản trị viên)',
-        VALUE:
+      HELP_COMMANDS: {
+        NAME: 'Các lệnh thường dùng',
+        VALUE: () =>
           '1. `.cfslist` (aliases: `cfsl`, `cfsds`) `[page] [filter]` - Xem danh sách confession (filter: all/pending/approved/deleted)\n' +
           '2. `.cfsinfo` (aliases: `cfs`) `<confession_id>` - Xem chi tiết confession và quản lý\n' +
           '3. `.cfshelp` (aliases: `cfsh`) - Hiển thị hướng dẫn confession'
       },
-      USAGE: {
+      RULES: {
         NAME: 'Cách sử dụng',
         VALUE:
-          '1. **Quản trị viên** thiết lập hệ thống bằng `.cfssetup`\n' +
+          '1. **Quản trị viên** thiết lập hệ thống bằng `.cfssetup` (`cfscaidat`) `<thread_channel_id> <approval_channel_id>`\n' +
           '2. Bot tạo bài đăng hướng dẫn trong Kênh diễn đàn\n' +
           '3. **Người dùng** vào bài đăng và nhấn nút "Gửi Hiện Tên" hoặc "Gửi Ẩn Danh"\n' +
           '4. Điền form và gửi confession\n' +
           '5. **Quản trị viên** duyệt/từ chối confession trong kênh duyệt\n' +
           '6. Confession được duyệt sẽ được đăng công khai vào Kênh diễn đàn\n' +
+          '7. Confession bị từ chối sẽ được xóa\n' +
           '7. **Người đăng nhận 5000 coin thưởng** khi confession được duyệt\n' +
           '8. Người dùng nhận thông báo qua tin nhắn riêng (DM) khi confession được duyệt/từ chối'
       }

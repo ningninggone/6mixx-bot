@@ -17,23 +17,18 @@ export default {
         title: STAT_MESSAGES.HELP.MAIN_TITLE,
         fields: [
           {
-            name: STAT_MESSAGES.HELP.SECTIONS.SETUP.NAME,
-            value: STAT_MESSAGES.HELP.SECTIONS.SETUP.VALUE,
+            name: STAT_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
+            value: STAT_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
             inline: false
           },
           {
-            name: STAT_MESSAGES.HELP.SECTIONS.MEMBER_STAT.NAME,
-            value: STAT_MESSAGES.HELP.SECTIONS.MEMBER_STAT.VALUE,
+            name: STAT_MESSAGES.HELP.SECTIONS.RULES.NAME,
+            value: STAT_MESSAGES.HELP.SECTIONS.RULES.VALUE,
             inline: false
           },
           {
-            name: STAT_MESSAGES.HELP.SECTIONS.ROLE_STAT.NAME,
-            value: STAT_MESSAGES.HELP.SECTIONS.ROLE_STAT.VALUE,
-            inline: false
-          },
-          {
-            name: STAT_MESSAGES.HELP.SECTIONS.AUTO_UPDATE.NAME,
-            value: STAT_MESSAGES.HELP.SECTIONS.AUTO_UPDATE.VALUE,
+            name: STAT_MESSAGES.HELP.SECTIONS.AWARD.NAME,
+            value: STAT_MESSAGES.HELP.SECTIONS.AWARD.VALUE,
             inline: false
           }
         ]

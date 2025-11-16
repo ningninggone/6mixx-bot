@@ -121,19 +121,15 @@ export const ONLYMEDIA_MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Chỉ Được Nhắn Kèm Ảnh/Video',
 
     SECTIONS: {
-      SETUP: {
-        NAME: 'Thiết lập',
-        VALUE:
+      HELP_COMMANDS: {
+        NAME: 'Các lệnh thường dùng',
+        VALUE: () =>
           '1. `.onlymedia add <#kênh1> <#kênh2>` - Thêm kênh vào danh sách kênh chỉ được nhắn kèm ảnh/video\n' +
-          '2. `.onlymedia remove <#kênh1> <#kênh2>` - Xóa kênh khỏi danh sách kênh chỉ được nhắn kèm ảnh/video'
+          '2. `.onlymedia remove <#kênh1> <#kênh2>` - Xóa kênh khỏi danh sách kênh chỉ được nhắn kèm ảnh/video\n' +
+          '3. `.onlymedialist` - Xem danh sách các kênh đang áp dụng kênh chỉ được nhắn kèm ảnh/video'
       },
-      MANAGEMENT: {
-        NAME: 'Quản lý',
-        VALUE:
-          '`.onlymedialist` - Xem danh sách các kênh đang áp dụng kênh chỉ được nhắn kèm ảnh/video'
-      },
-      USAGE: {
-        NAME: 'Cách sử dụng',
+      RULES: {
+        NAME: 'Cách hoạt động',
         VALUE:
           '1. **Quản trị viên** thêm kênh vào danh sách bằng `.onlymedia add`\n' +
           '2. Trong kênh chỉ được nhắn kèm ảnh/video, **người dùng** bắt buộc phải đính kèm ảnh hoặc video\n' +

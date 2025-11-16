@@ -110,14 +110,9 @@ export const TV_MESSAGES = {
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Kênh Thoại Tạm Thời',
     SECTIONS: {
-      SETUP: {
-        NAME: 'Thiết lập',
-        VALUE:
-          '`.voicesetup <#danh_mục>` — Thiết lập danh mục chứa các kênh thoại tạm thời. Bot sẽ tự tạo kênh "Ấn Để Tạo kênh" trong danh mục đó.'
-      },
-      MANAGEMENT: {
-        NAME: 'Quản lý kênh',
-        VALUE:
+      HELP_COMMANDS: {
+        NAME: 'Các lệnh thường dùng',
+        VALUE: () =>
           '1. `.voicerename <tên>` (`voicename`) — Đổi tên kênh\n' +
           '2. `.voicelimit <số>` — Giới hạn người (0..99)\n' +
           '3. `.voicelock` / `.voiceunlock` — Khóa/Mở khóa kênh\n' +
@@ -126,12 +121,12 @@ export const TV_MESSAGES = {
           '6. `.voiceinfo` — Xem thông tin kênh\n' +
           '7. `.voicereset` — Đặt lại các cài đặt kênh của bạn về mặc định.'
       },
-      USAGE: {
+      RULES: {
         NAME: 'Cách hoạt động',
         VALUE:
-          '1) Thành viên nhấn vào kênh "Ấn Để Tạo kênh" để tạo kênh riêng\n' +
-          '2) Khi kênh không còn người sẽ tự xóa\n' +
-          '3) Khi khóa, danh sách được phép vào (người dùng/vai trò) vẫn có thể tham gia'
+          '1. Thành viên nhấn vào kênh "Ấn Để Tạo kênh" để tạo kênh riêng\n' +
+          '2. Khi kênh không còn người sẽ tự xóa\n' +
+          '3. Khi khóa, danh sách được phép vào (người dùng/vai trò) vẫn có thể tham gia'
       }
     }
   }

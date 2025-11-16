@@ -12,18 +12,13 @@ export default {
         title: ONLYMEDIA_MESSAGES.HELP.MAIN_TITLE,
         fields: [
           {
-            name: ONLYMEDIA_MESSAGES.HELP.SECTIONS.SETUP.NAME,
-            value: ONLYMEDIA_MESSAGES.HELP.SECTIONS.SETUP.VALUE,
+            name: ONLYMEDIA_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
+            value: ONLYMEDIA_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
             inline: false
           },
           {
-            name: ONLYMEDIA_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
-            value: ONLYMEDIA_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
-            inline: false
-          },
-          {
-            name: ONLYMEDIA_MESSAGES.HELP.SECTIONS.USAGE.NAME,
-            value: ONLYMEDIA_MESSAGES.HELP.SECTIONS.USAGE.VALUE,
+            name: ONLYMEDIA_MESSAGES.HELP.SECTIONS.RULES.NAME,
+            value: ONLYMEDIA_MESSAGES.HELP.SECTIONS.RULES.VALUE,
             inline: false
           }
         ]

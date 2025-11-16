@@ -15,18 +15,13 @@ export default {
         title: PIN_MESSAGES.HELP.MAIN_TITLE,
         fields: [
           {
-            name: PIN_MESSAGES.HELP.SECTIONS.SETUP.NAME,
-            value: PIN_MESSAGES.HELP.SECTIONS.SETUP.VALUE,
+            name: PIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
+            value: PIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
             inline: false
           },
           {
-            name: PIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.NAME,
-            value: PIN_MESSAGES.HELP.SECTIONS.MANAGEMENT.VALUE,
-            inline: false
-          },
-          {
-            name: PIN_MESSAGES.HELP.SECTIONS.USAGE.NAME,
-            value: PIN_MESSAGES.HELP.SECTIONS.USAGE.VALUE,
+            name: PIN_MESSAGES.HELP.SECTIONS.RULES.NAME,
+            value: PIN_MESSAGES.HELP.SECTIONS.RULES.VALUE,
             inline: false
           }
         ]
