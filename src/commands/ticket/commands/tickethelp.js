@@ -37,7 +37,6 @@ export default {
 
       const embed = createInfoEmbed({
         title: MESSAGES.HELP.MAIN_TITLE,
-        description: MESSAGES.HELP.MAIN_DESCRIPTION,
         fields
       });
 

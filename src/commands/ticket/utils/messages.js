@@ -10,7 +10,8 @@ export const MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -173,21 +174,20 @@ export const MESSAGES = {
   // ============================================
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Phiếu',
-    MAIN_DESCRIPTION: 'Hệ thống phiếu giúp quản lý báo cáo vi phạm và góp ý một cách có tổ chức.',
 
     SECTIONS: {
       SETUP: {
         NAME: 'Thiết lập',
         VALUE:
-          '1. `.reportsetup <channel_id> <category_id>` - Thiết lập kênh báo cáo và danh mục chứa phiếu\n' +
-          '2. `.feedbacksetup <channel_id> <category_id>` - Thiết lập kênh góp ý và danh mục chứa phiếu'
+          '1. `.reportsetup <channel_id> <category_id>` - Thiết lập kênh báo cáo và danh mục chứa phiếu báo cáo\n' +
+          '2. `.feedbacksetup <channel_id> <category_id>` - Thiết lập kênh góp ý và danh mục chứa phiếu góp ý'
       },
       MANAGEMENT: {
         NAME: 'Quản lý',
         VALUE:
-          '1. `.reportlist [page] [filter]` - Xem danh sách báo cáo (filter: all/open/closed)\n' +
-          '2. `.feedbacklist [page] [filter]` - Xem danh sách góp ý (filter: all/open/closed)\n' +
-          '3. `.closeticket [ghi chú]` - Đóng phiếu và xóa kênh (chỉ dùng trong kênh phiếu)'
+          '1. `.reportlist [page] [filter]` (`rps`) - Xem danh sách báo cáo (filter: all/open/closed)\n' +
+          '2. `.feedbacklist [page] [filter]` (`fbs`) - Xem danh sách góp ý (filter: all/open/closed)\n' +
+          '3. `.closeticket [ghi chú]` (`dongticket`) - Đóng phiếu và xóa kênh (chỉ dùng trong kênh phiếu)'
       }
     }
   },
