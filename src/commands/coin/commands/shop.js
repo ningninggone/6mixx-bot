@@ -34,23 +34,27 @@ async function showShopSelection(message) {
 async function showAlbums(message) {
   const albums = shopService.getAllAlbums();
 
-  const albumList = albums
-    .map(album => {
-      const price = album.value.toLocaleString();
-      return `${album.emoji} **${album.name}**\n\`${album.id}\` - **${price}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-    })
-    .join('\n\n');
+  // Create a field for each album
+  const fields = albums.map(album => {
+    const price = album.value.toLocaleString();
+    return {
+      name: `${album.emoji} ${album.name}`,
+      value: `\`${album.id}\` - **${price}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+      inline: false
+    };
+  });
+
+  // Add notes field
+  fields.push({
+    name: COIN_MESSAGES.INFO.SHOP.NOTES_FIELD.NAME,
+    value: COIN_MESSAGES.INFO.SHOP.NOTES_FIELD.VALUE,
+    inline: false
+  });
 
   const embed = createInfoEmbed({
     title: '🖼️ CỬA HÀNG ALBUM',
-    description: COIN_MESSAGES.INFO.SHOP.DESCRIPTION(albumList),
-    fields: [
-      {
-        name: COIN_MESSAGES.INFO.SHOP.NOTES_FIELD.NAME,
-        value: COIN_MESSAGES.INFO.SHOP.NOTES_FIELD.VALUE,
-        inline: false
-      }
-    ]
+    description: 'Sưu tập album và nhận vai trò đặc biệt trong server!',
+    fields: fields
   });
 
   await message.reply({ embeds: [embed] });
@@ -66,7 +70,7 @@ async function showBoosters(message) {
   const fields = Object.values(UPGRADE_PACKAGES).map(upgrade => {
     const price = upgrade.cost.toLocaleString();
     return {
-      name: `${upgrade.name}`,
+      name: `🔥 ${upgrade.name}`,
       value: `\`${upgrade.id}\` - **${price}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
       inline: false
     };
@@ -82,7 +86,7 @@ async function showBoosters(message) {
 
   const embed = createInfoEmbed({
     title: '🚀 CỬA HÀNG BOOSTER',
-    description: 'Nâng cấp khả năng nhận coin từ các nguồn như nhắn tin, confession và nối từ!',
+    description: 'Nâng cấp khả năng nhận coin từ các nguồn như nhắn tin, confession và nối từ.',
     fields: fields
   });
 

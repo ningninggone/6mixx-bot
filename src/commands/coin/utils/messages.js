@@ -141,19 +141,12 @@ export const COIN_MESSAGES = {
     // 🛒 SHOP - Messages cho lệnh .shop
     SHOP: {
       TITLE: 'CỬA HÀNG ALBUM',
-      DESCRIPTION: albumList =>
-        `Mua album để sưu tập và nhận vai trò đặc biệt!\n\n` +
-        `**Danh Sách Album**\n\n` +
-        `${albumList}\n\n` +
-        `**Cách Mua:**\n` +
-        `• Sử dụng lệnh \`.buy <ID_ALBUM>\`\n` +
-        `• Ví dụ: \`.buy NMXX_ADM_22\`\n\n`,
       NOTES_FIELD: {
         NAME: 'Lưu ý',
         VALUE:
-          '• Mỗi album chỉ mua được 1 lần\n' +
-          '• Bạn có thể sở hữu tất cả các album\n' +
-          '• Vai trò sẽ tự động cập nhật khi bạn mua thêm album'
+          '- Mỗi album chỉ mua được 1 lần\n' +
+          '- Bạn có thể sở hữu tất cả các album\n' +
+          '- Vai trò sẽ tự động cập nhật khi bạn mua thêm album'
       },
       ERROR: {
         TITLE: 'LỖI',
