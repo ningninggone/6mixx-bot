@@ -12,7 +12,8 @@ export const COIN_MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -237,9 +238,7 @@ export const COIN_MESSAGES = {
   // HELP MESSAGES
   // ============================================
   HELP: {
-    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG COIN',
-    MAIN_DESCRIPTION:
-      'Hệ thống coin thưởng cho việc chat, chơi game và tham gia cộng đồng. Sử dụng coin để trao đổi và tương tác!',
+    MAIN_TITLE: 'Hướng Dẫn Hệ Thống Coin',
     COMMAND_ERROR: {
       TITLE: 'LỖI',
       DESCRIPTION: 'Không thể tải danh sách lệnh. Vui lòng thử lại sau.'

@@ -10,7 +10,6 @@ export default {
     try {
       const embed = createInfoEmbed({
         title: ONLYMEDIA_MESSAGES.HELP.MAIN_TITLE,
-        description: ONLYMEDIA_MESSAGES.HELP.MAIN_DESCRIPTION,
         fields: [
           {
             name: ONLYMEDIA_MESSAGES.HELP.SECTIONS.SETUP.NAME,

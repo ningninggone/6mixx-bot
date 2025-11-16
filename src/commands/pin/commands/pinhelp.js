@@ -13,7 +13,6 @@ export default {
     try {
       const embed = createInfoEmbed({
         title: PIN_MESSAGES.HELP.MAIN_TITLE,
-        description: PIN_MESSAGES.HELP.MAIN_DESCRIPTION,
         fields: [
           {
             name: PIN_MESSAGES.HELP.SECTIONS.SETUP.NAME,

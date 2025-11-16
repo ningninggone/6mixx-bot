@@ -100,26 +100,24 @@ export const PIN_MESSAGES = {
   // Help messages
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Ghim Tự Động',
-    MAIN_DESCRIPTION:
-      'Hệ thống ghim tự động sẽ giữ 1 tin nhắn ghim cho mỗi kênh. Sau mỗi tin nhắn mới, Bot sẽ chờ ~5s và gửi lại tin ghim để đảm bảo nằm ở cuối kênh.',
 
     SECTIONS: {
       SETUP: {
-        NAME: 'Thiết Lập',
+        NAME: 'Thiết lập',
         VALUE:
-          '`.pin <nội dung>` — Thiết lập/cập nhật nội dung ghim của kênh hiện tại\n' +
-          '`.unpin` — Xóa cấu hình ghim của kênh hiện tại'
+          '1. `.pin <nội dung>` — Thiết lập/cập nhật nội dung ghim của kênh hiện tại\n' +
+          '2. `.unpin` — Xóa cấu hình ghim của kênh hiện tại'
       },
       MANAGEMENT: {
-        NAME: 'Quản Lý',
+        NAME: 'Quản lý',
         VALUE:
-          '`.pinstop` — Tạm dừng cập nhật ghim (không xóa tin nhắn hiện tại)\n' +
-          '`.pinstart` — Bật lại cập nhật ghim\n' +
-          '`.pinlist` — Xem danh sách ghim trong toàn máy chủ\n' +
-          '`.pincancel` — Xóa toàn bộ cấu hình ghim trong máy chủ'
+          '1. `.pinstop` — Tạm dừng cập nhật ghim (không xóa tin nhắn hiện tại)\n' +
+          '2. `.pinstart` — Bật lại cập nhật ghim\n' +
+          '3. `.pinlist` — Xem danh sách ghim trong toàn máy chủ\n' +
+          '4. `.pincancel` — Xóa toàn bộ cấu hình ghim trong máy chủ'
       },
       USAGE: {
-        NAME: 'Cách Hoạt Động',
+        NAME: 'Cách hoạt động',
         VALUE:
           '1. Mỗi kênh chỉ có tối đa 1 ghim tự động\n' +
           '2. Sau mỗi tin nhắn mới (không phải lệnh), Bot chờ khoảng 5s rồi xoá tin ghim cũ và gửi lại để tin ghim luôn ở cuối kênh\n' +

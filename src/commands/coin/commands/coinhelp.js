@@ -10,7 +10,6 @@ export default {
     try {
       const embed = createInfoEmbed({
         title: COIN_MESSAGES.HELP.MAIN_TITLE,
-        description: COIN_MESSAGES.HELP.MAIN_DESCRIPTION,
         fields: [
           {
             name: COIN_MESSAGES.HELP.SECTIONS.MECHANISM.NAME,

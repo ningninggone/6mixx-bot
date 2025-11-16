@@ -15,7 +15,6 @@ export default {
     try {
       const embed = createInfoEmbed({
         title: STAT_MESSAGES.HELP.MAIN_TITLE,
-        description: STAT_MESSAGES.HELP.MAIN_DESCRIPTION,
         fields: [
           {
             name: STAT_MESSAGES.HELP.SECTIONS.SETUP.NAME,

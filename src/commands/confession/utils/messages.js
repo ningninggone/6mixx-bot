@@ -297,27 +297,24 @@ export const MESSAGES = {
   // HELP MESSAGES
   // ============================================
   HELP: {
-    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG CONFESSION',
-    MAIN_DESCRIPTION:
-      'Hệ thống confession cho phép bạn gửi confession ẩn danh hoặc hiện tên sau khi được duyệt.\n\n' +
-      '**Phần thưởng:** Nhận **5000 coin** mỗi khi confession được duyệt!',
+    MAIN_TITLE: 'Hướng Dẫn Hệ Thống Confession',
 
     SECTIONS: {
       SETUP: {
-        NAME: 'THIẾT LẬP',
+        NAME: 'Thiết lập',
         VALUE:
           '`.cfssetup` (aliases: `cfscaidat`) `<thread_channel_id> <approval_channel_id>` - Thiết lập kênh confession và kênh duyệt\n' +
           'Lưu ý: Kênh bài đăng phải là Kênh diễn đàn'
       },
       MANAGEMENT: {
-        NAME: 'QUẢN LÝ (CHỈ QUẢN TRỊ VIÊN)',
+        NAME: 'Quản lý (Chỉ Quản trị viên)',
         VALUE:
-          '`.cfslist` (aliases: `cfsl`, `cfsds`) `[page] [filter]` - Xem danh sách confession (filter: all/pending/approved/deleted)\n' +
-          '`.cfsinfo` (aliases: `cfs`) `<confession_id>` - Xem chi tiết confession và quản lý\n' +
-          '`.cfshelp` (aliases: `cfsh`) - Hiển thị hướng dẫn confession'
+          '1. `.cfslist` (aliases: `cfsl`, `cfsds`) `[page] [filter]` - Xem danh sách confession (filter: all/pending/approved/deleted)\n' +
+          '2. `.cfsinfo` (aliases: `cfs`) `<confession_id>` - Xem chi tiết confession và quản lý\n' +
+          '3. `.cfshelp` (aliases: `cfsh`) - Hiển thị hướng dẫn confession'
       },
       USAGE: {
-        NAME: 'CÁCH SỬ DỤNG',
+        NAME: 'Cách sử dụng',
         VALUE:
           '1. **Quản trị viên** thiết lập hệ thống bằng `.cfssetup`\n' +
           '2. Bot tạo bài đăng hướng dẫn trong Kênh diễn đàn\n' +

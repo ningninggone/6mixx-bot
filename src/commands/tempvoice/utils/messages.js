@@ -118,13 +118,13 @@ export const TV_MESSAGES = {
       MANAGEMENT: {
         NAME: 'Quản lý kênh',
         VALUE:
-          '`.voicerename <tên>` (`voicename`) — Đổi tên kênh\n' +
-          '`.voicelimit <số>` — Giới hạn người (0..99)\n' +
-          '`.voicelock` / `.voiceunlock` — Khóa/Mở khóa kênh\n' +
-          '`.voicetrust <@người/@role...>` — Cho phép tham gia khi kênh bị khóa\n' +
-          '`.voiceuntrust <@người/@role...>` — Gỡ quyền tham gia khi kênh bị khóa\n' +
-          '`.voiceinfo` — Xem thông tin kênh\n' +
-          '`.voicereset` — Đặt lại các cài đặt kênh của bạn về mặc định.'
+          '1. `.voicerename <tên>` (`voicename`) — Đổi tên kênh\n' +
+          '2. `.voicelimit <số>` — Giới hạn người (0..99)\n' +
+          '3. `.voicelock` / `.voiceunlock` — Khóa/Mở khóa kênh\n' +
+          '4. `.voicetrust <@người/@role...>` — Cho phép tham gia khi kênh bị khóa\n' +
+          '5. `.voiceuntrust <@người/@role...>` — Gỡ quyền tham gia khi kênh bị khóa\n' +
+          '6. `.voiceinfo` — Xem thông tin kênh\n' +
+          '7. `.voicereset` — Đặt lại các cài đặt kênh của bạn về mặc định.'
       },
       USAGE: {
         NAME: 'Cách hoạt động',

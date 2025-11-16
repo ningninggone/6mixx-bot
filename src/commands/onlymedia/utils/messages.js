@@ -118,24 +118,22 @@ export const ONLYMEDIA_MESSAGES = {
   // HELP MESSAGES
   // ============================================
   HELP: {
-    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG CHỈ ĐƯỢC NHẮN KÈM ẢNH/VIDEO',
-    MAIN_DESCRIPTION:
-      'Hệ thống chỉ được nhắn kèm ảnh/video tự động xóa các tin nhắn chỉ có văn bản (không kèm ảnh hoặc video) trong các kênh được cài đặt.',
+    MAIN_TITLE: 'Hướng Dẫn Hệ Thống Chỉ Được Nhắn Kèm Ảnh/Video',
 
     SECTIONS: {
       SETUP: {
-        NAME: 'THIẾT LẬP',
+        NAME: 'Thiết lập',
         VALUE:
-          '`.onlymedia add <#kênh1> <#kênh2>` - Thêm kênh vào danh sách kênh chỉ được nhắn kèm ảnh/video\n' +
-          '`.onlymedia remove <#kênh1> <#kênh2>` - Xóa kênh khỏi danh sách kênh chỉ được nhắn kèm ảnh/video'
+          '1. `.onlymedia add <#kênh1> <#kênh2>` - Thêm kênh vào danh sách kênh chỉ được nhắn kèm ảnh/video\n' +
+          '2. `.onlymedia remove <#kênh1> <#kênh2>` - Xóa kênh khỏi danh sách kênh chỉ được nhắn kèm ảnh/video'
       },
       MANAGEMENT: {
-        NAME: 'QUẢN LÝ',
+        NAME: 'Quản lý',
         VALUE:
           '`.onlymedialist` - Xem danh sách các kênh đang áp dụng kênh chỉ được nhắn kèm ảnh/video'
       },
       USAGE: {
-        NAME: 'CÁCH SỬ DỤNG',
+        NAME: 'Cách sử dụng',
         VALUE:
           '1. **Quản trị viên** thêm kênh vào danh sách bằng `.onlymedia add`\n' +
           '2. Trong kênh chỉ được nhắn kèm ảnh/video, **người dùng** bắt buộc phải đính kèm ảnh hoặc video\n' +

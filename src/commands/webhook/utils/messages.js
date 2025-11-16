@@ -144,9 +144,9 @@ export const MESSAGES = {
       MANAGEMENT: {
         NAME: 'Quản lý',
         VALUE:
-          '`/whsend webhook:<id> message:<nội_dung>` - Gửi tin nhắn với mật danh là webhook\n' +
-          '`.whlist` - Xem danh sách các webhook\n' +
-          '`.whremove <id>` - Xóa webhook bất kỳ bằng ID'
+          '1. `/whsend webhook:<id> message:<nội_dung>` - Gửi tin nhắn với mật danh là webhook\n' +
+          '2. `.whlist` - Xem danh sách các webhook\n' +
+          '3. `.whremove <id>` - Xóa webhook bất kỳ bằng ID'
       }
     }
   },

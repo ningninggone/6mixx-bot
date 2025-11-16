@@ -87,24 +87,22 @@ export const STAT_MESSAGES = {
   // HELP MESSAGES
   // ============================================
   HELP: {
-    MAIN_TITLE: 'HƯỚNG DẪN HỆ THỐNG THỐNG KÊ',
-    MAIN_DESCRIPTION:
-      'Hệ thống thống kê giúp theo dõi số lượng thành viên trong voice channels và roles.',
+    MAIN_TITLE: 'Hướng Dẫn Hệ Thống Thống Kê',
     SECTIONS: {
       SETUP: {
-        NAME: 'THIẾT LẬP',
+        NAME: 'Thiết lập',
         VALUE:
           '`.statsetup <category_id>` - Thiết lập danh mục chứa các kênh thoại thống kê\n' +
           '**Lưu ý:** Khi thiết lập lại sẽ **xóa tất cả** kênh thống kê và cấu hình đã tạo trước đó.'
       },
       MEMBER_STAT: {
-        NAME: 'THỐNG KÊ THÀNH VIÊN',
+        NAME: 'Thống kê thành viên',
         VALUE:
           '`.stat member` - Tạo kênh thoại hiển thị tổng số thành viên (không tính bots)\n' +
           'Bạn có thể đổi tên kênh, bot sẽ tự động cập nhật số lượng.'
       },
       ROLE_STAT: {
-        NAME: 'THỐNG KÊ VAI TRÒ',
+        NAME: 'Thống kê vai trò',
         VALUE:
           '`.stat role <role_id>` hoặc `.stat role @Role` - Tạo kênh thoại hiển thị số lượng thành viên có vai trò đó\n' +
           '**Có thể tạo nhiều thống kê vai trò:** Mỗi lần chạy lệnh với vai trò khác nhau sẽ tạo một kênh riêng\n' +
