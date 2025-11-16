@@ -50,7 +50,6 @@ export default {
 
       const embed = createInfoEmbed({
         title: WORDCHAIN_MESSAGES.HELP.MAIN_TITLE,
-        description: WORDCHAIN_MESSAGES.HELP.MAIN_DESCRIPTION,
         fields
       });
 

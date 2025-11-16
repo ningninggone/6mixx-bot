@@ -9,7 +9,8 @@ export const WORDCHAIN_MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -128,21 +129,20 @@ export const WORDCHAIN_MESSAGES = {
   // Help messages
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Trò Chơi Nối Từ',
-    MAIN_DESCRIPTION: 'Dưới đây là tất cả các lệnh và luật chơi của trò chơi nối từ.',
 
     SECTIONS: {
       MANAGEMENT: {
         NAME: 'Quản lý trò chơi',
         VALUE:
-          '1. `.wcstart` (`wct`, `wcgo`) — Bắt đầu trò chơi\n' +
+          '1. `.wcstart` (`wcst`) — Bắt đầu trò chơi tại một kênh dùng lệnh\n' +
           '2. `.wcreset` (`wcr`) — Xóa ván hiện tại và tạo ván mới'
       },
 
       HELP_COMMANDS: {
         NAME: 'Các lệnh thường dùng',
         VALUE: maxSearches =>
-          `1. \`.wcsearch <từ>\` (\`wcs\`, \`wcfind\`, \`wcf\`, \`wctim\`) — Tìm từ ghép bằng cách nhập từ đầu tiên (tối đa **${maxSearches} lần/ván**)\n` +
-          '2. `.wcadd <từ>` (`wca`, `wcthem`) — Gửi đề xuất thêm từ mới chưa có vào từ điển\n' +
+          `1. \`.wcsearch <từ>\` (\`wcs\`) — Tìm từ ghép bằng cách nhập từ đầu tiên (tối đa **${maxSearches} lần/ván**)\n` +
+          '2. `.wcadd <từ>` (`wca`) — Gửi đề xuất thêm từ chưa có vào từ điển\n' +
           '3. `.wchelp` (`wch`) — Hiển thị hướng dẫn trò chơi nối từ'
       },
 
