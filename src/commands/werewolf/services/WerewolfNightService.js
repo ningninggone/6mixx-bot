@@ -244,23 +244,45 @@ class WerewolfNightService {
    * @returns {Promise<void>}
    */
   async executeSeerAction(gameId, client, discussionChannel) {
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.SEER_WAKE.DESCRIPTION
-        })
-      ]
-    });
+    try {
+      // Send announcement
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.SEER_WAKE.DESCRIPTION
+          })
+        ]
+      });
 
-    await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 5);
+      // Get seer player
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
 
-    await discussionChannel.send({
-      embeds: [
-        createInfoEmbed({
-          description: MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.DESCRIPTION
-        })
-      ]
-    });
+      const seer = gameResult.data.players.find(p =>
+        p.role === WEREWOLF_CONFIG.ROLES.SEER && p.isAlive
+      );
+      if (!seer) return;
+
+      // Get available targets (exclude self)
+      const targetsResult = await werewolfActionService.getSeerTargets(gameId, seer.userId);
+      if (!targetsResult.success) return;
+
+      // Send DM with buttons
+      await this.sendSeerActionDM(seer.userId, targetsResult.data, gameId, client);
+
+      // Wait for seer action time
+      await delay(WEREWOLF_CONFIG.TIMING.ACTION_DELAY * 5);
+
+      await discussionChannel.send({
+        embeds: [
+          createInfoEmbed({
+            description: MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.DESCRIPTION
+          })
+        ]
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error executing seer action:', error);
+    }
   }
 
   /**
@@ -487,6 +509,43 @@ class WerewolfNightService {
       });
     } catch (error) {
       console.error('[WerewolfNightService] Error sending sleep wolf action DM:', error);
+    }
+  }
+
+  /**
+   * Send seer action DM with buttons
+   * @param {string} userId - Seer user ID
+   * @param {Array} targets - Available targets
+   * @param {string} gameId - Game ID
+   * @param {Client} client - Discord client
+   * @returns {Promise<void>}
+   */
+  async sendSeerActionDM(userId, targets, gameId, client) {
+    try {
+      const user = await client.users.fetch(userId);
+      const dmChannel = await user.createDM();
+
+      // Add "Skip" option
+      const skipButton = new (await import('discord.js')).ButtonBuilder()
+        .setCustomId(`ww_seer_none_${gameId}`)
+        .setLabel('Bỏ Qua')
+        .setStyle((await import('discord.js')).ButtonStyle.Secondary);
+
+      const playerButtons = createPlayerButtons(targets, 'ww_seer', gameId);
+      const allButtons = [...playerButtons, skipButton];
+      const buttonRows = createButtonRows(allButtons);
+
+      await dmChannel.send({
+        embeds: [
+          createInfoEmbed({
+            title: '🔮 Tiên Tri - Đêm nay bạn muốn soi ai?',
+            description: 'Chọn một người chơi để soi (biết họ là dân hay sói). Bạn không thể soi chính mình.'
+          })
+        ],
+        components: buttonRows
+      });
+    } catch (error) {
+      console.error('[WerewolfNightService] Error sending seer action DM:', error);
     }
   }
 }
