@@ -267,16 +267,16 @@ export const COIN_MESSAGES = {
         NAME: 'LỆNH CƠ BẢN',
         VALUE:
           '**Xem thông tin:**\n' +
-          '• `.coinbalance` (aliases: `cb`, `balance`, `coins`, `tk`, `taikhoan`) — Xem coin và rank của bạn\n' +
-          '• `.coinleaderboard` (aliases: `clb`, `leaderboard`, `topcoin`, `rank`) — Bảng xếp hạng coin\n' +
-          '• `.coinlog` (aliases: `clog`, `cl`, `cointransactions`, `cointhistory`, `lsgd`, `lichsugiaodich`) — Lịch sử giao dịch (transfer, game, shop, admin)\n\n' +
+          '• `.coinbalance` (aliases: `tk`) — Xem coin và rank của bạn\n' +
+          '• `.coinleaderboard` (aliases: `bxh`, `rank`, `top`) — Bảng xếp hạng coin\n' +
+          '• `.coinlog` (aliases: `lsgd`, `ls`) — Lịch sử giao dịch (transfer, game, shop, admin)\n\n' +
           '**Trao đổi:**\n' +
-          '• `.cointransfer` (aliases: `ct`, `gui`, `transfer`, `sendcoin`, `ck`, `chuyenkhoan`, `chuyencoin`) `@user 100` — Chuyển coin\n' +
+          '• `.cointransfer` (aliases: `ck`, `chuyenkhoan`, `gui`) `@user 100` — Chuyển coin\n' +
           '• `.coinbalance @user` — Xem coin của người khác (chỉ admin)\n\n' +
           '**Cửa hàng:**\n' +
-          '• `.shop` (aliases: `s`, `muahang`, `store`, `cuahang`, `ch`) — Xem cửa hàng album\n' +
-          '• `.buy` (aliases: `mua`, `purchase`) `<ID_ALBUM>` — Mua album\n' +
-          '• `.balo` (aliases: `bag`, `inventory`, `inv`, `collection`, `tui`) — Xem balo và album đã sưu tập'
+          '• `.shop` (aliases: `cuahang`) — Xem cửa hàng album\n' +
+          '• `.buy` (aliases: `mua`) `<ID_ALBUM>` — Mua album\n' +
+          '• `.balo` (aliases: `tui`) — Xem balo và album đã sưu tập'
       },
       PURPOSE: {
         NAME: 'MỤC ĐÍCH COIN',
@@ -296,8 +296,8 @@ export const COIN_MESSAGES = {
       ADMIN: {
         NAME: 'LỆNH QUẢN TRỊ',
         VALUE:
-          '• `.coinadd` (aliases: `cadd`, `addcoin`, `themcoin`) `@user 500` — Thêm coin cho user\n' +
-          '• `.coinremove` (aliases: `cremove`, `removecoin`, `trucoin`) `@user 100` — Trừ coin của user\n' +
+          '• `.coinadd` (aliases: `themcoin`) `@user 500` — Thêm coin cho user\n' +
+          '• `.coinremove` (aliases: `trucoin`) `@user 100` — Trừ coin của user\n' +
           '• `.coinbalance @user` — Xem coin của người khác\n'
       }
     }
@@ -310,19 +310,19 @@ export const COIN_MESSAGES = {
     TRANSFER_SYNTAX: {
       title: 'CÚ PHÁP SAI',
       description:
-        '**Cách dùng:** `.cointransfer` (aliases: `ct`, `gui`, `transfer`, `sendcoin`, `ck`, `chuyenkhoan`, `chuyencoin`) `@user <số_coin>`\n\n' +
+        '**Cách dùng:** `.cointransfer` (aliases: `ck`, `chuyenkhoan`, `gui`) `@user <số_coin>`\n\n' +
         '**Ví dụ:** `.cointransfer @user 100` hoặc `.gui @user 100`'
     },
     ADMIN_ADD_SYNTAX: {
       title: 'CÚ PHÁP SAI',
       description:
-        '**Cách dùng:** `.coinadd` (aliases: `cadd`, `addcoin`, `themcoin`) `@user <số_coin>`\n\n' +
+        '**Cách dùng:** `.coinadd` (aliases: `themcoin`) `@user <số_coin>`\n\n' +
         '**Ví dụ:** `.coinadd @user 500` hoặc `.themcoin @user 500`'
     },
     ADMIN_REMOVE_SYNTAX: {
       title: 'CÚ PHÁP SAI',
       description:
-        '**Cách dùng:** `.coinremove` (aliases: `cremove`, `removecoin`, `trucoin`) `@user <số_coin>`\n\n' +
+        '**Cách dùng:** `.coinremove` (aliases: `trucoin`) `@user <số_coin>`\n\n' +
         '**Ví dụ:** `.coinremove @user 100` hoặc `.trucoin @user 100`'
     }
   },

@@ -12,7 +12,7 @@ import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'kick',
-  aliases: ['da', 'duoi'],
+  aliases: [],
 
   async execute(message, args) {
     try {

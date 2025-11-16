@@ -10,7 +10,7 @@ import { parseChannelIds } from '../utils/helpers.js';
 
 export default {
   name: 'onlymedia',
-  aliases: ['om'],
+  aliases: [],
   description: 'Thêm hoặc xóa kênh khỏi danh sách kênh chỉ được nhắn kèm ảnh/video',
 
   async execute(message, args, client) {

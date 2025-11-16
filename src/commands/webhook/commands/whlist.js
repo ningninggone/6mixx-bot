@@ -16,7 +16,7 @@ import { webhookRepository } from '../repositories/index.js';
 
 export default {
   name: 'whlist',
-  aliases: ['whl', 'webhooklist'],
+  aliases: ['whs'],
   description: 'Hiển thị danh sách tất cả webhook trong server',
 
   async execute(message) {

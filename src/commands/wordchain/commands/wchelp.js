@@ -10,7 +10,7 @@ import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'wchelp',
-  aliases: ['wch', 'wccommands'],
+  aliases: ['wch'],
   description: 'Hiển thị danh sách lệnh của trò chơi nối từ',
 
   async execute(message) {

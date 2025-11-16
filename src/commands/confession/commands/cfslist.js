@@ -24,7 +24,7 @@ import {
 
 export default {
   name: 'cfslist',
-  aliases: ['cfsl', 'cfsds'],
+  aliases: ['cfss'],
   description: 'Danh sách confession với phân trang và filter',
 
   async execute(message, args) {

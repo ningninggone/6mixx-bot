@@ -14,7 +14,7 @@ import { MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'closeticket',
-  aliases: ['ct', 'dongticket', 'dongphieu'],
+  aliases: ['dongticket'],
   description: 'Đóng ticket và xóa kênh ticket',
 
   async execute(message, args) {

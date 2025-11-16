@@ -16,7 +16,7 @@ import { validationService, webhookService } from '../services/index.js';
 
 export default {
   name: 'whcreate',
-  aliases: ['whc', 'webhookcreate'],
+  aliases: [],
   description: 'Tạo webhook mới cho server',
 
   async execute(message, args, client) {

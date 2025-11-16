@@ -85,7 +85,7 @@ function createFilterButtons(currentFilter, userId) {
 
 export default {
   name: 'reportlist',
-  aliases: ['rbl', 'reports', 'rbs'],
+  aliases: ['rps'],
   description: 'Danh sách báo cáo với phân trang và filter',
 
   async execute(message, args) {

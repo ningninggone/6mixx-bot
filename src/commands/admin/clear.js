@@ -9,7 +9,7 @@ import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'clear',
-  aliases: ['xoa', 'xoatinnhan'],
+  aliases: [],
   description: 'Xóa tin nhắn trong kênh hiện tại',
 
   async execute(message, args) {

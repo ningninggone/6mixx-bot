@@ -10,7 +10,7 @@ import { formatGreetConfig } from '../utils/helpers.js';
 
 export default {
   name: 'greetlist',
-  aliases: ['greetl', 'greetls'],
+  aliases: ['gsl'],
   description: 'Hiển thị cấu hình hiện tại của hệ thống greet',
 
   async execute(message) {

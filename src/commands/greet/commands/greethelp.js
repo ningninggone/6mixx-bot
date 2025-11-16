@@ -3,7 +3,7 @@ import { GREET_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'greethelp',
-  aliases: ['gh', 'greeth'],
+  aliases: ['gh'],
   description: 'Hiển thị hướng dẫn thiết lập hệ thống greet',
 
   async execute(message) {

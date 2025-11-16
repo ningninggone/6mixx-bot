@@ -3,6 +3,7 @@ import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'hug',
+  aliases: [],
   description: 'Gửi một cái ôm tới người được tag',
 
   async execute(message) {

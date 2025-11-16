@@ -9,6 +9,7 @@ import { formatContentPreview, formatPinStatus } from '../utils/helpers.js';
 
 export default {
   name: 'pinlist',
+  aliases: ['pins'],
   description: 'Hiển thị danh sách ghim tự động trong server',
 
   async execute(message) {

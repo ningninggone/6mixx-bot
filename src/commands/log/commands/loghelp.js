@@ -3,7 +3,7 @@ import { LOG_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'loghelp',
-  aliases: ['lh', 'logh'],
+  aliases: ['lh'],
   description: 'Hiển thị hướng dẫn thiết lập hệ thống log',
 
   async execute(message) {

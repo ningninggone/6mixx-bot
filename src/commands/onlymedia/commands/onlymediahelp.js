@@ -3,7 +3,7 @@ import { ONLYMEDIA_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'onlymediahelp',
-  aliases: ['omh', 'omhelp'],
+  aliases: ['omh'],
   description: 'Hiển thị danh sách lệnh của hệ thống chỉ được nhắn kèm ảnh/video',
 
   async execute(message) {

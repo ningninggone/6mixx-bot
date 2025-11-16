@@ -14,7 +14,7 @@ import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'wcstart',
-  aliases: ['wct', 'wcgo'],
+  aliases: ['wcst'],
   description: 'Bắt đầu trò chơi nối từ',
 
   async execute(message) {

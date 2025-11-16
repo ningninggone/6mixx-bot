@@ -10,7 +10,7 @@ import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'wcreset',
-  aliases: ['wcr', 'resetwc'],
+  aliases: ['wcr'],
   description: 'Reset và tạo game nối từ mới',
 
   async execute(message) {

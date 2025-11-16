@@ -11,7 +11,7 @@ import { guildRepository } from '../repositories/index.js';
 
 export default {
   name: 'statsetup',
-  aliases: ['statssetup', 'ss'],
+  aliases: [],
   description: 'Setup danh mục chứa các voice channel thống kê',
 
   async execute(message, args, client) {

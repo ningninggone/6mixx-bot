@@ -9,7 +9,7 @@ import { COIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'buy',
-  aliases: ['mua', 'purchase'],
+  aliases: ['mua'],
   description: 'Mua album từ cửa hàng',
 
   async execute(message, args) {
@@ -110,7 +110,10 @@ export default {
 
       const embed = createSuccessEmbed({
         title: COIN_MESSAGES.INFO.BUY.SUCCESS.TITLE,
-        description: COIN_MESSAGES.INFO.BUY.SUCCESS.DESCRIPTION(message.author.toString(), album.name),
+        description: COIN_MESSAGES.INFO.BUY.SUCCESS.DESCRIPTION(
+          message.author.toString(),
+          album.name
+        ),
         fields
       });
 
@@ -125,4 +128,3 @@ export default {
     }
   }
 };
-

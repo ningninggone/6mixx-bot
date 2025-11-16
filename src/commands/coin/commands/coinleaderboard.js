@@ -6,7 +6,7 @@ import { leaderboardService } from '../services/index.js';
 
 export default {
   name: 'coinleaderboard',
-  aliases: ['clb', 'leaderboard', 'topcoin', 'rank'],
+  aliases: ['bxh', 'rank', 'top'],
   description: 'Xem bảng xếp hạng người dùng có nhiều coin nhất',
 
   async execute(message, args) {

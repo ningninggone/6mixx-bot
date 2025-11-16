@@ -9,7 +9,7 @@ import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'voicehelp',
-  aliases: ['vh', 'voicecommands'],
+  aliases: ['vh'],
   description: 'Hiển thị hướng dẫn hệ thống Temp Voice',
 
   async execute(message) {

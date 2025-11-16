@@ -12,7 +12,7 @@ import { MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'tickethelp',
-  aliases: ['th', 'ticketh'],
+  aliases: ['th'],
   description: 'Hiển thị danh sách lệnh của hệ thống ticket',
 
   async execute(message) {

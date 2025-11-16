@@ -15,7 +15,7 @@ import { validationService, webhookService } from '../services/index.js';
 
 export default {
   name: 'whremove',
-  aliases: ['whr', 'whdelete', 'webhookremove'],
+  aliases: [],
   description: 'Xóa webhook theo ID',
 
   async execute(message, args) {

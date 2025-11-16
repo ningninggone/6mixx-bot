@@ -13,7 +13,7 @@ import { TIMING } from '../utils/constants.js';
 
 export default {
   name: 'pincancel',
-  aliases: ['pinclearall', 'pinresetall'],
+  aliases: [],
   description: 'Xóa toàn bộ cấu hình ghim tự động trong máy chủ',
 
   async execute(message) {

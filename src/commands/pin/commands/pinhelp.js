@@ -6,7 +6,7 @@ import { PIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'pinhelp',
-  aliases: ['pinh', 'pincommands'],
+  aliases: ['ph'],
   description: 'Hiển thị danh sách lệnh của hệ thống ghim tự động',
 
   async execute(message) {

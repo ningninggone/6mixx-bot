@@ -85,7 +85,7 @@ function createFilterButtons(currentFilter, userId) {
 
 export default {
   name: 'feedbacklist',
-  aliases: ['fbl', 'feedbacks', 'fbs'],
+  aliases: ['fbs'],
   description: 'Danh sách góp ý với phân trang và filter',
 
   async execute(message, args) {

@@ -20,7 +20,7 @@ import { BUTTON_PREFIXES } from '../utils/constants.js';
 
 export default {
   name: 'feedbacksetup',
-  aliases: ['fbs'],
+  aliases: [],
   description: 'Setup kênh góp ý và tạo embed hướng dẫn',
 
   async execute(message, args, client) {

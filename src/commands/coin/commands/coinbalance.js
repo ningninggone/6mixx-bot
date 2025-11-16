@@ -6,7 +6,7 @@ import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 
 export default {
   name: 'coinbalance',
-  aliases: ['cb', 'balance', 'coins', 'tk', 'taikhoan'],
+  aliases: ['tk'],
   description: 'Xem số dư coin và xếp hạng của bạn (chỉ admin xem coin của người khác)',
 
   async execute(message) {

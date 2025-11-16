@@ -5,7 +5,7 @@ import { coinService, validationService } from '../services/index.js';
 
 export default {
   name: 'cointransfer',
-  aliases: ['ct', 'transfer', 'sendcoin', 'ck', 'chuyenkhoan', 'chuyencoin', 'gui'],
+  aliases: ['ck', 'chuyenkhoan', 'gui'],
   description: 'Chuyển coin cho người khác',
 
   async execute(message, args) {

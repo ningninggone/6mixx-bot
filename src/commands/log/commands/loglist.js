@@ -10,7 +10,7 @@ import { formatLogConfig } from '../utils/helpers.js';
 
 export default {
   name: 'loglist',
-  aliases: ['logl', 'logls'],
+  aliases: ['logs'],
   description: 'Hiển thị cấu hình hiện tại của hệ thống log',
 
   async execute(message) {

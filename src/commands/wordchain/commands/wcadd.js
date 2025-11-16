@@ -7,7 +7,7 @@ import { WORD_SUGGESTION_CHANNEL_ID } from '../utils/constants.js';
 
 export default {
   name: 'wcadd',
-  aliases: ['wca', 'wcthem'],
+  aliases: ['wca'],
   description: 'Gửi từ muốn thêm vào từ điển nối từ',
 
   async execute(message, args, client) {

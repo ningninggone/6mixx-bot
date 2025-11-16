@@ -3,7 +3,7 @@ import { COIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'coinhelp',
-  aliases: ['chelp', 'coincommands'],
+  aliases: ['ch'],
   description: 'Hiển thị danh sách lệnh của hệ thống coin',
 
   async execute(message) {

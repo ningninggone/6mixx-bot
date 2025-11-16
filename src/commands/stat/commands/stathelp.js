@@ -8,7 +8,7 @@ import { STAT_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'stathelp',
-  aliases: ['statshelp', 'statistichelp', 'sh'],
+  aliases: ['sh'],
   description: 'Hiển thị danh sách lệnh của hệ thống thống kê',
 
   async execute(message) {

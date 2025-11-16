@@ -15,7 +15,7 @@ import { parseRoleId } from '../utils/helpers.js';
 
 export default {
   name: 'stat',
-  aliases: ['stats', 'statistic'],
+  aliases: [],
   description: 'Xem thống kê server',
 
   async execute(message, args, client) {

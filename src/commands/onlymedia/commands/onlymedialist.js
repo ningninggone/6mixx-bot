@@ -10,7 +10,7 @@ import { formatChannelList } from '../utils/helpers.js';
 
 export default {
   name: 'onlymedialist',
-  aliases: ['oml', 'omlist'],
+  aliases: ['oms'],
   description: 'Danh sách các kênh đang áp dụng chỉ được nhắn kèm ảnh/video',
 
   async execute(message) {

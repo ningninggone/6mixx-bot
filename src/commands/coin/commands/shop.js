@@ -5,7 +5,7 @@ import { COIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'shop',
-  aliases: ['s', 'muahang', 'store', 'cuahang', 'ch'],
+  aliases: ['cuahang'],
   description: 'Hiển thị cửa hàng album',
 
   async execute(message) {

@@ -3,6 +3,7 @@ import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'airkiss',
+  aliases: [],
   description: 'Gửi một nụ hôn gió tới người được tag',
 
   async execute(message) {

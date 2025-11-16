@@ -5,7 +5,7 @@ import { COIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'balo',
-  aliases: ['bag', 'inventory', 'inv', 'collection', 'tui'],
+  aliases: ['tui'],
   description: 'Xem balo và các album bạn đã sưu tập',
 
   async execute(message) {

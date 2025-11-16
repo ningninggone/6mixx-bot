@@ -9,7 +9,7 @@ import { MESSAGES as MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'whhelp',
-  aliases: ['whh', 'webhookhelp'],
+  aliases: ['whh'],
   description: 'Hiển thị hướng dẫn đầy đủ về hệ thống webhook',
 
   async execute(message) {

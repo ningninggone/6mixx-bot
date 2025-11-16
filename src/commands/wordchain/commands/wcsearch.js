@@ -11,7 +11,7 @@ import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'wcsearch',
-  aliases: ['wcs', 'wcfind', 'wcf', 'wctim'],
+  aliases: ['wcs'],
   description: 'Tìm các từ bắt đầu bằng chữ cho trước (tối đa 5 lần/game)',
 
   async execute(message, args) {

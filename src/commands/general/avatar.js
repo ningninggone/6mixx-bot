@@ -3,6 +3,7 @@ import { MESSAGES } from './utils/messages.js';
 
 export default {
   name: 'avatar',
+  aliases: [],
   description: 'Hiển thị avatar của bạn hoặc người được tag',
 
   async execute(message) {

@@ -20,7 +20,7 @@ import { BUTTON_PREFIXES } from '../utils/constants.js';
 
 export default {
   name: 'reportsetup',
-  aliases: ['rs'],
+  aliases: [],
   description: 'Setup kênh báo cáo và tạo embed hướng dẫn',
 
   async execute(message, args, client) {

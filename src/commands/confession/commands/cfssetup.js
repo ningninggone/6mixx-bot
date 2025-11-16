@@ -19,7 +19,7 @@ import { BUTTON_PREFIXES } from '../utils/config.js';
 
 export default {
   name: 'cfssetup',
-  aliases: ['cfscaidat'],
+  aliases: [],
   description: 'Setup kênh confession và tạo thread hướng dẫn',
 
   async execute(message, args, client) {
