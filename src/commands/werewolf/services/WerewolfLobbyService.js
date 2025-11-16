@@ -323,11 +323,12 @@ class WerewolfLobbyService {
       const user = await client.users.fetch(player.userId);
       const dmChannel = await user.createDM();
 
+      const { MESSAGES } = await import('../utils/messages.js');
       const roleInfo = getRoleInfo(player.role);
       const embed = {
-        title: '🎭 Vai trò của bạn',
-        description: `Bạn là **${roleInfo?.name || 'Không xác định'}**\n\n${roleInfo?.description || 'Không có mô tả'}`,
-        footer: { text: 'Chúc bạn chơi vui!' }
+        title: MESSAGES.ROLE.DM_TITLE,
+        description: MESSAGES.ROLE.DM_DESCRIPTION(roleInfo?.name, roleInfo?.description),
+        footer: { text: MESSAGES.ROLE.DM_FOOTER }
       };
 
       await dmChannel.send({ embeds: [embed] });

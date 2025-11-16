@@ -8,6 +8,7 @@ import {
 } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { ADMIN_CONFIG } from '../../../commands/admin/utils/config.js';
+import { MESSAGES } from '../../../commands/admin/utils/messages.js';
 
 const MAX_TIMEOUT_DURATION = 28 * 24 * 60 * 60 * 1000; // 28 ngày (giới hạn Discord)
 
@@ -93,8 +94,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'THIẾU QUYỀN',
-              description: 'Bạn cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
+              title: MESSAGES.PERMISSIONS.MODERATE_MEMBERS.TITLE,
+              description: MESSAGES.PERMISSIONS.MODERATE_MEMBERS.DESCRIPTION
             })
           ]
         });
@@ -105,8 +106,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'THIẾU QUYỀN',
-              description: 'Bot cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
+              title: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.DESCRIPTION
             })
           ]
         });
@@ -118,17 +119,11 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'SAI CÚ PHÁP',
-              description:
-                `**Cách dùng:** \`${DEFAULT_PREFIX}timeout @user <thời_gian> [lý_do]\`\n\n` +
-                `**Định dạng thời gian:**\n` +
-                `• \`1d\` - 1 ngày\n` +
-                `• \`12h\` - 12 giờ\n` +
-                `• \`30m\` - 30 phút\n` +
-                `• \`45s\` - 45 giây\n` +
-                `• \`1d12h\` - 1 ngày 12 giờ\n` +
-                `• \`1d12h30m45s\` - 1 ngày 12 giờ 30 phút 45 giây\n\n` +
-                `**Ví dụ:** \`${DEFAULT_PREFIX}timeout @user 2h30m Spam tin nhắn\``
+              title: MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              description: MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+                `\`${DEFAULT_PREFIX}timeout @user <thời_gian> [lý_do]\``,
+                `\`${DEFAULT_PREFIX}timeout @user 2h30m Spam tin nhắn\``
+              )
             })
           ]
         });
@@ -139,7 +134,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'KHÔNG HỢP LỆ',
+              title: MESSAGES.VALIDATION.INVALID_DURATION.TITLE,
               description:
                 `Thời gian **${args[1]}** không hợp lệ.\n\n` +
                 `**Định dạng hợp lệ:** 1d, 12h, 30m, 45s, 1d12h30m, v.v.\n` +
@@ -153,8 +148,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'KHÔNG HỢP LỆ',
-              description: 'Không thể hạn chế bot.'
+              title: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.TITLE,
+              description: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.DESCRIPTION
             })
           ]
         });
@@ -164,8 +159,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'KHÔNG HỢP LỆ',
-              description: 'Không thể hạn chế chính mình.'
+              title: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.TITLE,
+              description: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.DESCRIPTION
             })
           ]
         });

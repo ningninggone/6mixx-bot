@@ -12,8 +12,8 @@ export default {
       // Kiểm tra quyền Manage Channels
       if (!hasManageChannelsPermission(message.member)) {
         const embed = createErrorEmbed({
-          title: 'THIẾU QUYỀN',
-          description: 'Bạn cần quyền **Quản lý kênh** để sử dụng lệnh này.'
+          title: MESSAGES.PERMISSIONS.MANAGE_CHANNELS.TITLE,
+          description: MESSAGES.PERMISSIONS.MANAGE_CHANNELS.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
@@ -59,8 +59,8 @@ export default {
     } catch (error) {
       console.error('Lỗi lệnh unlock:', error);
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.SYSTEM.ERROR.TITLE,
-        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.UNLOCK.EXECUTION_ERROR.TITLE,
+        description: MESSAGES.UNLOCK.EXECUTION_ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }

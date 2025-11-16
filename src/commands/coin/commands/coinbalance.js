@@ -18,8 +18,8 @@ export default {
       // Nếu không phải admin mà lại mention người khác -> chỉ cho xem coin của chính mình
       if (targetUser && targetUser.id !== message.author.id && !isAdmin) {
         const embed = createWarningEmbed({
-          title: '❌ KHÔNG ĐỦ QUYỀN',
-          description: 'Chỉ Quản trị viên mới có thể xem coin của người khác.'
+          title: COIN_MESSAGES.INFO.COINBALANCE.PERMISSION_DENIED.TITLE,
+          description: COIN_MESSAGES.INFO.COINBALANCE.PERMISSION_DENIED.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
@@ -36,20 +36,20 @@ export default {
 
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
-        title: 'THÔNG TIN TÀI KHOẢN',
+        title: COIN_MESSAGES.INFO.COINBALANCE.TITLE,
         fields: [
           {
-            name: 'Họ và tên:',
+            name: COIN_MESSAGES.INFO.COINBALANCE.USERNAME_FIELD,
             value: `${userToCheck}`,
             inline: false
           },
           {
-            name: 'Số dư hiện tại:',
+            name: COIN_MESSAGES.INFO.COINBALANCE.BALANCE_FIELD,
             value: `**${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: false
           },
           {
-            name: 'Xếp hạng',
+            name: COIN_MESSAGES.INFO.COINBALANCE.RANK_FIELD,
             value: rank ? `**#${rank}**` : '**#N/A**',
             inline: false
           }

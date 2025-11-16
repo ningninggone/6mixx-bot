@@ -42,6 +42,14 @@ export const MESSAGES = {
     }
   },
 
+  // Role assignment
+  ROLE: {
+    DM_TITLE: '🎭 Vai trò của bạn',
+    DM_DESCRIPTION: (roleName, roleDescription) =>
+      `Bạn là **${roleName || 'Không xác định'}**\n\n${roleDescription || 'Không có mô tả'}`,
+    DM_FOOTER: 'Chúc bạn chơi vui!'
+  },
+
   // Wwcancel command
   WWCANCEL: {
     NO_ACTIVE_GAME: {

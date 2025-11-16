@@ -32,6 +32,14 @@ export const MESSAGES = {
     BOT_BAN_PERMISSION: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: 'Bot không có quyền cấm thành viên. Vui lòng cấp quyền cho Bot và thử lại.'
+    },
+    MODERATE_MEMBERS: {
+      TITLE: 'THIẾU QUYỀN',
+      DESCRIPTION: 'Bạn cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
+    },
+    BOT_MODERATE_PERMISSION: {
+      TITLE: 'THIẾU QUYỀN',
+      DESCRIPTION: 'Bot cần có quyền **Hạn chế thành viên** để thực hiện lệnh này.'
     }
   },
 
@@ -72,6 +80,30 @@ export const MESSAGES = {
       TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
       DESCRIPTION: target =>
         `Bot không thể ${target} thành viên này. Vui lòng kiểm tra lại quyền của Bot.`
+    },
+    INVALID_DURATION: {
+      TITLE: 'KHÔNG HỢP LỆ',
+      DESCRIPTION: 'Thời gian không hợp lệ. Vui lòng nhập thời gian theo định dạng đúng.'
+    },
+    MAX_DURATION_EXCEEDED: {
+      TITLE: 'KHÔNG HỢP LỆ',
+      DESCRIPTION: 'Thời gian tối đa là 28 ngày. Vui lòng nhập thời gian ngắn hơn.'
+    },
+    CANNOT_TARGET_BOT: {
+      TITLE: 'KHÔNG HỢP LỆ',
+      DESCRIPTION: 'Không thể hạn chế bot.'
+    },
+    CANNOT_TARGET_SELF: {
+      TITLE: 'KHÔNG HỢP LỆ',
+      DESCRIPTION: 'Không thể hạn chế chính mình.'
+    },
+    ALREADY_TIMED_OUT: {
+      TITLE: 'KHÔNG HỢP LỆ',
+      DESCRIPTION: 'Thành viên này đã bị hạn chế.'
+    },
+    NOT_TIMED_OUT: {
+      TITLE: 'KHÔNG HỢP LỆ',
+      DESCRIPTION: 'Thành viên này không bị hạn chế.'
     }
   },
 
@@ -240,64 +272,35 @@ export const MESSAGES = {
     }
   },
 
-  // Lock/Unlock commands
-  LOCK: {
+  // Untimeout command
+  UNTIMEOUT: {
     CONFIRMATION: {
-      TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
-      DESCRIPTION: channelName => `Yêu cầu khóa kênh **${channelName}** đang chờ xác nhận.`,
-      CHANNEL_FIELD: 'Kênh',
-      REASON_FIELD: 'Lý do'
+      TITLE: 'XÁC NHẬN GỠ HẠN CHẾ',
+      DESCRIPTION: userMention =>
+        `**${userMention}** sẽ được gỡ hạn chế và có thể gửi tin nhắn, phản ứng và tham gia kênh thoại trở lại.`,
+      MEMBER_FIELD: 'Thành viên',
+      REMAINING_TIME_FIELD: 'Thời gian còn lại',
+      REASON_FIELD: 'Lý do gỡ'
     },
     CANCELLED: {
-      TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
-      DESCRIPTION: channelName =>
-        `Lệnh khóa kênh **${channelName}** đã được hủy. Không có thao tác nào được thực hiện.`
+      TITLE: 'ĐÃ HỦY',
+      DESCRIPTION: userMention => `Đã hủy lệnh gỡ hạn chế **${userMention}**.`
     },
     SUCCESS: {
-      TITLE: 'ĐÃ KHÓA KÊNH',
-      DESCRIPTION: channelName => `Kênh **${channelName}** đã bị khóa thành công.`,
-      CHANNEL_FIELD: 'Kênh',
-      REASON_FIELD: 'Lý do'
+      TITLE: 'ĐÃ GỠ HẠN CHẾ',
+      DESCRIPTION: userMention => `**${userMention}** đã được gỡ hạn chế thành công.`,
+      MEMBER_FIELD: 'Thành viên',
+      TIMED_OUT_DURATION_FIELD: 'Thời gian đã hạn chế',
+      REASON_FIELD: 'Lý do gỡ'
     },
     EXECUTION_ERROR: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-      DESCRIPTION: channelName =>
-        `Không thể khóa kênh **${channelName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`
+      TITLE: 'LỖI',
+      DESCRIPTION: (userMention, errorMessage) =>
+        `Không thể gỡ hạn chế **${userMention}**. Vui lòng thử lại sau.\n\n**Chi tiết lỗi:** ${errorMessage}`
     },
     TIMEOUT: {
-      TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
-      DESCRIPTION: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy tự động.'
-    }
-  },
-
-  UNLOCK: {
-    CONFIRMATION: {
-      TITLE: 'YÊU CẦU ĐANG CHỜ XÁC NHẬN',
-      DESCRIPTION: channelName =>
-        `Yêu cầu mở khóa kênh **${channelName}** đang chờ xác nhận. Kênh sẽ được mở khóa và mọi người có thể gửi tin nhắn.`,
-      CHANNEL_FIELD: 'Kênh',
-      REASON_FIELD: 'Lý do'
-    },
-    CANCELLED: {
-      TITLE: 'LỆNH ĐÃ ĐƯỢC HỦY',
-      DESCRIPTION: channelName =>
-        `Lệnh mở khóa kênh **${channelName}** đã được hủy. Không có thao tác nào được thực hiện.`
-    },
-    SUCCESS: {
-      TITLE: 'ĐÃ MỞ KHÓA KÊNH',
-      DESCRIPTION: channelName =>
-        `Kênh **${channelName}** đã được mở khóa thành công. Mọi người có thể gửi tin nhắn.`,
-      CHANNEL_FIELD: 'Kênh',
-      REASON_FIELD: 'Lý do'
-    },
-    EXECUTION_ERROR: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-      DESCRIPTION: channelName =>
-        `Không thể mở khóa kênh **${channelName}**. Đã xảy ra lỗi khi thực hiện. Vui lòng thử lại sau.`
-    },
-    TIMEOUT: {
-      TITLE: 'THỜI GIAN XÁC NHẬN ĐÃ HẾT',
-      DESCRIPTION: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy tự động.'
+      TITLE: 'HẾT THỜI GIAN',
+      DESCRIPTION: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.'
     }
   },
 
@@ -372,6 +375,30 @@ export const MESSAGES = {
   },
 
   // Button labels
+  LOCK: {
+    SUCCESS: {
+      TITLE: 'ĐÃ KHÓA KÊNH',
+      DESCRIPTION: channelMention => `Kênh ${channelMention} đã được khóa thành công.`,
+      REASON_FIELD: 'Lý do khóa'
+    },
+    EXECUTION_ERROR: {
+      TITLE: 'LỖI',
+      DESCRIPTION: 'Không thể khóa kênh. Vui lòng thử lại sau.'
+    }
+  },
+
+  UNLOCK: {
+    SUCCESS: {
+      TITLE: 'ĐÃ MỞ KHÓA KÊNH',
+      DESCRIPTION: channelMention => `Kênh ${channelMention} đã được mở khóa thành công.`,
+      REASON_FIELD: 'Lý do mở khóa'
+    },
+    EXECUTION_ERROR: {
+      TITLE: 'LỖI',
+      DESCRIPTION: 'Không thể mở khóa kênh. Vui lòng thử lại sau.'
+    }
+  },
+
   BUTTONS: {
     CONFIRM: 'Xác nhận',
     CANCEL: 'Hủy'

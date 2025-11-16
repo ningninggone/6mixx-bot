@@ -1,6 +1,7 @@
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
 import { shopService } from '../services/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
+import { COIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'shop',
@@ -21,25 +22,12 @@ export default {
         .join('\n\n');
 
       const embed = createInfoEmbed({
-        title: 'CỬA HÀNG ALBUM',
-        description:
-          'Mua album để sưu tập và nhận role đặc biệt!\n\n' +
-          '**DANH SÁCH ALBUM**\n' +
-          albumList +
-          '\n\n' +
-          '**Cách mua:**\n' +
-          '• Sử dụng lệnh `.buy <ID_ALBUM>`\n' +
-          '• Ví dụ: `.buy NMXX_ADM_22`\n\n' +
-          '**Phần thưởng:**\n' +
-          '• Mỗi album bạn mua sẽ giúp bạn nhận role đặc biệt\n' +
-          '• Càng nhiều album, role càng cao cấp!',
+        title: COIN_MESSAGES.INFO.SHOP.TITLE,
+        description: COIN_MESSAGES.INFO.SHOP.DESCRIPTION(albumList),
         fields: [
           {
-            name: 'Lưu ý',
-            value:
-              '• Mỗi album chỉ mua được 1 lần\n' +
-              '• Bạn có thể sở hữu tất cả các album\n' +
-              '• Role sẽ tự động cập nhật khi bạn mua thêm album',
+            name: COIN_MESSAGES.INFO.SHOP.NOTES_FIELD.NAME,
+            value: COIN_MESSAGES.INFO.SHOP.NOTES_FIELD.VALUE,
             inline: false
           }
         ]
@@ -49,8 +37,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh shop:', error);
       const errorEmbed = createInfoEmbed({
-        title: 'LỖI',
-        description: 'Không thể tải cửa hàng. Vui lòng thử lại sau.'
+        title: COIN_MESSAGES.INFO.SHOP.ERROR.TITLE,
+        description: COIN_MESSAGES.INFO.SHOP.ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }

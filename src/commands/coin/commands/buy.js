@@ -5,6 +5,7 @@ import {
 } from '../../../utils/createEmbed.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { shopService } from '../services/index.js';
+import { COIN_MESSAGES } from '../utils/messages.js';
 
 export default {
   name: 'buy',
@@ -17,11 +18,8 @@ export default {
       const albumId = args[0]?.toUpperCase();
       if (!albumId) {
         const embed = createWarningEmbed({
-          title: 'THIẾU THÔNG TIN',
-          description:
-            '**Cách dùng:** `.buy <ID_ALBUM>`\n\n' +
-            '**Ví dụ:** `.buy NMXX_ADM_22`\n\n' +
-            '💡 Dùng lệnh `.shop` để xem danh sách album và ID!'
+          title: COIN_MESSAGES.INFO.BUY.MISSING_INFO.TITLE,
+          description: COIN_MESSAGES.INFO.BUY.MISSING_INFO.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
@@ -30,10 +28,8 @@ export default {
       const album = shopService.getAlbumById(albumId);
       if (!album) {
         const embed = createWarningEmbed({
-          title: 'ALBUM KHÔNG TỒN TẠI',
-          description:
-            `Không tìm thấy album với ID **${albumId}**\n\n` +
-            '💡 Dùng lệnh `.shop` để xem danh sách album có sẵn!'
+          title: COIN_MESSAGES.INFO.BUY.ALBUM_NOT_FOUND.TITLE,
+          description: COIN_MESSAGES.INFO.BUY.ALBUM_NOT_FOUND.DESCRIPTION(albumId)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -46,27 +42,29 @@ export default {
         switch (result.error) {
           case 'ALREADY_OWNED': {
             const embed = createWarningEmbed({
-              title: 'ĐÃ SỞ HỮU ALBUM',
-              description: `Bạn đã sở hữu album **${album.name}** rồi!`
+              title: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.TITLE,
+              description: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.DESCRIPTION(album.name)
             });
             return message.reply({ embeds: [embed] });
           }
 
           case 'INSUFFICIENT_BALANCE': {
+            const shortBy = album.value - result.currentBalance;
             const embed = createErrorEmbed({
-              title: 'KHÔNG ĐỦ COIN',
-              description:
-                `Bạn cần **${album.value.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} để mua album này\n` +
-                `Số dư hiện tại: **${result.currentBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
-                `Còn thiếu: **${(album.value - result.currentBalance).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+              title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.TITLE,
+              description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.DESCRIPTION(
+                album.value.toLocaleString(),
+                result.currentBalance.toLocaleString(),
+                shortBy.toLocaleString()
+              )
             });
             return message.reply({ embeds: [embed] });
           }
 
           case 'USER_NOT_FOUND': {
             const embed = createErrorEmbed({
-              title: 'TÀI KHOẢN KHÔNG TỒN TẠI',
-              description: 'Bạn chưa có tài khoản coin. Hãy chat để nhận coin!'
+              title: COIN_MESSAGES.INFO.BUY.USER_NOT_FOUND.TITLE,
+              description: COIN_MESSAGES.INFO.BUY.USER_NOT_FOUND.DESCRIPTION
             });
             return message.reply({ embeds: [embed] });
           }
@@ -74,8 +72,8 @@ export default {
           case 'DATABASE_ERROR':
           default: {
             const embed = createErrorEmbed({
-              title: 'LỖI CƠ SỞ DỮ LIỆU',
-              description: 'Có lỗi khi xử lý. Vui lòng thử lại sau.'
+              title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
+              description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
             });
             return message.reply({ embeds: [embed] });
           }
@@ -85,17 +83,17 @@ export default {
       // Success - create notification embed
       const fields = [
         {
-          name: '💿 Album đã mua',
+          name: COIN_MESSAGES.INFO.BUY.SUCCESS.ALBUM_FIELD,
           value: `${album.emoji} **${album.name}**`,
           inline: false
         },
         {
-          name: '💰 Số dư còn lại',
+          name: COIN_MESSAGES.INFO.BUY.SUCCESS.BALANCE_FIELD,
           value: `**${result.data.newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
           inline: true
         },
         {
-          name: '📀 Tổng số album',
+          name: COIN_MESSAGES.INFO.BUY.SUCCESS.TOTAL_ALBUMS_FIELD,
           value: `**${result.data.totalAlbums}** album`,
           inline: true
         }
@@ -104,15 +102,15 @@ export default {
       // Add role info if applicable
       if (result.data.roleId) {
         fields.push({
-          name: '🎁 Role nhận được',
+          name: COIN_MESSAGES.INFO.BUY.SUCCESS.ROLE_FIELD,
           value: `<@&${result.data.roleId}>`,
           inline: false
         });
       }
 
       const embed = createSuccessEmbed({
-        title: '✅ MUA ALBUM THÀNH CÔNG',
-        description: `Chúc mừng ${message.author}! Bạn đã mua thành công album **${album.name}**!`,
+        title: COIN_MESSAGES.INFO.BUY.SUCCESS.TITLE,
+        description: COIN_MESSAGES.INFO.BUY.SUCCESS.DESCRIPTION(message.author.toString(), album.name),
         fields
       });
 
@@ -120,8 +118,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh buy:', error);
       const errorEmbed = createErrorEmbed({
-        title: 'LỖI',
-        description: 'Có lỗi không xác định xảy ra. Vui lòng thử lại sau.'
+        title: COIN_MESSAGES.INFO.BUY.ERROR.TITLE,
+        description: COIN_MESSAGES.INFO.BUY.ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }

@@ -39,8 +39,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh coinhelp:', error);
       const errorEmbed = createInfoEmbed({
-        title: 'LỖI',
-        description: 'Không thể tải danh sách lệnh. Vui lòng thử lại sau.'
+        title: COIN_MESSAGES.HELP.COMMAND_ERROR.TITLE,
+        description: COIN_MESSAGES.HELP.COMMAND_ERROR.DESCRIPTION
       });
       await message.reply({ embeds: [errorEmbed] });
     }

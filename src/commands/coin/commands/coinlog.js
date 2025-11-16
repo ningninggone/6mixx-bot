@@ -164,8 +164,8 @@ export default {
 
       if (page < 1) {
         const embed = createWarningEmbed({
-          title: 'Trang không hợp lệ',
-          description: 'Số trang phải lớn hơn 0.'
+          title: COIN_MESSAGES.INFO.COINLOG.INVALID_PAGE.TITLE,
+          description: COIN_MESSAGES.INFO.COINLOG.INVALID_PAGE.DESCRIPTION
         });
         return message.reply({ embeds: [embed] });
       }
@@ -180,12 +180,10 @@ export default {
       );
 
       if (!result.success || result.data.totalTransactions === 0) {
+        const isSelf = targetUserId === message.author.id;
         const embed = createWarningEmbed({
-          title: 'Không có giao dịch',
-          description:
-            targetUserId === message.author.id
-              ? 'Bạn chưa có giao dịch coin nào.'
-              : `<@${targetUserId}> chưa có giao dịch coin nào.`
+          title: COIN_MESSAGES.INFO.COINLOG.NO_TRANSACTIONS.TITLE,
+          description: COIN_MESSAGES.INFO.COINLOG.NO_TRANSACTIONS.DESCRIPTION(isSelf, targetUserId)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -193,18 +191,17 @@ export default {
       // Validate page
       if (page > result.data.totalPages) {
         const embed = createWarningEmbed({
-          title: 'Trang không tồn tại',
-          description: `Chỉ có ${result.data.totalPages} trang.`
+          title: COIN_MESSAGES.INFO.COINLOG.PAGE_NOT_FOUND.TITLE,
+          description: COIN_MESSAGES.INFO.COINLOG.PAGE_NOT_FOUND.DESCRIPTION(result.data.totalPages)
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Tạo embed
-      const filterText =
-        filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
+      const filterText = COIN_MESSAGES.INFO.COINLOG.FILTER_TEXT(filter);
 
       const embed = createInfoEmbed({
-        title: `📊 Lịch sử giao dịch ${targetUser.username}`,
+        title: COIN_MESSAGES.INFO.COINLOG.TITLE(targetUser.username),
         fields: [],
         footer: {
           text: `Trang ${result.data.currentPage}/${result.data.totalPages} | Bộ lọc: ${filterText} | Tổng: ${result.data.totalTransactions} giao dịch`
