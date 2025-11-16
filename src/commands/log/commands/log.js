@@ -13,9 +13,16 @@ export default {
 
   async execute(message, args) {
     try {
-      // Validation: Check Administrator permission (SILENT FAIL)
+      // Validation: Check Manage Channels permission
       if (!hasAdministratorPermission(message.member)) {
-        return;
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: LOG_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: LOG_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+            })
+          ]
+        });
       }
 
       const sub = args?.[0]?.toLowerCase();
@@ -87,4 +94,3 @@ export default {
     }
   }
 };
-

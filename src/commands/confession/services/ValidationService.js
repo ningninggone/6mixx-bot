@@ -3,7 +3,8 @@
  * Singleton pattern
  */
 
-import { ChannelType, PermissionFlagsBits } from 'discord.js';
+import { ChannelType } from 'discord.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { ERROR_CODES, LIMITS } from '../utils/config.js';
 
 class ValidationService {
@@ -33,7 +34,7 @@ class ValidationService {
    * @returns {{success: boolean, error?: string}}
    */
   validateAdminPermission(member) {
-    if (!member.permissions.has(PermissionFlagsBits.Administrator)) {
+    if (!hasAdministratorPermission(member)) {
       return {
         success: false,
         error: ERROR_CODES.PERMISSION_DENIED

@@ -11,11 +11,14 @@ export default {
     try {
       // Kiểm tra quyền Manage Channels
       if (!hasManageChannelsPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: MESSAGES.PERMISSIONS.MANAGE_CHANNELS.TITLE,
-          description: MESSAGES.PERMISSIONS.MANAGE_CHANNELS.DESCRIPTION
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Kênh')
+            })
+          ]
         });
-        return message.reply({ embeds: [embed] });
       }
 
       let targetChannel = message.channel;

@@ -16,11 +16,14 @@ export default {
     try {
       // Kiểm tra quyền Manage Messages
       if (!hasManageMessagesPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: MESSAGES.PERMISSIONS.MANAGE_MESSAGES.TITLE,
-          description: MESSAGES.PERMISSIONS.MANAGE_MESSAGES.DESCRIPTION
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Tin Nhắn')
+            })
+          ]
         });
-        return message.reply({ embeds: [embed] });
       }
 
       // Validate số lượng tin nhắn

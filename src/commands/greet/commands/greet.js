@@ -12,9 +12,16 @@ export default {
 
   async execute(message, args) {
     try {
-      // Validation: Check Administrator permission (SILENT FAIL)
+      // Validation: Check Manage Channels permission
       if (!hasAdministratorPermission(message.member)) {
-        return;
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: GREET_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: GREET_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+            })
+          ]
+        });
       }
 
       const sub = args?.[0]?.toLowerCase();
@@ -40,7 +47,9 @@ export default {
       // Validation: Check channel exists
       const channelValidation = validationService.validateChannel(targetChannel);
       if (!channelValidation.success) {
-        const embed = createErrorEmbed(GREET_MESSAGES.ERRORS.NOT_FOUND_CHANNEL(channelArg || 'N/A'));
+        const embed = createErrorEmbed(
+          GREET_MESSAGES.ERRORS.NOT_FOUND_CHANNEL(channelArg || 'N/A')
+        );
         return message.reply({ embeds: [embed] });
       }
 
@@ -86,4 +95,3 @@ export default {
     }
   }
 };
-

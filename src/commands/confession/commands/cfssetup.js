@@ -3,12 +3,7 @@
  */
 
 // External dependencies
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  PermissionFlagsBits
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } from 'discord.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import {
   createErrorEmbed,
@@ -29,9 +24,16 @@ export default {
 
   async execute(message, args, client) {
     try {
-      // Validation: Check Administrator permission (SILENT FAIL)
+      // Validation: Check Manage Channels permission
       if (!hasAdministratorPermission(message.member)) {
-        return;
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+            })
+          ]
+        });
       }
 
       // Validation: Check arguments
@@ -80,11 +82,15 @@ export default {
       }
 
       // Validate bot permissions in thread channel
-      const threadPermValidation = validationService.validateBotPermissions(threadChannel, client.user, [
-        PermissionFlagsBits.CreatePublicThreads,
-        PermissionFlagsBits.SendMessagesInThreads,
-        PermissionFlagsBits.ViewChannel
-      ]);
+      const threadPermValidation = validationService.validateBotPermissions(
+        threadChannel,
+        client.user,
+        [
+          PermissionFlagsBits.CreatePublicThreads,
+          PermissionFlagsBits.SendMessagesInThreads,
+          PermissionFlagsBits.ViewChannel
+        ]
+      );
       if (!threadPermValidation.success) {
         const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD);
         return message.reply({ embeds: [embed] });
@@ -165,4 +171,3 @@ export default {
     }
   }
 };
-

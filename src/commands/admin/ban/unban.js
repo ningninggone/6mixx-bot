@@ -35,12 +35,12 @@ export default {
   async execute(message, args) {
     try {
       // Early permission validation
-      if (!hasBanMembersPermission(message)) {
+      if (!hasBanMembersPermission(message.member)) {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.BAN_MEMBERS.TITLE,
-              description: MESSAGES.PERMISSIONS.BAN_MEMBERS.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Cấm Thành Viên')
             })
           ]
         });

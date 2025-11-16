@@ -8,7 +8,7 @@ import {
   createSuccessEmbed,
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
-import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { hasManageWebhooksPermission } from '../../../utils/checkPermissions.js';
 import { parseName } from '../utils/helpers.js';
 import { MESSAGES as MESSAGES } from '../utils/messages.js';
 import { webhookRepository, cacheRepository } from '../repositories/index.js';
@@ -21,9 +21,16 @@ export default {
 
   async execute(message, args, client) {
     try {
-      // Validation: Check Administrator permission (SILENT FAIL - no error message)
-      if (!hasAdministratorPermission(message.member)) {
-        return;
+      // Validation: Check Manage Webhooks permission
+      if (!hasManageWebhooksPermission(message.member)) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Webhook')
+            })
+          ]
+        });
       }
 
       // Validation 2: Check arguments

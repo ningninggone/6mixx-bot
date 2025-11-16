@@ -3,12 +3,7 @@
  */
 
 // External dependencies
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  EmbedBuilder
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
 import { EMBED_COLORS } from '../../../config/embeds.js';
@@ -26,9 +21,16 @@ export default {
 
   async execute(message, args) {
     try {
-      // Validation: Check Administrator permission (SILENT FAIL)
+      // Validation: Check Manage Channels permission
       if (!hasAdministratorPermission(message.member)) {
-        return;
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+            })
+          ]
+        });
       }
 
       // Validation: Check arguments
@@ -137,4 +139,3 @@ function createInfoButtons(status, confessionId) {
 
   return buttonsRow.components.length > 0 ? buttonsRow : null;
 }
-

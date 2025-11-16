@@ -15,9 +15,16 @@ export default {
 
   async execute(message) {
     try {
-      // Validation: Check Administrator permission (SILENT FAIL)
+      // Validation: Check Manage Channels permission
       if (!hasAdministratorPermission(message.member)) {
-        return;
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: GREET_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: GREET_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+            })
+          ]
+        });
       }
 
       // Get greet configuration from service
@@ -54,4 +61,3 @@ export default {
     }
   }
 };
-

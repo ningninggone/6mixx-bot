@@ -4,6 +4,15 @@
  */
 
 export const PIN_MESSAGES = {
+  // Permission messages - Format: KHÔNG CÓ QUYỀN
+  PERMISSIONS: {
+    NO_PERMISSION: {
+      TITLE: 'KHÔNG CÓ QUYỀN',
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+    }
+  },
+
   // Error messages - Format: KHÔNG THỂ + [verb]
   ERRORS: {
     PERMISSION_DENIED: {
@@ -119,4 +128,3 @@ export const PIN_MESSAGES = {
     }
   }
 };
-

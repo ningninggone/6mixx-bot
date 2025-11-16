@@ -1,5 +1,5 @@
 // External dependencies
-import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { hasManageMessagesPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
 
 // Feature imports
@@ -13,9 +13,16 @@ export default {
 
   async execute(message, args, client) {
     try {
-      // Validation: Check Administrator permission (SILENT FAIL)
-      if (!hasAdministratorPermission(message.member)) {
-        return;
+      // Validation: Check Manage Messages permission
+      if (!hasManageMessagesPermission(message.member)) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Tin Nhắn')
+            })
+          ]
+        });
       }
 
       // Validation: Check content argument
@@ -57,9 +64,7 @@ export default {
       }
 
       // Send pin message immediately
-      const sent = await message.channel
-        .send(`Tin nhắn được ghim:\n${content}`)
-        .catch(() => null);
+      const sent = await message.channel.send(`Tin nhắn được ghim:\n${content}`).catch(() => null);
 
       if (sent?.id) {
         await pinService.updateLastMessageId(guildId, channelId, sent.id);
@@ -97,4 +102,3 @@ export default {
     }
   }
 };
-

@@ -47,8 +47,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.MODERATE_MEMBERS.TITLE,
-              description: MESSAGES.PERMISSIONS.MODERATE_MEMBERS.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Thành Viên')
             })
           ]
         });

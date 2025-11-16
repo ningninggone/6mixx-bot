@@ -5,6 +5,10 @@
 export const MESSAGES = {
   // Common permission errors - Format: KHÔNG THỂ + [verb]
   PERMISSIONS: {
+    NO_PERMISSION: {
+      TITLE: 'KHÔNG CÓ QUYỀN',
+      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+    },
     ADMINISTRATOR: {
       TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
       DESCRIPTION:

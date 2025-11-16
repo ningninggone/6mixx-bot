@@ -5,6 +5,14 @@
 import { COIN_CONFIG } from '../../coin/utils/config.js';
 
 export const WORDCHAIN_MESSAGES = {
+  // Permission messages - Format: KHÔNG CÓ QUYỀN
+  PERMISSIONS: {
+    NO_PERMISSION: {
+      TITLE: 'KHÔNG CÓ QUYỀN',
+      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+    }
+  },
+
   // Error messages - Format: KHÔNG THỂ + [verb]
   ERRORS: {
     GAME_ALREADY_RUNNING: {

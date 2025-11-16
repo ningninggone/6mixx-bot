@@ -7,6 +7,16 @@ import { COIN_CONFIG } from './config.js';
 
 export const COIN_MESSAGES = {
   // ============================================
+  // PERMISSION MESSAGES
+  // ============================================
+  PERMISSIONS: {
+    NO_PERMISSION: {
+      TITLE: 'KHÔNG CÓ QUYỀN',
+      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+    }
+  },
+
+  // ============================================
   // ERROR MESSAGES
   // ============================================
   ERRORS: {

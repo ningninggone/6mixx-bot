@@ -1,6 +1,7 @@
 import { werewolfGameService, werewolfChannelService } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
 import { createErrorEmbed, createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { MESSAGES } from '../utils/messages.js';
 
 /**
@@ -41,7 +42,7 @@ class EndGameHandler {
 
       // Check permissions (host or admin)
       const isHost = game.hostId === interaction.user.id;
-      const isAdmin = interaction.member.permissions.has('Administrator');
+      const isAdmin = hasAdministratorPermission(interaction.member);
 
       if (!isHost && !isAdmin) {
         await interaction.reply({
@@ -139,7 +140,7 @@ class EndGameHandler {
 
       // Check permissions (host or admin)
       const isHost = game.hostId === interaction.user.id;
-      const isAdmin = interaction.member.permissions.has('Administrator');
+      const isAdmin = hasAdministratorPermission(interaction.member);
 
       if (!isHost && !isAdmin) {
         await interaction.reply({

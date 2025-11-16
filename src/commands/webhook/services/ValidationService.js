@@ -7,6 +7,7 @@
 import { validateWebhookId, validateAvatarUrl } from '../utils/helpers.js';
 import { DISCORD_API } from '../utils/constants.js';
 import { webhookRepository } from '../repositories/index.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 
 class ValidationService {
   /**
@@ -87,7 +88,7 @@ class ValidationService {
    */
   validateCanRemoveWebhook(webhookData, member) {
     const isCreator = webhookData.createdBy === member.user.id;
-    const isAdmin = member.permissions.has('Administrator');
+    const isAdmin = hasAdministratorPermission(member);
 
     if (!isCreator && !isAdmin) {
       return {

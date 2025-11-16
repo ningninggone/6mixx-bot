@@ -14,11 +14,14 @@ export default {
     try {
       // Kiểm tra quyền Quản trị viên
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: MESSAGES.PERMISSIONS.ADMINISTRATOR.TITLE,
-          description: MESSAGES.PERMISSIONS.ADMINISTRATOR.DESCRIPTION
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+            })
+          ]
         });
-        return message.reply({ embeds: [embed] });
       }
 
       // Tạo embed ban đầu để hiển thị đang kiểm tra
