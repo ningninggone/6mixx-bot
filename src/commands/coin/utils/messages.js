@@ -142,21 +142,18 @@ export const COIN_MESSAGES = {
     SHOP: {
       TITLE: 'CỬA HÀNG ALBUM',
       DESCRIPTION: albumList =>
-        `Mua album để sưu tập và nhận role đặc biệt!\n\n` +
-        `**DANH SÁCH ALBUM**\n` +
+        `Mua album để sưu tập và nhận vai trò đặc biệt!\n\n` +
+        `**Danh Sách Album**\n\n` +
         `${albumList}\n\n` +
-        `**Cách mua:**\n` +
+        `**Cách Mua:**\n` +
         `• Sử dụng lệnh \`.buy <ID_ALBUM>\`\n` +
-        `• Ví dụ: \`.buy NMXX_ADM_22\`\n\n` +
-        `**Phần thưởng:**\n` +
-        `• Mỗi album bạn mua sẽ giúp bạn nhận role đặc biệt\n` +
-        `• Càng nhiều album, role càng cao cấp!`,
+        `• Ví dụ: \`.buy NMXX_ADM_22\`\n\n`,
       NOTES_FIELD: {
         NAME: 'Lưu ý',
         VALUE:
           '• Mỗi album chỉ mua được 1 lần\n' +
           '• Bạn có thể sở hữu tất cả các album\n' +
-          '• Role sẽ tự động cập nhật khi bạn mua thêm album'
+          '• Vai trò sẽ tự động cập nhật khi bạn mua thêm album'
       },
       ERROR: {
         TITLE: 'LỖI',
@@ -232,10 +229,10 @@ export const COIN_MESSAGES = {
         TITLE: '✅ MUA ALBUM THÀNH CÔNG',
         DESCRIPTION: (user, albumName) =>
           `Chúc mừng ${user}! Bạn đã mua thành công album **${albumName}**!`,
-        ALBUM_FIELD: '💿 Album đã mua',
-        BALANCE_FIELD: '💰 Số dư còn lại',
-        TOTAL_ALBUMS_FIELD: '📀 Tổng số album',
-        ROLE_FIELD: '🎁 Role nhận được'
+        ALBUM_FIELD: 'Album đã mua',
+        BALANCE_FIELD: 'Số dư còn lại',
+        TOTAL_ALBUMS_FIELD: 'Tổng số album',
+        ROLE_FIELD: 'Vai trò nhận được'
       },
       ERROR: {
         TITLE: 'LỖI',
@@ -275,7 +272,7 @@ export const COIN_MESSAGES = {
           '**💸 Chuyển coin:**\n' +
           '• Chuyển coin cho người khác\n\n' +
           '**🛒 Shop:**\n' +
-          '• Mua album để nhận role đặc biệt\n\n' +
+          '• Mua album để nhận vai trò đặc biệt\n\n' +
           '**⚠️ Lưu ý:**\n' +
           '• Chat thường không được log transaction\n' +
           '• Chỉ log các giao dịch quan trọng như game, transfer, shop'
@@ -339,5 +336,95 @@ export const COIN_MESSAGES = {
     ALL: 'TẤT CẢ',
     INCOMING: 'NHẬN VÀO',
     OUTGOING: 'CHUYỂN ĐI'
+  },
+
+  // ============================================
+  // GIFTCODE MESSAGES
+  // ============================================
+  GIFTCODE: {
+    // Command usage
+    USAGE: {
+      TITLE: 'SỬ DỤNG GIFTCODE',
+      DESCRIPTION:
+        '**Cách dùng:** `.giftcode <mã_giftcode>`\n\n' + '**Ví dụ:** `.giftcode WELCOME2024`'
+    },
+
+    // Success messages
+    SUCCESS: {
+      TITLE: 'NHẬN GIFTCODE THÀNH CÔNG!',
+      DESCRIPTION: (user, code, amount, balance) =>
+        `${user} đã nhận **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} từ giftcode **${code}**!\n\n` +
+        `💰 **Số dư hiện tại:** ${balance.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+      REMAINING_FIELD: 'Lượt còn lại',
+      EXHAUSTED_FIELD: 'Trạng thái'
+    },
+
+    // Error messages
+    ERRORS: {
+      INVALID_CODE: {
+        title: 'MÃ GIFTCODE KHÔNG HỢP LỆ',
+        description: 'Mã giftcode phải là chuỗi ký tự hợp lệ. Vui lòng kiểm tra lại.'
+      },
+      NOT_FOUND: {
+        title: 'GIFTCODE KHÔNG TỒN TẠI',
+        description: 'Mã giftcode này không tồn tại hoặc đã bị vô hiệu hóa.'
+      },
+      EXHAUSTED: {
+        title: 'GIFTCODE ĐÃ HẾT LƯỢT SỬ DỤNG',
+        description: 'Giftcode này đã được sử dụng hết số lượt cho phép.'
+      },
+      ALREADY_USED: {
+        title: 'ĐÃ SỬ DỤNG GIFTCODE NÀY',
+        description: 'Bạn đã sử dụng giftcode này trước đó. Mỗi giftcode chỉ được sử dụng một lần.'
+      },
+      DATABASE_ERROR: {
+        title: 'LỖI HỆ THỐNG',
+        description: 'Có lỗi khi xử lý giftcode. Vui lòng thử lại sau.'
+      }
+    },
+
+    // Admin command messages
+    ADMIN: {
+      CREATE: {
+        SUCCESS: {
+          TITLE: 'TẠO GIFTCODE THÀNH CÔNG',
+          DESCRIPTION: (code, maxUses, coinAmount) =>
+            `Giftcode **${code}** đã được tạo thành công!\n\n` +
+            `🔢 **Số lượt sử dụng tối đa:** ${maxUses}\n` +
+            `💰 **Số coin mỗi lượt:** ${coinAmount.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+          USAGE_INFO: 'Người dùng có thể nhập `.giftcode <mã>` để nhận coin.'
+        },
+        CODE_EXISTS: {
+          title: 'MÃ GIFTCODE ĐÃ TỒN TẠI',
+          description: 'Mã giftcode này đã tồn tại. Vui lòng chọn mã khác.'
+        }
+      },
+
+      USAGE: {
+        TITLE: 'TẠO GIFTCODE',
+        DESCRIPTION:
+          '**Cách dùng:** `.giftcodeadd <mã> <số_lượt> <số_coin>`\n\n' +
+          '**Ví dụ:** `.giftcodeadd WELCOME 50 1000`\n\n' +
+          '**Giải thích:**\n' +
+          `• **<mã>:** Mã giftcode (tối đa 20 ký tự)\n` +
+          `• **<số_lượt>:** Số người có thể sử dụng (1-10000)\n` +
+          `• **<số_coin>:** Số coin mỗi người nhận (1-1000000)`
+      },
+
+      VALIDATION: {
+        INVALID_MAX_USES: {
+          title: 'SỐ LƯỢT KHÔNG HỢP LỆ',
+          description: 'Số lượt sử dụng phải từ 1 đến 10,000.'
+        },
+        INVALID_COIN_AMOUNT: {
+          title: 'SỐ COIN KHÔNG HỢP LỆ',
+          description: 'Số coin phải từ 1 đến 1,000,000.'
+        },
+        INVALID_CODE_LENGTH: {
+          title: 'MÃ GIFTCODE QUÁ DÀI',
+          description: 'Mã giftcode không được vượt quá 20 ký tự.'
+        }
+      }
+    }
   }
 };

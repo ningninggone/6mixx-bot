@@ -1,0 +1,212 @@
+import { giftcodeRepository } from '../repositories/index.js';
+import { coinService } from './CoinService.js';
+import { transactionService } from './TransactionService.js';
+
+/**
+ * GiftcodeService - Core giftcode operations
+ * Singleton pattern
+ */
+class GiftcodeService {
+  /**
+   * Create new giftcode (admin only)
+   * @param {string} code - Giftcode code
+   * @param {number} maxUses - Maximum number of uses
+   * @param {number} coinAmount - Coin amount per use
+   * @param {string} createdBy - Creator user ID
+   * @returns {Promise<{success: boolean, giftcode?: Object, error?: string}>}
+   */
+  async createGiftcode(code, maxUses, coinAmount, createdBy) {
+    try {
+      // Validate inputs
+      if (!code || typeof code !== 'string') {
+        return { success: false, error: 'INVALID_CODE' };
+      }
+
+      if (!maxUses || maxUses < 1 || maxUses > 10000) {
+        return { success: false, error: 'INVALID_MAX_USES' };
+      }
+
+      if (!coinAmount || coinAmount < 1 || coinAmount > 1000000) {
+        return { success: false, error: 'INVALID_COIN_AMOUNT' };
+      }
+
+      // Create giftcode
+      const result = await giftcodeRepository.create({
+        code: code.toUpperCase(),
+        maxUses,
+        coinAmount,
+        createdBy
+      });
+
+      if (!result.success) {
+        return result;
+      }
+
+      return {
+        success: true,
+        giftcode: {
+          code: result.giftcode.code,
+          maxUses: result.giftcode.maxUses,
+          coinAmount: result.giftcode.coinAmount,
+          usedCount: 0,
+          remainingUses: result.giftcode.maxUses
+        }
+      };
+    } catch (error) {
+      console.error('[GiftcodeService] Error creating giftcode:', error);
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Use giftcode to get coins
+   * @param {string} code - Giftcode code
+   * @param {string} userId - User ID using the giftcode
+   * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
+   */
+  async useGiftcode(code, userId) {
+    try {
+      // Validate code format
+      if (!code || typeof code !== 'string') {
+        return { success: false, error: 'INVALID_CODE' };
+      }
+
+      // Check if user already used this giftcode
+      const hasUsed = await giftcodeRepository.hasUserUsedGiftcode(code, userId);
+      if (hasUsed) {
+        return { success: false, error: 'ALREADY_USED' };
+      }
+
+      // Try to use giftcode
+      const useResult = await giftcodeRepository.useGiftcode(code, userId);
+      if (!useResult.success) {
+        return useResult;
+      }
+
+      const giftcode = useResult.giftcode;
+      const coinAmount = giftcode.coinAmount;
+
+      // Award coins to user
+      const coinResult = await coinService.addCoinsAdmin(userId, coinAmount, null);
+      if (!coinResult.success) {
+        // Rollback giftcode usage if coin award failed
+        console.error(
+          '[GiftcodeService] Failed to award coins, giftcode usage should be rolled back'
+        );
+        return { success: false, error: 'COIN_AWARD_FAILED' };
+      }
+
+      // Log transaction
+      await transactionService.logTransaction({
+        toUserId: userId,
+        amount: coinAmount,
+        type: 'giftcode',
+        description: `Giftcode: ${code}`
+      });
+
+      // Get usage stats
+      const usageStats = await giftcodeRepository.getUsageStats(code);
+
+      return {
+        success: true,
+        data: {
+          code: giftcode.code,
+          coinAmount,
+          newBalance: coinResult.newBalance,
+          remainingUses: usageStats?.remaining || 0,
+          isExhausted: (usageStats?.remaining || 0) <= 0
+        }
+      };
+    } catch (error) {
+      console.error('[GiftcodeService] Error using giftcode:', error);
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Get giftcode info (without using it)
+   * @param {string} code - Giftcode code
+   * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
+   */
+  async getGiftcodeInfo(code) {
+    try {
+      if (!code || typeof code !== 'string') {
+        return { success: false, error: 'INVALID_CODE' };
+      }
+
+      const giftcode = await giftcodeRepository.findByCode(code);
+      if (!giftcode) {
+        return { success: false, error: 'GIFTCODE_NOT_FOUND' };
+      }
+
+      const usageStats = await giftcodeRepository.getUsageStats(code);
+
+      return {
+        success: true,
+        data: {
+          code: giftcode.code,
+          coinAmount: giftcode.coinAmount,
+          maxUses: giftcode.maxUses,
+          usedCount: usageStats?.used || 0,
+          remainingUses: usageStats?.remaining || 0,
+          isExhausted: (usageStats?.remaining || 0) <= 0
+        }
+      };
+    } catch (error) {
+      console.error('[GiftcodeService] Error getting giftcode info:', error);
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Get all active giftcodes created by user
+   * @param {string} createdBy - Creator user ID
+   * @returns {Promise<Array>}
+   */
+  async getActiveGiftcodesByCreator(createdBy) {
+    try {
+      const giftcodes = await giftcodeRepository.getActiveGiftcodesByCreator(createdBy);
+
+      return giftcodes.map(giftcode => ({
+        code: giftcode.code,
+        maxUses: giftcode.maxUses,
+        coinAmount: giftcode.coinAmount,
+        usedCount: giftcode.usedBy?.length || 0,
+        remainingUses: Math.max(0, giftcode.maxUses - (giftcode.usedBy?.length || 0)),
+        createdAt: giftcode.createdAt
+      }));
+    } catch (error) {
+      console.error('[GiftcodeService] Error getting giftcodes by creator:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Deactivate giftcode
+   * @param {string} code - Giftcode code
+   * @param {string} requesterId - User requesting deactivation
+   * @returns {Promise<{success: boolean, error?: string}>}
+   */
+  async deactivateGiftcode(code, requesterId) {
+    try {
+      // Find giftcode to check ownership
+      const giftcode = await giftcodeRepository.findByCode(code);
+      if (!giftcode) {
+        return { success: false, error: 'GIFTCODE_NOT_FOUND' };
+      }
+
+      // Check if requester is the creator (or admin - can add later)
+      if (giftcode.createdBy !== requesterId) {
+        return { success: false, error: 'NOT_AUTHORIZED' };
+      }
+
+      const result = await giftcodeRepository.deactivateGiftcode(code);
+      return result;
+    } catch (error) {
+      console.error('[GiftcodeService] Error deactivating giftcode:', error);
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+}
+
+export const giftcodeService = new GiftcodeService();
