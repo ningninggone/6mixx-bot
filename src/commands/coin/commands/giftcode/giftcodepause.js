@@ -1,4 +1,4 @@
-import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { hasAdministratorPermission } from '../../../../utils/checkPermissions.js';
 import {
   createSuccessEmbed,
   createErrorEmbed,

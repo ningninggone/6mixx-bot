@@ -1,9 +1,9 @@
-import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { hasAdministratorPermission } from '../../../../utils/checkPermissions.js';
 import {
   createInfoEmbed,
   createWarningEmbed,
   createErrorEmbed
-} from '../../../utils/createEmbed.js';
+} from '../../../../utils/createEmbed.js';
 import { giftcodeService } from '../../services/index.js';
 import { COIN_CONFIG, COIN_MESSAGES } from '../../utils/messages.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
@@ -67,17 +67,22 @@ function createStatusFilterButtons(currentStatusFilter, currentUsageFilter, page
     new ButtonBuilder({
       customId: `giftcodelist_status_all_${currentUsageFilter}_${page}`,
       label: 'Tất cả',
-      style: currentStatusFilter === STATUS_FILTERS.ALL ? ButtonStyle.Primary : ButtonStyle.Secondary
+      style:
+        currentStatusFilter === STATUS_FILTERS.ALL ? ButtonStyle.Primary : ButtonStyle.Secondary
     }),
     new ButtonBuilder({
       customId: `giftcodelist_status_active_${currentUsageFilter}_${page}`,
       label: 'Đang chạy',
-      style: currentStatusFilter === STATUS_FILTERS.ACTIVE ? ButtonStyle.Primary : ButtonStyle.Secondary
+      style:
+        currentStatusFilter === STATUS_FILTERS.ACTIVE ? ButtonStyle.Primary : ButtonStyle.Secondary
     }),
     new ButtonBuilder({
       customId: `giftcodelist_status_inactive_${currentUsageFilter}_${page}`,
       label: 'Đã dừng',
-      style: currentStatusFilter === STATUS_FILTERS.INACTIVE ? ButtonStyle.Primary : ButtonStyle.Secondary
+      style:
+        currentStatusFilter === STATUS_FILTERS.INACTIVE
+          ? ButtonStyle.Primary
+          : ButtonStyle.Secondary
     })
   );
 }
@@ -95,12 +100,14 @@ function createUsageFilterButtons(currentStatusFilter, currentUsageFilter, page)
     new ButtonBuilder({
       customId: `giftcodelist_usage_available_${currentStatusFilter}_${page}`,
       label: 'Chưa hết lượt',
-      style: currentUsageFilter === USAGE_FILTERS.AVAILABLE ? ButtonStyle.Primary : ButtonStyle.Secondary
+      style:
+        currentUsageFilter === USAGE_FILTERS.AVAILABLE ? ButtonStyle.Primary : ButtonStyle.Secondary
     }),
     new ButtonBuilder({
       customId: `giftcodelist_usage_exhausted_${currentStatusFilter}_${page}`,
       label: 'Đã hết lượt',
-      style: currentUsageFilter === USAGE_FILTERS.EXHAUSTED ? ButtonStyle.Primary : ButtonStyle.Secondary
+      style:
+        currentUsageFilter === USAGE_FILTERS.EXHAUSTED ? ButtonStyle.Primary : ButtonStyle.Secondary
     })
   );
 }
@@ -237,7 +244,12 @@ export default {
 
       const statusButtons = createStatusFilterButtons(statusFilter, usageFilter, page);
       const usageButtons = createUsageFilterButtons(statusFilter, usageFilter, page);
-      const navButtons = createNavigationButtons(statusFilter, usageFilter, page, result.totalPages);
+      const navButtons = createNavigationButtons(
+        statusFilter,
+        usageFilter,
+        page,
+        result.totalPages
+      );
 
       await message.reply({
         embeds: [embed],
