@@ -10,7 +10,8 @@ export const TV_MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -109,30 +110,30 @@ export const TV_MESSAGES = {
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Kênh Thoại Tạm Thời',
     MAIN_DESCRIPTION:
-      'Hệ thống kênh thoại tạm thời cho phép mỗi thành viên tạo phòng riêng khi nhấn vào kênh tạo phòng.',
+      'Hệ thống kênh thoại tạm thời cho phép mỗi thành viên tạo kênh thoại riêng khi nhấn vào kênh **Ấn Để Tạo kênh**.',
     SECTIONS: {
       SETUP: {
         NAME: 'Thiết lập',
         VALUE:
-          '`.voicesetup <#danh_mục>` — Thiết lập danh mục chứa các kênh thoại tạm thời. Bot sẽ tự tạo kênh "Ấn Để Tạo Phòng" trong danh mục đó.'
+          '`.voicesetup <#danh_mục>` — Thiết lập danh mục chứa các kênh thoại tạm thời. Bot sẽ tự tạo kênh "Ấn Để Tạo kênh" trong danh mục đó.'
       },
       MANAGEMENT: {
-        NAME: 'Quản lý phòng',
+        NAME: 'Quản lý kênh',
         VALUE:
-          '`.voicerename` (aliases: `vrename`, `voicename`, `vn`) `<tên>` — Đổi tên phòng\n' +
+          '`.voicerename/.voicename` `<tên>` — Đổi tên kênh\n' +
           '`.voicelimit <số>` — Giới hạn người (0..99)\n' +
-          '`.voicelock` / `.voiceunlock` — Khóa/Mở khóa phòng\n' +
-          '`.voicetrust <@người/@role...>` — Cho phép tham gia khi khóa\n' +
-          '`.voiceuntrust <@người/@role...>` — Gỡ quyền tham gia\n' +
-          '`.voiceinfo` — Xem thông tin phòng\n' +
-          '`.voicereset` — Reset về mặc định'
+          '`.voicelock` / `.voiceunlock` — Khóa/Mở khóa kênh\n' +
+          '`.voicetrust <@người/@role...>` — Cho phép tham gia khi kênh bị khóa\n' +
+          '`.voiceuntrust <@người/@role...>` — Gỡ quyền tham gia khi kênh bị khóa\n' +
+          '`.voiceinfo` — Xem thông tin kênh\n' +
+          '`.voicereset` — Đặt lại các cài đặt kênh của bạn về mặc định.'
       },
       USAGE: {
         NAME: 'Cách hoạt động',
         VALUE:
-          '1) Thành viên nhấn vào kênh "Ấn Để Tạo Phòng" để tạo phòng riêng\n' +
-          '2) Khi phòng trống sẽ tự xóa\n' +
-          '3) Khi khóa, được phép vào (người dùng/vai trò) vẫn vào được'
+          '1) Thành viên nhấn vào kênh "Ấn Để Tạo kênh" để tạo kênh riêng\n' +
+          '2) Khi kênh không còn người sẽ tự xóa\n' +
+          '3) Khi khóa, danh sách được phép vào (người dùng/vai trò) vẫn có thể tham gia'
       }
     }
   }
