@@ -72,6 +72,8 @@ function createTransactionField(transaction, userId) {
   } else if (transaction.type === 'shop_purchase_album') {
     const albumName = transaction.description || 'Album';
     description = `➖ Thanh toán mua ${albumName}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+  } else if (transaction.type === 'giftcode') {
+    description = `➕ Nhận từ Giftcode\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
 
   return {
