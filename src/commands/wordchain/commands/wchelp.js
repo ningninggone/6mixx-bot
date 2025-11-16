@@ -37,11 +37,6 @@ export default {
           inline: false
         },
         {
-          name: WORDCHAIN_MESSAGES.HELP.SECTIONS.RULES.NAME,
-          value: WORDCHAIN_MESSAGES.HELP.SECTIONS.RULES.VALUE,
-          inline: false
-        },
-        {
           name: WORDCHAIN_MESSAGES.HELP.SECTIONS.AWARD.NAME,
           value: WORDCHAIN_MESSAGES.HELP.SECTIONS.AWARD.VALUE,
           inline: false

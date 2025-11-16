@@ -145,16 +145,6 @@ export const WORDCHAIN_MESSAGES = {
           '2. `.wcadd <từ>` (`wca`) — Gửi đề xuất thêm từ chưa có vào từ điển\n' +
           '3. `.wchelp` (`wch`) — Hiển thị hướng dẫn trò chơi nối từ'
       },
-
-      RULES: {
-        NAME: 'Luật chơi',
-        VALUE:
-          '- Mỗi lượt phải nhập **đúng 2 từ** (VD: "áo dài")\n' +
-          '- Từ sau bắt đầu bằng **chữ cuối** của từ trước (VD: "áo dài" → "dài tay")\n' +
-          '- Từ phải có trong **từ điển tiếng Việt**\n' +
-          '- **Không được** dùng lại từ đã chơi\n' +
-          '- **Không được** chơi 2 lượt liên tiếp'
-      },
       AWARD: {
         NAME: 'Phần thưởng',
         VALUE:
