@@ -45,6 +45,9 @@ class WerewolfDayService {
 
       const discussionChannel = channelResult.data;
 
+      // Unmute discussion channel for day phase
+      await this.unmuteDiscussionChannel(gameId, discussionChannel);
+
       // Calculate and process deaths
       await this.processDeaths(gameId, client, discussionChannel);
 
@@ -90,6 +93,9 @@ class WerewolfDayService {
       for (const userId of deaths) {
         await werewolfGameService.killPlayer(gameId, userId);
 
+        // Mute dead player in discussion channel
+        await this.muteDeadPlayerInDiscussion(game.guildId, game.channelId, userId, client);
+
         // Move to graveyard thread
         await this.moveToGraveyard(game.guildId, game.createdThreads, userId, client);
 
@@ -103,7 +109,12 @@ class WerewolfDayService {
       // Handle muted players
       if (game.currentNightActions.sleepWolfMuted) {
         await werewolfGameService.mutePlayer(gameId, game.currentNightActions.sleepWolfMuted);
-        await this.mutePlayerInDiscussion(game.guildId, game.channelId, game.currentNightActions.sleepWolfMuted, client);
+        await this.mutePlayerInDiscussion(
+          game.guildId,
+          game.channelId,
+          game.currentNightActions.sleepWolfMuted,
+          client
+        );
       }
 
       // Send death announcements
@@ -152,13 +163,17 @@ class WerewolfDayService {
       // Announce muted player
       const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
       if (gameResult.success && gameResult.data.currentNightActions.sleepWolfMuted) {
-        const mutedPlayer = gameResult.data.players.find(p => p.userId === gameResult.data.currentNightActions.sleepWolfMuted);
+        const mutedPlayer = gameResult.data.players.find(
+          p => p.userId === gameResult.data.currentNightActions.sleepWolfMuted
+        );
         if (mutedPlayer) {
           await discussionChannel.send({
             embeds: [
               createInfoEmbed({
                 title: MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.TITLE,
-                description: MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.DESCRIPTION(`<@${mutedPlayer.userId}>`),
+                description: MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.DESCRIPTION(
+                  `<@${mutedPlayer.userId}>`
+                ),
                 footer: { text: MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.FOOTER }
               })
             ]
@@ -398,7 +413,32 @@ class WerewolfDayService {
   }
 
   /**
-   * Mute discussion channel
+   * Unmute discussion channel for day phase
+   * @param {string} gameId - Game ID
+   * @param {Channel} discussionChannel - Discussion channel
+   * @returns {Promise<void>}
+   */
+  async unmuteDiscussionChannel(gameId, discussionChannel) {
+    try {
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
+
+      const alivePlayers = gameResult.data.players.filter(p => p.isAlive);
+
+      for (const player of alivePlayers) {
+        await discussionChannel.permissionOverwrites
+          .edit(player.userId, {
+            SendMessages: true
+          })
+          .catch(() => {});
+      }
+    } catch (error) {
+      console.error('[WerewolfDayService] Error unmuting discussion channel:', error);
+    }
+  }
+
+  /**
+   * Mute discussion channel during voting
    * @param {string} gameId - Game ID
    * @param {Channel} discussionChannel - Discussion channel
    * @returns {Promise<void>}
@@ -411,9 +451,11 @@ class WerewolfDayService {
       const alivePlayers = gameResult.data.players.filter(p => p.isAlive);
 
       for (const player of alivePlayers) {
-        await discussionChannel.permissionOverwrites.edit(player.userId, {
-          SendMessages: false
-        }).catch(() => {});
+        await discussionChannel.permissionOverwrites
+          .edit(player.userId, {
+            SendMessages: false
+          })
+          .catch(() => {});
       }
     } catch (error) {
       console.error('[WerewolfDayService] Error muting discussion channel:', error);
@@ -431,7 +473,13 @@ class WerewolfDayService {
   async moveToGraveyard(guildId, threads, userId, client) {
     try {
       const { werewolfChannelService } = await import('./index.js');
-      await werewolfChannelService.addPlayerToThread(guildId, null, userId, 'graveyardThread', client);
+      await werewolfChannelService.addPlayerToThread(
+        guildId,
+        null,
+        userId,
+        'graveyardThread',
+        client
+      );
     } catch (error) {
       console.error('[WerewolfDayService] Error moving to graveyard:', error);
     }
@@ -448,9 +496,32 @@ class WerewolfDayService {
   async removeFromWolfDen(guildId, threads, userId, client) {
     try {
       const { werewolfChannelService } = await import('./index.js');
-      await werewolfChannelService.removePlayerFromThread(guildId, null, userId, 'wolvesThread', client);
+      await werewolfChannelService.removePlayerFromThread(
+        guildId,
+        null,
+        userId,
+        'wolvesThread',
+        client
+      );
     } catch (error) {
       console.error('[WerewolfDayService] Error removing from wolf den:', error);
+    }
+  }
+
+  /**
+   * Mute dead player in discussion channel
+   * @param {string} guildId - Guild ID
+   * @param {string} channelId - Discussion channel ID
+   * @param {string} userId - User ID
+   * @param {Client} client - Discord client
+   * @returns {Promise<void>}
+   */
+  async muteDeadPlayerInDiscussion(guildId, channelId, userId, client) {
+    try {
+      const { werewolfChannelService } = await import('./index.js');
+      await werewolfChannelService.muteDeadPlayerInDiscussion(guildId, channelId, userId, client);
+    } catch (error) {
+      console.error('[WerewolfDayService] Error muting dead player in discussion:', error);
     }
   }
 

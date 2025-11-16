@@ -61,6 +61,9 @@ class WerewolfNightService {
         ]
       });
 
+      // Mute discussion channel during night
+      await this.muteDiscussionChannel(gameId, discussionChannel);
+
       // Reset night actions
       await this.resetNightActions(gameId, gameResult.data);
 
@@ -71,6 +74,31 @@ class WerewolfNightService {
     } catch (error) {
       console.error('[WerewolfNightService] Error starting night phase:', error);
       return { success: false, error: 'NIGHT_START_FAILED' };
+    }
+  }
+
+  /**
+   * Mute discussion channel during night phase
+   * @param {string} gameId - Game ID
+   * @param {Channel} discussionChannel - Discussion channel
+   * @returns {Promise<void>}
+   */
+  async muteDiscussionChannel(gameId, discussionChannel) {
+    try {
+      const gameResult = await werewolfGameService.werewolfGameRepository.findById(gameId);
+      if (!gameResult.success) return;
+
+      const alivePlayers = gameResult.data.players.filter(p => p.isAlive);
+
+      for (const player of alivePlayers) {
+        await discussionChannel.permissionOverwrites
+          .edit(player.userId, {
+            SendMessages: false
+          })
+          .catch(() => {});
+      }
+    } catch (error) {
+      console.error('[WerewolfNightService] Error muting discussion channel:', error);
     }
   }
 

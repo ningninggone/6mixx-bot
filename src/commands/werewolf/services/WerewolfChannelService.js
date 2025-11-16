@@ -1,5 +1,6 @@
 import { werewolfGameRepository } from '../repositories/index.js';
 import { createGameChannels, manageThreadMember, cleanupGameThreads } from '../utils/helpers.js';
+import { WEREWOLF_CONFIG } from '../utils/config.js';
 
 /**
  * WerewolfChannelService - Channel and thread management
@@ -116,10 +117,12 @@ class WerewolfChannelService {
 
       // Set permissions for alive players
       for (const player of alivePlayers) {
-        await channel.permissionOverwrites.edit(player.userId, {
-          SendMessages: true,
-          Speak: true
-        }).catch(() => {});
+        await channel.permissionOverwrites
+          .edit(player.userId, {
+            SendMessages: true,
+            Speak: true
+          })
+          .catch(() => {});
       }
 
       return { success: true };
@@ -144,10 +147,12 @@ class WerewolfChannelService {
 
       // Set permissions for dead players
       for (const player of deadPlayers) {
-        await channel.permissionOverwrites.edit(player.userId, {
-          SendMessages: false,
-          Speak: false
-        }).catch(() => {});
+        await channel.permissionOverwrites
+          .edit(player.userId, {
+            SendMessages: false,
+            Speak: false
+          })
+          .catch(() => {});
       }
 
       return { success: true };
@@ -202,6 +207,28 @@ class WerewolfChannelService {
     } catch (error) {
       console.error('[WerewolfChannelService] Error unmuting player:', error);
       return { success: false, error: 'UNMUTE_FAILED' };
+    }
+  }
+
+  /**
+   * Mute dead player in discussion channel (dead permissions)
+   * @param {string} guildId - Discord guild ID
+   * @param {string} channelId - Discussion channel ID
+   * @param {string} userId - User ID to mute
+   * @param {Client} client - Discord client
+   * @returns {Promise<{success: boolean, error?: string}>}
+   */
+  async muteDeadPlayerInDiscussion(guildId, channelId, userId, client) {
+    try {
+      const guild = await client.guilds.fetch(guildId);
+      const channel = await guild.channels.fetch(channelId);
+
+      await channel.permissionOverwrites.edit(userId, WEREWOLF_CONFIG.PERMISSIONS.DISCUSSION_DEAD);
+
+      return { success: true };
+    } catch (error) {
+      console.error('[WerewolfChannelService] Error muting dead player:', error);
+      return { success: false, error: 'MUTE_DEAD_FAILED' };
     }
   }
 
