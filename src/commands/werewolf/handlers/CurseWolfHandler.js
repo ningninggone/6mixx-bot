@@ -1,0 +1,57 @@
+import { werewolfWolfService } from '../services/index.js';
+import { MessageFlags } from 'discord.js';
+import { createErrorEmbed } from '../../../utils/createEmbed.js';
+import { MESSAGES } from '../utils/messages.js';
+
+/**
+ * CurseWolfHandler - Handle curse wolf-related interactions
+ * Singleton pattern
+ *
+ * Responsibilities:
+ * - Curse wolf curse action buttons
+ */
+class CurseWolfHandler {
+  /**
+   * Handle curse wolf action
+   * @param {ButtonInteraction} interaction - Discord button interaction
+   * @returns {Promise<boolean>} True if handled
+   */
+  async handleCurseWolfAction(interaction) {
+    try {
+      const [, , action, gameId] = interaction.customId.split('_');
+
+      const userId = interaction.user.id;
+      const useCurse = action === 'yes';
+
+      const result = await werewolfWolfService.executeCurseWolfAction(
+        gameId,
+        userId,
+        useCurse,
+        interaction.client
+      );
+
+      if (!result.success) {
+        await interaction.reply({
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
+              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+            })
+          ],
+          flags: [MessageFlags.Ephemeral]
+        });
+        return true;
+      }
+
+      // Disable buttons
+      await interaction.message.edit({ components: [] });
+
+      return true;
+    } catch (error) {
+      console.error('[CurseWolfHandler] Error handling curse wolf action:', error);
+      return false;
+    }
+  }
+}
+
+export const curseWolfHandler = new CurseWolfHandler();

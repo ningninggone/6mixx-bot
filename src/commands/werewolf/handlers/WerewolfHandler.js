@@ -1,6 +1,10 @@
 import {
   lobbyHandler,
-  nightActionHandler,
+  guardHandler,
+  seerHandler,
+  sleepWolfHandler,
+  wolvesHandler,
+  curseWolfHandler,
   witchHandler,
   hunterHandler,
   dayActionHandler,
@@ -48,23 +52,23 @@ class WerewolfHandler {
       // NIGHT ACTION BUTTONS
       // ============================================
       if (customId.startsWith('ww_guard_')) {
-        return await nightActionHandler.handleGuardAction(interaction);
+        return await guardHandler.handleGuardAction(interaction);
       }
 
       if (customId.startsWith('ww_seer_')) {
-        return await nightActionHandler.handleSeerAction(interaction);
+        return await seerHandler.handleSeerAction(interaction);
       }
 
       if (customId.startsWith('ww_sleepwolf_')) {
-        return await nightActionHandler.handleSleepWolfAction(interaction);
+        return await sleepWolfHandler.handleSleepWolfAction(interaction);
       }
 
       if (customId.startsWith('ww_wolves_')) {
-        return await nightActionHandler.handleWolvesAction(interaction);
+        return await wolvesHandler.handleWolvesAction(interaction);
       }
 
       if (customId.startsWith('ww_cursewolf_')) {
-        return await nightActionHandler.handleCurseWolfAction(interaction);
+        return await curseWolfHandler.handleCurseWolfAction(interaction);
       }
 
       // ============================================

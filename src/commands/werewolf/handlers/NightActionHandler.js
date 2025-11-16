@@ -1,240 +1,60 @@
-import { werewolfActionService, werewolfWolfService } from '../services/index.js';
-import { MessageFlags } from 'discord.js';
-import { createErrorEmbed } from '../../../utils/createEmbed.js';
-import { MESSAGES } from '../utils/messages.js';
+import { guardHandler } from './GuardHandler.js';
+import { seerHandler } from './SeerHandler.js';
+import { sleepWolfHandler } from './SleepWolfHandler.js';
+import { wolvesHandler } from './WolvesHandler.js';
+import { curseWolfHandler } from './CurseWolfHandler.js';
 
 /**
- * NightActionHandler - Handle night action interactions
+ * NightActionHandler - Route night action interactions to specific handlers
  * Singleton pattern
  *
  * Responsibilities:
- * - Guard action buttons
- * - Seer action buttons
- * - Sleep wolf action buttons
- * - Wolves voting buttons
- * - Curse wolf action buttons
+ * - Route button interactions to appropriate role handlers
  */
 class NightActionHandler {
   /**
-   * Handle guard action
+   * Handle guard action - Route to GuardHandler
    * @param {ButtonInteraction} interaction - Discord button interaction
    * @returns {Promise<boolean>} True if handled
    */
   async handleGuardAction(interaction) {
-    try {
-      const [, , target, gameId] = interaction.customId.split('_');
-
-      const userId = interaction.user.id;
-      const targetUserId = target === 'none' ? null : target;
-
-      let result;
-      if (targetUserId) {
-        result = await werewolfActionService.executeGuardAction(
-          gameId,
-          userId,
-          targetUserId,
-          interaction.client
-        );
-      } else {
-        result = await werewolfActionService.skipGuardAction(gameId, userId, interaction.client);
-      }
-
-      if (!result.success) {
-        await interaction.reply({
-          embeds: [
-            createErrorEmbed({
-              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
-            })
-          ],
-          flags: [MessageFlags.Ephemeral]
-        });
-        return true;
-      }
-
-      // Disable buttons
-      await interaction.message.edit({ components: [] });
-
-      return true;
-    } catch (error) {
-      console.error('[NightActionHandler] Error handling guard action:', error);
-      return false;
-    }
+    return await guardHandler.handleGuardAction(interaction);
   }
 
   /**
-   * Handle seer action
+   * Handle seer action - Route to SeerHandler
    * @param {ButtonInteraction} interaction - Discord button interaction
    * @returns {Promise<boolean>} True if handled
    */
   async handleSeerAction(interaction) {
-    try {
-      const [, , target, gameId] = interaction.customId.split('_');
-
-      const userId = interaction.user.id;
-      const targetUserId = target === 'none' ? null : target;
-
-      let result;
-      if (targetUserId) {
-        result = await werewolfActionService.executeSeerAction(
-          gameId,
-          userId,
-          targetUserId,
-          interaction.client
-        );
-      } else {
-        result = await werewolfActionService.skipSeerAction(gameId, userId, interaction.client);
-      }
-
-      if (!result.success) {
-        await interaction.reply({
-          embeds: [
-            createErrorEmbed({
-              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
-            })
-          ],
-          flags: [MessageFlags.Ephemeral]
-        });
-        return true;
-      }
-
-      // Disable buttons
-      await interaction.message.edit({ components: [] });
-
-      return true;
-    } catch (error) {
-      console.error('[NightActionHandler] Error handling seer action:', error);
-      return false;
-    }
+    return await seerHandler.handleSeerAction(interaction);
   }
 
   /**
-   * Handle sleep wolf action
+   * Handle sleep wolf action - Route to SleepWolfHandler
    * @param {ButtonInteraction} interaction - Discord button interaction
    * @returns {Promise<boolean>} True if handled
    */
   async handleSleepWolfAction(interaction) {
-    try {
-      const [, , target, gameId] = interaction.customId.split('_');
-
-      const userId = interaction.user.id;
-      const targetUserId = target === 'none' ? null : target;
-
-      let result;
-      if (targetUserId) {
-        result = await werewolfWolfService.executeSleepWolfAction(
-          gameId,
-          userId,
-          targetUserId,
-          interaction.client
-        );
-      } else {
-        result = await werewolfWolfService.skipSleepWolfAction(gameId, userId, interaction.client);
-      }
-
-      if (!result.success) {
-        await interaction.reply({
-          embeds: [
-            createErrorEmbed({
-              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
-            })
-          ],
-          flags: [MessageFlags.Ephemeral]
-        });
-        return true;
-      }
-
-      // Disable buttons
-      await interaction.message.edit({ components: [] });
-
-      return true;
-    } catch (error) {
-      console.error('[NightActionHandler] Error handling sleep wolf action:', error);
-      return false;
-    }
+    return await sleepWolfHandler.handleSleepWolfAction(interaction);
   }
 
   /**
-   * Handle wolves action
+   * Handle wolves action - Route to WolvesHandler
    * @param {ButtonInteraction} interaction - Discord button interaction
    * @returns {Promise<boolean>} True if handled
    */
   async handleWolvesAction(interaction) {
-    try {
-      const [, , target, gameId] = interaction.customId.split('_');
-
-      const userId = interaction.user.id;
-      const targetUserId = target;
-
-      const result = await werewolfWolfService.executeWolvesVote(
-        gameId,
-        userId,
-        targetUserId,
-        interaction.client
-      );
-
-      if (!result.success) {
-        await interaction.reply({
-          embeds: [
-            createErrorEmbed({
-              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
-            })
-          ],
-          flags: [MessageFlags.Ephemeral]
-        });
-        return true;
-      }
-
-      return true; // Don't disable buttons until all wolves vote
-    } catch (error) {
-      console.error('[NightActionHandler] Error handling wolves action:', error);
-      return false;
-    }
+    return await wolvesHandler.handleWolvesAction(interaction);
   }
 
   /**
-   * Handle curse wolf action
+   * Handle curse wolf action - Route to CurseWolfHandler
    * @param {ButtonInteraction} interaction - Discord button interaction
    * @returns {Promise<boolean>} True if handled
    */
   async handleCurseWolfAction(interaction) {
-    try {
-      const [, , action, gameId] = interaction.customId.split('_');
-
-      const userId = interaction.user.id;
-      const useCurse = action === 'yes';
-
-      const result = await werewolfWolfService.executeCurseWolfAction(
-        gameId,
-        userId,
-        useCurse,
-        interaction.client
-      );
-
-      if (!result.success) {
-        await interaction.reply({
-          embeds: [
-            createErrorEmbed({
-              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
-            })
-          ],
-          flags: [MessageFlags.Ephemeral]
-        });
-        return true;
-      }
-
-      // Disable buttons
-      await interaction.message.edit({ components: [] });
-
-      return true;
-    } catch (error) {
-      console.error('[NightActionHandler] Error handling curse wolf action:', error);
-      return false;
-    }
+    return await curseWolfHandler.handleCurseWolfAction(interaction);
   }
 }
 
