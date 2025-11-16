@@ -10,7 +10,7 @@ import { COIN_MESSAGES } from '../../utils/messages.js';
 export default {
   name: 'giftcodeadd',
   aliases: ['gcadd', 'addgc'],
-  description: 'Tạo giftcode mới (chỉ dành cho Admin)',
+  description: 'Tạo giftcode mới (chỉ dành cho Quản trị viên)',
 
   async execute(message, args) {
     try {

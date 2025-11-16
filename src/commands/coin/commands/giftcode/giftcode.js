@@ -39,7 +39,7 @@ export default {
             errorEmbed = createWarningEmbed(COIN_MESSAGES.GIFTCODE.ERRORS.INVALID_CODE);
             break;
 
-          case 'GIFTCODE_NOT_FOUND_OR_EXHAUSTED':
+          case 'GIFTCODE_NOT_FOUND_OR_EXHAUSTED': {
             // Check if giftcode exists but is exhausted
             const infoResult = await giftcodeService.getGiftcodeInfo(code);
             if (infoResult.success && infoResult.data.isExhausted) {
@@ -48,6 +48,7 @@ export default {
               errorEmbed = createWarningEmbed(COIN_MESSAGES.GIFTCODE.ERRORS.NOT_FOUND);
             }
             break;
+          }
 
           case 'ALREADY_USED':
             errorEmbed = createWarningEmbed(COIN_MESSAGES.GIFTCODE.ERRORS.ALREADY_USED);

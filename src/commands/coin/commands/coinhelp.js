@@ -1,3 +1,4 @@
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 
@@ -13,7 +14,9 @@ export default {
         fields: [
           {
             name: COIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
-            value: COIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
+            value: hasAdministratorPermission(message.member)
+              ? COIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE_ADMIN()
+              : COIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE_USER(),
             inline: false
           },
           {

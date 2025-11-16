@@ -5,7 +5,8 @@ import {
   createErrorEmbed
 } from '../../../../utils/createEmbed.js';
 import { giftcodeService } from '../../services/index.js';
-import { COIN_CONFIG, COIN_MESSAGES } from '../../utils/messages.js';
+import { COIN_CONFIG } from '../../utils/config.js';
+import { COIN_MESSAGES } from '../../utils/messages.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { formatDate } from '../../utils/helpers.js';
 
@@ -148,7 +149,7 @@ function createNavigationButtons(statusFilter, usageFilter, currentPage, totalPa
  * Create giftcode list embed
  */
 function createGiftcodeListEmbed(giftcodes, statusFilter, usageFilter, page, totalPages, total) {
-  const fields = giftcodes.map((giftcode, index) => {
+  const fields = giftcodes.map(giftcode => {
     const statusEmoji = giftcode.isActive ? '🟢' : '🔴';
     const usageEmoji = giftcode.isExhausted ? '❌' : '✅';
     const createdDate = formatDate(giftcode.createdAt);
@@ -187,10 +188,22 @@ function createGiftcodeListEmbed(giftcodes, statusFilter, usageFilter, page, tot
 export default {
   name: 'giftcodelist',
   aliases: ['gclist', 'listgc'],
-  description: 'Xem danh sách giftcode với bộ lọc',
+  description: 'Xem danh sách giftcode với bộ lọc (chỉ dành cho Quản trị viên)',
 
   async execute(message, args) {
     try {
+      // Check admin permission
+      if (!hasAdministratorPermission(message.member)) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+            })
+          ]
+        });
+      }
+
       // Parse filters and page
       const statusFilter = parseStatusFilter(args);
       const usageFilter = parseUsageFilter(args);
@@ -201,15 +214,11 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      // Get giftcode list (admin sees all, regular users see their own)
+      // Get giftcode list (admin sees all)
       const filters = {
         status: statusFilter,
         usage: usageFilter
       };
-
-      if (!hasAdministratorPermission(message.member)) {
-        filters.createdBy = message.author.id;
-      }
 
       const result = await giftcodeService.getFilteredList(filters, page, ITEMS_PER_PAGE);
 

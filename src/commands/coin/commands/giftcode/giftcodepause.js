@@ -10,10 +10,21 @@ import { COIN_MESSAGES } from '../../utils/messages.js';
 export default {
   name: 'giftcodepause',
   aliases: ['gcpause', 'pausegc'],
-  description: 'Dừng giftcode (chỉ dành cho Admin hoặc người tạo)',
+  description: 'Dừng giftcode (chỉ dành cho Quản trị viên)',
 
   async execute(message, args) {
     try {
+      // Check admin permission
+      if (!hasAdministratorPermission(message.member)) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+            })
+          ]
+        });
+      }
       // Validation 1: Check giftcode provided
       const code = args[0]?.toUpperCase();
       if (!code) {
