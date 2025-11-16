@@ -2,6 +2,8 @@
  * Shop data - Album catalog and role mapping
  */
 
+import { COIN_CONFIG } from '../../commands/coin/utils/config';
+
 export const SHOP_DATA = {
   // Danh sách album có thể mua
   albums: [
@@ -54,6 +56,74 @@ export const SHOP_DATA = {
       emoji: '<:NMXX_BLV_25:1438132678401724416>'
     }
   ]
+};
+
+/**
+ * Coin multiplier upgrade packages
+ * Key: Percentage increase
+ * Value: Package config
+ */
+export const UPGRADE_PACKAGES = {
+  10: {
+    id: 'UPGRADE_10',
+    name: `Cộng Thêm 10% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 1.1,
+    cost: 200000
+  },
+  20: {
+    id: 'UPGRADE_20',
+    name: `Cộng Thêm 20% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 1.2,
+    cost: 400000
+  },
+  30: {
+    id: 'UPGRADE_30',
+    name: `Cộng Thêm 30% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 1.3,
+    cost: 600000
+  },
+  40: {
+    id: 'UPGRADE_40',
+    name: `Cộng Thêm 40% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 1.4,
+    cost: 800000
+  },
+  50: {
+    id: 'UPGRADE_50',
+    name: `Cộng Thêm 50% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 1.5,
+    cost: 1000000
+  },
+  60: {
+    id: 'UPGRADE_60',
+    name: `Cộng Thêm 60% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 1.6,
+    cost: 1200000
+  },
+  70: {
+    id: 'UPGRADE_70',
+    name: `Cộng Thêm 70% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 1.7,
+    cost: 1400000
+  },
+  80: {
+    id: 'UPGRADE_80',
+    name: `Cộng Thêm 80% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 1.8,
+    cost: 1600000
+  },
+  90: {
+    id: 'UPGRADE_90',
+    name: `Cộng Thêm 90% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 1.9,
+    cost: 1800000
+  },
+  100: {
+    id: 'UPGRADE_100',
+    name: `Cộng Thêm 100% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.0,
+    cost: 2000000
+  }
 };
 
 /**
