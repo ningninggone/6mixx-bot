@@ -118,7 +118,7 @@ export const TV_MESSAGES = {
       MANAGEMENT: {
         NAME: 'Quản lý kênh',
         VALUE:
-          '`.voicerename` (`voicename`) `<tên>` — Đổi tên kênh\n' +
+          '`.voicerename <tên>` (`voicename`) — Đổi tên kênh\n' +
           '`.voicelimit <số>` — Giới hạn người (0..99)\n' +
           '`.voicelock` / `.voiceunlock` — Khóa/Mở khóa kênh\n' +
           '`.voicetrust <@người/@role...>` — Cho phép tham gia khi kênh bị khóa\n' +
