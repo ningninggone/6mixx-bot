@@ -8,6 +8,7 @@ import {
   createWarningEmbed,
   createSuccessEmbed
 } from '../../../utils/createEmbed.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { STAT_MESSAGES } from '../utils/messages.js';
 import { validationService, channelService, statService } from '../services/index.js';
 import { guildRepository } from '../repositories/index.js';
@@ -20,6 +21,18 @@ export default {
 
   async execute(message, args, client) {
     try {
+      // Validation: Check Administrator permission
+      if (!hasAdministratorPermission(message.member)) {
+        return message.reply({
+          embeds: [
+            createErrorEmbed({
+              title: STAT_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
+              description: STAT_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+            })
+          ]
+        });
+      }
+
       const subcommand = args[0]?.toLowerCase();
 
       if (subcommand === 'member') {
