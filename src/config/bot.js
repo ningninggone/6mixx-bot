@@ -6,8 +6,8 @@
 export const DEFAULT_PREFIX = '.';
 
 export const EMOJIS = {
-  BLUE_TICK: '<:blue_tick:1432226529131233383>',
-  RED_TICK: '<:red_tick:1432226447455551571>'
+  BLUE_TICK: '<a:correct:1439515870903930930>',
+  RED_TICK: '<a:incorrect:1439515885495910440>'
 };
 
 export const BOT_ACTIVITY = {
