@@ -109,7 +109,7 @@ export const TV_MESSAGES = {
       MANAGEMENT: {
         NAME: 'Quản lý phòng',
         VALUE:
-          '`.voicerename <tên>` — Đổi tên phòng\n' +
+          '`.voicerename` (aliases: `vrename`, `voicename`, `vn`) `<tên>` — Đổi tên phòng\n' +
           '`.voicelimit <số>` — Giới hạn người (0..99)\n' +
           '`.voicelock` / `.voiceunlock` — Khóa/Mở khóa phòng\n' +
           '`.voicetrust <@người/@role...>` — Cho phép tham gia khi khóa\n' +

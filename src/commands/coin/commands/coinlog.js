@@ -140,7 +140,7 @@ function createFilterButtons(currentFilter, targetUserId) {
 
 export default {
   name: 'coinlog',
-  aliases: ['clog', 'cointransactions', 'cointhistory', 'lsgd', 'lichsugiaodich'],
+  aliases: ['clog', 'cointransactions', 'cointhistory', 'lsgd', 'lichsugiaodich', 'cl'],
   description: 'Xem lịch sử giao dịch coin',
 
   async execute(message, args) {

@@ -4,7 +4,7 @@ import { COIN_CONFIG } from '../utils/config.js';
 
 export default {
   name: 'shop',
-  aliases: ['s', 'muahang', 'store'],
+  aliases: ['s', 'muahang', 'store', 'cuahang', 'ch'],
   description: 'Hiển thị cửa hàng album',
 
   async execute(message) {

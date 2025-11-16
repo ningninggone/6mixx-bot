@@ -296,14 +296,15 @@ export const MESSAGES = {
       SETUP: {
         NAME: 'THIẾT LẬP',
         VALUE:
-          '`.cfssetup <thread_channel_id> <approval_channel_id>` (`cfscaidat`) - Thiết lập kênh confession và kênh duyệt\n' +
+          '`.cfssetup` (aliases: `cfscaidat`) `<thread_channel_id> <approval_channel_id>` - Thiết lập kênh confession và kênh duyệt\n' +
           'Lưu ý: Kênh bài đăng phải là Kênh diễn đàn'
       },
       MANAGEMENT: {
         NAME: 'QUẢN LÝ (CHỈ QUẢN TRỊ VIÊN)',
         VALUE:
-          '`.cfslist [page] [filter]` (`cfsl`, `cfsds`) - Xem danh sách confession (filter: all/pending/approved/deleted)\n' +
-          '`.cfsinfo <confession_id>` (`cfs`) - Xem chi tiết confession và quản lý'
+          '`.cfslist` (aliases: `cfsl`, `cfsds`) `[page] [filter]` - Xem danh sách confession (filter: all/pending/approved/deleted)\n' +
+          '`.cfsinfo` (aliases: `cfs`) `<confession_id>` - Xem chi tiết confession và quản lý\n' +
+          '`.cfshelp` (aliases: `cfsh`) - Hiển thị hướng dẫn confession'
       },
       USAGE: {
         NAME: 'CÁCH SỬ DỤNG',

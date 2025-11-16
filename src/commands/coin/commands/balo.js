@@ -4,7 +4,7 @@ import { COIN_CONFIG } from '../utils/config.js';
 
 export default {
   name: 'balo',
-  aliases: ['bag', 'inventory', 'inv', 'collection'],
+  aliases: ['bag', 'inventory', 'inv', 'collection', 'tui'],
   description: 'Xem balo và các album bạn đã sưu tập',
 
   async execute(message) {

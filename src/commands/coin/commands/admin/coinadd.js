@@ -4,7 +4,7 @@ import { coinService, validationService } from '../../services/index.js';
 
 export default {
   name: 'coinadd',
-  aliases: ['cadd', 'addcoin'],
+  aliases: ['cadd', 'addcoin', 'themcoin'],
   description: 'Thêm coin cho user (Admin only)',
 
   async execute(message, args) {
