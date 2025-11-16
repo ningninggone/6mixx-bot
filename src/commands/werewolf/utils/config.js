@@ -54,7 +54,7 @@ export const WEREWOLF_CONFIG = {
      * Delay giả lập cho role đã chết
      * Ngăn lộ thông tin role đã chết thực sự
      */
-    DEAD_ROLE_DELAY: 10000, // 10 giây - thời gian fake action cho dead roles
+    DEAD_ROLE_DELAY: 5000, // 10 giây - thời gian fake action cho dead roles
 
     /**
      * Delays cho chuyển đổi game phases
