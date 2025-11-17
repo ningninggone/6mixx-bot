@@ -224,18 +224,26 @@ class ShopService {
         return { success: false, error: 'ALREADY_HAS_HIGHER_MULTIPLIER' };
       }
 
+      // Find current package to calculate effective cost
+      const currentPackage = Object.values(UPGRADE_PACKAGES)
+        .filter(pkg => pkg.multiplier <= currentMultiplier)
+        .sort((a, b) => b.multiplier - a.multiplier)[0];
+
+      const currentPackageCost = currentPackage ? currentPackage.cost : 0;
+      const effectiveCost = upgrade.cost - currentPackageCost;
+
       // Check balance
-      if (user.coins < upgrade.cost) {
+      if (user.coins < effectiveCost) {
         return {
           success: false,
           error: 'INSUFFICIENT_BALANCE',
           currentBalance: user.coins,
-          required: upgrade.cost
+          required: effectiveCost
         };
       }
 
       // Deduct coins
-      const deductResult = await userRepository.removeCoins(userId, upgrade.cost);
+      const deductResult = await userRepository.removeCoins(userId, effectiveCost);
       if (!deductResult.success) {
         return { success: false, error: deductResult.error };
       }
@@ -250,7 +258,7 @@ class ShopService {
       // Log transaction - chỉ outgoing (chuyển đi)
       await transactionService.logTransaction({
         fromUserId: userId,
-        amount: upgrade.cost,
+        amount: effectiveCost,
         type: 'shop_purchase_upgrade',
         description: upgrade.name
       });
@@ -262,7 +270,8 @@ class ShopService {
           upgradeName: upgrade.name,
           newMultiplier: upgrade.multiplier,
           oldMultiplier: currentMultiplier,
-          cost: upgrade.cost,
+          cost: effectiveCost,
+          fullPrice: upgrade.cost,
           newBalance: deductResult.newBalance
         }
       };

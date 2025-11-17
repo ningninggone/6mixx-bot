@@ -1,5 +1,6 @@
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
 import { shopService } from '../services/index.js';
+import { cacheRepository } from '../repositories/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 
@@ -66,27 +67,59 @@ async function showAlbums(message) {
 async function showBoosters(message) {
   const { UPGRADE_PACKAGES } = await import('../../../database/data/shop.js');
 
-  // Create a field for each upgrade package
-  const fields = Object.values(UPGRADE_PACKAGES).map(upgrade => {
-    const price = upgrade.cost.toLocaleString();
-    return {
-      name: `🔥 ${upgrade.name}`,
-      value: `\`${upgrade.id}\` - **${price}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+  // Get user's current multiplier
+  let currentMultiplier = cacheRepository.getMultiplier(message.author.id);
+  if (currentMultiplier === null) {
+    // Nếu không có trong cache, lấy từ database
+    const { userRepository } = await import('../repositories/index.js');
+    const user = await userRepository.findByUserId(message.author.id);
+    currentMultiplier = user?.coinMultiplier || 1.0;
+    // Update cache
+    cacheRepository.setMultiplier(message.author.id, currentMultiplier);
+  }
+
+  // Find current package to calculate effective costs
+  const currentPackage = Object.values(UPGRADE_PACKAGES)
+    .filter(pkg => pkg.multiplier <= currentMultiplier)
+    .sort((a, b) => b.multiplier - a.multiplier)[0];
+
+  const currentPackageCost = currentPackage ? currentPackage.cost : 0;
+  const currentBoostPercent = ((currentMultiplier - 1) * 100).toFixed(0);
+
+  // Filter and map upgrade packages (only show higher tiers)
+  const fields = Object.values(UPGRADE_PACKAGES)
+    .filter(upgrade => upgrade.multiplier > currentMultiplier)
+    .map(upgrade => {
+      const effectiveCost = upgrade.cost - currentPackageCost;
+      const priceDisplay = effectiveCost.toLocaleString();
+      return {
+        name: `🔥 ${upgrade.name}`,
+        value: `\`${upgrade.id}\` - **${priceDisplay}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+        inline: false
+      };
+    });
+
+  // If no upgrades available
+  if (fields.length === 0) {
+    fields.push({
+      name: '🎉 ĐÃ MAX LEVEL',
+      value: 'Bạn đã sở hữu gói booster cao nhất rồi!',
       inline: false
-    };
-  });
+    });
+  }
 
   // Add notes field
   fields.push({
-    name: 'Lưu ý',
+    name: '💡 Lưu ý',
     value:
-      '- Không thể mua gói thấp hơn gói hiện tại.\n- Khi mua gói cao cấp hơn, gói hiện tại sẽ bị xóa và tự động nâng cấp lên.',
+      '- Không thể mua gói thấp hơn hoặc bằng gói hiện tại\n' +
+      '- Khi mua gói cao cấp hơn, sẽ tự động nâng cấp từ gói hiện tại',
     inline: false
   });
 
   const embed = createInfoEmbed({
     title: '🚀 CỬA HÀNG BOOSTER',
-    description: 'Nâng cấp khả năng nhận coin từ các nguồn như nhắn tin, confession và nối từ.',
+    description: `- Nâng cấp khả năng nhận coin \n- (Gói hiện tại: **Cộng Thêm ${currentBoostPercent}%** ${COIN_CONFIG.EMOJI_MIXX_COIN})`,
     fields: fields
   });
 
