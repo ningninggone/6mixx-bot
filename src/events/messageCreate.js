@@ -85,8 +85,7 @@ export default {
     } catch (error) {
       console.error(`Lỗi khi thực thi lệnh "${commandName}":`, error);
       if (message.channel?.send) {
-        const { EVENT_MESSAGES } = await import('../messages/events.js');
-        await message.channel.send(EVENT_MESSAGES.MESSAGE_CREATE.COMMAND_EXECUTION_ERROR);
+        await message.channel.send('❌ Có lỗi xảy ra khi thực thi lệnh. Vui lòng thử lại sau.');
       }
     }
   }

@@ -20,13 +20,28 @@ export default {
             inline: false
           },
           {
-            name: COIN_MESSAGES.HELP.SECTIONS.RULES.NAME,
-            value: COIN_MESSAGES.HELP.SECTIONS.RULES.VALUE,
+            name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.CHAT.NAME,
+            value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.CHAT.VALUE(),
             inline: false
           },
           {
-            name: COIN_MESSAGES.HELP.SECTIONS.AWARD.NAME,
-            value: COIN_MESSAGES.HELP.SECTIONS.AWARD.VALUE,
+            name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.WORDCHAIN.NAME,
+            value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.WORDCHAIN.VALUE(),
+            inline: false
+          },
+          {
+            name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.CONFESSION.NAME,
+            value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.CONFESSION.VALUE(),
+            inline: false
+          },
+          {
+            name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.GIFTCODE.NAME,
+            value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.GIFTCODE.VALUE,
+            inline: false
+          },
+          {
+            name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.TRANSFER.NAME,
+            value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.TRANSFER.VALUE,
             inline: false
           }
         ]
@@ -36,8 +51,8 @@ export default {
     } catch (error) {
       console.error('❌ Lỗi lệnh coinhelp:', error);
       const errorEmbed = createInfoEmbed({
-        title: COIN_MESSAGES.HELP.COMMAND_ERROR.TITLE,
-        description: COIN_MESSAGES.HELP.COMMAND_ERROR.DESCRIPTION
+        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
+        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

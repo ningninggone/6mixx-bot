@@ -241,6 +241,35 @@ export const COIN_MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Coin',
 
     SECTIONS: {
+      HOW_TO_EARN: {
+        CHAT: {
+          NAME: 'Từ chat',
+          VALUE: () =>
+            `- Nhận ngẫu nhiên cho **${COIN_CONFIG.COIN_AMOUNT_MIN}-${COIN_CONFIG.COIN_AMOUNT_MAX}** ${COIN_CONFIG.EMOJI_MIXX_COIN} mỗi tin nhắn/2 phút\n` +
+            `- Kênh premium (<#${COIN_CONFIG.PREMIUM_CHANNEL_IDS[0]}>, <#${COIN_CONFIG.PREMIUM_CHANNEL_IDS[1]}>): nhận ngẫu nhiên **${COIN_CONFIG.PREMIUM_CHANNEL_MIN}-${COIN_CONFIG.PREMIUM_CHANNEL_MAX}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho mỗi tin nhắn/2 phút\n` +
+            `- Kênh đặc biệt (<#${COIN_CONFIG.SPECIAL_CHANNEL_IDS[0]}>, <#${COIN_CONFIG.SPECIAL_CHANNEL_IDS[1]}>, <#${COIN_CONFIG.SPECIAL_CHANNEL_IDS[2]}>): nhận ${COIN_CONFIG.SPECIAL_CHANNEL_BONUS} ${COIN_CONFIG.EMOJI_MIXX_COIN} cho mỗi tin nhắn`
+        },
+        WORDCHAIN: {
+          NAME: 'Từ trò chơi nối từ',
+          VALUE: () =>
+            `- **Nhận ${COIN_CONFIG.WORDCHAIN_WORD_REWARD}** ${COIN_CONFIG.EMOJI_MIXX_COIN} mỗi từ nối được\n` +
+            `- **Nhận ${COIN_CONFIG.WORDCHAIN_WINNER_BONUS}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho người thắng\n` +
+            `- **Trừ ${COIN_CONFIG.WORDCHAIN_SEARCH_PENALTY}** ${COIN_CONFIG.EMOJI_MIXX_COIN} mỗi lần search`
+        },
+        CONFESSION: {
+          NAME: 'Từ Confession',
+          VALUE: () =>
+            `- **Nhận ${COIN_CONFIG.CONFESSION_APPROVE_REWARD}** ${COIN_CONFIG.EMOJI_MIXX_COIN} khi confession được duyệt`
+        },
+        GIFTCODE: {
+          NAME: 'Từ Giftcode',
+          VALUE: '- Nhận coin từ giftcode do Quản Trị Viên tạo\n- Mỗi giftcode chỉ dùng được 1 lần'
+        },
+        TRANSFER: {
+          NAME: 'Nhận coin',
+          VALUE: '- Nhận coin từ người khác chuyển cho'
+        }
+      },
       HELP_COMMANDS: {
         NAME: 'Các lệnh thường dùng',
         VALUE_ADMIN: () =>
@@ -269,40 +298,6 @@ export const COIN_MESSAGES = {
           '8. `.buy` (`mua`) `<ID>` — Mua album hoặc upgrade\n' +
           '9. `.balo` (`tui`) — Xem balo và album đã sưu tập\n' +
           '10. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode'
-      },
-      RULES: {
-        NAME: 'Cách nhận coin',
-        VALUE:
-          '**🎮 Từ Game WordChain:**\n' +
-          '• **+100 coin** mỗi từ nối được\n' +
-          '• **+1000 coin** cho người thắng\n' +
-          '• **-100 coin** mỗi lần search\n\n' +
-          '**📝 Từ Confession:**\n' +
-          `• **+${COIN_CONFIG.CONFESSION_APPROVE_REWARD} coin** khi confession được duyệt\n\n` +
-          '**🎁 Từ Giftcode:**\n' +
-          '• Nhận coin từ giftcode do admin tạo\n' +
-          '• Mỗi giftcode chỉ dùng được 1 lần\n\n' +
-          '**💸 Chuyển coin:**\n' +
-          '• Chuyển coin cho người khác\n\n' +
-          '**🛒 Shop:**\n' +
-          '• Mua album để nhận vai trò đặc biệt\n\n'
-      },
-      AWARD: {
-        NAME: 'Mục đích coin',
-        VALUE:
-          'Coin là hệ thống thưởng cho sự tham gia và tương tác trong server:\n\n' +
-          '**🎯 Mục đích:**\n' +
-          '• Khuyến khích chat và tham gia cộng đồng\n' +
-          '• Thưởng cho người chiến thắng game\n' +
-          '• Trao đổi và tương tác giữa members\n' +
-          '• Phân phát phần thưởng qua giftcode\n' +
-          '• Theo dõi đóng góp của từng thành viên\n\n' +
-          '**💡 Lời khuyên:**\n' +
-          '• Chat thường xuyên để nhận coin\n' +
-          '• Tham gia WordChain để nhận thưởng lớn\n' +
-          '• Chia sẻ confession để nhận 5000 coin\n' +
-          '• Theo dõi giftcode để nhận thưởng đặc biệt\n' +
-          '• Kiểm tra rank của bạn trên leaderboard!'
       }
     }
   },
