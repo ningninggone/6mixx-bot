@@ -71,7 +71,7 @@ class TransactionRepository {
       case 'incoming':
         return {
           toUserId: userId,
-          type: { $ne: 'admin_remove' }
+          type: { $nin: ['admin_remove', 'transfer'] }
         };
 
       case 'outgoing':
