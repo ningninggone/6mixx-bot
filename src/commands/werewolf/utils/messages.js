@@ -98,8 +98,11 @@ export const MESSAGES = {
       },
       SETTINGS_FIELD: {
         NAME: 'CÀI ĐẶT THỜI GIAN',
-        VALUE: (discussionTime, votingTime) =>
-          `Thảo luận ban ngày: **${discussionTime}s**\n` + `Bỏ phiếu treo cổ: **${votingTime}s**`
+        VALUE: (discussionTime, votingTime, nightActionTime, wolvesDiscussionTime) =>
+          `Thảo luận ban ngày: **${discussionTime}s**\n` +
+          `Bỏ phiếu treo cổ: **${votingTime}s**\n` +
+          `Hành động ban đêm: **${nightActionTime}s**\n` +
+          `Sói thảo luận: **${wolvesDiscussionTime}s**`
       },
       FOOTER: `Nhấn "Tham gia" để bước vào làng (cần bật DM), "Bắt đầu" khi đủ người (${WEREWOLF_CONFIG.MIN_PLAYERS}-${WEREWOLF_CONFIG.MAX_PLAYERS} người)`
     },

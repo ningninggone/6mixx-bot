@@ -30,7 +30,7 @@ export const WEREWOLF_CONFIG = {
    */
   DEFAULT_SETTINGS: {
     discussionTime: 120, // Thời gian thảo luận ban ngày (100 giây = ~1.5 phút)
-    votingTime: 20, // Thời gian bỏ phiếu treo cổ (30 giây)
+    votingTime: 30, // Thời gian bỏ phiếu treo cổ (30 giây)
     nightActionTime: 30, // Thời gian thực hiện hành động ban đêm (20 giây cho mỗi role)
     wolvesDiscussionTime: 60 // Thời gian sói thảo luận trong hang (60 giây)
   },

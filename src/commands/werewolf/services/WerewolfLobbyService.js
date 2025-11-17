@@ -325,7 +325,9 @@ class WerewolfLobbyService {
             name: MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.NAME,
             value: MESSAGES.WWSTART.LOBBY.SETTINGS_FIELD.VALUE(
               WEREWOLF_CONFIG.DEFAULT_SETTINGS.discussionTime,
-              WEREWOLF_CONFIG.DEFAULT_SETTINGS.votingTime
+              WEREWOLF_CONFIG.DEFAULT_SETTINGS.votingTime,
+              WEREWOLF_CONFIG.DEFAULT_SETTINGS.nightActionTime,
+              WEREWOLF_CONFIG.DEFAULT_SETTINGS.wolvesDiscussionTime
             ),
             inline: false
           }
