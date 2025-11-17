@@ -118,12 +118,12 @@ class CoinService {
         return { success: false, error: result.error };
       }
 
-      // Log transaction
+      // Log transaction - lưu admin info vào description thay vì fromUserId
       await transactionService.logTransaction({
-        fromUserId: adminUserId,
         toUserId: userId,
         amount,
-        type: 'admin_add'
+        type: 'admin_add',
+        description: adminUserId || 'Admin'
       });
 
       return { success: true, newBalance: result.newBalance };
@@ -157,12 +157,12 @@ class CoinService {
         return { success: false, error: result.error };
       }
 
-      // Log transaction
+      // Log transaction - lưu admin info vào description thay vì fromUserId
       await transactionService.logTransaction({
-        fromUserId: adminUserId,
-        toUserId: userId,
+        fromUserId: userId,
         amount,
-        type: 'admin_remove'
+        type: 'admin_remove',
+        description: adminUserId || 'Admin'
       });
 
       return { success: true, newBalance: result.newBalance };
@@ -284,8 +284,8 @@ class CoinService {
         channelType: COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)
           ? 'special'
           : COIN_CONFIG.PREMIUM_CHANNEL_IDS.includes(channelId)
-          ? 'premium'
-          : 'normal'
+            ? 'premium'
+            : 'normal'
       };
     } catch (error) {
       console.error('[CoinService] Error awarding coin for message:', error);

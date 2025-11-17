@@ -58,10 +58,16 @@ function createTransactionField(transaction, userId) {
       description = `➕ Nhận tiền từ ${fromUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
   } else if (transaction.type === 'admin_add') {
-    const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Admin';
+    const adminDisplay =
+      transaction.description && transaction.description !== 'Admin'
+        ? `<@${transaction.description}>`
+        : 'Admin';
     description = `➕ Cộng tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'admin_remove') {
-    const adminDisplay = transaction.fromUserId ? `<@${transaction.fromUserId}>` : 'Admin';
+    const adminDisplay =
+      transaction.description && transaction.description !== 'Admin'
+        ? `<@${transaction.description}>`
+        : 'Admin';
     description = `➖ Trừ tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'confession_approve') {
     let desc = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;

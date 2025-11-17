@@ -65,27 +65,24 @@ class TransactionRepository {
   }
 
   _buildTransactionQuery(userId, filter) {
-    const adminTypes = ['admin_add', 'admin_remove'];
-
     switch (filter) {
       case 'incoming':
+        // Tất cả giao dịch mà user là người nhận (bao gồm admin_add)
         return {
-          toUserId: userId,
-          type: { $nin: ['admin_remove', 'transfer'] }
+          toUserId: userId
         };
 
       case 'outgoing':
+        // Tất cả giao dịch mà user là người chuyển (bao gồm admin_remove)
         return {
-          $or: [
-            { fromUserId: userId, type: { $nin: adminTypes } },
-            { toUserId: userId, type: 'admin_remove' }
-          ]
+          fromUserId: userId
         };
 
       case 'all':
       default:
+        // Tất cả giao dịch liên quan đến user
         return {
-          $or: [{ toUserId: userId }, { fromUserId: userId, type: { $nin: adminTypes } }]
+          $or: [{ toUserId: userId }, { fromUserId: userId }]
         };
     }
   }
