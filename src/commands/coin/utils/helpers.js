@@ -129,12 +129,13 @@ export function getMedalEmoji(rank) {
 }
 
 /**
- * Format date to readable string
+ * Format date to readable string (Vietnam timezone UTC+7)
  * @param {Date} date - Date object
  * @returns {string}
  */
 export function formatDate(date) {
   return new Date(date).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
