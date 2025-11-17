@@ -117,19 +117,22 @@ class PinRepository {
    */
   async removePinEntry(guildId, channelId) {
     try {
-      const guild = await Guild.findOne({ guildId });
-      if (!guild?.pinConfig?.channels) {
+      // Use findOneAndUpdate to avoid version conflicts
+      const result = await Guild.findOneAndUpdate(
+        {
+          guildId,
+          'pinConfig.channels': { $elemMatch: { channelId } }
+        },
+        {
+          $pull: { 'pinConfig.channels': { channelId } }
+        },
+        { new: true }
+      );
+
+      if (!result) {
         return { success: false, error: 'NOT_FOUND' };
       }
 
-      const before = guild.pinConfig.channels.length;
-      guild.pinConfig.channels = guild.pinConfig.channels.filter(c => c.channelId !== channelId);
-
-      if (guild.pinConfig.channels.length === before) {
-        return { success: false, error: 'NOT_FOUND' };
-      }
-
-      await guild.save();
       invalidateGuildCache(guildId);
       return { success: true };
     } catch (error) {
