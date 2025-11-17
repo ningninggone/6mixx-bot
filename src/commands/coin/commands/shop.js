@@ -13,7 +13,7 @@ async function showShopSelection(message) {
       'Chọn loại cửa hàng bạn muốn xem:\n\n' +
       '🖼️ **ALBUMS** - Sưu tập album và nhận vai trò đặc biệt\n' +
       '• Lệnh: `.shop album`\n\n' +
-      '🚀 **BOOSTERS** - Nâng cấp coin multiplier\n' +
+      '🚀 **BOOSTERS** - Nâng cấp khả năng nhận coin\n' +
       '• Lệnh: `.shop booster`\n\n' +
       '💡 Sử dụng lệnh tương ứng để xem chi tiết!',
     fields: [
