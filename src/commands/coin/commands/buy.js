@@ -142,7 +142,7 @@ export default {
         const fields = [
           {
             name: '🎯 GÓI NÂNG CẤP',
-            value: `**${result.data.upgradeName}**\nNhân: **${result.data.newMultiplier}x** coin\n`,
+            value: `**${result.data.upgradeName}**\n`,
             inline: false
           },
           {
@@ -159,9 +159,6 @@ export default {
 
         embed = createSuccessEmbed({
           title: '🎉 NÂNG CẤP THÀNH CÔNG!',
-          description:
-            `${message.author.toString()} đã nâng cấp thành công!\n\n` +
-            `Bây giờ bạn nhận **${result.data.newMultiplier}x** coin từ chat và game!\n`,
           fields
         });
       } else {

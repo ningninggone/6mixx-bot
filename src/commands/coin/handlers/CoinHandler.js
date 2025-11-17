@@ -314,9 +314,6 @@ class CoinHandler {
       description = `➖ Trừ tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else if (transaction.type === 'wordchain') {
       description = `➕ Thưởng trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-      if (transaction.description) {
-        description += `\n${transaction.description}`;
-      }
     } else if (transaction.type === 'confession_approve') {
       let desc = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       if (transaction.description) {
