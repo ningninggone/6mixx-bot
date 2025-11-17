@@ -172,10 +172,9 @@ class ShopService {
       // Update roles
       const roleResult = await this.updateUserRoles(guildMember, totalAlbums);
 
-      // Log transaction
+      // Log transaction - chỉ outgoing (chuyển đi)
       await transactionService.logTransaction({
         fromUserId: userId,
-        toUserId: userId,
         amount: album.value,
         type: 'shop_purchase_album',
         description: album.name
@@ -248,10 +247,9 @@ class ShopService {
       // Update cache
       cacheRepository.setMultiplier(userId, upgrade.multiplier);
 
-      // Log transaction
+      // Log transaction - chỉ outgoing (chuyển đi)
       await transactionService.logTransaction({
         fromUserId: userId,
-        toUserId: userId,
         amount: upgrade.cost,
         type: 'shop_purchase_upgrade',
         description: upgrade.name
