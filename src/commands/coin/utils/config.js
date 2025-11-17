@@ -4,8 +4,8 @@ export const COIN_CONFIG = {
   COOLDOWN_MS: 2 * 60 * 1000,
 
   PREMIUM_CHANNEL_IDS: [
-    '1401221639403864238', // xóm trộn
-    '1399608832828772466' // mixx-lore
+    '1401221639403864238' // xóm trộn
+    // '1399608832828772466' // mixx-lore
   ],
   PREMIUM_CHANNEL_MIN: 800,
   PREMIUM_CHANNEL_MAX: 1000,
