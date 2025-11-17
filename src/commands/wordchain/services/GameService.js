@@ -107,8 +107,8 @@ class GameService {
       // Log completion
       console.log(`🎉 WordChain kết thúc: ${rewards.length} players nhận coin`);
 
-      // Soft delete game from DB
-      await gameRepository.deleteGame(channelId);
+      // Hard delete game from DB
+      await gameRepository.hardDeleteGames([channelId]);
 
       // Remove from cache
       cacheRepository.delete(channelId);
