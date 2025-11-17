@@ -24,6 +24,12 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
+      // Debug: Log albumId
+      console.log(`[BUY DEBUG] User: ${message.author.username}, albumId: "${albumId}"`);
+
+      // Prepare result variable
+      let result;
+
       // Check if this is an upgrade purchase
       if (albumId.startsWith('UPGRADE_')) {
         // This is an upgrade purchase
@@ -37,24 +43,24 @@ export default {
         }
 
         // Purchase upgrade
-        await shopService.purchaseUpgrade(message.author.id, albumId);
-      } else {
+        result = await shopService.purchaseUpgrade(message.author.id, albumId);
+        console.log(`[BUY DEBUG] Upgrade result:`, result);
+      } else if (shopService.getAlbumById(albumId)) {
         // This is an album purchase
-        const album = shopService.getAlbumById(albumId);
-        if (!album) {
-          const embed = createWarningEmbed({
-            title: COIN_MESSAGES.INFO.BUY.ALBUM_NOT_FOUND.TITLE,
-            description: COIN_MESSAGES.INFO.BUY.ALBUM_NOT_FOUND.DESCRIPTION(albumId)
-          });
-          return message.reply({ embeds: [embed] });
-        }
-
         // Purchase album
-        var result = await shopService.purchaseAlbum(message.author.id, albumId, message.member);
+        result = await shopService.purchaseAlbum(message.author.id, albumId, message.member);
+        console.log(`[BUY DEBUG] Album result:`, result);
+      } else {
+        // Invalid album ID format
+        const embed = createWarningEmbed({
+          title: 'ID KHÔNG HỢP LỆ',
+          description: `ID **${albumId}** không hợp lệ. Sử dụng ID từ cửa hàng (.shop album hoặc .shop booster)`
+        });
+        return message.reply({ embeds: [embed] });
       }
 
       // Handle purchase result
-      if (!result.success) {
+      if (!result || !result.success) {
         switch (result.error) {
           case 'ALREADY_OWNED': {
             const album = shopService.getAlbumById(albumId);

@@ -1,7 +1,12 @@
-import { createSuccessEmbed, createErrorEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
+import {
+  createSuccessEmbed,
+  createErrorEmbed,
+  createWarningEmbed
+} from '../../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { coinService, leaderboardService } from '../services/index.js';
+import { cacheRepository, userRepository } from '../repositories/index.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 
 export default {
@@ -34,6 +39,16 @@ export default {
       const rankResult = await leaderboardService.getUserRank(userToCheck.id);
       const rank = rankResult.success ? rankResult.rank : null;
 
+      // Lấy multiplier (booster)
+      let multiplier = cacheRepository.getMultiplier(userToCheck.id);
+      if (multiplier === null) {
+        // Nếu không có trong cache, lấy từ database
+        const user = await userRepository.findByUserId(userToCheck.id);
+        multiplier = user?.coinMultiplier || 1.0;
+        // Update cache
+        cacheRepository.setMultiplier(userToCheck.id, multiplier);
+      }
+
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
         title: COIN_MESSAGES.INFO.COINBALANCE.TITLE,
@@ -46,6 +61,11 @@ export default {
           {
             name: COIN_MESSAGES.INFO.COINBALANCE.BALANCE_FIELD,
             value: `**${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: false
+          },
+          {
+            name: 'Booster hiện tại',
+            value: `**x${multiplier}**`,
             inline: false
           },
           {
@@ -69,4 +89,3 @@ export default {
     }
   }
 };
-
