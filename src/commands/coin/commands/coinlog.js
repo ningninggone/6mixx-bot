@@ -76,11 +76,10 @@ function createTransactionField(transaction, userId) {
     }
     description = desc;
   } else if (transaction.type === 'wordchain') {
-    let desc = `${absAmount > 0 ? '➕' : '➖'} ${absAmount > 0 ? 'Thưởng' : 'Phạt'} trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    description = `➕ Thưởng trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     if (transaction.description) {
-      desc += `\n${transaction.description}`;
+      description += `\n${transaction.description}`;
     }
-    description = desc;
   } else if (transaction.type === 'shop_purchase_album') {
     const albumName = transaction.description || 'Album';
     description = `➖ Thanh toán mua ${albumName}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;

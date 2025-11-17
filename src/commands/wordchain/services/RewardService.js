@@ -97,7 +97,10 @@ class RewardService {
               amount: Math.abs(finalAmount),
               type: 'wordchain',
               channelId,
-              description: multiplier !== 1.0 ? `Base: ${Math.abs(baseAmount)}, Multiplier: ${multiplier}x` : undefined
+              description:
+                multiplier !== 1.0
+                  ? `Base: ${Math.abs(baseAmount)}, Multiplier: ${multiplier}x`
+                  : undefined
             };
 
             if (reward.total > 0) {
@@ -110,9 +113,10 @@ class RewardService {
 
             // Log success
             const action = reward.total > 0 ? 'nhận' : 'bị phạt';
-            const amountText = multiplier !== 1.0
-              ? `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN} (${Math.abs(baseAmount)} × ${multiplier}x)`
-              : `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+            const amountText =
+              multiplier !== 1.0
+                ? `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN} (${Math.abs(baseAmount)} × ${multiplier}x)`
+                : `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
 
             console.log(`🎉 ${reward.username} ${action} ${amountText}`);
 

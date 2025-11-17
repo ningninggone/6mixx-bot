@@ -313,11 +313,10 @@ class CoinHandler {
           : 'Admin';
       description = `➖ Trừ tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else if (transaction.type === 'wordchain') {
-      let desc = `${absAmount > 0 ? '➕' : '➖'} ${absAmount > 0 ? 'Thưởng' : 'Phạt'} trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      description = `➕ Thưởng trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       if (transaction.description) {
-        desc += `\n${transaction.description}`;
+        description += `\n${transaction.description}`;
       }
-      description = desc;
     } else if (transaction.type === 'confession_approve') {
       let desc = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       if (transaction.description) {
