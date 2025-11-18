@@ -1,5 +1,5 @@
 // External dependencies
-import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+import { createErrorEmbed, createSuccessEmbed } from '../../../../utils/createEmbed.js';
 
 // Feature imports
 import { baucuaService } from '../services/index.js';
@@ -7,8 +7,8 @@ import { validationService } from '../services/ValidationService.js';
 import { BAUCUA_MESSAGES } from '../utils/messages.js';
 import { getFaceEmoji, getFaceName } from '../utils/constants.js';
 import { formatCoinAmount } from '../utils/helpers.js';
-import { COIN_CONFIG } from '../../coin/utils/config.js';
-import { userRepository } from '../../coin/repositories/index.js';
+import { COIN_CONFIG } from '../../../coin/utils/config.js';
+import { userRepository } from '../../../coin/repositories/index.js';
 
 export default {
   name: 'baucua',

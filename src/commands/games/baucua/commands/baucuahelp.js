@@ -1,5 +1,5 @@
 // External dependencies
-import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { createErrorEmbed, createInfoEmbed } from '../../../../utils/createEmbed.js';
 
 // Feature imports
 import { BAUCUA_MESSAGES } from '../utils/messages.js';

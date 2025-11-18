@@ -3,7 +3,7 @@
  * All embed titles and descriptions for consistent messaging
  */
 
-import { COIN_CONFIG } from '../../coin/utils/config.js';
+import { COIN_CONFIG } from '../../../coin/utils/config.js';
 import { FACE_EMOJIS, FACE_NAMES, VALID_FACES } from './constants.js';
 
 export const BAUCUA_MESSAGES = {
@@ -71,8 +71,8 @@ export const BAUCUA_MESSAGES = {
 
   // Help messages
   HELP: {
-    MAIN_TITLE: 'Hướng Dẫn Mini-Game Bầu Cua',
-    MAIN_DESCRIPTION: 'Đặt cược coin vào một trong 6 mặt và chờ kết quả random!',
+    MAIN_TITLE: 'Hướng Dẫn Trò Chơi Bầu Cua',
+    MAIN_DESCRIPTION: 'Đặt cược coin vào một trong 6 mặt và chờ kết quả ngẫu nhiên!',
 
     SECTIONS: {
       COMMANDS: {

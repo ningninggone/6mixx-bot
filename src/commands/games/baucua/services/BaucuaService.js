@@ -7,8 +7,8 @@
  * - Coin operations
  * - Transaction logging
  */
-import { userRepository } from '../../coin/repositories/index.js';
-import { transactionService } from '../../coin/services/index.js';
+import { userRepository } from '../../../coin/repositories/index.js';
+import { transactionService } from '../../../coin/services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
 import {
@@ -18,7 +18,7 @@ import {
   formatResultFaces
 } from '../utils/helpers.js';
 import { getFaceName } from '../utils/constants.js';
-import { COIN_CONFIG } from '../../coin/utils/config.js';
+import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BaucuaService {
   /**
