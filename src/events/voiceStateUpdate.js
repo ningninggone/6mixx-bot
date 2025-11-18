@@ -62,10 +62,11 @@ export default {
 
           // If user already has a temp voice record
           if (tempVoice) {
-            // Check if channel still exists
-            const existingChannel = tempVoice.channelId
-              ? guild.channels.cache.get(tempVoice.channelId)
-              : null;
+            // Check if channel still exists and is active
+            const existingChannel =
+              !tempVoice.isDeleted && tempVoice.channelId
+                ? guild.channels.cache.get(tempVoice.channelId)
+                : null;
 
             if (existingChannel) {
               // Move user to existing channel
@@ -75,7 +76,7 @@ export default {
               return;
             }
 
-            // Channel doesn't exist, recreate it
+            // Channel doesn't exist or is deleted, recreate it
             const name = tempVoice.name || getDefaultChannelName(member);
             const createResult = await channelService.createTempVoiceChannel(
               guild,
@@ -100,8 +101,9 @@ export default {
               await permissionService.applyUnlockState(channel);
             }
 
-            // Update channel ID in database
+            // Update channel ID and mark as active
             tempVoice.channelId = channel.id;
+            tempVoice.isDeleted = false;
             await tempVoiceRepository.update(tempVoice);
 
             // Move user to new channel
@@ -132,6 +134,7 @@ export default {
             guildId: guild.id,
             channelId: channel.id,
             ownerId: member.id,
+            isDeleted: false,
             name: channel.name,
             userLimit: null,
             isLocked: false,
@@ -179,9 +182,8 @@ export default {
                 await channelService.deleteChannel(freshChannel);
               }
 
-              // Update database: remove channelId field (keep record for future restoration)
-              // Using null to trigger $unset in repository (prevents duplicate key error)
-              tempVoice.channelId = null;
+              // Update database: mark as deleted (keep record and channelId for future restoration)
+              tempVoice.isDeleted = true;
               await tempVoiceRepository.update(tempVoice);
 
               console.log(
