@@ -115,6 +115,11 @@ export const BLACKJACK_MESSAGES = {
       TITLE: '🃏 Blackjack!',
       DESCRIPTION: (betAmount, winnings) =>
         `Bạn có Blackjack! Thắng ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+    },
+    TWO_ACES: {
+      TITLE: '🎉 Đôi A - Thắng Ngay!',
+      DESCRIPTION: (betAmount, winnings) =>
+        `Bạn có đôi A! Thắng ngay với tỷ lệ x2! Nhận ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
     }
   },
 

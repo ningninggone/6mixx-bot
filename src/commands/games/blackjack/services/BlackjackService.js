@@ -12,7 +12,7 @@ import { userRepository } from '../../../coin/repositories/index.js';
 import { transactionService } from '../../../coin/services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
-import { createDeck, drawCard, calculateScore, isBust } from '../utils/helpers.js';
+import { createDeck, drawCard, calculateScore, isBust, isTwoAces } from '../utils/helpers.js';
 import { GAME_STATES } from '../utils/constants.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
@@ -82,6 +82,31 @@ class BlackjackService {
         const dealerVisibleCards = dealerCards.filter(c => !c.hidden);
         const dealerScoreData = calculateScore(dealerVisibleCards);
 
+        // Check if player has 2 Aces - instant win with 2x payout
+        if (isTwoAces(playerCards)) {
+          // Player wins immediately with 2 Aces
+          // Create temporary game state for finishGame
+          const tempGameState = {
+            userId,
+            betAmount,
+            deck,
+            playerCards,
+            dealerCards,
+            playerScore: playerScoreData.score,
+            dealerScore: dealerScoreData.score,
+            state: GAME_STATES.FINISHED,
+            messageId,
+            channelId,
+            createdAt: Date.now()
+          };
+          cacheRepository.setGame(userId, tempGameState);
+
+          // Finish game with TWO_ACES result
+          const result = await this.#finishGame(userId, 'TWO_ACES');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
+
         // Create game state
         const gameState = {
           userId,
@@ -147,6 +172,15 @@ class BlackjackService {
         // Recalculate score
         const scoreData = calculateScore(gameState.playerCards);
         gameState.playerScore = scoreData.score;
+
+        // Check if player has 2 Aces - instant win with 2x payout
+        if (isTwoAces(gameState.playerCards)) {
+          // Player wins immediately with 2 Aces
+          gameState.state = GAME_STATES.FINISHED;
+          const result = await this.#finishGame(userId, 'TWO_ACES');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
 
         // Check if quá 21
         if (isBust(gameState.playerCards)) {
@@ -267,6 +301,15 @@ class BlackjackService {
         const scoreData = calculateScore(gameState.playerCards);
         gameState.playerScore = scoreData.score;
 
+        // Check if player has 2 Aces - instant win with 2x payout
+        if (isTwoAces(gameState.playerCards)) {
+          // Player wins immediately with 2 Aces
+          gameState.state = GAME_STATES.FINISHED;
+          const result = await this.#finishGame(userId, 'TWO_ACES');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
+
         // Check if quá 21
         if (isBust(gameState.playerCards)) {
           // Player quá 21 - game ends
@@ -360,7 +403,12 @@ class BlackjackService {
       let coinChange = 0;
       let winnings = 0;
 
-      if (bustReason === 'PLAYER_BUST' || playerScore > 21) {
+      if (bustReason === 'TWO_ACES') {
+        // Player has 2 Aces - instant win with 2x payout
+        resultType = 'TWO_ACES';
+        winnings = betAmount * 2; // 2x payout (betAmount + 2× winnings = 3× betAmount)
+        coinChange = betAmount * 2; // Net change (already deducted betAmount)
+      } else if (bustReason === 'PLAYER_BUST' || playerScore > 21) {
         // Player quá 21 - loses
         resultType = 'PLAYER_BUST';
         coinChange = -betAmount;
@@ -391,6 +439,8 @@ class BlackjackService {
       let newBalance;
       if (coinChange > 0) {
         // Player wins - add winnings + refund betAmount
+        // For TWO_ACES: betAmount + 2×betAmount = 3×betAmount
+        // For others: betAmount + betAmount = 2×betAmount
         const addResult = await userRepository.addCoins(userId, betAmount + winnings);
         if (!addResult.success) {
           return { success: false, error: 'DATABASE_ERROR' };

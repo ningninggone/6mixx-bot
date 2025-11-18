@@ -1,5 +1,9 @@
 // External dependencies
-import { createErrorEmbed, createInfoEmbed } from '../../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createInfoEmbed,
+  createSuccessEmbed
+} from '../../../../utils/createEmbed.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 
 // Feature imports
@@ -109,7 +113,86 @@ export default {
         });
       }
 
-      const { gameState, newBalance } = result.data;
+      const { gameState, newBalance, resultType, coinChange, winnings, playerScore, dealerScore } =
+        result.data;
+
+      // Check if game finished immediately (e.g., 2 Aces)
+      if (resultType) {
+        // Game finished immediately - show result
+        const resultMsg =
+          BLACKJACK_MESSAGES.RESULT[resultType] || BLACKJACK_MESSAGES.RESULT.PLAYER_LOSE;
+        const isWin = coinChange > 0;
+        const isPush = coinChange === 0;
+
+        const embed = isWin
+          ? createSuccessEmbed({
+              title: resultMsg.TITLE,
+              description:
+                typeof resultMsg.DESCRIPTION === 'function'
+                  ? resultMsg.DESCRIPTION(betAmount, winnings)
+                  : resultMsg.DESCRIPTION,
+              fields: [
+                {
+                  name: '🃏 Bài Của Bạn',
+                  value: `${formatCards(gameState.playerCards)}\n**Điểm: ${playerScore}**`,
+                  inline: false
+                },
+                {
+                  name: '🎰 Bài Nhà Cái',
+                  value: `${formatCards(gameState.dealerCards)}\n**Điểm: ${dealerScore}**`,
+                  inline: false
+                },
+                {
+                  name: '💰 Tiền Cược',
+                  value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                  inline: true
+                },
+                {
+                  name: isPush ? '💵 Hoàn Lại' : '🎉 Tiền Thắng',
+                  value: isPush
+                    ? `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+                    : `${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                  inline: true
+                },
+                {
+                  name: '💳 Số Dư Mới',
+                  value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                  inline: true
+                }
+              ]
+            })
+          : createErrorEmbed({
+              title: resultMsg.TITLE,
+              description:
+                typeof resultMsg.DESCRIPTION === 'function'
+                  ? resultMsg.DESCRIPTION(betAmount)
+                  : resultMsg.DESCRIPTION,
+              fields: [
+                {
+                  name: '🃏 Bài Của Bạn',
+                  value: `${formatCards(gameState.playerCards)}\n**Điểm: ${playerScore}**`,
+                  inline: false
+                },
+                {
+                  name: '🎰 Bài Nhà Cái',
+                  value: `${formatCards(gameState.dealerCards)}\n**Điểm: ${dealerScore}**`,
+                  inline: false
+                },
+                {
+                  name: '💰 Tiền Cược',
+                  value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                  inline: true
+                },
+                {
+                  name: '💳 Số Dư Mới',
+                  value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                  inline: true
+                }
+              ]
+            });
+
+        return message.reply({ embeds: [embed] });
+      }
 
       // Update messageId in game state
       const sentMessage = await message.reply({

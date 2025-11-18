@@ -70,6 +70,16 @@ export function isBlackjack(cards) {
 }
 
 /**
+ * Check if hand has exactly 2 Aces
+ * @param {Array<{key: string, value: number}>} cards - Array of card objects
+ * @returns {boolean}
+ */
+export function isTwoAces(cards) {
+  if (!cards || cards.length !== 2) return false;
+  return cards[0].value === ACE_HIGH_VALUE && cards[1].value === ACE_HIGH_VALUE;
+}
+
+/**
  * Check if hand is quá 21 (score > 21)
  * @param {Array<{key: string, value: number}>} cards - Array of card objects
  * @returns {boolean}
