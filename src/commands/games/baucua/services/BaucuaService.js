@@ -76,19 +76,6 @@ class BaucuaService {
         // Example: bet 30k (3 bets of 10k), lose 2 win 1 (20k) → change = -10k + 20k - 10k = 0k
         const totalCoinChange = betResults.reduce((sum, result) => sum + result.coinChange, 0);
 
-        // Debug log
-        console.log('[BaucuaService] Debug:', {
-          totalBetAmount,
-          totalWinnings,
-          totalCoinChange,
-          betResults: betResults.map(r => ({
-            face: r.face,
-            amount: r.amount,
-            winnings: r.winnings,
-            coinChange: r.coinChange
-          }))
-        });
-
         // Step 4: Add back bet amounts + winnings for winning bets
         // When a bet wins, user gets back betAmount (gốc) + winnings (thắng)
         // Example: bet 10k, win 1x → add back 10k + 10k = 20k
