@@ -3,7 +3,7 @@
  * All pure functions, formatting, and utility logic
  */
 
-import { DECK_KEYS, getCard, ACE_HIGH_VALUE } from './constants.js';
+import { DECK_KEYS, getCard, ACE_HIGH_VALUE, ACE_LOW_VALUE } from './constants.js';
 
 /**
  * Shuffle array using Fisher-Yates algorithm
@@ -28,7 +28,12 @@ export function createDeck() {
 }
 
 /**
- * Calculate score from cards, handling Ace as 1 or 11
+ * Calculate score from cards, handling Ace as 1 or 11 according to Xì Dách rules
+ * Rules:
+ * - Át + 1 lá → Át = 11
+ * - Át + 2 lá số/hình → Át = 10 hoặc 1 (nếu > 21 thì = 1)
+ * - Từ 3 cây trở lên có 2 Át → Át luôn = 1
+ * - Át + 3 lá số → Át = 1
  * @param {Array<{key: string, value: number}>} cards - Array of card objects
  * @returns {{score: number, isSoft: boolean}} Score and whether it's a soft hand (has Ace = 11)
  */
@@ -37,24 +42,74 @@ export function calculateScore(cards) {
     return { score: 0, isSoft: false };
   }
 
-  let score = 0;
-  let aceCount = 0;
+  // Separate Aces and non-Aces
+  const aces = [];
+  const nonAces = [];
 
-  // Count all cards, treating ALL Aces as 11
-  // No conversion logic - all Aces stay as 11
   for (const card of cards) {
     if (card.value === ACE_HIGH_VALUE) {
-      // Ace - always 11
-      aceCount++;
-      score += ACE_HIGH_VALUE;
+      aces.push(card);
     } else {
-      score += card.value;
+      nonAces.push(card);
     }
   }
 
-  // isSoft: has at least one Ace and score <= 21
-  const isSoft = aceCount > 0 && score <= 21;
+  // Calculate base score from non-Aces
+  let baseScore = 0;
+  for (const card of nonAces) {
+    baseScore += card.value;
+  }
 
+  const aceCount = aces.length;
+  const totalCards = cards.length;
+
+  // Apply Xì Dách Ace rules
+  if (aceCount === 0) {
+    // No Aces
+    return { score: baseScore, isSoft: false };
+  }
+
+  if (totalCards === 2 && aceCount === 1) {
+    // Át + 1 lá → Át = 11
+    const score = baseScore + ACE_HIGH_VALUE;
+    return { score, isSoft: true };
+  }
+
+  if (totalCards === 3 && aceCount === 1) {
+    // Át + 2 lá → Át = 10 hoặc 1 (nếu > 21 thì = 1)
+    // Try Át = 11 first
+    const scoreWith11 = baseScore + ACE_HIGH_VALUE;
+    if (scoreWith11 <= 21) {
+      return { score: scoreWith11, isSoft: true };
+    }
+    // If > 21, Át = 1
+    return { score: baseScore + ACE_LOW_VALUE, isSoft: false };
+  }
+
+  if (totalCards >= 3 && aceCount >= 2) {
+    // Từ 3 cây trở lên có 2 Át → Át luôn = 1
+    const score = baseScore + aceCount * ACE_LOW_VALUE;
+    return { score, isSoft: false };
+  }
+
+  if (totalCards >= 4 && aceCount === 1) {
+    // Át + 3 lá số → Át = 1
+    const score = baseScore + ACE_LOW_VALUE;
+    return { score, isSoft: false };
+  }
+
+  // General case: Try to maximize score without busting
+  // Start with all Aces as 11
+  let score = baseScore + aceCount * ACE_HIGH_VALUE;
+  let usedAces = aceCount;
+
+  // If bust, convert Aces to 1 one by one
+  while (score > 21 && usedAces > 0) {
+    score -= ACE_HIGH_VALUE - ACE_LOW_VALUE; // Convert one Ace from 11 to 1
+    usedAces--;
+  }
+
+  const isSoft = usedAces > 0 && score <= 21;
   return { score, isSoft };
 }
 
@@ -70,13 +125,41 @@ export function isBlackjack(cards) {
 }
 
 /**
- * Check if hand has exactly 2 Aces
+ * Check if hand has exactly 2 Aces (Xì Bàn)
  * @param {Array<{key: string, value: number}>} cards - Array of card objects
  * @returns {boolean}
  */
 export function isTwoAces(cards) {
   if (!cards || cards.length !== 2) return false;
   return cards[0].value === ACE_HIGH_VALUE && cards[1].value === ACE_HIGH_VALUE;
+}
+
+/**
+ * Check if hand is Xì Bàn (2 Aces) - alias for isTwoAces
+ * @param {Array<{key: string, value: number}>} cards - Array of card objects
+ * @returns {boolean}
+ */
+export function isXiBan(cards) {
+  return isTwoAces(cards);
+}
+
+/**
+ * Check if hand is Xì Lát (Ace + 10/J/Q/K = 21 with exactly 2 cards)
+ * @param {Array<{key: string, value: number}>} cards - Array of card objects
+ * @returns {boolean}
+ */
+export function isXiLat(cards) {
+  if (!cards || cards.length !== 2) return false;
+
+  // Check if one card is Ace and the other is 10/J/Q/K (value = 10)
+  const hasAce = cards[0].value === ACE_HIGH_VALUE || cards[1].value === ACE_HIGH_VALUE;
+  const hasTen = cards[0].value === 10 || cards[1].value === 10;
+
+  if (!hasAce || !hasTen) return false;
+
+  // Verify score is exactly 21
+  const { score } = calculateScore(cards);
+  return score === 21;
 }
 
 /**

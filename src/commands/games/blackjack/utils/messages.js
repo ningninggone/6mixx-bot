@@ -120,6 +120,21 @@ export const BLACKJACK_MESSAGES = {
       TITLE: '🎉 Đôi A - Thắng Ngay!',
       DESCRIPTION: (betAmount, winnings) =>
         `Bạn có đôi A! Thắng ngay với tỷ lệ x2! Nhận ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+    },
+    XI_BAN: {
+      TITLE: '🎉 Xì Bàn - Thắng Ngay!',
+      DESCRIPTION: (betAmount, winnings) =>
+        `Bạn có Xì Bàn (2 Át)! Thắng ngay với tỷ lệ x2! Nhận ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+    },
+    XI_LAT: {
+      TITLE: '🃏 Xì Lát - Thắng Ngay!',
+      DESCRIPTION: (betAmount, winnings) =>
+        `Bạn có Xì Lát (Át + 10/J/Q/K)! Thắng ngay với tỷ lệ x2! Nhận ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+    },
+    TWENTY_ONE: {
+      TITLE: '🎉 21 Điểm - Thắng Ngay!',
+      DESCRIPTION: (betAmount, winnings) =>
+        `Bạn có 21 điểm! Thắng ngay! Nhận ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
     }
   },
 

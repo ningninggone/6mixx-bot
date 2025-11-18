@@ -12,7 +12,14 @@ import { userRepository } from '../../../coin/repositories/index.js';
 import { transactionService } from '../../../coin/services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
-import { createDeck, drawCard, calculateScore, isBust, isTwoAces } from '../utils/helpers.js';
+import {
+  createDeck,
+  drawCard,
+  calculateScore,
+  isBust,
+  isXiBan,
+  isXiLat
+} from '../utils/helpers.js';
 import { GAME_STATES } from '../utils/constants.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
@@ -82,18 +89,41 @@ class BlackjackService {
         const dealerVisibleCards = dealerCards.filter(c => !c.hidden);
         const dealerScoreData = calculateScore(dealerVisibleCards);
 
-        // Check if player has 2 Aces - instant win with 2x payout
-        if (isTwoAces(playerCards)) {
-          // Player wins immediately with 2 Aces
-          // Create temporary game state for finishGame
+        // Reveal dealer's hidden card to check for tie conditions
+        const allDealerCards = dealerCards.map(c => ({ ...c, hidden: false }));
+        const dealerScoreDataAll = calculateScore(allDealerCards);
+
+        // Check Xì Bàn (2 Aces) - instant win with 2x payout
+        if (isXiBan(playerCards)) {
           const tempGameState = {
             userId,
             betAmount,
             deck,
             playerCards,
-            dealerCards,
+            dealerCards: allDealerCards,
             playerScore: playerScoreData.score,
-            dealerScore: dealerScoreData.score,
+            dealerScore: dealerScoreDataAll.score,
+            state: GAME_STATES.FINISHED,
+            messageId,
+            channelId,
+            createdAt: Date.now()
+          };
+          cacheRepository.setGame(userId, tempGameState);
+          const result = await this.#finishGame(userId, 'XI_BAN');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
+
+        // Check Xì Lát (Ace + 10/J/Q/K = 21 with 2 cards) - instant win with 2x payout
+        if (isXiLat(playerCards)) {
+          const tempGameState = {
+            userId,
+            betAmount,
+            deck,
+            playerCards,
+            dealerCards: allDealerCards,
+            playerScore: playerScoreData.score,
+            dealerScore: dealerScoreDataAll.score,
             state: GAME_STATES.FINISHED,
             messageId,
             channelId,
@@ -101,8 +131,43 @@ class BlackjackService {
           };
           cacheRepository.setGame(userId, tempGameState);
 
-          // Finish game with TWO_ACES result
-          const result = await this.#finishGame(userId, 'TWO_ACES');
+          // Check if dealer also has 21 - then it's a tie
+          if (dealerScoreDataAll.score === 21) {
+            const result = await this.#finishGame(userId, 'PUSH');
+            cacheRepository.deleteGame(userId);
+            return result;
+          }
+
+          const result = await this.#finishGame(userId, 'XI_LAT');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
+
+        // Check if player has 21 points (any number of cards) - instant win
+        if (playerScoreData.score === 21) {
+          const tempGameState = {
+            userId,
+            betAmount,
+            deck,
+            playerCards,
+            dealerCards: allDealerCards,
+            playerScore: playerScoreData.score,
+            dealerScore: dealerScoreDataAll.score,
+            state: GAME_STATES.FINISHED,
+            messageId,
+            channelId,
+            createdAt: Date.now()
+          };
+          cacheRepository.setGame(userId, tempGameState);
+
+          // Check if dealer also has 21 - then it's a tie
+          if (dealerScoreDataAll.score === 21) {
+            const result = await this.#finishGame(userId, 'PUSH');
+            cacheRepository.deleteGame(userId);
+            return result;
+          }
+
+          const result = await this.#finishGame(userId, 'TWENTY_ONE');
           cacheRepository.deleteGame(userId);
           return result;
         }
@@ -173,11 +238,40 @@ class BlackjackService {
         const scoreData = calculateScore(gameState.playerCards);
         gameState.playerScore = scoreData.score;
 
-        // Check if player has 2 Aces - instant win with 2x payout
-        if (isTwoAces(gameState.playerCards)) {
-          // Player wins immediately with 2 Aces
+        // Check if player has 21 points - instant win
+        if (scoreData.score === 21) {
+          // Reveal dealer cards
+          gameState.dealerCards.forEach(card => {
+            card.hidden = false;
+          });
+          const dealerScoreData = calculateScore(gameState.dealerCards);
+          gameState.dealerScore = dealerScoreData.score;
+
           gameState.state = GAME_STATES.FINISHED;
-          const result = await this.#finishGame(userId, 'TWO_ACES');
+
+          // Check if dealer also has 21 - then it's a tie
+          if (dealerScoreData.score === 21) {
+            const result = await this.#finishGame(userId, 'PUSH');
+            cacheRepository.deleteGame(userId);
+            return result;
+          }
+
+          const result = await this.#finishGame(userId, 'TWENTY_ONE');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
+
+        // Check if player has Xì Bàn (2 Aces) - instant win with 2x payout
+        if (isXiBan(gameState.playerCards)) {
+          // Reveal dealer cards
+          gameState.dealerCards.forEach(card => {
+            card.hidden = false;
+          });
+          const dealerScoreData = calculateScore(gameState.dealerCards);
+          gameState.dealerScore = dealerScoreData.score;
+
+          gameState.state = GAME_STATES.FINISHED;
+          const result = await this.#finishGame(userId, 'XI_BAN');
           cacheRepository.deleteGame(userId);
           return result;
         }
@@ -185,6 +279,13 @@ class BlackjackService {
         // Check if quá 21
         if (isBust(gameState.playerCards)) {
           // Player quá 21 - game ends
+          // Reveal dealer cards
+          gameState.dealerCards.forEach(card => {
+            card.hidden = false;
+          });
+          const dealerScoreData = calculateScore(gameState.dealerCards);
+          gameState.dealerScore = dealerScoreData.score;
+
           gameState.state = GAME_STATES.FINISHED;
           const result = await this.#finishGame(userId, 'PLAYER_BUST');
           cacheRepository.deleteGame(userId);
@@ -301,11 +402,40 @@ class BlackjackService {
         const scoreData = calculateScore(gameState.playerCards);
         gameState.playerScore = scoreData.score;
 
-        // Check if player has 2 Aces - instant win with 2x payout
-        if (isTwoAces(gameState.playerCards)) {
-          // Player wins immediately with 2 Aces
+        // Check if player has 21 points - instant win
+        if (scoreData.score === 21) {
+          // Reveal dealer cards
+          gameState.dealerCards.forEach(card => {
+            card.hidden = false;
+          });
+          const dealerScoreData = calculateScore(gameState.dealerCards);
+          gameState.dealerScore = dealerScoreData.score;
+
           gameState.state = GAME_STATES.FINISHED;
-          const result = await this.#finishGame(userId, 'TWO_ACES');
+
+          // Check if dealer also has 21 - then it's a tie
+          if (dealerScoreData.score === 21) {
+            const result = await this.#finishGame(userId, 'PUSH');
+            cacheRepository.deleteGame(userId);
+            return result;
+          }
+
+          const result = await this.#finishGame(userId, 'TWENTY_ONE');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
+
+        // Check if player has Xì Bàn (2 Aces) - instant win with 2x payout
+        if (isXiBan(gameState.playerCards)) {
+          // Reveal dealer cards
+          gameState.dealerCards.forEach(card => {
+            card.hidden = false;
+          });
+          const dealerScoreData = calculateScore(gameState.dealerCards);
+          gameState.dealerScore = dealerScoreData.score;
+
+          gameState.state = GAME_STATES.FINISHED;
+          const result = await this.#finishGame(userId, 'XI_BAN');
           cacheRepository.deleteGame(userId);
           return result;
         }
@@ -313,6 +443,13 @@ class BlackjackService {
         // Check if quá 21
         if (isBust(gameState.playerCards)) {
           // Player quá 21 - game ends
+          // Reveal dealer cards
+          gameState.dealerCards.forEach(card => {
+            card.hidden = false;
+          });
+          const dealerScoreData = calculateScore(gameState.dealerCards);
+          gameState.dealerScore = dealerScoreData.score;
+
           gameState.state = GAME_STATES.FINISHED;
           const result = await this.#finishGame(userId, 'PLAYER_BUST');
           cacheRepository.deleteGame(userId);
@@ -351,8 +488,8 @@ class BlackjackService {
       let dealerScoreData = calculateScore(gameState.dealerCards);
       gameState.dealerScore = dealerScoreData.score;
 
-      // Dealer draws until score >= DEALER_MIN_SCORE
-      while (dealerScoreData.score < BLACKJACK_CONFIG.DEALER_MIN_SCORE) {
+      // Dealer draws until score > 15 (i.e., >= 16)
+      while (dealerScoreData.score <= 15) {
         // Draw a card
         const drawResult = drawCard(gameState.deck);
         if (!drawResult.card) {
@@ -394,45 +531,99 @@ class BlackjackService {
         return { success: false, error: 'GAME_NOT_FOUND' };
       }
 
+      // Reveal all dealer cards if any are hidden
+      gameState.dealerCards.forEach(card => {
+        card.hidden = false;
+      });
+
+      // Recalculate scores with all cards visible
+      const playerScoreData = calculateScore(gameState.playerCards);
+      const dealerScoreData = calculateScore(gameState.dealerCards);
+
+      gameState.playerScore = playerScoreData.score;
+      gameState.dealerScore = dealerScoreData.score;
+
       const playerScore = gameState.playerScore;
       const dealerScore = gameState.dealerScore;
       const betAmount = gameState.betAmount;
 
-      // Calculate result
+      // Calculate result according to Xì Dách rules
       let resultType;
       let coinChange = 0;
       let winnings = 0;
 
-      if (bustReason === 'TWO_ACES') {
-        // Player has 2 Aces - instant win with 2x payout
-        resultType = 'TWO_ACES';
+      // Handle special cases (XI_BAN, XI_LAT, TWENTY_ONE)
+      if (bustReason === 'XI_BAN' || bustReason === 'XI_LAT') {
+        // Xì Bàn or Xì Lát - instant win with 2x payout
+        resultType = bustReason;
         winnings = betAmount * 2; // 2x payout (betAmount + 2× winnings = 3× betAmount)
         coinChange = betAmount * 2; // Net change (already deducted betAmount)
-      } else if (bustReason === 'PLAYER_BUST' || playerScore > 21) {
-        // Player quá 21 - loses
-        resultType = 'PLAYER_BUST';
-        coinChange = -betAmount;
-        winnings = 0;
-      } else if (dealerScore > 21) {
-        // Dealer quá 21 - player wins
-        resultType = 'DEALER_BUST';
-        winnings = betAmount; // 1:1 payout (betAmount + winnings = 2× betAmount)
-        coinChange = betAmount; // Net change (already deducted betAmount)
-      } else if (playerScore > dealerScore) {
-        // Player wins
-        resultType = 'PLAYER_WIN';
+      } else if (bustReason === 'TWENTY_ONE') {
+        // Player has 21 points - instant win with 1x payout
+        resultType = 'TWENTY_ONE';
         winnings = betAmount; // 1:1 payout
-        coinChange = betAmount;
-      } else if (dealerScore > playerScore) {
-        // Dealer wins
-        resultType = 'PLAYER_LOSE';
-        coinChange = -betAmount;
-        winnings = 0;
-      } else {
-        // Push (tie)
+        coinChange = betAmount; // Net change (already deducted betAmount)
+      } else if (bustReason === 'PUSH') {
+        // Push (tie) - refund betAmount
         resultType = 'PUSH';
         coinChange = 0; // Refund betAmount
         winnings = 0;
+      } else {
+        // Normal game end - apply Xì Dách result rules
+        // Rule 1: Cả A và B đều > 21 → HÒA
+        if (playerScore > 21 && dealerScore > 21) {
+          resultType = 'PUSH';
+          coinChange = 0; // Refund betAmount
+          winnings = 0;
+        }
+        // Rule 2: A và B bằng điểm → HÒA
+        else if (playerScore === dealerScore) {
+          resultType = 'PUSH';
+          coinChange = 0; // Refund betAmount
+          winnings = 0;
+        }
+        // Rule 3: A <= 15 và B > 21 → HÒA
+        else if (playerScore <= 15 && dealerScore > 21) {
+          resultType = 'PUSH';
+          coinChange = 0; // Refund betAmount
+          winnings = 0;
+        }
+        // Rule 4: A > B → A THẮNG
+        else if (playerScore > dealerScore) {
+          // But if player bust, player loses
+          if (playerScore > 21) {
+            resultType = 'PLAYER_BUST';
+            coinChange = -betAmount;
+            winnings = 0;
+          } else {
+            resultType = 'PLAYER_WIN';
+            winnings = betAmount; // 1:1 payout
+            coinChange = betAmount;
+          }
+        }
+        // Rule 5: B > A → A THUA
+        else if (dealerScore > playerScore) {
+          // But if dealer bust and player didn't bust, player wins
+          if (dealerScore > 21 && playerScore <= 21) {
+            resultType = 'DEALER_BUST';
+            winnings = betAmount; // 1:1 payout
+            coinChange = betAmount;
+          } else if (playerScore > 21) {
+            resultType = 'PLAYER_BUST';
+            coinChange = -betAmount;
+            winnings = 0;
+          } else {
+            resultType = 'PLAYER_LOSE';
+            coinChange = -betAmount;
+            winnings = 0;
+          }
+        }
+        // Fallback
+        else {
+          resultType = 'PUSH';
+          coinChange = 0;
+          winnings = 0;
+        }
       }
 
       // Update coin balance
