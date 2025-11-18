@@ -40,10 +40,11 @@ export function calculateScore(cards) {
   let score = 0;
   let aceCount = 0;
 
-  // First pass: count all cards, treating Aces as 11
+  // Count all cards, treating ALL Aces as 11
+  // No conversion logic - all Aces stay as 11
   for (const card of cards) {
     if (card.value === ACE_HIGH_VALUE) {
-      // Ace
+      // Ace - always 11
       aceCount++;
       score += ACE_HIGH_VALUE;
     } else {
@@ -51,14 +52,8 @@ export function calculateScore(cards) {
     }
   }
 
-  // Second pass: if score > 21, convert Aces from 11 to 1
-  // Only convert as many Aces as needed
-  let isSoft = aceCount > 0 && score <= 21;
-  while (score > 21 && aceCount > 0) {
-    score -= 10; // Convert one Ace from 11 to 1
-    aceCount--;
-    isSoft = false;
-  }
+  // isSoft: has at least one Ace and score <= 21
+  const isSoft = aceCount > 0 && score <= 21;
 
   return { score, isSoft };
 }
