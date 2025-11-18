@@ -278,18 +278,11 @@ class BlackjackService {
 
         // Check if quá 21
         if (isBust(gameState.playerCards)) {
-          // Player quá 21 - game ends
-          // Reveal dealer cards
-          gameState.dealerCards.forEach(card => {
-            card.hidden = false;
-          });
-          const dealerScoreData = calculateScore(gameState.dealerCards);
-          gameState.dealerScore = dealerScoreData.score;
-
-          gameState.state = GAME_STATES.FINISHED;
-          const result = await this.#finishGame(userId, 'PLAYER_BUST');
-          cacheRepository.deleteGame(userId);
-          return result;
+          // Player quá 21 - dealer still needs to play
+          // Dealer must reveal cards and draw until > 15
+          gameState.state = GAME_STATES.DEALER_TURN;
+          const dealerResult = await this.playDealerTurn(userId);
+          return dealerResult;
         }
 
         // Update game state
@@ -442,18 +435,11 @@ class BlackjackService {
 
         // Check if quá 21
         if (isBust(gameState.playerCards)) {
-          // Player quá 21 - game ends
-          // Reveal dealer cards
-          gameState.dealerCards.forEach(card => {
-            card.hidden = false;
-          });
-          const dealerScoreData = calculateScore(gameState.dealerCards);
-          gameState.dealerScore = dealerScoreData.score;
-
-          gameState.state = GAME_STATES.FINISHED;
-          const result = await this.#finishGame(userId, 'PLAYER_BUST');
-          cacheRepository.deleteGame(userId);
-          return result;
+          // Player quá 21 - dealer still needs to play
+          // Dealer must reveal cards and draw until > 15
+          gameState.state = GAME_STATES.DEALER_TURN;
+          const dealerResult = await this.playDealerTurn(userId);
+          return dealerResult;
         }
 
         // Automatically stand (dealer plays)
