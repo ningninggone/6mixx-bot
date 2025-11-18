@@ -123,6 +123,66 @@ export const UPGRADE_PACKAGES = {
     name: `Cộng Thêm 100% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
     multiplier: 2.0,
     cost: 2000000
+  },
+  110: {
+    id: 'UPGRADE_110',
+    name: `Cộng Thêm 110% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.1,
+    cost: 2300000
+  },
+  120: {
+    id: 'UPGRADE_120',
+    name: `Cộng Thêm 120% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.2,
+    cost: 2600000
+  },
+  130: {
+    id: 'UPGRADE_130',
+    name: `Cộng Thêm 130% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.3,
+    cost: 2900000
+  },
+  140: {
+    id: 'UPGRADE_140',
+    name: `Cộng Thêm 140% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.4,
+    cost: 3200000
+  },
+  150: {
+    id: 'UPGRADE_150',
+    name: `Cộng Thêm 150% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.5,
+    cost: 3500000
+  },
+  160: {
+    id: 'UPGRADE_160',
+    name: `Cộng Thêm 160% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.6,
+    cost: 3800000
+  },
+  170: {
+    id: 'UPGRADE_170',
+    name: `Cộng Thêm 170% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.7,
+    cost: 4100000
+  },
+  180: {
+    id: 'UPGRADE_180',
+    name: `Cộng Thêm 180% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.8,
+    cost: 4400000
+  },
+  190: {
+    id: 'UPGRADE_190',
+    name: `Cộng Thêm 190% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 2.9,
+    cost: 4700000
+  },
+  200: {
+    id: 'UPGRADE_200',
+    name: `Cộng Thêm 200% ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    multiplier: 3.0,
+    cost: 5000000
   }
 };
 
