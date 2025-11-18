@@ -12,7 +12,7 @@ import { BLACKJACK_MESSAGES } from '../utils/messages.js';
 import { formatCards, calculateScore } from '../utils/helpers.js';
 import { GAME_STATES } from '../utils/constants.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BlackjackHandler {
@@ -47,7 +47,7 @@ class BlackjackHandler {
               description: 'Chỉ người chơi của ván game này mới có thể thực hiện hành động này.'
             })
           ],
-          ephemeral: true
+          flags: MessageFlags.Ephemeral
         });
         return true;
       }
