@@ -31,7 +31,8 @@ const coinTransactionSchema = new mongoose.Schema(
         'shop_purchase_album',
         'shop_purchase_upgrade',
         'giftcode',
-        'baucua'
+        'baucua',
+        'blackjack'
       ],
       index: true
     },
