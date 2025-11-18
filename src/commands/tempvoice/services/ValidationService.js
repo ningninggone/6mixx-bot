@@ -5,7 +5,7 @@
  */
 
 import { isValidUserLimit } from '../utils/helpers.js';
-import { DISCORD_TYPES } from '../utils/constants.js';
+import { DISCORD_TYPES } from '../utils/config.js';
 import { tempVoiceRepository } from '../repositories/index.js';
 
 class ValidationService {

@@ -3,7 +3,7 @@
  * Pure utility functions without side effects
  */
 
-import { CHANNEL_NAME, LIMITS } from './constants.js';
+import { LIMITS } from './config.js';
 
 /**
  * Generate default channel name for a user
@@ -25,7 +25,7 @@ export function getDefaultChannelName(memberOrUsername) {
     username = 'User';
   }
 
-  return CHANNEL_NAME.DEFAULT_PREFIX + username;
+  return username;
 }
 
 /**

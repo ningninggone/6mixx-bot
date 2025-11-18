@@ -10,7 +10,7 @@ import {
   permissionService,
   getDefaultChannelName
 } from '../commands/tempvoice/index.js';
-import { TIMING } from '../commands/tempvoice/utils/constants.js';
+import { TIMING } from '../commands/tempvoice/utils/config.js';
 import { TempVoice } from '../database/models/TempVoice.js';
 
 // Lock to prevent concurrent channel creation for same user

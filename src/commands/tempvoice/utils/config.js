@@ -1,41 +1,34 @@
 /**
  * TempVoice Module Configuration
- * Centralized constants and config for temporary voice channel system
+ * Tập trung các hằng số và cấu hình cho hệ thống kênh thoại tạm
  */
 
 // ============================================
-// CHANNEL NAMING
-// ============================================
-export const CHANNEL_NAME = {
-  DEFAULT_PREFIX: '🔊 ' // Default prefix for temp voice channels
-};
-
-// ============================================
-// CHANNEL LIMITS
+// GIỚI HẠN KÊNH
 // ============================================
 export const LIMITS = {
-  MAX_NAME_LENGTH: 96,
-  MIN_USER_LIMIT: 0,
-  MAX_USER_LIMIT: 99
+  MAX_NAME_LENGTH: 96, // Độ dài tối đa của tên kênh
+  MIN_USER_LIMIT: 0, // Giới hạn người tối thiểu (0 = không giới hạn)
+  MAX_USER_LIMIT: 99 // Giới hạn người tối đa
 };
 
 // ============================================
-// TIMING CONSTANTS
+// HẰNG SỐ THỜI GIAN
 // ============================================
 export const TIMING = {
-  DELETE_GRACE_MS: 1000 // Delete immediately when channel is empty
+  DELETE_GRACE_MS: 1000 // Thời gian chờ trước khi xóa kênh khi rỗng (milliseconds)
 };
 
 // ============================================
-// DISCORD CHANNEL TYPES
+// LOẠI KÊNH DISCORD
 // ============================================
 export const DISCORD_TYPES = {
-  GUILD_CATEGORY: 4, // Discord ChannelType for categories
-  GUILD_VOICE: 2 // Discord ChannelType for voice channels
+  GUILD_CATEGORY: 4, // Loại kênh Category trong Discord
+  GUILD_VOICE: 2 // Loại kênh Voice trong Discord
 };
 
 // ============================================
-// CONFIG ALIASES (for backward compatibility)
+// BÍ DANH CẤU HÌNH (để tương thích ngược)
 // ============================================
 export const TEMPVOICE_CONFIG = {
   MAX_NAME_LENGTH: LIMITS.MAX_NAME_LENGTH,

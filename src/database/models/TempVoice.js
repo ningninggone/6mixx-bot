@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const tempVoiceSchema = new mongoose.Schema(
   {
     guildId: { type: String, required: true, index: true },
-    channelId: { type: String, required: false, index: true },
+    channelId: { type: String, required: false }, // Index defined below as partial unique
     ownerId: { type: String, required: true, index: true },
 
     isDeleted: { type: Boolean, default: false, index: true },
