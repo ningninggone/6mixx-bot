@@ -4,5 +4,7 @@
 
 export const BAUCUA_CONFIG = {
   // Minimum bet amount
-  MIN_BET: 1000
+  MIN_BET: 1000,
+  // Delay between rolling faces (ms)
+  ROLLING_DELAY_MS: 1500
 };

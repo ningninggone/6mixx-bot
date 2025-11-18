@@ -6,9 +6,11 @@ import { baucuaService } from '../services/index.js';
 import { validationService } from '../services/ValidationService.js';
 import { BAUCUA_MESSAGES } from '../utils/messages.js';
 import { getFaceEmoji, getFaceName } from '../utils/constants.js';
-import { formatCoinAmount } from '../utils/helpers.js';
+import { formatCoinAmount, formatResultFaces, formatPartialResultFaces } from '../utils/helpers.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
+import { BAUCUA_CONFIG } from '../utils/config.js';
 import { userRepository } from '../../../coin/repositories/index.js';
+import { createInfoEmbed } from '../../../../utils/createEmbed.js';
 
 export default {
   name: 'baucua',
@@ -120,12 +122,65 @@ export default {
 
       const gameData = gameResult.data;
 
-      // Build result embed
+      // Gửi message "Đang quay..." ban đầu
+      const loadingEmbed = createInfoEmbed({
+        title: '🎲 Đang quay...',
+        description: 'Đang xử lý kết quả...',
+        fields: [
+          {
+            name: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.BET_FACE_FIELD,
+            value: `${getFaceEmoji(selectedFace)} ${getFaceName(selectedFace)}`,
+            inline: true
+          },
+          {
+            name: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.BET_AMOUNT_FIELD,
+            value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: true
+          }
+        ]
+      });
+
+      const resultMessage = await message.reply({ embeds: [loadingEmbed] });
+
+      // Hiển thị từng mặt một với delay
+      for (let i = 0; i < 3; i++) {
+        await new Promise(resolve => setTimeout(resolve, BAUCUA_CONFIG.ROLLING_DELAY_MS));
+
+        // Tạo partial result với i+1 mặt đầu tiên
+        const partialFaces = gameData.resultFaces.slice(0, i + 1);
+        const partialFormatted = formatPartialResultFaces(partialFaces, i < 2);
+
+        const rollingEmbed = createInfoEmbed({
+          title: '🎲 Đang quay...',
+          fields: [
+            {
+              name: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.BET_FACE_FIELD,
+              value: `${getFaceEmoji(selectedFace)} ${getFaceName(selectedFace)}`,
+              inline: true
+            },
+            {
+              name: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.BET_AMOUNT_FIELD,
+              value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+              inline: true
+            },
+            {
+              name: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.RESULT_FIELD,
+              value: partialFormatted,
+              inline: false
+            }
+          ]
+        });
+
+        await resultMessage.edit({ embeds: [rollingEmbed] });
+      }
+
+      // Sau khi quay xong, hiển thị kết quả cuối cùng
+      const finalFormattedFaces = formatResultFaces(gameData.resultFaces);
       const winLossText = gameData.isWin
         ? BAUCUA_MESSAGES.INFO.WIN.DESCRIPTION(gameData.count, gameData.coinChange)
         : BAUCUA_MESSAGES.INFO.LOSE.DESCRIPTION(betAmount);
 
-      const embed = createSuccessEmbed({
+      const finalEmbed = createSuccessEmbed({
         title: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.TITLE,
         fields: [
           {
@@ -140,7 +195,7 @@ export default {
           },
           {
             name: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.RESULT_FIELD,
-            value: gameData.resultFaces,
+            value: finalFormattedFaces,
             inline: false
           },
           {
@@ -161,7 +216,7 @@ export default {
         ]
       });
 
-      await message.reply({ embeds: [embed] });
+      await resultMessage.edit({ embeds: [finalEmbed] });
     } catch (error) {
       console.error('[BAUCUA] Command error:', error);
       await message.reply({

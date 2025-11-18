@@ -91,6 +91,20 @@ export function formatResultFaces(faces) {
 }
 
 /**
+ * Format partial result với placeholder cho rolling effect
+ * @param {string[]} faces - Mảng các mặt đã quay được
+ * @param {boolean} showPlaceholder - Có hiển thị placeholder không
+ * @returns {string} - Chuỗi hiển thị với emoji
+ */
+export function formatPartialResultFaces(faces, showPlaceholder = false) {
+  const formatted = faces.map(face => `${getFaceEmoji(face)} ${getFaceName(face)}`).join(' | ');
+  if (showPlaceholder && faces.length < 3) {
+    return formatted + ' | ⏳ Đang quay...';
+  }
+  return formatted;
+}
+
+/**
  * Format số coin với emoji
  * @param {number} amount - Số coin
  * @param {string} emoji - Emoji coin

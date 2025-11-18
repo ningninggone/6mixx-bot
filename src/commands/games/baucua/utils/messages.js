@@ -51,7 +51,7 @@ export const BAUCUA_MESSAGES = {
       RESULT_FIELD: 'Kết quả',
       WIN_LOSS_FIELD: 'Thắng/Thua',
       COIN_CHANGE_FIELD: 'Coin lời/lỗ',
-      CURRENT_BALANCE_FIELD: 'Tổng coin hiện tại'
+      CURRENT_BALANCE_FIELD: 'Số dư hiện tại'
     }
   },
 

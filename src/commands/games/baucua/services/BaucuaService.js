@@ -11,12 +11,7 @@ import { userRepository } from '../../../coin/repositories/index.js';
 import { transactionService } from '../../../coin/services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
-import {
-  randomThreeFaces,
-  countFaceOccurrences,
-  calculateWinnings,
-  formatResultFaces
-} from '../utils/helpers.js';
+import { randomThreeFaces, countFaceOccurrences, calculateWinnings } from '../utils/helpers.js';
 import { getFaceName } from '../utils/constants.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
@@ -104,15 +99,12 @@ class BaucuaService {
           });
         }
 
-        // Format result faces for display
-        const formattedResultFaces = formatResultFaces(resultFaces);
-
         return {
           success: true,
           data: {
             selectedFace,
             betAmount,
-            resultFaces: formattedResultFaces,
+            resultFaces: resultFaces, // Raw array for rolling effect
             count,
             coinChange,
             newBalance,
