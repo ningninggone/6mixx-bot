@@ -148,9 +148,9 @@ class BlackjackService {
         const scoreData = calculateScore(gameState.playerCards);
         gameState.playerScore = scoreData.score;
 
-        // Check if bust
+        // Check if quá 21
         if (isBust(gameState.playerCards)) {
-          // Player busts - game ends
+          // Player quá 21 - game ends
           gameState.state = GAME_STATES.FINISHED;
           const result = await this.#finishGame(userId, 'PLAYER_BUST');
           cacheRepository.deleteGame(userId);
@@ -267,9 +267,9 @@ class BlackjackService {
         const scoreData = calculateScore(gameState.playerCards);
         gameState.playerScore = scoreData.score;
 
-        // Check if bust
+        // Check if quá 21
         if (isBust(gameState.playerCards)) {
-          // Player busts - game ends
+          // Player quá 21 - game ends
           gameState.state = GAME_STATES.FINISHED;
           const result = await this.#finishGame(userId, 'PLAYER_BUST');
           cacheRepository.deleteGame(userId);
@@ -361,12 +361,12 @@ class BlackjackService {
       let winnings = 0;
 
       if (bustReason === 'PLAYER_BUST' || playerScore > 21) {
-        // Player busts - loses
+        // Player quá 21 - loses
         resultType = 'PLAYER_BUST';
         coinChange = -betAmount;
         winnings = 0;
       } else if (dealerScore > 21) {
-        // Dealer busts - player wins
+        // Dealer quá 21 - player wins
         resultType = 'DEALER_BUST';
         winnings = betAmount; // 1:1 payout (betAmount + winnings = 2× betAmount)
         coinChange = betAmount; // Net change (already deducted betAmount)

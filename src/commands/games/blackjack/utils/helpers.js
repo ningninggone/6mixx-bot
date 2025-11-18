@@ -75,7 +75,7 @@ export function isBlackjack(cards) {
 }
 
 /**
- * Check if hand is bust (score > 21)
+ * Check if hand is quá 21 (score > 21)
  * @param {Array<{key: string, value: number}>} cards - Array of card objects
  * @returns {boolean}
  */

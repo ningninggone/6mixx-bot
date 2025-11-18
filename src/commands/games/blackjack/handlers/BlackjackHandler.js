@@ -3,7 +3,11 @@
  * Singleton pattern
  */
 import { blackjackService } from '../services/index.js';
-import { createErrorEmbed, createInfoEmbed, createSuccessEmbed } from '../../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createInfoEmbed,
+  createSuccessEmbed
+} from '../../../../utils/createEmbed.js';
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
 import { formatCards, calculateScore } from '../utils/helpers.js';
 import { GAME_STATES } from '../utils/constants.js';
@@ -66,14 +70,33 @@ class BlackjackHandler {
   }
 
   /**
-   * Handle HIT action
+   * Handle Rút bài action
    * @param {ButtonInteraction} interaction - Discord interaction
    * @param {string} userId - User ID
    * @returns {Promise<boolean>}
    * @private
    */
   async #handleHit(interaction, userId) {
+    // Show loading feedback immediately
     await interaction.deferUpdate();
+
+    // Show loading message
+    const loadingEmbed = createInfoEmbed({
+      title: '🎰 Đang Xử Lý...',
+      description: '🔄 Đang rút bài cho bạn...',
+      fields: [
+        {
+          name: '⏳ Vui lòng đợi',
+          value: 'Đang xử lý hành động của bạn...',
+          inline: false
+        }
+      ]
+    });
+
+    await interaction.editReply({
+      embeds: [loadingEmbed],
+      components: []
+    });
 
     const result = await blackjackService.hit(userId);
 
@@ -90,9 +113,10 @@ class BlackjackHandler {
         embeds: [
           createErrorEmbed({
             title: errorMsg.TITLE,
-            description: typeof errorMsg.DESCRIPTION === 'function'
-              ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
-              : errorMsg.DESCRIPTION
+            description:
+              typeof errorMsg.DESCRIPTION === 'function'
+                ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
+                : errorMsg.DESCRIPTION
           })
         ],
         components: []
@@ -114,14 +138,33 @@ class BlackjackHandler {
   }
 
   /**
-   * Handle STAND action
+   * Handle Giữ bài action
    * @param {ButtonInteraction} interaction - Discord interaction
    * @param {string} userId - User ID
    * @returns {Promise<boolean>}
    * @private
    */
   async #handleStand(interaction, userId) {
+    // Show loading feedback immediately
     await interaction.deferUpdate();
+
+    // Show loading message
+    const loadingEmbed = createInfoEmbed({
+      title: '🎰 Đang Xử Lý...',
+      description: '🔄 Đang chuyển lượt cho nhà cái...',
+      fields: [
+        {
+          name: '⏳ Vui lòng đợi',
+          value: 'Nhà cái đang rút bài...',
+          inline: false
+        }
+      ]
+    });
+
+    await interaction.editReply({
+      embeds: [loadingEmbed],
+      components: []
+    });
 
     const result = await blackjackService.stand(userId);
 
@@ -138,9 +181,10 @@ class BlackjackHandler {
         embeds: [
           createErrorEmbed({
             title: errorMsg.TITLE,
-            description: typeof errorMsg.DESCRIPTION === 'function'
-              ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
-              : errorMsg.DESCRIPTION
+            description:
+              typeof errorMsg.DESCRIPTION === 'function'
+                ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
+                : errorMsg.DESCRIPTION
           })
         ],
         components: []
@@ -154,14 +198,33 @@ class BlackjackHandler {
   }
 
   /**
-   * Handle DOUBLE action
+   * Handle Nhân đôi cược action
    * @param {ButtonInteraction} interaction - Discord interaction
    * @param {string} userId - User ID
    * @returns {Promise<boolean>}
    * @private
    */
   async #handleDouble(interaction, userId) {
+    // Show loading feedback immediately
     await interaction.deferUpdate();
+
+    // Show loading message
+    const loadingEmbed = createInfoEmbed({
+      title: '🎰 Đang Xử Lý...',
+      description: '🔄 Đang nhân đôi cược và rút bài...',
+      fields: [
+        {
+          name: '⏳ Vui lòng đợi',
+          value: 'Đang xử lý hành động của bạn...',
+          inline: false
+        }
+      ]
+    });
+
+    await interaction.editReply({
+      embeds: [loadingEmbed],
+      components: []
+    });
 
     const result = await blackjackService.doubleDown(userId);
 
@@ -178,9 +241,10 @@ class BlackjackHandler {
         embeds: [
           createErrorEmbed({
             title: errorMsg.TITLE,
-            description: typeof errorMsg.DESCRIPTION === 'function'
-              ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
-              : errorMsg.DESCRIPTION
+            description:
+              typeof errorMsg.DESCRIPTION === 'function'
+                ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
+                : errorMsg.DESCRIPTION
           })
         ],
         components: []
@@ -237,15 +301,15 @@ class BlackjackHandler {
     const buttons = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`blackjack_hit_${gameState.userId}`)
-        .setLabel('HIT')
+        .setLabel('Rút bài')
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId(`blackjack_stand_${gameState.userId}`)
-        .setLabel('STAND')
+        .setLabel('Giữ bài')
         .setStyle(ButtonStyle.Success),
       new ButtonBuilder()
         .setCustomId(`blackjack_double_${gameState.userId}`)
-        .setLabel('DOUBLE')
+        .setLabel('Nhân đôi cược')
         .setStyle(ButtonStyle.Danger)
     );
 
@@ -269,7 +333,8 @@ class BlackjackHandler {
     const dealerCards = gameState.dealerCards;
 
     // Get result message
-    const resultMsg = BLACKJACK_MESSAGES.RESULT[resultType] || BLACKJACK_MESSAGES.RESULT.PLAYER_LOSE;
+    const resultMsg =
+      BLACKJACK_MESSAGES.RESULT[resultType] || BLACKJACK_MESSAGES.RESULT.PLAYER_LOSE;
     const isWin = coinChange > 0;
     const isPush = coinChange === 0;
 
@@ -348,4 +413,3 @@ class BlackjackHandler {
 }
 
 export const blackjackHandler = new BlackjackHandler();
-

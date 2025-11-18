@@ -53,7 +53,11 @@ export default {
               title: errorMsg.TITLE,
               description:
                 typeof errorMsg.DESCRIPTION === 'function'
-                  ? errorMsg.DESCRIPTION(validation.minBet || BLACKJACK_CONFIG.MIN_BET, userBalance, betAmount)
+                  ? errorMsg.DESCRIPTION(
+                      validation.minBet || BLACKJACK_CONFIG.MIN_BET,
+                      userBalance,
+                      betAmount
+                    )
                   : errorMsg.DESCRIPTION
             })
           ]
@@ -61,7 +65,10 @@ export default {
       }
 
       // Check if already playing
-      if (cacheRepository.isLocked(message.author.id) || cacheRepository.hasGame(message.author.id)) {
+      if (
+        cacheRepository.isLocked(message.author.id) ||
+        cacheRepository.hasGame(message.author.id)
+      ) {
         return message.reply({
           embeds: [
             createErrorEmbed({
@@ -138,15 +145,15 @@ export default {
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId(`blackjack_hit_${message.author.id}`)
-              .setLabel('HIT')
+              .setLabel('Rút bài')
               .setStyle(ButtonStyle.Primary),
             new ButtonBuilder()
               .setCustomId(`blackjack_stand_${message.author.id}`)
-              .setLabel('STAND')
+              .setLabel('Giữ bài')
               .setStyle(ButtonStyle.Success),
             new ButtonBuilder()
               .setCustomId(`blackjack_double_${message.author.id}`)
-              .setLabel('DOUBLE')
+              .setLabel('Nhân đôi cược')
               .setStyle(ButtonStyle.Danger)
           )
         ]
@@ -186,9 +193,6 @@ export default {
           }
         }
       });
-
-      // Delete command message
-      await message.delete().catch(() => {});
     } catch (error) {
       console.error('[BLACKJACK] Command error:', error);
       await message.reply({
@@ -202,4 +206,3 @@ export default {
     }
   }
 };
-

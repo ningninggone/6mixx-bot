@@ -47,7 +47,8 @@ export const BLACKJACK_MESSAGES = {
     },
     GAME_TIMEOUT: {
       TITLE: 'Hết Thời Gian',
-      DESCRIPTION: 'Bạn đã không thực hiện hành động trong thời gian quy định. Ván game đã kết thúc.'
+      DESCRIPTION:
+        'Bạn đã không thực hiện hành động trong thời gian quy định. Ván game đã kết thúc.'
     },
     SYSTEM_ERROR: {
       TITLE: 'Không Thể Xử Lý Yêu Cầu',
@@ -101,14 +102,14 @@ export const BLACKJACK_MESSAGES = {
         `Ván game hòa. Bạn nhận lại ${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     PLAYER_BUST: {
-      TITLE: '💥 Bạn Đã Bust',
+      TITLE: '💥 Bạn Đã Quá 21',
       DESCRIPTION: betAmount =>
         `Điểm của bạn vượt quá 21. Bạn đã thua ${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     DEALER_BUST: {
-      TITLE: '🎉 Nhà Cái Bust - Bạn Thắng!',
+      TITLE: '🎉 Nhà Cái Quá 21 - Bạn Thắng!',
       DESCRIPTION: (betAmount, winnings) =>
-        `Nhà cái đã bust. Bạn thắng ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+        `Nhà cái đã quá 21. Bạn thắng ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
     },
     BLACKJACK: {
       TITLE: '🃏 Blackjack!',
@@ -136,11 +137,11 @@ export const BLACKJACK_MESSAGES = {
           '• Mỗi ván bắt đầu với 2 lá bài cho người chơi và nhà cái\n' +
           '• Nhà cái có 1 lá ngửa và 1 lá úp\n' +
           '• Người chơi có thể:\n' +
-          '  - **HIT**: Rút thêm 1 lá bài\n' +
-          '  - **STAND**: Dừng lại, chuyển lượt cho nhà cái\n' +
+          '  - **Rút bài**: Rút thêm 1 lá bài\n' +
+          '  - **Giữ bài**: Dừng lại, chuyển lượt cho nhà cái\n' +
           '  - **DOUBLE**: Nhân đôi tiền cược, rút 1 lá và tự động dừng\n' +
           '• Nhà cái rút bài đến khi điểm ≥ 15\n' +
-          '• Nếu điểm > 21 thì "bust" (thua)'
+          '• Nếu điểm > 21 thì THUA'
       },
       SCORING: {
         NAME: 'Cách Tính Điểm',
@@ -161,4 +162,3 @@ export const BLACKJACK_MESSAGES = {
     }
   }
 };
-
