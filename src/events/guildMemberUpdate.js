@@ -1,6 +1,7 @@
 import { AuditLogEvent } from 'discord.js';
 import { logService } from '../commands/log/index.js';
 import { statService } from '../commands/stat/index.js';
+import { logger } from '../utils/logger.js';
 
 function formatDuration(ms) {
   if (!ms || ms <= 0) return '';
@@ -71,7 +72,11 @@ export default {
         }
       }
     } catch (error) {
-      console.error('❌ Lỗi guildMemberUpdate (moderation):', error);
+      logger.error('Lỗi guildMemberUpdate (moderation)', error, {
+        module: 'GuildMemberUpdate',
+        function: 'execute',
+        user: newMember.user?.id
+      });
     }
 
     // 2) Stats updates (existing behavior)
@@ -92,10 +97,20 @@ export default {
       if (boostChanged || rolesChanged) {
         await statService
           .updateAllStatChannels(client, guildId)
-          .catch(error => console.error('❌ Lỗi update stat channels khi member update:', error));
+          .catch(error =>
+            logger.error('Lỗi update stat channels khi member update', error, {
+              module: 'GuildMemberUpdate',
+              function: 'execute',
+              user: newMember.user?.id
+            })
+          );
       }
     } catch (error) {
-      console.error('❌ Lỗi guildMemberUpdate (stats):', error);
+      logger.error('Lỗi guildMemberUpdate (stats)', error, {
+        module: 'GuildMemberUpdate',
+        function: 'execute',
+        user: newMember.user?.id
+      });
     }
   }
 };

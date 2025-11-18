@@ -1,6 +1,7 @@
 import { AuditLogEvent } from 'discord.js';
 import { logService } from '../commands/log/index.js';
 import { greetService } from '../commands/greet/index.js';
+import { logger } from '../utils/logger.js';
 
 export default {
   name: 'guildMemberRemove',
@@ -46,7 +47,11 @@ export default {
         await greetService.sendGoodbyeGreeting(member);
       }
     } catch (error) {
-      console.error('❌ Lỗi guildMemberRemove event:', error);
+      logger.error('Lỗi guildMemberRemove event', error, {
+        module: 'GuildMemberRemove',
+        function: 'execute',
+        user: member.user?.id
+      });
     }
   }
 };

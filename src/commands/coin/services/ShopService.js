@@ -1,6 +1,7 @@
 import { userRepository, cacheRepository } from '../repositories/index.js';
 import { transactionService } from './TransactionService.js';
 import { SHOP_DATA, ROLE_MAPPING } from '../../../database/data/shop.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * ShopService - Shop and album purchase logic
@@ -41,7 +42,11 @@ class ShopService {
         albums: user.ownedAlbums || []
       };
     } catch (error) {
-      console.error('[ShopService] Error getting user albums:', error);
+      logger.error('[ShopService] Error getting user albums', error, {
+        module: 'ShopService',
+        function: 'getUserAlbums',
+        userId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -59,7 +64,12 @@ class ShopService {
 
       return result.albums.some(album => album.albumId === albumId);
     } catch (error) {
-      console.error('[ShopService] Error checking album ownership:', error);
+      logger.error('[ShopService] Error checking album ownership', error, {
+        module: 'ShopService',
+        function: 'hasAlbum',
+        userId,
+        albumId
+      });
       return false;
     }
   }
@@ -91,20 +101,32 @@ class ShopService {
       // Remove old roles
       if (rolesToRemove.length > 0) {
         await guildMember.roles.remove(rolesToRemove).catch(err => {
-          console.error('⚠️ Cannot remove old roles:', err);
+          logger.warn('Cannot remove old roles', err, {
+            module: 'ShopService',
+            function: 'updateUserRoles',
+            user: guildMember.id
+          });
         });
       }
 
       // Add new role if not already present
       if (!guildMember.roles.cache.has(newRoleId)) {
         await guildMember.roles.add(newRoleId).catch(err => {
-          console.error('⚠️ Cannot add new role:', err);
+          logger.warn('Cannot add new role', err, {
+            module: 'ShopService',
+            function: 'updateUserRoles',
+            user: guildMember.id
+          });
         });
       }
 
       return { success: true, roleId: newRoleId };
     } catch (error) {
-      console.error('[ShopService] Error updating user roles:', error);
+      logger.error('[ShopService] Error updating user roles', error, {
+        module: 'ShopService',
+        function: 'updateUserRoles',
+        user: guildMember?.id
+      });
       return { success: false, error: 'ROLE_UPDATE_FAILED' };
     }
   }
@@ -190,7 +212,12 @@ class ShopService {
         }
       };
     } catch (error) {
-      console.error('[ShopService] Error purchasing album:', error);
+      logger.error('[ShopService] Error purchasing album', error, {
+        module: 'ShopService',
+        function: 'purchaseAlbum',
+        userId,
+        albumId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -276,7 +303,12 @@ class ShopService {
         }
       };
     } catch (error) {
-      console.error('[ShopService] Error purchasing upgrade:', error);
+      logger.error('[ShopService] Error purchasing upgrade', error, {
+        module: 'ShopService',
+        function: 'purchaseUpgrade',
+        userId,
+        upgradeId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -291,7 +323,11 @@ class ShopService {
       const { UPGRADE_PACKAGES } = await import('../../../database/data/shop.js');
       return Object.values(UPGRADE_PACKAGES).find(pkg => pkg.id === upgradeId) || null;
     } catch (error) {
-      console.error('[ShopService] Error getting upgrade by ID:', error);
+      logger.error('[ShopService] Error getting upgrade by ID', error, {
+        module: 'ShopService',
+        function: 'getUpgradeById',
+        upgradeId
+      });
       return null;
     }
   }

@@ -3,6 +3,7 @@ import { hasBanMembersPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { MESSAGES } from '../../../commands/admin/utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -138,7 +139,11 @@ export default {
       try {
         banList = await message.guild.bans.fetch();
       } catch (err) {
-        console.error('[BANLIST] Error fetching ban list:', err);
+        logger.error('[BANLIST] Error fetching ban list', err, {
+          module: 'BanlistCommand',
+          function: 'execute',
+          user: message.author?.id
+        });
         return message.reply({
           embeds: [
             createErrorEmbed({
@@ -270,11 +275,19 @@ export default {
           });
         } catch (err) {
           // Message might be deleted
-          console.log('[BANLIST] Could not disable buttons:', err.message);
+          logger.info(`[BANLIST] Could not disable buttons: ${err.message}`, {
+            module: 'BanlistCommand',
+            function: 'execute',
+            user: message.author?.id
+          });
         }
       });
     } catch (err) {
-      console.error('[BANLIST] Command error:', err);
+      logger.error('[BANLIST] Command error', err, {
+        module: 'BanlistCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
 
       const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({

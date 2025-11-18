@@ -5,6 +5,7 @@ import {
 } from '../../../../utils/createEmbed.js';
 import { giftcodeService } from '../../services/index.js';
 import { COIN_MESSAGES } from '../../utils/messages.js';
+import { logger } from '../../../../utils/logger.js';
 
 export default {
   name: 'giftcode',
@@ -95,7 +96,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh giftcode:', error);
+      logger.error('Lỗi lệnh giftcode', error, {
+        module: 'GiftcodeCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(COIN_MESSAGES.GIFTCODE.ERRORS.DATABASE_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }

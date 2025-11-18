@@ -1,6 +1,7 @@
 import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname, join } from 'path';
 import { readdirSync } from 'fs';
+import { logger } from '../utils/logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -9,7 +10,10 @@ const __dirname = dirname(__filename);
  * Load tất cả commands từ thư mục commands
  */
 export async function loadCommands(client) {
-  console.log('📦 Đang tải lệnh...');
+  logger.info('Đang tải lệnh...', {
+    module: 'CommandsLoader',
+    function: 'loadCommands'
+  });
 
   let commandCount = 0;
 
@@ -53,19 +57,35 @@ export async function loadCommands(client) {
           for (const alias of command.default.aliases) {
             client.commands.set(alias, command.default);
           }
-          console.log(
-            `  ✅ Đã tải: ${
-              command.default.name
-            } (bí danh: ${command.default.aliases.join(', ')}) (${relPath})`
+          logger.info(
+            `Đã tải: ${command.default.name} (bí danh: ${command.default.aliases.join(', ')}) (${relPath})`,
+            {
+              module: 'CommandsLoader',
+              function: 'loadCommands',
+              commandName: command.default.name,
+              filePath: relPath
+            }
           );
         } else {
-          console.log(`  ✅ Đã tải: ${command.default.name} (${relPath})`);
+          logger.info(`Đã tải: ${command.default.name} (${relPath})`, {
+            module: 'CommandsLoader',
+            function: 'loadCommands',
+            commandName: command.default.name,
+            filePath: relPath
+          });
         }
       }
     } catch (error) {
-      console.error(`  ❌ Lỗi khi tải ${relPath}:`, error.message);
+      logger.error(`Lỗi khi tải ${relPath}`, error, {
+        module: 'CommandsLoader',
+        function: 'loadCommands',
+        filePath: relPath
+      });
     }
   }
 
-  console.log(`✅ Đã tải ${commandCount} lệnh!`);
+  logger.info(`Đã tải ${commandCount} lệnh!`, {
+    module: 'CommandsLoader',
+    function: 'loadCommands'
+  });
 }

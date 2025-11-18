@@ -1,3 +1,5 @@
+import { logger } from '../../../utils/logger.js';
+
 /**
  * CacheRepository - In-memory cache management for cooldown
  * Singleton pattern
@@ -132,8 +134,12 @@ class CacheRepository {
     }
 
     if (cleanedCooldowns > 0 || cleanedMultipliers > 0) {
-      console.log(
-        `🧹 Cleaned ${cleanedCooldowns} cooldown and ${cleanedMultipliers} multiplier cache entries`
+      logger.info(
+        `Cleaned ${cleanedCooldowns} cooldown and ${cleanedMultipliers} multiplier cache entries`,
+        {
+          module: 'CacheRepository',
+          function: 'cleanExpiredEntries'
+        }
       );
     }
   }

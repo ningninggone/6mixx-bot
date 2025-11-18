@@ -1,4 +1,5 @@
 import { User } from '../../../database/models/User.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * UserRepository - Data access layer for User model
@@ -20,7 +21,11 @@ class UserRepository {
       const user = await User.findOne({ userId }).lean();
       return user;
     } catch (error) {
-      console.error(`[UserRepository] Error finding user ${userId}:`, error);
+      logger.error(`[UserRepository] Error finding user ${userId}`, error, {
+        module: 'UserRepository',
+        function: 'findByUserId',
+        userId
+      });
       return null;
     }
   }
@@ -35,7 +40,11 @@ class UserRepository {
       const user = await User.findOne({ userId }, 'coins').lean();
       return user?.coins || 0;
     } catch (error) {
-      console.error('[UserRepository] Error getting balance:', error);
+      logger.error('[UserRepository] Error getting balance', error, {
+        module: 'UserRepository',
+        function: 'getUserBalance',
+        userId
+      });
       return 0;
     }
   }
@@ -56,7 +65,11 @@ class UserRepository {
 
       return { success: true, newBalance: result.coins };
     } catch (error) {
-      console.error('[UserRepository] Error adding coins:', error);
+      logger.error('[UserRepository] Error adding coins', error, {
+        module: 'UserRepository',
+        function: 'addCoins',
+        userId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -81,7 +94,11 @@ class UserRepository {
 
       return { success: true, newBalance: result.coins };
     } catch (error) {
-      console.error('[UserRepository] Error removing coins:', error);
+      logger.error('[UserRepository] Error removing coins', error, {
+        module: 'UserRepository',
+        function: 'removeCoins',
+        userId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -102,7 +119,11 @@ class UserRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('[UserRepository] Error updating cooldown:', error);
+      logger.error('[UserRepository] Error updating cooldown', error, {
+        module: 'UserRepository',
+        function: 'updateCooldown',
+        userId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -124,7 +145,11 @@ class UserRepository {
 
       return usersWithMoreCoins + 1;
     } catch (error) {
-      console.error('[UserRepository] Error getting user rank:', error);
+      logger.error('[UserRepository] Error getting user rank', error, {
+        module: 'UserRepository',
+        function: 'getUserRank',
+        userId
+      });
       return null;
     }
   }
@@ -160,7 +185,10 @@ class UserRepository {
         totalPages
       };
     } catch (error) {
-      console.error('[UserRepository] Error getting leaderboard:', error);
+      logger.error('[UserRepository] Error getting leaderboard', error, {
+        module: 'UserRepository',
+        function: 'getLeaderboard'
+      });
       return { users: [], totalUsers: 0, totalPages: 0 };
     }
   }
@@ -175,7 +203,11 @@ class UserRepository {
       const user = await User.findOne({ userId }, 'lastCoinAwardAt').lean();
       return user?.lastCoinAwardAt || null;
     } catch (error) {
-      console.error('[UserRepository] Error getting lastCoinAwardAt:', error);
+      logger.error('[UserRepository] Error getting lastCoinAwardAt', error, {
+        module: 'UserRepository',
+        function: 'getLastCoinAwardAt',
+        userId
+      });
       return null;
     }
   }

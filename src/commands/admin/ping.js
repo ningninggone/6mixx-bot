@@ -5,6 +5,7 @@ import {
   createWarningEmbed
 } from '../../utils/createEmbed.js';
 import { MESSAGES } from './utils/messages.js';
+import { logger } from '../../utils/logger.js';
 
 export default {
   name: 'ping',
@@ -58,7 +59,11 @@ export default {
       // Cập nhật tin nhắn với embed kết quả
       await sent.edit({ embeds: [resultEmbed] });
     } catch (error) {
-      console.error('Lỗi lệnh ping:', error);
+      logger.error('Lỗi lệnh ping', error, {
+        module: 'PingCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: MESSAGES.SYSTEM.ERROR.TITLE,
         description: MESSAGES.SYSTEM.ERROR.DESCRIPTION

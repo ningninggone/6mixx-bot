@@ -3,6 +3,7 @@ import { hasModerateMembersPermission } from '../../../utils/checkPermissions.js
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { MESSAGES } from '../../../commands/admin/utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -162,7 +163,11 @@ export default {
       try {
         members = await message.guild.members.fetch();
       } catch (err) {
-        console.error('[TIMEOUTLIST] Error fetching members:', err);
+        logger.error('[TIMEOUTLIST] Error fetching members', err, {
+          module: 'TimeoutlistCommand',
+          function: 'execute',
+          user: message.author?.id
+        });
         return message.reply({
           embeds: [
             createErrorEmbed({
@@ -305,11 +310,19 @@ export default {
           });
         } catch (err) {
           // Message might be deleted
-          console.log('[TIMEOUTLIST] Could not disable buttons:', err.message);
+          logger.info(`[TIMEOUTLIST] Could not disable buttons: ${err.message}`, {
+            module: 'TimeoutlistCommand',
+            function: 'execute',
+            user: message.author?.id
+          });
         }
       });
     } catch (err) {
-      console.error('[TIMEOUTLIST] Command error:', err);
+      logger.error('[TIMEOUTLIST] Command error', err, {
+        module: 'TimeoutlistCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
 
       const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({

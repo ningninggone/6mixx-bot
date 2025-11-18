@@ -1,4 +1,5 @@
 import { Giftcode } from '../../../database/models/Giftcode.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GiftcodeRepository - Data access layer for Giftcode model
@@ -23,7 +24,11 @@ class GiftcodeRepository {
       }).lean();
       return giftcode;
     } catch (error) {
-      console.error(`[GiftcodeRepository] Error finding giftcode ${code}:`, error);
+      logger.error(`[GiftcodeRepository] Error finding giftcode ${code}`, error, {
+        module: 'GiftcodeRepository',
+        function: 'findByCode',
+        code
+      });
       return null;
     }
   }
@@ -47,7 +52,10 @@ class GiftcodeRepository {
       const savedGiftcode = await giftcode.save();
       return { success: true, giftcode: savedGiftcode };
     } catch (error) {
-      console.error('[GiftcodeRepository] Error creating giftcode:', error);
+      logger.error('[GiftcodeRepository] Error creating giftcode', error, {
+        module: 'GiftcodeRepository',
+        function: 'createGiftcode'
+      });
 
       if (error.code === 11000) {
         // Duplicate key error
@@ -89,7 +97,12 @@ class GiftcodeRepository {
 
       return { success: true, giftcode };
     } catch (error) {
-      console.error('[GiftcodeRepository] Error using giftcode:', error);
+      logger.error('[GiftcodeRepository] Error using giftcode', error, {
+        module: 'GiftcodeRepository',
+        function: 'useGiftcode',
+        code,
+        userId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -109,7 +122,12 @@ class GiftcodeRepository {
 
       return !!giftcode;
     } catch (error) {
-      console.error('[GiftcodeRepository] Error checking user usage:', error);
+      logger.error('[GiftcodeRepository] Error checking user usage', error, {
+        module: 'GiftcodeRepository',
+        function: 'hasUserUsedGiftcode',
+        code,
+        userId
+      });
       return false;
     }
   }
@@ -140,7 +158,11 @@ class GiftcodeRepository {
         remaining
       };
     } catch (error) {
-      console.error('[GiftcodeRepository] Error getting usage stats:', error);
+      logger.error('[GiftcodeRepository] Error getting usage stats', error, {
+        module: 'GiftcodeRepository',
+        function: 'getUsageStats',
+        code
+      });
       return null;
     }
   }
@@ -164,7 +186,11 @@ class GiftcodeRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('[GiftcodeRepository] Error deactivating giftcode:', error);
+      logger.error('[GiftcodeRepository] Error deactivating giftcode', error, {
+        module: 'GiftcodeRepository',
+        function: 'deactivateGiftcode',
+        code
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -185,7 +211,11 @@ class GiftcodeRepository {
 
       return giftcodes;
     } catch (error) {
-      console.error('[GiftcodeRepository] Error getting giftcodes by creator:', error);
+      logger.error('[GiftcodeRepository] Error getting giftcodes by creator', error, {
+        module: 'GiftcodeRepository',
+        function: 'getGiftcodesByCreator',
+        createdBy
+      });
       return [];
     }
   }
@@ -265,7 +295,10 @@ class GiftcodeRepository {
         currentPage: page
       };
     } catch (error) {
-      console.error('[GiftcodeRepository] Error getting filtered giftcode list:', error);
+      logger.error('[GiftcodeRepository] Error getting filtered giftcode list', error, {
+        module: 'GiftcodeRepository',
+        function: 'getFilteredList'
+      });
       return {
         giftcodes: [],
         total: 0,

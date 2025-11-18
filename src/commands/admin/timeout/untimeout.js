@@ -9,6 +9,7 @@ import {
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { ADMIN_CONFIG } from '../../../commands/admin/utils/config.js';
 import { MESSAGES } from '../../../commands/admin/utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * Format thời gian còn lại của timeout
@@ -273,7 +274,12 @@ export default {
             components: []
           });
         } catch (err) {
-          console.error('[UNTIMEOUT] Execution error:', err);
+          logger.error('[UNTIMEOUT] Execution error', err, {
+            module: 'UntimeoutCommand',
+            function: 'execute',
+            user: message.author?.id,
+            targetUser: targetUser?.id
+          });
           await interaction.update({
             embeds: [
               createErrorEmbed({
@@ -305,7 +311,11 @@ export default {
         }
       });
     } catch (err) {
-      console.error('[UNTIMEOUT] Command error:', err);
+      logger.error('[UNTIMEOUT] Command error', err, {
+        module: 'UntimeoutCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
 
       const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({

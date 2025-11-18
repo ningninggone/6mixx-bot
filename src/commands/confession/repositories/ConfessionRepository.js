@@ -10,6 +10,7 @@
 
 import { Confession } from '../../../database/models/Confession.js';
 import { ERROR_CODES } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 class ConfessionRepository {
   /**
@@ -35,7 +36,12 @@ class ConfessionRepository {
       const confession = await Confession.findOne(query).lean();
       return confession;
     } catch (error) {
-      console.error(`[ConfessionRepository] Error finding confession ${confessionId}:`, error);
+      logger.error(`[ConfessionRepository] Error finding confession ${confessionId}`, error, {
+        module: 'ConfessionRepository',
+        function: 'findById',
+        guildId,
+        confessionId
+      });
       return null;
     }
   }
@@ -57,7 +63,10 @@ class ConfessionRepository {
 
       return { success: true, data: confessions };
     } catch (error) {
-      console.error('[ConfessionRepository] Error finding confessions:', error);
+      logger.error('[ConfessionRepository] Error finding confessions', error, {
+        module: 'ConfessionRepository',
+        function: 'findWithPagination'
+      });
       return { success: false, error: ERROR_CODES.OPERATION_FAILED };
     }
   }
@@ -72,7 +81,10 @@ class ConfessionRepository {
       const count = await Confession.countDocuments(query);
       return count;
     } catch (error) {
-      console.error('[ConfessionRepository] Error counting confessions:', error);
+      logger.error('[ConfessionRepository] Error counting confessions', error, {
+        module: 'ConfessionRepository',
+        function: 'count'
+      });
       return 0;
     }
   }
@@ -88,7 +100,12 @@ class ConfessionRepository {
       const saved = await confession.save();
       return { success: true, data: saved.toObject() };
     } catch (error) {
-      console.error('[ConfessionRepository] Error creating confession:', error);
+      logger.error('[ConfessionRepository] Error creating confession', error, {
+        module: 'ConfessionRepository',
+        function: 'create',
+        guildId: data.guildId,
+        userId: data.userId
+      });
       return { success: false, error: ERROR_CODES.CANNOT_SUBMIT };
     }
   }
@@ -114,7 +131,12 @@ class ConfessionRepository {
 
       return { success: true, data: confession };
     } catch (error) {
-      console.error('[ConfessionRepository] Error updating confession:', error);
+      logger.error('[ConfessionRepository] Error updating confession', error, {
+        module: 'ConfessionRepository',
+        function: 'update',
+        guildId,
+        confessionId
+      });
       return { success: false, error: ERROR_CODES.OPERATION_FAILED };
     }
   }
@@ -130,7 +152,12 @@ class ConfessionRepository {
       await Confession.deleteOne({ guildId, confessionId });
       return { success: true };
     } catch (error) {
-      console.error('[ConfessionRepository] Error deleting confession:', error);
+      logger.error('[ConfessionRepository] Error deleting confession', error, {
+        module: 'ConfessionRepository',
+        function: 'delete',
+        guildId,
+        confessionId
+      });
       return { success: false, error: ERROR_CODES.CANNOT_DELETE };
     }
   }
@@ -149,7 +176,11 @@ class ConfessionRepository {
 
       return lastConfession ? lastConfession.confessionId + 1 : 1;
     } catch (error) {
-      console.error('[ConfessionRepository] Error getting next confession ID:', error);
+      logger.error('[ConfessionRepository] Error getting next confession ID', error, {
+        module: 'ConfessionRepository',
+        function: 'getNextConfessionId',
+        guildId
+      });
       return 1;
     }
   }

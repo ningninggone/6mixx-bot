@@ -9,6 +9,7 @@ import {
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { ADMIN_CONFIG } from '../../../commands/admin/utils/config.js';
 import { MESSAGES } from '../../../commands/admin/utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'ban',
@@ -108,7 +109,11 @@ export default {
           });
         }
       } catch (err) {
-        console.error('[BAN] Error checking ban list:', err);
+        logger.error('[BAN] Error checking ban list', err, {
+          module: 'BanCommand',
+          function: 'execute',
+          user: message.author?.id
+        });
       }
 
       const targetMember = getMemberById(targetUser.id, message);
@@ -297,7 +302,12 @@ export default {
             });
           } catch (dmError) {
             // User has DMs disabled or blocked the bot - continue with ban
-            console.log('[BAN] Could not DM user:', dmError.message);
+            logger.info(`[BAN] Could not DM user: ${dmError.message}`, {
+              module: 'BanCommand',
+              function: 'execute',
+              user: message.author?.id,
+              targetUser: targetUser?.id
+            });
           }
 
           // Perform the ban
@@ -344,7 +354,12 @@ export default {
             components: []
           });
         } catch (err) {
-          console.error('[BAN] Execution error:', err);
+          logger.error('[BAN] Execution error', err, {
+            module: 'BanCommand',
+            function: 'execute',
+            user: message.author?.id,
+            targetUser: targetUser?.id
+          });
           await interaction.update({
             embeds: [
               createErrorEmbed({
@@ -373,7 +388,11 @@ export default {
         }
       });
     } catch (err) {
-      console.error('[BAN] Command error:', err);
+      logger.error('[BAN] Command error', err, {
+        module: 'BanCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
 
       const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({

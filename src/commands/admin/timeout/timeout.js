@@ -9,6 +9,7 @@ import {
 import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { ADMIN_CONFIG } from '../../../commands/admin/utils/config.js';
 import { MESSAGES } from '../../../commands/admin/utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 const MAX_TIMEOUT_DURATION = 28 * 24 * 60 * 60 * 1000; // 28 ngày (giới hạn Discord)
 
@@ -327,7 +328,12 @@ export default {
             components: []
           });
         } catch (err) {
-          console.error('[TIMEOUT] Execution error:', err);
+          logger.error('[TIMEOUT] Execution error', err, {
+            module: 'TimeoutCommand',
+            function: 'execute',
+            user: message.author?.id,
+            targetUser: targetUser?.id
+          });
           await interaction.update({
             embeds: [
               createErrorEmbed({
@@ -356,7 +362,11 @@ export default {
         }
       });
     } catch (err) {
-      console.error('[TIMEOUT] Command error:', err);
+      logger.error('[TIMEOUT] Command error', err, {
+        module: 'TimeoutCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
 
       const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({

@@ -6,6 +6,7 @@
 
 import { Guild } from '../../../database/models/Guild.js';
 import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
+import { logger } from '../../../utils/logger.js';
 
 class GuildRepository {
   /**
@@ -23,7 +24,11 @@ class GuildRepository {
         data: config
       };
     } catch (error) {
-      console.error('❌ [GuildRepository] Error getting temp voice config:', error);
+      logger.error('[GuildRepository] Error getting temp voice config', error, {
+        module: 'GuildRepository',
+        function: 'getTempVoiceConfig',
+        guildId
+      });
       return {
         success: false,
         error: 'Failed to get config'
@@ -51,7 +56,11 @@ class GuildRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [GuildRepository] Error setting temp voice config:', error);
+      logger.error('[GuildRepository] Error setting temp voice config', error, {
+        module: 'GuildRepository',
+        function: 'setTempVoiceConfig',
+        guildId
+      });
       return {
         success: false,
         error: 'Failed to set config'

@@ -1,6 +1,7 @@
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'coinhelp',
@@ -49,7 +50,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh coinhelp:', error);
+      logger.error('Lỗi lệnh coinhelp', error, {
+        module: 'CoinHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createInfoEmbed({
         title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
         description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description

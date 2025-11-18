@@ -1,6 +1,7 @@
 import { hasManageChannelsPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../../../commands/admin/utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'unlock',
@@ -60,7 +61,11 @@ export default {
       // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('Lỗi lệnh unlock:', error);
+      logger.error('Lỗi lệnh unlock', error, {
+        module: 'UnlockCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: MESSAGES.UNLOCK.EXECUTION_ERROR.TITLE,
         description: MESSAGES.UNLOCK.EXECUTION_ERROR.DESCRIPTION

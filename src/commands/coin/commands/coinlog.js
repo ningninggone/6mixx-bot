@@ -9,6 +9,7 @@ import { COIN_CONFIG } from '../utils/config.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { formatDate } from '../utils/helpers.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { logger } from '../../../utils/logger.js';
 
 // Transaction types
 const TRANSACTION_TYPES = {
@@ -258,7 +259,11 @@ export default {
         components: [navRow, filterRow]
       });
     } catch (error) {
-      console.error('❌ Lỗi lệnh coinlog:', error);
+      logger.error('Lỗi lệnh coinlog', error, {
+        module: 'CoinLogCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
         description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description

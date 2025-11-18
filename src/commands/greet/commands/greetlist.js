@@ -7,6 +7,7 @@ import {
 import { greetService } from '../services/index.js';
 import { GREET_MESSAGES } from '../utils/messages.js';
 import { formatGreetConfig } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'greetlist',
@@ -55,7 +56,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[GREETLIST] Command error:', error);
+      logger.error('[GREETLIST] Command error', error, {
+        module: 'GreetListCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(GREET_MESSAGES.ERRORS.SYSTEM);
       await message.reply({ embeds: [errorEmbed] });
     }

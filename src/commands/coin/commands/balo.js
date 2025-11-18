@@ -2,6 +2,7 @@ import { createInfoEmbed, createWarningEmbed } from '../../../utils/createEmbed.
 import { shopService, coinService } from '../services/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'balo',
@@ -101,7 +102,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh balo:', error);
+      logger.error('Lỗi lệnh balo', error, {
+        module: 'BaloCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createWarningEmbed({
         title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
         description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description

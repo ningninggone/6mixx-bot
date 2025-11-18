@@ -1,12 +1,17 @@
 import { ActivityType } from 'discord.js';
 import { BOT_ACTIVITY } from '../config/bot.js';
+import { logger } from '../utils/logger.js';
 
 export default {
   name: 'clientReady',
 
   execute(client) {
     // Log bot info khi ready
-    console.log(`Bot sẵn sàng | ${client.user.tag} | ${client.guilds.cache.size} servers`);
+    logger.info(`Bot sẵn sàng | ${client.user.tag} | ${client.guilds.cache.size} servers`, {
+      module: 'ReadyEvent',
+      function: 'execute',
+      guild: `${client.guilds.cache.size} servers`
+    });
 
     // Set bot presence/activity
     // Map string to ActivityType enum

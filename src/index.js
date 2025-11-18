@@ -4,18 +4,25 @@ import express from 'express';
 import { connectDatabase } from './database/connection.js';
 import { loadCommands } from './commands/index.js';
 import { loadEvents } from './events/index.js';
+import { logger } from './utils/logger.js';
 
 // Load environment variables
 dotenv.config();
 
 // Kiểm tra biến môi trường
 if (!process.env.DISCORD_TOKEN) {
-  console.error('❌ Thiếu DISCORD_TOKEN trong file .env');
+  logger.error('Thiếu DISCORD_TOKEN trong file .env', null, {
+    module: 'Main',
+    function: 'EnvironmentCheck'
+  });
   process.exit(1);
 }
 
 if (!process.env.MONGO_URI) {
-  console.error('❌ Thiếu MONGO_URI trong file .env');
+  logger.error('Thiếu MONGO_URI trong file .env', null, {
+    module: 'Main',
+    function: 'EnvironmentCheck'
+  });
   process.exit(1);
 }
 
@@ -58,13 +65,19 @@ app.get('/', (req, res) => {
 
 // Start HTTP server
 app.listen(PORT, () => {
-  console.log(`🌐 Health check server đang chạy trên port ${PORT}`);
+  logger.info(`Health check server đang chạy trên port ${PORT}`, {
+    module: 'Main',
+    function: 'HTTP Server'
+  });
 });
 
 // Main function
 async function main() {
   try {
-    console.log('🚀 Đang khởi động bot...');
+    logger.info('Đang khởi động bot...', {
+      module: 'Main',
+      function: 'main'
+    });
 
     // 1. Kết nối MongoDB
     await connectDatabase();
@@ -77,8 +90,20 @@ async function main() {
 
     // 4. Login Discord bot
     await client.login(process.env.DISCORD_TOKEN);
+
+    // Initialize logger with client after login
+    client.once('ready', () => {
+      logger.init(client);
+      logger.info('Logger initialized with Discord client', {
+        module: 'Main',
+        function: 'main'
+      });
+    });
   } catch (error) {
-    console.error('❌ Lỗi khi khởi động bot:', error);
+    logger.error('Lỗi khi khởi động bot', error, {
+      module: 'Main',
+      function: 'main'
+    });
     process.exit(1);
   }
 }
@@ -88,17 +113,26 @@ main();
 
 // Error handling
 process.on('unhandledRejection', error => {
-  console.error('❌ Unhandled promise rejection:', error);
+  logger.error('Unhandled promise rejection', error, {
+    module: 'Main',
+    function: 'unhandledRejection'
+  });
 });
 
 process.on('uncaughtException', error => {
-  console.error('❌ Uncaught exception:', error);
+  logger.error('Uncaught exception', error, {
+    module: 'Main',
+    function: 'uncaughtException'
+  });
   process.exit(1);
 });
 
 // Graceful shutdown - flush pending updates trước khi exit
 process.on('SIGINT', async () => {
-  console.log('\n🛑 Nhận tín hiệu SIGINT, đang tắt bot...');
+  logger.info('Nhận tín hiệu SIGINT, đang tắt bot...', {
+    module: 'Main',
+    function: 'SIGINT'
+  });
 
   try {
     // Flush tất cả pending DB updates
@@ -107,10 +141,16 @@ process.on('SIGINT', async () => {
 
     // Đóng kết nối Discord
     await client.destroy();
-    console.log('✅ Bot đã tắt an toàn');
+    logger.info('Bot đã tắt an toàn', {
+      module: 'Main',
+      function: 'SIGINT'
+    });
     process.exit(0);
   } catch (error) {
-    console.error('❌ Lỗi khi tắt bot:', error);
+    logger.error('Lỗi khi tắt bot', error, {
+      module: 'Main',
+      function: 'SIGINT'
+    });
     process.exit(1);
   }
 });

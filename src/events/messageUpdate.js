@@ -1,6 +1,7 @@
 import { createWarningEmbed } from '../utils/createEmbed.js';
 import { LOG_MESSAGES } from '../commands/log/utils/messages.js';
 import { guildRepository } from '../commands/log/index.js';
+import { logger } from '../utils/logger.js';
 
 function truncate(text, max = 950) {
   if (!text) return '';
@@ -85,7 +86,13 @@ export default {
 
       await logChannel.send({ embeds: [embed] }).catch(() => {});
     } catch (error) {
-      console.error('❌ Lỗi xử lý messageUpdate:', error);
+      logger.error('Lỗi xử lý messageUpdate', error, {
+        module: 'MessageUpdate',
+        function: 'execute',
+        guild: msg?.guild?.id,
+        channel: msg?.channel?.id,
+        messageId: msg?.id
+      });
     }
   }
 };

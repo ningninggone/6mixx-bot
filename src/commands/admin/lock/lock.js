@@ -1,6 +1,7 @@
 import { hasManageChannelsPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../../../commands/admin/utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'lock',
@@ -59,7 +60,11 @@ export default {
       // Xóa tin nhắn lệnh
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('Lỗi lệnh lock:', error);
+      logger.error('Lỗi lệnh lock', error, {
+        module: 'LockCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

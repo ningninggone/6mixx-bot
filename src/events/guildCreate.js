@@ -1,4 +1,5 @@
 import { Guild as GuildModel } from '../database/models/Guild.js';
+import { logger } from '../utils/logger.js';
 
 export default {
   name: 'guildCreate',
@@ -10,7 +11,11 @@ export default {
       const existing = await GuildModel.findOne({ guildId: guild.id });
 
       if (existing) {
-        console.log(`[guildCreate] Đã có bản ghi cho guild ${guild.name} (${guild.id})`);
+        logger.info(`Đã có bản ghi cho guild ${guild.name} (${guild.id})`, {
+          module: 'GuildCreate',
+          function: 'execute',
+          guild: guild.id
+        });
         return;
       }
 
@@ -25,9 +30,17 @@ export default {
 
       await newGuild.save();
 
-      console.log(`[guildCreate] Đã tạo bản ghi mới cho guild ${guild.name} (${guild.id})`);
+      logger.info(`Đã tạo bản ghi mới cho guild ${guild.name} (${guild.id})`, {
+        module: 'GuildCreate',
+        function: 'execute',
+        guild: guild.id
+      });
     } catch (error) {
-      console.error(`[guildCreate] Lỗi khi tạo bản ghi cho guild ${guild.id}:`, error);
+      logger.error(`Lỗi khi tạo bản ghi cho guild ${guild.id}`, error, {
+        module: 'GuildCreate',
+        function: 'execute',
+        guild: guild.id
+      });
     }
   }
 };

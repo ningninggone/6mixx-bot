@@ -1,4 +1,5 @@
 import { transactionRepository } from '../repositories/index.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * TransactionService - Transaction operations
@@ -19,7 +20,10 @@ class TransactionService {
       const result = await transactionRepository.createTransaction(transactionData);
       return result;
     } catch (error) {
-      console.error('[TransactionService] Error logging transaction:', error);
+      logger.error('[TransactionService] Error logging transaction', error, {
+        module: 'TransactionService',
+        function: 'logTransaction'
+      });
       return { success: false, error: 'TRANSACTION_LOG_FAILED' };
     }
   }
@@ -54,7 +58,11 @@ class TransactionService {
         data: result
       };
     } catch (error) {
-      console.error('[TransactionService] Error getting transaction history:', error);
+      logger.error('[TransactionService] Error getting transaction history', error, {
+        module: 'TransactionService',
+        function: 'getTransactionHistory',
+        userId
+      });
       return { success: false, error: 'HISTORY_FETCH_FAILED' };
     }
   }

@@ -6,6 +6,7 @@ import {
   createSuccessEmbed
 } from '../../utils/createEmbed.js';
 import { MESSAGES } from './utils/messages.js';
+import { logger } from '../../utils/logger.js';
 
 export default {
   name: 'clear',
@@ -118,7 +119,11 @@ export default {
       const infoMessage = await message.channel.send({ embeds: [resultEmbed] });
       setTimeout(() => infoMessage.delete().catch(() => {}), ADMIN_CONFIG.CLEAR_INFO_MESSAGE_DELAY);
     } catch (error) {
-      console.error('Lỗi lệnh clear:', error);
+      logger.error('Lỗi lệnh clear', error, {
+        module: 'ClearCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

@@ -7,6 +7,7 @@ import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js
 import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { formatTrustedList } from '../utils/helpers.js';
 import { validationService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'voiceinfo',
@@ -68,9 +69,18 @@ export default {
       await message.reply({ embeds: [embed] });
 
       // Log
-      console.log(`ℹ️ [voiceinfo] Info displayed for ${channel.id} by ${message.author.tag}`);
+      logger.info(`Info displayed for ${channel.id} by ${message.author.tag}`, {
+        module: 'VoiceInfoCommand',
+        function: 'execute',
+        user: message.author.id,
+        channel: channel.id
+      });
     } catch (error) {
-      console.error('❌ [voiceinfo] Unexpected error:', error);
+      logger.error('[voiceinfo] Unexpected error', error, {
+        module: 'VoiceInfoCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

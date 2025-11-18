@@ -4,6 +4,7 @@ import { confessionHandler } from '../commands/confession/index.js';
 import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
 import { coinHandler } from '../commands/coin/index.js';
 import { blackjackHandler } from '../commands/games/blackjack/index.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * Event: interactionCreate
@@ -28,7 +29,12 @@ export default {
         }
 
         // Unknown slash command
-        console.warn(`⚠️ Unknown slash command: ${commandName}`);
+        logger.warn(`Unknown slash command: ${commandName}`, {
+          module: 'InteractionCreate',
+          function: 'execute',
+          command: commandName,
+          user: interaction.user?.id
+        });
         return;
       }
 
@@ -137,7 +143,13 @@ export default {
         return;
       }
     } catch (error) {
-      console.error('❌ Lỗi interactionCreate event:', error);
+      logger.error('Lỗi interactionCreate event', error, {
+        module: 'InteractionCreate',
+        function: 'execute',
+        user: interaction.user?.id,
+        guild: interaction.guild?.id,
+        interactionType: interaction.type
+      });
 
       // Reply error nếu chưa reply
       if (!interaction.replied && !interaction.deferred) {

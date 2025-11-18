@@ -8,6 +8,7 @@ import { COIN_CONFIG } from '../utils/config.js';
 import { coinService, leaderboardService } from '../services/index.js';
 import { cacheRepository, userRepository } from '../repositories/index.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'coinbalance',
@@ -80,7 +81,11 @@ export default {
         embeds: [embed]
       });
     } catch (error) {
-      console.error('❌ Lỗi lệnh coinbalance:', error);
+      logger.error('Lỗi lệnh coinbalance', error, {
+        module: 'CoinBalanceCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
         description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description

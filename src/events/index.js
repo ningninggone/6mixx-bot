@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { readdirSync } from 'fs';
+import { logger } from '../utils/logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -9,7 +10,10 @@ const __dirname = dirname(__filename);
  * Load tất cả events
  */
 export async function loadEvents(client) {
-  console.log('📦 Đang tải sự kiện...');
+  logger.info('Đang tải sự kiện...', {
+    module: 'EventsLoader',
+    function: 'loadEvents'
+  });
 
   let eventCount = 0;
 
@@ -26,12 +30,23 @@ export async function loadEvents(client) {
         client.on(event.default.name, (...args) => event.default.execute(...args, client));
 
         eventCount++;
-        console.log(`  ✅ Đã tải sự kiện: ${event.default.name}`);
+        logger.info(`Đã tải sự kiện: ${event.default.name}`, {
+          module: 'EventsLoader',
+          function: 'loadEvents',
+          eventName: event.default.name
+        });
       }
     } catch (error) {
-      console.error(`  ❌ Lỗi khi tải sự kiện ${file}:`, error.message);
+      logger.error(`Lỗi khi tải sự kiện ${file}`, error, {
+        module: 'EventsLoader',
+        function: 'loadEvents',
+        fileName: file
+      });
     }
   }
 
-  console.log(`✅ Đã tải ${eventCount} sự kiện!`);
+  logger.info(`Đã tải ${eventCount} sự kiện!`, {
+    module: 'EventsLoader',
+    function: 'loadEvents'
+  });
 }

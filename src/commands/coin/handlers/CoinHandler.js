@@ -8,6 +8,7 @@ import { leaderboardService, transactionService } from '../services/index.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { formatDate } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * CoinHandler - Handle coin button interactions
@@ -138,19 +139,35 @@ class CoinHandler {
                 ephemeral: true
               });
             } catch (replyError) {
-              console.error('❌ Không thể update leaderboard buttons:', replyError.message);
+              logger.error('Không thể update leaderboard buttons', replyError, {
+                module: 'CoinHandler',
+                function: 'handleLeaderboardButton',
+                user: interaction.user?.id
+              });
             }
           }
         } else if (errorCode === 40060 || errorMessage.includes('already been acknowledged')) {
-          console.log('ℹ️ Interaction already acknowledged, skipping update');
+          logger.info('Interaction already acknowledged, skipping update', {
+            module: 'CoinHandler',
+            function: 'handleLeaderboardButton',
+            user: interaction.user?.id
+          });
         } else {
-          console.error('❌ Lỗi update leaderboard:', error.message);
+          logger.error('Lỗi update leaderboard', error, {
+            module: 'CoinHandler',
+            function: 'handleLeaderboardButton',
+            user: interaction.user?.id
+          });
         }
       }
 
       return true;
     } catch (error) {
-      console.error('[CoinHandler] Error handling leaderboard button:', error);
+      logger.error('[CoinHandler] Error handling leaderboard button', error, {
+        module: 'CoinHandler',
+        function: 'handleLeaderboardButton',
+        user: interaction.user?.id
+      });
       return false;
     }
   }
@@ -277,7 +294,11 @@ class CoinHandler {
 
       return true;
     } catch (error) {
-      console.error('[CoinHandler] Error handling log button:', error);
+      logger.error('[CoinHandler] Error handling log button', error, {
+        module: 'CoinHandler',
+        function: 'handleLogButton',
+        user: interaction.user?.id
+      });
       return false;
     }
   }

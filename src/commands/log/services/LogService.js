@@ -1,5 +1,6 @@
 import { guildRepository } from '../repositories/index.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * LogService - Core business logic for Log feature
@@ -23,7 +24,12 @@ class LogService {
       const result = await guildRepository.setupMessageLog(guildId, channelId, sourceChannelIds);
       return result;
     } catch (error) {
-      console.error('[LogService] Error setting up message log:', error);
+      logger.error('[LogService] Error setting up message log', error, {
+        module: 'LogService',
+        function: 'setupMessageLog',
+        guildId,
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -39,7 +45,12 @@ class LogService {
       const result = await guildRepository.setupModerationLog(guildId, channelId);
       return result;
     } catch (error) {
-      console.error('[LogService] Error setting up moderation log:', error);
+      logger.error('[LogService] Error setting up moderation log', error, {
+        module: 'LogService',
+        function: 'setupModerationLog',
+        guildId,
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -68,7 +79,11 @@ class LogService {
         data: config
       };
     } catch (error) {
-      console.error('[LogService] Error getting log config:', error);
+      logger.error('[LogService] Error getting log config', error, {
+        module: 'LogService',
+        function: 'getLogConfig',
+        guildId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -126,7 +141,12 @@ class LogService {
 
       await logChannel.send({ embeds: [embed] }).catch(() => {});
     } catch (error) {
-      console.error('[LogService] Error sending moderation log:', error);
+      logger.error('[LogService] Error sending moderation log', error, {
+        module: 'LogService',
+        function: 'sendModerationLog',
+        guildId: guild?.id,
+        action
+      });
     }
   }
 
@@ -146,7 +166,12 @@ class LogService {
       // Otherwise, only log if in source list
       return sourceChannelIds.includes(channelId);
     } catch (error) {
-      console.error('[LogService] Error checking message channel:', error);
+      logger.error('[LogService] Error checking message channel', error, {
+        module: 'LogService',
+        function: 'shouldLogMessageChannel',
+        guildId,
+        channelId
+      });
       return false;
     }
   }

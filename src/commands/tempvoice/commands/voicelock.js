@@ -7,6 +7,7 @@ import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed
 import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { tempVoiceRepository } from '../repositories/index.js';
 import { validationService, permissionService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'voicelock',
@@ -53,9 +54,18 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      console.log(`🔒 [voicelock] Channel locked: ${channel.id} by ${message.author.tag}`);
+      logger.info(`Channel locked: ${channel.id} by ${message.author.tag}`, {
+        module: 'VoiceLockCommand',
+        function: 'execute',
+        user: message.author.id,
+        channel: channel.id
+      });
     } catch (error) {
-      console.error('❌ [voicelock] Unexpected error:', error);
+      logger.error('[voicelock] Unexpected error', error, {
+        module: 'VoiceLockCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

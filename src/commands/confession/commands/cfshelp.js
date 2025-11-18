@@ -7,6 +7,7 @@ import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js
 
 // Feature imports
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'cfshelp',
@@ -33,7 +34,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[CFSHELP] Command error:', error);
+      logger.error('[CFSHELP] Command error', error, {
+        module: 'CfsHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

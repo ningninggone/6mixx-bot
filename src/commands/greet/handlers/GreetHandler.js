@@ -1,4 +1,5 @@
 import { greetService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GreetHandler - Handle member join/leave events
@@ -16,7 +17,11 @@ class GreetHandler {
     try {
       await greetService.sendHelloGreeting(member);
     } catch (error) {
-      console.error('[GreetHandler] Error handling member join:', error);
+      logger.error('[GreetHandler] Error handling member join', error, {
+        module: 'GreetHandler',
+        function: 'handleMemberJoin',
+        user: member.user?.id
+      });
     }
   }
 
@@ -29,7 +34,11 @@ class GreetHandler {
     try {
       await greetService.sendGoodbyeGreeting(member);
     } catch (error) {
-      console.error('[GreetHandler] Error handling member leave:', error);
+      logger.error('[GreetHandler] Error handling member leave', error, {
+        module: 'GreetHandler',
+        function: 'handleMemberLeave',
+        user: member.user?.id
+      });
     }
   }
 }

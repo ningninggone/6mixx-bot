@@ -12,6 +12,7 @@ import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { sanitizeChannelName } from '../utils/helpers.js';
 import { tempVoiceRepository } from '../repositories/index.js';
 import { validationService, channelService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'voicerename',
@@ -67,9 +68,18 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      console.log(`✏️ [voicerename] Channel renamed to "${newName}" by ${message.author.tag}`);
+      logger.info(`Channel renamed to "${newName}" by ${message.author.tag}`, {
+        module: 'VoiceRenameCommand',
+        function: 'execute',
+        user: message.author.id,
+        channel: channel.id
+      });
     } catch (error) {
-      console.error('❌ [voicerename] Unexpected error:', error);
+      logger.error('[voicerename] Unexpected error', error, {
+        module: 'VoiceRenameCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

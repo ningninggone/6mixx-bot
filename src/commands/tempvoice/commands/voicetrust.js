@@ -8,6 +8,7 @@ import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { extractMentionedIds } from '../utils/helpers.js';
 import { tempVoiceRepository } from '../repositories/index.js';
 import { validationService, permissionService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'voicetrust',
@@ -75,11 +76,18 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      console.log(
-        `✅ [voicetrust] Added trusted: ${mentionList.length} entities for ${channel.id} by ${message.author.tag}`
-      );
+      logger.info(`Added trusted: ${mentionList.length} entities for ${channel.id} by ${message.author.tag}`, {
+        module: 'VoiceTrustCommand',
+        function: 'execute',
+        user: message.author.id,
+        channel: channel.id
+      });
     } catch (error) {
-      console.error('❌ [voicetrust] Unexpected error:', error);
+      logger.error('[voicetrust] Unexpected error', error, {
+        module: 'VoiceTrustCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

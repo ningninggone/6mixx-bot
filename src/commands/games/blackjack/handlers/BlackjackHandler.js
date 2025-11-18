@@ -13,6 +13,7 @@ import { formatCards, calculateScore, formatCoinAmount } from '../utils/helpers.
 import { GAME_STATES } from '../utils/constants.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
+import { logger } from '../../../../utils/logger.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BlackjackHandler {
@@ -64,7 +65,11 @@ class BlackjackHandler {
           return false;
       }
     } catch (error) {
-      console.error('[BlackjackHandler] Error handling button:', error);
+      logger.error('[BlackjackHandler] Error handling button', error, {
+        module: 'BlackjackHandler',
+        function: 'handleButtonInteraction',
+        user: interaction.user?.id
+      });
       return false;
     }
   }

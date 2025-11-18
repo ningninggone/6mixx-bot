@@ -50,6 +50,7 @@ import { Confession } from '../../../database/models/Confession.js';
 import { User } from '../../../database/models/User.js';
 import { transactionService, cacheRepository } from '../../coin/index.js';
 import { COIN_CONFIG } from '../../coin/utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * Send DM notification with error handling
@@ -64,9 +65,17 @@ async function sendDM(user, embed) {
     return true;
   } catch (error) {
     if (error.code === 50007) {
-      console.error(`⚠️ Cannot DM ${user.username}: User blocked bot or DMs disabled`);
+      logger.warn(`Cannot DM ${user.username}: User blocked bot or DMs disabled`, {
+        module: 'ConfessionHandler',
+        function: 'sendDM',
+        user: user.id
+      });
     } else {
-      console.error(`❌ Error sending DM to ${user.username}:`, error);
+      logger.error(`Error sending DM to ${user.username}`, error, {
+        module: 'ConfessionHandler',
+        function: 'sendDM',
+        user: user.id
+      });
     }
     return false;
   }
@@ -193,7 +202,11 @@ class ConfessionHandler {
 
       await interaction.showModal(modal);
     } catch (error) {
-      console.error('[ConfessionHandler] Error showing submit modal:', error);
+      logger.error('[ConfessionHandler] Error showing submit modal', error, {
+        module: 'ConfessionHandler',
+        function: 'handleSubmitButton',
+        user: interaction.user?.id
+      });
       if (!interaction.replied && !interaction.deferred) {
         const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_SUBMIT_FORM);
         await interaction
@@ -288,7 +301,11 @@ class ConfessionHandler {
       const successEmbed = createSuccessEmbed(MESSAGES.SUCCESS.SUBMITTED);
       await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
-      console.error('[ConfessionHandler] Error handling submit modal:', error);
+      logger.error('[ConfessionHandler] Error handling submit modal', error, {
+        module: 'ConfessionHandler',
+        function: 'handleSubmitModal',
+        user: interaction.user?.id
+      });
       if (interaction.deferred) {
         const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SUBMIT);
         await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
@@ -425,11 +442,22 @@ class ConfessionHandler {
             ? `${finalReward} ${COIN_CONFIG.EMOJI_MIXX_COIN} (${baseReward} × ${multiplier}x)`
             : `${finalReward} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
 
-        console.log(
-          `🎉 Confession #${confessionId} approved: +${logAmount} for user ${confession.authorId}`
+        logger.info(
+          `Confession #${confessionId} approved: +${logAmount} for user ${confession.authorId}`,
+          {
+            module: 'ConfessionHandler',
+            function: 'handleApproveButton',
+            confessionId,
+            user: confession.authorId
+          }
         );
       } catch (error) {
-        console.error('[ConfessionHandler] Error awarding coins:', error);
+        logger.error('[ConfessionHandler] Error awarding coins', error, {
+          module: 'ConfessionHandler',
+          function: 'handleApproveButton',
+          confessionId,
+          user: confession.authorId
+        });
       }
 
       // Send DM
@@ -516,7 +544,11 @@ class ConfessionHandler {
 
       await message.edit({ embeds: [rejectedEmbed], components: [] }).catch(() => {});
     } catch (error) {
-      console.error('[ConfessionHandler] Error handling reject button:', error);
+      logger.error('[ConfessionHandler] Error handling reject button', error, {
+        module: 'ConfessionHandler',
+        function: 'handleRejectButton',
+        user: interaction.user?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_REJECT);
       await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
     }
@@ -570,7 +602,11 @@ class ConfessionHandler {
         flags: MessageFlags.Ephemeral
       });
     } catch (error) {
-      console.error('[ConfessionHandler] Error showing delete confirmation:', error);
+      logger.error('[ConfessionHandler] Error showing delete confirmation', error, {
+        module: 'ConfessionHandler',
+        function: 'handleDeleteButton',
+        user: interaction.user?.id
+      });
       if (!interaction.replied && !interaction.deferred) {
         const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.SYSTEM_ERROR);
         await interaction
@@ -640,7 +676,11 @@ class ConfessionHandler {
 
       await interaction.update({ embeds: [successEmbed], components: [] });
     } catch (error) {
-      console.error('[ConfessionHandler] Error deleting confession:', error);
+      logger.error('[ConfessionHandler] Error deleting confession', error, {
+        module: 'ConfessionHandler',
+        function: 'handleConfirmDeleteButton',
+        user: interaction.user?.id
+      });
       if (!interaction.replied && !interaction.deferred) {
         const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE);
         await interaction
@@ -672,7 +712,11 @@ class ConfessionHandler {
 
       await interaction.update({ embeds: [cancelEmbed], components: [] });
     } catch (error) {
-      console.error('[ConfessionHandler] Error canceling delete:', error);
+      logger.error('[ConfessionHandler] Error canceling delete', error, {
+        module: 'ConfessionHandler',
+        function: 'handleCancelDeleteButton',
+        user: interaction.user?.id
+      });
       if (!interaction.replied && !interaction.deferred) {
         const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.SYSTEM_ERROR);
         await interaction
@@ -738,7 +782,11 @@ class ConfessionHandler {
 
       await interaction.showModal(modal);
     } catch (error) {
-      console.error('[ConfessionHandler] Error showing comment modal:', error);
+      logger.error('[ConfessionHandler] Error showing comment modal', error, {
+        module: 'ConfessionHandler',
+        function: 'handleCommentButton',
+        user: interaction.user?.id
+      });
       if (!interaction.replied && !interaction.deferred) {
         const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_OPEN_COMMENT_FORM);
         await interaction
@@ -813,7 +861,11 @@ class ConfessionHandler {
       const successEmbed = createSuccessEmbed(MESSAGES.SUCCESS.COMMENT_SENT);
       await interaction.reply({ embeds: [successEmbed], flags: MessageFlags.Ephemeral });
     } catch (error) {
-      console.error('[ConfessionHandler] Error handling comment modal:', error);
+      logger.error('[ConfessionHandler] Error handling comment modal', error, {
+        module: 'ConfessionHandler',
+        function: 'handleCommentModal',
+        user: interaction.user?.id
+      });
       if (!interaction.replied && !interaction.deferred) {
         const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_COMMENT);
         await interaction
@@ -913,7 +965,11 @@ class ConfessionHandler {
 
       await interaction.update({ embeds: [embed], components: [navRow, filterRow] });
     } catch (error) {
-      console.error('[ConfessionHandler] Error handling list interaction:', error);
+      logger.error('[ConfessionHandler] Error handling list interaction', error, {
+        module: 'ConfessionHandler',
+        function: 'handleListInteraction',
+        user: interaction.user?.id
+      });
       if (!interaction.replied && !interaction.deferred) {
         const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
         await interaction
@@ -1113,7 +1169,10 @@ class ConfessionHandler {
         components: buttonsRow.components.length > 0 ? [buttonsRow] : []
       });
     } catch (error) {
-      console.error('[ConfessionHandler] Error updating info message:', error);
+      logger.error('[ConfessionHandler] Error updating info message', error, {
+        module: 'ConfessionHandler',
+        function: 'updateInfoMessage'
+      });
     }
   }
 }

@@ -4,6 +4,7 @@ import { createErrorEmbed, createInfoEmbed } from '../../../../utils/createEmbed
 // Feature imports
 import { BAUCUA_MESSAGES } from '../utils/messages.js';
 import { BAUCUA_CONFIG } from '../utils/config.js';
+import { logger } from '../../../../utils/logger.js';
 
 export default {
   name: 'baucuahelp',
@@ -43,7 +44,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[BAUCUAHELP] Command error:', error);
+      logger.error('[BAUCUAHELP] Command error', error, {
+        module: 'BaucuaHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

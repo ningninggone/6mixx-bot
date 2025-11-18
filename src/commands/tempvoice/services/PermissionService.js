@@ -5,6 +5,7 @@
  */
 
 import { PermissionFlagsBits } from 'discord.js';
+import { logger } from '../../../utils/logger.js';
 
 class PermissionService {
   /**
@@ -57,7 +58,12 @@ class PermissionService {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [PermissionService] Error applying lock state:', error);
+      logger.error('[PermissionService] Error applying lock state', error, {
+        module: 'PermissionService',
+        function: 'applyLockState',
+        channel: channel?.id,
+        ownerId
+      });
       return {
         success: false,
         error: 'Failed to apply permissions'
@@ -80,7 +86,11 @@ class PermissionService {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [PermissionService] Error applying unlock state:', error);
+      logger.error('[PermissionService] Error applying unlock state', error, {
+        module: 'PermissionService',
+        function: 'applyUnlockState',
+        channel: channel?.id
+      });
       return {
         success: false,
         error: 'Failed to clear permissions'
@@ -118,7 +128,11 @@ class PermissionService {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [PermissionService] Error allowing trusted:', error);
+      logger.error('[PermissionService] Error allowing trusted', error, {
+        module: 'PermissionService',
+        function: 'allowTrusted',
+        channel: channel?.id
+      });
       return {
         success: false,
         error: 'Failed to allow trusted'
@@ -155,7 +169,11 @@ class PermissionService {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [PermissionService] Error removing trusted:', error);
+      logger.error('[PermissionService] Error removing trusted', error, {
+        module: 'PermissionService',
+        function: 'removeTrusted',
+        channel: channel?.id
+      });
       return {
         success: false,
         error: 'Failed to remove trusted'

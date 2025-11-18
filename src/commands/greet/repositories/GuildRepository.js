@@ -1,5 +1,6 @@
 import { Guild } from '../../../database/models/Guild.js';
 import { cacheRepository } from './CacheRepository.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GuildRepository - Data access layer for Guild greetConfig
@@ -34,7 +35,11 @@ class GuildRepository {
 
       return config;
     } catch (error) {
-      console.error(`[GuildRepository] Error getting greetConfig for ${guildId}:`, error);
+      logger.error(`[GuildRepository] Error getting greetConfig for ${guildId}`, error, {
+        module: 'GuildRepository',
+        function: 'getGreetConfig',
+        guildId
+      });
       return null;
     }
   }
@@ -64,7 +69,11 @@ class GuildRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('[GuildRepository] Error setting up hello greeting:', error);
+      logger.error('[GuildRepository] Error setting up hello greeting', error, {
+        module: 'GuildRepository',
+        function: 'setupHelloGreeting',
+        guildId
+      });
       return { success: false, error: 'SETUP_FAILED' };
     }
   }
@@ -94,7 +103,11 @@ class GuildRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('[GuildRepository] Error setting up goodbye greeting:', error);
+      logger.error('[GuildRepository] Error setting up goodbye greeting', error, {
+        module: 'GuildRepository',
+        function: 'setupGoodbyeGreeting',
+        guildId
+      });
       return { success: false, error: 'SETUP_FAILED' };
     }
   }
@@ -109,7 +122,11 @@ class GuildRepository {
       const config = await this.getGreetConfig(guildId);
       return config?.helloChannelId || null;
     } catch (error) {
-      console.error('[GuildRepository] Error getting hello channel ID:', error);
+      logger.error('[GuildRepository] Error getting hello channel ID', error, {
+        module: 'GuildRepository',
+        function: 'getHelloChannelId',
+        guildId
+      });
       return null;
     }
   }
@@ -124,7 +141,11 @@ class GuildRepository {
       const config = await this.getGreetConfig(guildId);
       return config?.helloMessage || null;
     } catch (error) {
-      console.error('[GuildRepository] Error getting hello message:', error);
+      logger.error('[GuildRepository] Error getting hello message', error, {
+        module: 'GuildRepository',
+        function: 'getHelloMessage',
+        guildId
+      });
       return null;
     }
   }
@@ -139,7 +160,11 @@ class GuildRepository {
       const config = await this.getGreetConfig(guildId);
       return config?.goodbyeChannelId || null;
     } catch (error) {
-      console.error('[GuildRepository] Error getting goodbye channel ID:', error);
+      logger.error('[GuildRepository] Error getting goodbye channel ID', error, {
+        module: 'GuildRepository',
+        function: 'getGoodbyeChannelId',
+        guildId
+      });
       return null;
     }
   }
@@ -154,7 +179,11 @@ class GuildRepository {
       const config = await this.getGreetConfig(guildId);
       return config?.goodbyeMessage || null;
     } catch (error) {
-      console.error('[GuildRepository] Error getting goodbye message:', error);
+      logger.error('[GuildRepository] Error getting goodbye message', error, {
+        module: 'GuildRepository',
+        function: 'getGoodbyeMessage',
+        guildId
+      });
       return null;
     }
   }

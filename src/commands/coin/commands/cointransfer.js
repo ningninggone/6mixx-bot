@@ -2,6 +2,7 @@ import { createSuccessEmbed, createErrorEmbed } from '../../../utils/createEmbed
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { coinService, validationService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'cointransfer',
@@ -97,7 +98,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh cointransfer:', error);
+      logger.error('Lỗi lệnh cointransfer', error, {
+        module: 'CoinTransferCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
         description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description

@@ -5,6 +5,7 @@
  */
 
 import { TempVoice } from '../../../database/models/TempVoice.js';
+import { logger } from '../../../utils/logger.js';
 
 class TempVoiceRepository {
   /**
@@ -25,7 +26,11 @@ class TempVoiceRepository {
         data: tempVoice
       };
     } catch (error) {
-      console.error('❌ [TempVoiceRepository] Error finding by channel ID:', error);
+      logger.error('[TempVoiceRepository] Error finding by channel ID', error, {
+        module: 'TempVoiceRepository',
+        function: 'findByChannelId',
+        channelId
+      });
       return {
         success: false,
         error: 'Database query failed'
@@ -48,7 +53,12 @@ class TempVoiceRepository {
         data: tempVoice
       };
     } catch (error) {
-      console.error('❌ [TempVoiceRepository] Error finding by owner:', error);
+      logger.error('[TempVoiceRepository] Error finding by owner', error, {
+        module: 'TempVoiceRepository',
+        function: 'findByOwner',
+        guildId,
+        ownerId
+      });
       return {
         success: false,
         error: 'Database query failed'
@@ -71,7 +81,12 @@ class TempVoiceRepository {
         data: saved
       };
     } catch (error) {
-      console.error('❌ [TempVoiceRepository] Error creating temp voice:', error);
+      logger.error('[TempVoiceRepository] Error creating temp voice', error, {
+        module: 'TempVoiceRepository',
+        function: 'create',
+        guildId: data.guildId,
+        channelId: data.channelId
+      });
       return {
         success: false,
         error: 'Failed to create temp voice'
@@ -93,7 +108,11 @@ class TempVoiceRepository {
         data: saved
       };
     } catch (error) {
-      console.error('❌ [TempVoiceRepository] Error updating temp voice:', error);
+      logger.error('[TempVoiceRepository] Error updating temp voice', error, {
+        module: 'TempVoiceRepository',
+        function: 'update',
+        tempVoiceId: tempVoice._id
+      });
       return {
         success: false,
         error: 'Failed to update temp voice'
@@ -113,7 +132,11 @@ class TempVoiceRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [TempVoiceRepository] Error deleting temp voice:', error);
+      logger.error('[TempVoiceRepository] Error deleting temp voice', error, {
+        module: 'TempVoiceRepository',
+        function: 'delete',
+        channelId
+      });
       return {
         success: false,
         error: 'Failed to delete temp voice'
@@ -134,7 +157,12 @@ class TempVoiceRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [TempVoiceRepository] Error deleting temp voice by owner:', error);
+      logger.error('[TempVoiceRepository] Error deleting temp voice by owner', error, {
+        module: 'TempVoiceRepository',
+        function: 'deleteByOwner',
+        guildId,
+        ownerId
+      });
       return {
         success: false,
         error: 'Failed to delete temp voice'

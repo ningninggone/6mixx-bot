@@ -6,6 +6,7 @@ import {
 import { COIN_CONFIG } from '../utils/config.js';
 import { shopService } from '../services/index.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'buy',
@@ -25,7 +26,11 @@ export default {
       }
 
       // Debug: Log albumId
-      console.log(`[BUY DEBUG] User: ${message.author.username}, albumId: "${albumId}"`);
+      logger.info(`User: ${message.author.username}, albumId: "${albumId}"`, {
+        module: 'BuyCommand',
+        function: 'execute',
+        user: message.author.id
+      });
 
       // Prepare result variable
       let result;
@@ -44,12 +49,20 @@ export default {
 
         // Purchase upgrade
         result = await shopService.purchaseUpgrade(message.author.id, albumId);
-        console.log(`[BUY DEBUG] Upgrade result:`, result);
+        logger.info(`Upgrade result: ${JSON.stringify(result)}`, {
+          module: 'BuyCommand',
+          function: 'execute',
+          user: message.author.id
+        });
       } else if (shopService.getAlbumById(albumId)) {
         // This is an album purchase
         // Purchase album
         result = await shopService.purchaseAlbum(message.author.id, albumId, message.member);
-        console.log(`[BUY DEBUG] Album result:`, result);
+        logger.info(`Album result: ${JSON.stringify(result)}`, {
+          module: 'BuyCommand',
+          function: 'execute',
+          user: message.author.id
+        });
       } else {
         // Invalid album ID format
         const embed = createWarningEmbed({
@@ -203,7 +216,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh buy:', error);
+      logger.error('Lỗi lệnh buy', error, {
+        module: 'BuyCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: COIN_MESSAGES.INFO.BUY.ERROR.TITLE,
         description: COIN_MESSAGES.INFO.BUY.ERROR.DESCRIPTION

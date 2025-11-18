@@ -9,6 +9,7 @@ import { COIN_CONFIG } from '../../utils/config.js';
 import { COIN_MESSAGES } from '../../utils/messages.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { formatDate } from '../../utils/helpers.js';
+import { logger } from '../../../../utils/logger.js';
 
 // Constants
 const ITEMS_PER_PAGE = 5;
@@ -262,7 +263,11 @@ export default {
         components: [statusButtons, usageButtons, navButtons]
       });
     } catch (error) {
-      console.error('❌ Lỗi lệnh giftcodelist:', error);
+      logger.error('Lỗi lệnh giftcodelist', error, {
+        module: 'GiftcodeListCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(COIN_MESSAGES.ERRORS.DATABASE_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }

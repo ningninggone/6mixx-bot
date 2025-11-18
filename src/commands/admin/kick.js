@@ -9,6 +9,7 @@ import {
 import { DEFAULT_PREFIX } from '../../config/bot.js';
 import { ADMIN_CONFIG } from './utils/config.js';
 import { MESSAGES } from './utils/messages.js';
+import { logger } from '../../utils/logger.js';
 
 export default {
   name: 'kick',
@@ -285,7 +286,12 @@ export default {
             });
           } catch (dmError) {
             // User has DMs disabled or blocked the bot - continue with kick
-            console.log('[KICK] Could not DM user:', dmError.message);
+            logger.info(`[KICK] Could not DM user: ${dmError.message}`, {
+              module: 'KickCommand',
+              function: 'execute',
+              user: message.author?.id,
+              targetUser: targetUser?.id
+            });
           }
 
           // Perform the kick
@@ -329,7 +335,12 @@ export default {
             components: []
           });
         } catch (err) {
-          console.error('[KICK] Execution error:', err);
+          logger.error('[KICK] Execution error', err, {
+            module: 'KickCommand',
+            function: 'execute',
+            user: message.author?.id,
+            targetUser: targetUser?.id
+          });
           await interaction.update({
             embeds: [
               createErrorEmbed({
@@ -358,7 +369,11 @@ export default {
         }
       });
     } catch (err) {
-      console.error('[KICK] Command error:', err);
+      logger.error('[KICK] Command error', err, {
+        module: 'KickCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
 
       const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({

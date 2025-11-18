@@ -2,6 +2,7 @@ import { messageHandler } from '../commands/wordchain/handlers/index.js';
 import { onlyMediaHandler } from '../commands/onlymedia/index.js';
 import { pinHandler } from '../commands/pin/handlers/index.js';
 import { coinService } from '../commands/coin/index.js';
+import { logger } from '../utils/logger.js';
 
 export default {
   name: 'messageCreate',
@@ -21,7 +22,13 @@ export default {
         // If message was deleted by handler, return early
         if (message.deletedTimestamp) return;
       } catch (error) {
-        console.error('❌ Lỗi khi xử lý onlyMedia:', error);
+        logger.error('Lỗi khi xử lý onlyMedia', error, {
+          module: 'MessageCreate',
+          function: 'execute',
+          user: message.author?.id,
+          guild: message.guild?.id,
+          channel: message.channel?.id
+        });
       }
     }
 
@@ -30,7 +37,13 @@ export default {
       try {
         await pinHandler.handleMessageCreate(message);
       } catch (error) {
-        console.error('❌ Lỗi auto pin:', error);
+        logger.error('Lỗi auto pin', error, {
+          module: 'MessageCreate',
+          function: 'execute',
+          user: message.author?.id,
+          guild: message.guild?.id,
+          channel: message.channel?.id
+        });
       }
 
       // Award coin cho user nếu đủ điều kiện (không phải command)
@@ -50,18 +63,36 @@ export default {
               channelInfo = ' từ kênh đặc biệt';
             }
 
-            console.log(`🎉 ${message.author.username} nhận ${result.awarded} coin${channelInfo}`);
+            logger.info(`${message.author.username} nhận ${result.awarded} coin${channelInfo}`, {
+              module: 'MessageCreate',
+              function: 'execute',
+              user: message.author.id,
+              guild: message.guild?.id,
+              channel: message.channel?.id
+            });
           }
         }
       } catch (error) {
-        console.error('❌ Lỗi khi award coin:', error);
+        logger.error('Lỗi khi award coin', error, {
+          module: 'MessageCreate',
+          function: 'execute',
+          user: message.author?.id,
+          guild: message.guild?.id,
+          channel: message.channel?.id
+        });
       }
 
       // Xử lý word chain game (nếu không phải command)
       try {
         await messageHandler.handleMessage(message);
       } catch (error) {
-        console.error('Lỗi khi xử lý word chain message:', error);
+        logger.error('Lỗi khi xử lý word chain message', error, {
+          module: 'MessageCreate',
+          function: 'execute',
+          user: message.author?.id,
+          guild: message.guild?.id,
+          channel: message.channel?.id
+        });
       }
       return;
     }
@@ -75,7 +106,14 @@ export default {
     const command = client.commands.get(commandName.toLowerCase());
 
     // Log command execution
-    console.log(`Lệnh ${commandName} được gọi bởi ${message.author.username}`);
+    logger.info(`Lệnh ${commandName} được gọi bởi ${message.author.username}`, {
+      module: 'MessageCreate',
+      function: 'execute',
+      command: commandName,
+      user: message.author.id,
+      guild: message.guild?.id,
+      channel: message.channel?.id
+    });
 
     if (!command) return;
 
@@ -83,7 +121,14 @@ export default {
     try {
       await command.execute(message, args, client);
     } catch (error) {
-      console.error(`Lỗi khi thực thi lệnh "${commandName}":`, error);
+      logger.error(`Lỗi khi thực thi lệnh "${commandName}"`, error, {
+        module: 'MessageCreate',
+        function: 'execute',
+        command: commandName,
+        user: message.author?.id,
+        guild: message.guild?.id,
+        channel: message.channel?.id
+      });
       if (message.channel?.send) {
         await message.channel.send('❌ Có lỗi xảy ra khi thực thi lệnh. Vui lòng thử lại sau.');
       }

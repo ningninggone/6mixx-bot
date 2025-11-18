@@ -10,6 +10,7 @@
 import { Guild } from '../../../database/models/Guild.js';
 import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
 import { ERROR_CODES } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 class GuildRepository {
   /**
@@ -22,7 +23,11 @@ class GuildRepository {
       const guild = await getCachedGuild(guildId);
       return guild?.confessionConfig || null;
     } catch (error) {
-      console.error(`[GuildRepository] Error getting confession config for ${guildId}:`, error);
+      logger.error(`[GuildRepository] Error getting confession config for ${guildId}`, error, {
+        module: 'GuildRepository',
+        function: 'getConfessionConfig',
+        guildId
+      });
       return null;
     }
   }
@@ -53,7 +58,11 @@ class GuildRepository {
 
       return { success: true, data: guild.toObject() };
     } catch (error) {
-      console.error('[GuildRepository] Error saving confession config:', error);
+      logger.error('[GuildRepository] Error saving confession config', error, {
+        module: 'GuildRepository',
+        function: 'saveConfessionConfig',
+        guildId
+      });
       return { success: false, error: ERROR_CODES.OPERATION_FAILED };
     }
   }

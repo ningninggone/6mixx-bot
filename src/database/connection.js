@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { logger } from '../utils/logger.js';
 
 let isConnected = false;
 
@@ -8,7 +9,10 @@ let isConnected = false;
 export async function connectDatabase() {
   // Nếu đã kết nối rồi thì skip
   if (isConnected) {
-    console.log('✅ Đã kết nối MongoDB từ trước đó!');
+    logger.info('Đã kết nối MongoDB từ trước đó!', {
+      module: 'Database',
+      function: 'connectDatabase'
+    });
     return;
   }
 
@@ -17,11 +21,23 @@ export async function connectDatabase() {
     await mongoose.connect(process.env.MONGO_URI);
 
     isConnected = true;
-    console.log('✅ Kết nối MongoDB thành công!');
-    console.log(`📦 Cơ sở dữ liệu: ${mongoose.connection.name}`);
-    console.log(`🔗 Máy chủ: ${mongoose.connection.host}`);
+    logger.info('Kết nối MongoDB thành công!', {
+      module: 'Database',
+      function: 'connectDatabase'
+    });
+    logger.info(`Cơ sở dữ liệu: ${mongoose.connection.name}`, {
+      module: 'Database',
+      function: 'connectDatabase'
+    });
+    logger.info(`Máy chủ: ${mongoose.connection.host}`, {
+      module: 'Database',
+      function: 'connectDatabase'
+    });
   } catch (error) {
-    console.error('❌ Lỗi kết nối MongoDB:', error.message);
+    logger.error('Lỗi kết nối MongoDB', error, {
+      module: 'Database',
+      function: 'connectDatabase'
+    });
     process.exit(1); // Thoát nếu không kết nối được
   }
 }
@@ -37,23 +53,38 @@ export async function disconnectDatabase() {
   try {
     await mongoose.disconnect();
     isConnected = false;
-    console.log('✅ Đã ngắt kết nối MongoDB');
+    logger.info('Đã ngắt kết nối MongoDB', {
+      module: 'Database',
+      function: 'disconnectDatabase'
+    });
   } catch (error) {
-    console.error('❌ Lỗi khi ngắt kết nối:', error.message);
+    logger.error('Lỗi khi ngắt kết nối', error, {
+      module: 'Database',
+      function: 'disconnectDatabase'
+    });
   }
 }
 
 // Event listeners
 mongoose.connection.on('connected', () => {
-  console.log('🔗 Đã kết nối Mongoose tới MongoDB');
+  logger.info('Đã kết nối Mongoose tới MongoDB', {
+    module: 'Database',
+    function: 'mongooseConnected'
+  });
 });
 
 mongoose.connection.on('error', error => {
-  console.error('❌ Lỗi kết nối Mongoose:', error);
+  logger.error('Lỗi kết nối Mongoose', error, {
+    module: 'Database',
+    function: 'mongooseError'
+  });
 });
 
 mongoose.connection.on('disconnected', () => {
-  console.log('⚠️ Mongoose đã ngắt kết nối');
+  logger.warn('Mongoose đã ngắt kết nối', {
+    module: 'Database',
+    function: 'mongooseDisconnected'
+  });
   isConnected = false;
 });
 

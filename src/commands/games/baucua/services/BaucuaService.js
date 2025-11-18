@@ -13,6 +13,7 @@ import { cacheRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
 import { randomThreeFaces, countFaceOccurrences, calculateWinnings } from '../utils/helpers.js';
 import { getFaceName } from '../utils/constants.js';
+import { logger } from '../../../../utils/logger.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BaucuaService {
@@ -141,7 +142,11 @@ class BaucuaService {
         };
       });
     } catch (error) {
-      console.error('[BaucuaService] Error playing game:', error);
+      logger.error('[BaucuaService] Error playing game', error, {
+        module: 'BaucuaService',
+        function: 'playGame',
+        userId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }

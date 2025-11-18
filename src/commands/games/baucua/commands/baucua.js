@@ -10,6 +10,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { baucuaService } from '../services/index.js';
 import { BAUCUA_MESSAGES } from '../utils/messages.js';
 import { getFaceEmoji, getFaceName } from '../utils/constants.js';
+import { logger } from '../../../../utils/logger.js';
 import {
   formatCoinAmount,
   formatResultFaces,
@@ -362,7 +363,11 @@ export default {
         }
       });
     } catch (error) {
-      console.error('[BAUCUA] Command error:', error);
+      logger.error('[BAUCUA] Command error', error, {
+        module: 'BaucuaCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

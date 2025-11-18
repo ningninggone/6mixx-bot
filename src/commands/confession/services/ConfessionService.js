@@ -12,6 +12,7 @@ import { confessionRepository, guildRepository } from '../repositories/index.js'
 import { validationService } from './ValidationService.js';
 import { ERROR_CODES, STATUS, LIMITS } from '../utils/config.js';
 import { buildConfessionQuery } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 class ConfessionService {
   /**
@@ -37,7 +38,12 @@ class ConfessionService {
 
       return { success: true, data: confession };
     } catch (error) {
-      console.error('[ConfessionService] Error getting confession:', error);
+      logger.error('[ConfessionService] Error getting confession', error, {
+        module: 'ConfessionService',
+        function: 'getConfessionById',
+        guildId,
+        confessionId
+      });
       return { success: false, error: ERROR_CODES.OPERATION_FAILED };
     }
   }
@@ -108,7 +114,13 @@ class ConfessionService {
         }
       };
     } catch (error) {
-      console.error('[ConfessionService] Error getting confessions list:', error);
+      logger.error('[ConfessionService] Error getting confessions list', error, {
+        module: 'ConfessionService',
+        function: 'getConfessionsList',
+        guildId,
+        page,
+        filter
+      });
       return { success: false, error: ERROR_CODES.OPERATION_FAILED };
     }
   }
@@ -139,7 +151,12 @@ class ConfessionService {
       const result = await confessionRepository.create(data);
       return result;
     } catch (error) {
-      console.error('[ConfessionService] Error creating confession:', error);
+      logger.error('[ConfessionService] Error creating confession', error, {
+        module: 'ConfessionService',
+        function: 'createConfession',
+        guildId: confessionData.guildId,
+        userId: confessionData.userId
+      });
       return { success: false, error: ERROR_CODES.CANNOT_SUBMIT };
     }
   }
@@ -171,7 +188,13 @@ class ConfessionService {
       const result = await confessionRepository.update(guildId, confessionId, updates);
       return result;
     } catch (error) {
-      console.error('[ConfessionService] Error approving confession:', error);
+      logger.error('[ConfessionService] Error approving confession', error, {
+        module: 'ConfessionService',
+        function: 'approveConfession',
+        guildId,
+        confessionId,
+        approvedBy: approvalData.approvedBy
+      });
       return { success: false, error: ERROR_CODES.CANNOT_APPROVE };
     }
   }
@@ -196,7 +219,12 @@ class ConfessionService {
       });
       return result;
     } catch (error) {
-      console.error('[ConfessionService] Error rejecting confession:', error);
+      logger.error('[ConfessionService] Error rejecting confession', error, {
+        module: 'ConfessionService',
+        function: 'rejectConfession',
+        guildId,
+        confessionId
+      });
       return { success: false, error: ERROR_CODES.CANNOT_REJECT };
     }
   }
@@ -224,7 +252,12 @@ class ConfessionService {
 
       return result;
     } catch (error) {
-      console.error('[ConfessionService] Error deleting confession:', error);
+      logger.error('[ConfessionService] Error deleting confession', error, {
+        module: 'ConfessionService',
+        function: 'deleteConfession',
+        guildId,
+        confessionId
+      });
       return { success: false, error: ERROR_CODES.CANNOT_DELETE };
     }
   }
@@ -243,7 +276,12 @@ class ConfessionService {
       });
       return result;
     } catch (error) {
-      console.error('[ConfessionService] Error updating approval message ID:', error);
+      logger.error('[ConfessionService] Error updating approval message ID', error, {
+        module: 'ConfessionService',
+        function: 'updateApprovalMessageId',
+        guildId,
+        confessionId
+      });
       return { success: false, error: ERROR_CODES.OPERATION_FAILED };
     }
   }
@@ -265,7 +303,11 @@ class ConfessionService {
 
       return { success: true, data: config };
     } catch (error) {
-      console.error('[ConfessionService] Error getting confession config:', error);
+      logger.error('[ConfessionService] Error getting confession config', error, {
+        module: 'ConfessionService',
+        function: 'getConfessionConfig',
+        guildId
+      });
       return { success: false, error: ERROR_CODES.NOT_SETUP };
     }
   }
@@ -281,7 +323,11 @@ class ConfessionService {
       const result = await guildRepository.saveConfessionConfig(guildId, config);
       return result;
     } catch (error) {
-      console.error('[ConfessionService] Error saving confession config:', error);
+      logger.error('[ConfessionService] Error saving confession config', error, {
+        module: 'ConfessionService',
+        function: 'saveConfessionConfig',
+        guildId
+      });
       return { success: false, error: ERROR_CODES.OPERATION_FAILED };
     }
   }

@@ -6,6 +6,7 @@
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'voicehelp',
@@ -35,11 +36,17 @@ export default {
       await message.reply({ embeds: [embed] });
 
       // Log
-      console.log(
-        `📖 [voicehelp] Help displayed for ${message.author.tag} in ${message.guild.name}`
-      );
+      logger.info(`Help displayed for ${message.author.tag} in ${message.guild.name}`, {
+        module: 'VoiceHelpCommand',
+        function: 'execute',
+        user: message.author.id
+      });
     } catch (error) {
-      console.error('❌ [voicehelp] Unexpected error:', error);
+      logger.error('[voicehelp] Unexpected error', error, {
+        module: 'VoiceHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

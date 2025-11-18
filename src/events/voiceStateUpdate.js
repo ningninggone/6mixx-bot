@@ -12,6 +12,7 @@ import {
 } from '../commands/tempvoice/index.js';
 import { TIMING } from '../commands/tempvoice/utils/config.js';
 import { TempVoice } from '../database/models/TempVoice.js';
+import { logger } from '../utils/logger.js';
 
 // Lock to prevent concurrent channel creation for same user
 const creationLocks = new Map();
@@ -23,7 +24,10 @@ setInterval(() => {
   for (const [key, timestamp] of creationLocks.entries()) {
     if (now - timestamp > LOCK_TIMEOUT_MS) {
       creationLocks.delete(key);
-      console.log(`🧹 [voiceStateUpdate] Cleaned up stale lock: ${key}`);
+      logger.info(`Cleaned up stale lock: ${key}`, {
+        module: 'VoiceStateUpdate',
+        function: 'lockCleanup'
+      });
     }
   }
 }, 60000); // Check every minute
@@ -60,9 +64,12 @@ export default {
         if (existingLock) {
           const lockAge = Date.now() - existingLock;
           if (lockAge < LOCK_TIMEOUT_MS) {
-            console.log(
-              `⚠️ [voiceStateUpdate] Skipping duplicate creation for ${member.id} in ${guild.id}`
-            );
+            logger.warn(`Skipping duplicate creation for ${member.id} in ${guild.id}`, {
+              module: 'VoiceStateUpdate',
+              function: 'execute',
+              user: member.id,
+              guild: guild.id
+            });
             return;
           }
           // Lock expired, remove it
@@ -126,9 +133,13 @@ export default {
             // Move user to new channel
             await member.voice.setChannel(channel).catch(() => {});
 
-            console.log(
-              `🔊 [voiceStateUpdate] Restored temp voice for ${member.user.tag} in ${guild.name}`
-            );
+            logger.info(`Restored temp voice for ${member.user.tag} in ${guild.name}`, {
+              module: 'VoiceStateUpdate',
+              function: 'execute',
+              user: member.id,
+              guild: guild.id,
+              channel: channel.id
+            });
             return;
           }
 
@@ -160,9 +171,13 @@ export default {
           // Move user to new channel
           await member.voice.setChannel(channel).catch(() => {});
 
-          console.log(
-            `✅ [voiceStateUpdate] Created new temp voice for ${member.user.tag} in ${guild.name}`
-          );
+          logger.info(`Created new temp voice for ${member.user.tag} in ${guild.name}`, {
+            module: 'VoiceStateUpdate',
+            function: 'execute',
+            user: member.id,
+            guild: guild.id,
+            channel: channel.id
+          });
         } finally {
           // Always remove lock after processing
           creationLocks.delete(lockKey);
@@ -218,18 +233,30 @@ export default {
                   await reloadResult.save();
                 }
 
-                console.log(
-                  `🗑️ [voiceStateUpdate] Deleted empty temp voice: ${channelId} in ${guild.name}`
-                );
+                logger.info(`Deleted empty temp voice: ${channelId} in ${guild.name}`, {
+                  module: 'VoiceStateUpdate',
+                  function: 'deleteEmptyChannel',
+                  guild: guild.id,
+                  channel: channelId
+                });
               } catch (error) {
-                console.error('❌ [voiceStateUpdate] Error deleting temp voice:', error);
+                logger.error('Error deleting temp voice', error, {
+                  module: 'VoiceStateUpdate',
+                  function: 'deleteEmptyChannel',
+                  guild: guild.id,
+                  channel: channelId
+                });
               }
             }, TIMING.DELETE_GRACE_MS);
           }
         }
       }
     } catch (error) {
-      console.error('❌ [voiceStateUpdate] Unexpected error:', error);
+      logger.error('Unexpected error in voiceStateUpdate', error, {
+        module: 'VoiceStateUpdate',
+        function: 'execute',
+        guild: newState?.guild?.id || oldState?.guild?.id
+      });
     }
   }
 };

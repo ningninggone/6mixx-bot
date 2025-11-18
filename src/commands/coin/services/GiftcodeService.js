@@ -1,6 +1,7 @@
 import { giftcodeRepository } from '../repositories/index.js';
 import { coinService } from './CoinService.js';
 import { transactionService } from './TransactionService.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GiftcodeService - Core giftcode operations
@@ -53,7 +54,11 @@ class GiftcodeService {
         }
       };
     } catch (error) {
-      console.error('[GiftcodeService] Error creating giftcode:', error);
+      logger.error('[GiftcodeService] Error creating giftcode', error, {
+        module: 'GiftcodeService',
+        function: 'createGiftcode',
+        createdBy
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -90,9 +95,12 @@ class GiftcodeService {
       const coinResult = await coinService.addCoinsAdmin(userId, finalAmount, null);
       if (!coinResult.success) {
         // Rollback giftcode usage if coin award failed
-        console.error(
-          '[GiftcodeService] Failed to award coins, giftcode usage should be rolled back'
-        );
+        logger.error('Failed to award coins, giftcode usage should be rolled back', null, {
+          module: 'GiftcodeService',
+          function: 'useGiftcode',
+          userId,
+          code
+        });
         return { success: false, error: 'COIN_AWARD_FAILED' };
       }
 
@@ -118,7 +126,12 @@ class GiftcodeService {
         }
       };
     } catch (error) {
-      console.error('[GiftcodeService] Error using giftcode:', error);
+      logger.error('[GiftcodeService] Error using giftcode', error, {
+        module: 'GiftcodeService',
+        function: 'useGiftcode',
+        userId,
+        code
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -153,7 +166,11 @@ class GiftcodeService {
         }
       };
     } catch (error) {
-      console.error('[GiftcodeService] Error getting giftcode info:', error);
+      logger.error('[GiftcodeService] Error getting giftcode info', error, {
+        module: 'GiftcodeService',
+        function: 'getGiftcodeInfo',
+        code
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -176,7 +193,11 @@ class GiftcodeService {
         createdAt: giftcode.createdAt
       }));
     } catch (error) {
-      console.error('[GiftcodeService] Error getting giftcodes by creator:', error);
+      logger.error('[GiftcodeService] Error getting giftcodes by creator', error, {
+        module: 'GiftcodeService',
+        function: 'getGiftcodesByCreator',
+        creatorId
+      });
       return [];
     }
   }
@@ -203,7 +224,12 @@ class GiftcodeService {
       const result = await giftcodeRepository.deactivateGiftcode(code);
       return result;
     } catch (error) {
-      console.error('[GiftcodeService] Error deactivating giftcode:', error);
+      logger.error('[GiftcodeService] Error deactivating giftcode', error, {
+        module: 'GiftcodeService',
+        function: 'deactivateGiftcode',
+        code,
+        requesterId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -232,7 +258,10 @@ class GiftcodeService {
     try {
       return await giftcodeRepository.getFilteredList(filters, page, limit);
     } catch (error) {
-      console.error('[GiftcodeService] Error getting filtered giftcode list:', error);
+      logger.error('[GiftcodeService] Error getting filtered giftcode list', error, {
+        module: 'GiftcodeService',
+        function: 'getFilteredList'
+      });
       return {
         giftcodes: [],
         total: 0,

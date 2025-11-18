@@ -3,6 +3,7 @@ import { shopService } from '../services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * Show shop selection menu
@@ -150,7 +151,11 @@ export default {
         return await showShopSelection(message);
       }
     } catch (error) {
-      console.error('❌ Lỗi lệnh shop:', error);
+      logger.error('Lỗi lệnh shop', error, {
+        module: 'ShopCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createInfoEmbed({
         title: COIN_MESSAGES.INFO.SHOP.ERROR.TITLE,
         description: COIN_MESSAGES.INFO.SHOP.ERROR.DESCRIPTION

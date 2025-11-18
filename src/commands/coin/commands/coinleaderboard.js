@@ -3,6 +3,7 @@ import { createSuccessEmbed, createWarningEmbed } from '../../../utils/createEmb
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { leaderboardService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'coinleaderboard',
@@ -79,7 +80,11 @@ export default {
 
       await message.reply({ embeds: [embed], components });
     } catch (error) {
-      console.error('❌ Lỗi lệnh coinleaderboard:', error);
+      logger.error('Lỗi lệnh coinleaderboard', error, {
+        module: 'CoinLeaderboardCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createWarningEmbed({
         title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
         description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description

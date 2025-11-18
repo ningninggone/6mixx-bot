@@ -1,5 +1,6 @@
 import { userRepository, cacheRepository } from '../repositories/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * CooldownService - Cooldown management
@@ -32,7 +33,11 @@ class CooldownService {
       const cooldownEnd = timestamp + COIN_CONFIG.COOLDOWN_MS;
       return now >= cooldownEnd;
     } catch (error) {
-      console.error('[CooldownService] Error checking cooldown:', error);
+      logger.error('[CooldownService] Error checking cooldown', error, {
+        module: 'CooldownService',
+        function: 'canAwardCoin',
+        userId
+      });
       return true; // Allow on error
     }
   }
@@ -54,7 +59,11 @@ class CooldownService {
 
       return { success: true };
     } catch (error) {
-      console.error('[CooldownService] Error updating cooldown:', error);
+      logger.error('[CooldownService] Error updating cooldown', error, {
+        module: 'CooldownService',
+        function: 'updateCooldown',
+        userId
+      });
       return { success: false, error: 'COOLDOWN_UPDATE_FAILED' };
     }
   }
@@ -78,7 +87,11 @@ class CooldownService {
 
       return Math.max(0, remaining);
     } catch (error) {
-      console.error('[CooldownService] Error getting remaining cooldown:', error);
+      logger.error('[CooldownService] Error getting remaining cooldown', error, {
+        module: 'CooldownService',
+        function: 'getRemainingCooldown',
+        userId
+      });
       return 0;
     }
   }

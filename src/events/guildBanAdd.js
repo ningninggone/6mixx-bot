@@ -1,5 +1,6 @@
 import { AuditLogEvent } from 'discord.js';
 import { logService } from '../commands/log/index.js';
+import { logger } from '../utils/logger.js';
 
 export default {
   name: 'guildBanAdd',
@@ -34,7 +35,11 @@ export default {
         reason
       });
     } catch (error) {
-      console.error('❌ Lỗi guildBanAdd event:', error);
+      logger.error('Lỗi guildBanAdd event', error, {
+        module: 'GuildBanAdd',
+        function: 'execute',
+        user: user?.id
+      });
     }
   }
 };

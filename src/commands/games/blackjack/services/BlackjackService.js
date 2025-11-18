@@ -12,6 +12,7 @@ import { userRepository } from '../../../coin/repositories/index.js';
 import { transactionService } from '../../../coin/services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
+import { logger } from '../../../../utils/logger.js';
 import {
   createDeck,
   drawCard,
@@ -199,7 +200,11 @@ class BlackjackService {
         };
       });
     } catch (error) {
-      console.error('[BlackjackService] Error starting game:', error);
+      logger.error('[BlackjackService] Error starting game', error, {
+        module: 'BlackjackService',
+        function: 'startGame',
+        userId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -294,7 +299,11 @@ class BlackjackService {
         };
       });
     } catch (error) {
-      console.error('[BlackjackService] Error hitting:', error);
+      logger.error('[BlackjackService] Error hitting', error, {
+        module: 'BlackjackService',
+        function: 'hit',
+        userId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -331,7 +340,11 @@ class BlackjackService {
         return dealerResult;
       });
     } catch (error) {
-      console.error('[BlackjackService] Error standing:', error);
+      logger.error('[BlackjackService] Error standing', error, {
+        module: 'BlackjackService',
+        function: 'stand',
+        userId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -448,7 +461,11 @@ class BlackjackService {
         return dealerResult;
       });
     } catch (error) {
-      console.error('[BlackjackService] Error doubling down:', error);
+      logger.error('[BlackjackService] Error doubling down', error, {
+        module: 'BlackjackService',
+        function: 'doubleDown',
+        userId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -498,7 +515,11 @@ class BlackjackService {
 
       return result;
     } catch (error) {
-      console.error('[BlackjackService] Error playing dealer turn:', error);
+      logger.error('[BlackjackService] Error playing dealer turn', error, {
+        module: 'BlackjackService',
+        function: 'playDealerTurn',
+        userId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -679,7 +700,11 @@ class BlackjackService {
         }
       };
     } catch (error) {
-      console.error('[BlackjackService] Error finishing game:', error);
+      logger.error('[BlackjackService] Error finishing game', error, {
+        module: 'BlackjackService',
+        function: 'finishGame',
+        userId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }

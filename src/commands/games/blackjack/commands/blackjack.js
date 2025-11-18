@@ -13,6 +13,7 @@ import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { formatCards, formatCoinAmount } from '../utils/helpers.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 import { userRepository } from '../../../coin/repositories/index.js';
+import { logger } from '../../../../utils/logger.js';
 import { cacheRepository } from '../repositories/index.js';
 
 export default {
@@ -268,7 +269,11 @@ export default {
         }
       });
     } catch (error) {
-      console.error('[BLACKJACK] Command error:', error);
+      logger.error('[BLACKJACK] Command error', error, {
+        module: 'BlackjackCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

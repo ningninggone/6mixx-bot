@@ -8,6 +8,7 @@ import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { getDefaultChannelName } from '../utils/helpers.js';
 import { tempVoiceRepository } from '../repositories/index.js';
 import { validationService, channelService, permissionService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'voicereset',
@@ -58,9 +59,18 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      console.log(`🔄 [voicereset] Channel reset to default for ${channel.id} by ${message.author.tag}`);
+      logger.info(`Channel reset to default for ${channel.id} by ${message.author.tag}`, {
+        module: 'VoiceResetCommand',
+        function: 'execute',
+        user: message.author.id,
+        channel: channel.id
+      });
     } catch (error) {
-      console.error('❌ [voicereset] Unexpected error:', error);
+      logger.error('[voicereset] Unexpected error', error, {
+        module: 'VoiceResetCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

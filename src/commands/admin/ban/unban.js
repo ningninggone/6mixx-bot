@@ -8,6 +8,7 @@ import { DEFAULT_PREFIX } from '../../../config/bot.js';
 import { ADMIN_CONFIG } from '../../../commands/admin/utils/config.js';
 import { MESSAGES } from '../../../commands/admin/utils/messages.js';
 import { hasBanMembersPermission } from '../../../utils/checkPermissions.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * Parse user ID or mention to get user ID
@@ -97,7 +98,11 @@ export default {
       try {
         banList = await message.guild.bans.fetch();
       } catch (err) {
-        console.error('[UNBAN] Error fetching ban list:', err);
+        logger.error('[UNBAN] Error fetching ban list', err, {
+          module: 'UnbanCommand',
+          function: 'execute',
+          user: message.author?.id
+        });
         return message.reply({
           embeds: [
             createErrorEmbed({
@@ -233,7 +238,12 @@ export default {
             });
           } catch (dmError) {
             // User has DMs disabled or blocked the bot - that's okay
-            console.log('[UNBAN] Could not DM user:', dmError.message);
+            logger.info(`[UNBAN] Could not DM user: ${dmError.message}`, {
+              module: 'UnbanCommand',
+              function: 'execute',
+              user: message.author?.id,
+              targetUser: bannedUser?.id
+            });
           }
 
           await interaction.update({
@@ -275,7 +285,12 @@ export default {
             components: []
           });
         } catch (err) {
-          console.error('[UNBAN] Execution error:', err);
+          logger.error('[UNBAN] Execution error', err, {
+            module: 'UnbanCommand',
+            function: 'execute',
+            user: message.author?.id,
+            targetUser: bannedUser?.id
+          });
           await interaction.update({
             embeds: [
               createErrorEmbed({
@@ -306,7 +321,11 @@ export default {
         }
       });
     } catch (err) {
-      console.error('[UNBAN] Command error:', err);
+      logger.error('[UNBAN] Command error', err, {
+        module: 'UnbanCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
 
       const replyMethod = message.replied || message.deferred ? 'followUp' : 'reply';
       await message[replyMethod]({

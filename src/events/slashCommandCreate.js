@@ -1,6 +1,7 @@
 import { REST, Routes } from 'discord.js';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { logger } from '../utils/logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -11,7 +12,10 @@ const __dirname = dirname(__filename);
  */
 export async function registerSlashCommands(client) {
   try {
-    console.log('🔄 Đang đăng ký slash commands...');
+    logger.info('Đang đăng ký slash commands...', {
+      module: 'SlashCommandCreate',
+      function: 'registerSlashCommands'
+    });
 
     const commands = [];
 
@@ -22,21 +26,35 @@ export async function registerSlashCommands(client) {
 
       if (commandModule.data) {
         commands.push(commandModule.data.toJSON());
-        console.log(`  ✅ Đã load slash command: ${commandModule.data.name}`);
+        logger.info(`Đã load slash command: ${commandModule.data.name}`, {
+          module: 'SlashCommandCreate',
+          function: 'registerSlashCommands',
+          commandName: commandModule.data.name
+        });
       }
     } catch (error) {
-      console.error('  ❌ Lỗi khi load slash command whsend:', error.message);
+      logger.error('Lỗi khi load slash command whsend', error, {
+        module: 'SlashCommandCreate',
+        function: 'registerSlashCommands'
+      });
     }
 
     if (commands.length === 0) {
-      console.log('⚠️ Không có slash command nào để đăng ký');
+      logger.warn('Không có slash command nào để đăng ký', {
+        module: 'SlashCommandCreate',
+        function: 'registerSlashCommands'
+      });
       return;
     }
 
     // Register commands với Discord API
     const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
 
-    console.log(`📤 Đang gửi ${commands.length} slash command(s) đến Discord...`);
+    logger.info(`Đang gửi ${commands.length} slash command(s) đến Discord...`, {
+      module: 'SlashCommandCreate',
+      function: 'registerSlashCommands',
+      commandCount: commands.length
+    });
 
     // Register globally (có thể mất đến 1 giờ để update)
     // Để test nhanh, có thể register cho 1 guild cụ thể:
@@ -46,9 +64,16 @@ export async function registerSlashCommands(client) {
       body: commands
     });
 
-    console.log(`✅ Đã đăng ký ${data.length} slash command(s) thành công!`);
+    logger.info(`Đã đăng ký ${data.length} slash command(s) thành công!`, {
+      module: 'SlashCommandCreate',
+      function: 'registerSlashCommands',
+      commandCount: data.length
+    });
   } catch (error) {
-    console.error('❌ Lỗi khi đăng ký slash commands:', error);
+    logger.error('Lỗi khi đăng ký slash commands', error, {
+      module: 'SlashCommandCreate',
+      function: 'registerSlashCommands'
+    });
   }
 }
 

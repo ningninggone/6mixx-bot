@@ -3,6 +3,7 @@ import { createErrorEmbed, createInfoEmbed } from '../../../../utils/createEmbed
 
 // Feature imports
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../../utils/logger.js';
 
 export default {
   name: 'blackjackhelp',
@@ -47,7 +48,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[BLACKJACKHELP] Command error:', error);
+      logger.error('[BLACKJACKHELP] Command error', error, {
+        module: 'BlackjackHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

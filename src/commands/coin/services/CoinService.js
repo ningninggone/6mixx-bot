@@ -2,6 +2,7 @@ import { userRepository, cacheRepository } from '../repositories/index.js';
 import { transactionService } from './TransactionService.js';
 import { cooldownService } from './CooldownService.js';
 import { COIN_CONFIG } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * CoinService - Core coin operations
@@ -49,7 +50,11 @@ class CoinService {
         newBalance: result.newBalance
       };
     } catch (error) {
-      console.error('[CoinService] Error awarding coin:', error);
+      logger.error('[CoinService] Error awarding coin', error, {
+        module: 'CoinService',
+        function: 'awardCoin',
+        userId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -79,7 +84,13 @@ class CoinService {
       const receiverResult = await userRepository.addCoins(toUserId, amount);
       if (!receiverResult.success) {
         // Rollback sender? Not ideal but we continue
-        console.error('[CoinService] Failed to add coins to receiver, transaction incomplete');
+        logger.error('Failed to add coins to receiver, transaction incomplete', null, {
+          module: 'CoinService',
+          function: 'transferCoins',
+          fromUserId,
+          toUserId,
+          amount
+        });
       }
 
       // Log transaction
@@ -99,7 +110,12 @@ class CoinService {
         }
       };
     } catch (error) {
-      console.error('[CoinService] Error transferring coins:', error);
+      logger.error('[CoinService] Error transferring coins', error, {
+        module: 'CoinService',
+        function: 'transferCoins',
+        fromUserId,
+        toUserId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -128,7 +144,11 @@ class CoinService {
 
       return { success: true, newBalance: result.newBalance };
     } catch (error) {
-      console.error('[CoinService] Error adding coins:', error);
+      logger.error('[CoinService] Error adding coins', error, {
+        module: 'CoinService',
+        function: 'addCoins',
+        userId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -167,7 +187,11 @@ class CoinService {
 
       return { success: true, newBalance: result.newBalance };
     } catch (error) {
-      console.error('[CoinService] Error removing coins:', error);
+      logger.error('[CoinService] Error removing coins', error, {
+        module: 'CoinService',
+        function: 'removeCoins',
+        userId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -212,7 +236,11 @@ class CoinService {
 
       return Math.round(baseAmount * multiplier);
     } catch (error) {
-      console.error('[CoinService] Error applying multiplier:', error);
+      logger.error('[CoinService] Error applying multiplier', error, {
+        module: 'CoinService',
+        function: 'applyMultiplier',
+        userId
+      });
       return baseAmount; // Return base amount on error
     }
   }
@@ -288,7 +316,12 @@ class CoinService {
             : 'normal'
       };
     } catch (error) {
-      console.error('[CoinService] Error awarding coin for message:', error);
+      logger.error('[CoinService] Error awarding coin for message', error, {
+        module: 'CoinService',
+        function: 'awardCoinForMessage',
+        userId,
+        channelId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }

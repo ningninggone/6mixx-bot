@@ -1,6 +1,7 @@
 import { createErrorEmbed } from '../utils/createEmbed.js';
 import { LOG_MESSAGES } from '../commands/log/utils/messages.js';
 import { guildRepository } from '../commands/log/index.js';
+import { logger } from '../utils/logger.js';
 
 function truncate(text, max = 1900) {
   if (!text) return '';
@@ -80,7 +81,13 @@ export default {
 
       await logChannel.send({ embeds: [embed] }).catch(() => {});
     } catch (error) {
-      console.error('❌ Lỗi xử lý messageDelete:', error);
+      logger.error('Lỗi xử lý messageDelete', error, {
+        module: 'MessageDelete',
+        function: 'execute',
+        guild: message?.guild?.id,
+        channel: message?.channel?.id,
+        messageId: message?.id
+      });
     }
   }
 };

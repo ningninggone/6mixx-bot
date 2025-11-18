@@ -3,6 +3,7 @@ import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed
 import { greetService, validationService } from '../services/index.js';
 import { GREET_MESSAGES } from '../utils/messages.js';
 import { VALID_SUBCOMMANDS } from '../utils/constants.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'greet',
@@ -89,7 +90,11 @@ export default {
         return message.reply({ embeds: [embed] });
       }
     } catch (error) {
-      console.error('[GREET] Command error:', error);
+      logger.error('[GREET] Command error', error, {
+        module: 'GreetCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(GREET_MESSAGES.ERRORS.SYSTEM);
       await message.reply({ embeds: [embed] });
     }

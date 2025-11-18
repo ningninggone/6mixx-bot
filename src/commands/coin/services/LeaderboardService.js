@@ -1,5 +1,6 @@
 import { userRepository } from '../repositories/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * LeaderboardService - Leaderboard operations
@@ -45,7 +46,10 @@ class LeaderboardService {
         }
       };
     } catch (error) {
-      console.error('[LeaderboardService] Error getting leaderboard:', error);
+      logger.error('[LeaderboardService] Error getting leaderboard', error, {
+        module: 'LeaderboardService',
+        function: 'getLeaderboard'
+      });
       return { success: false, error: 'LEADERBOARD_FETCH_FAILED' };
     }
   }
@@ -60,7 +64,10 @@ class LeaderboardService {
       const result = await userRepository.getLeaderboard(1, limit);
       return Math.min(result.totalPages, COIN_CONFIG.MAX_LEADERBOARD_PAGES);
     } catch (error) {
-      console.error('[LeaderboardService] Error getting total pages:', error);
+      logger.error('[LeaderboardService] Error getting total pages', error, {
+        module: 'LeaderboardService',
+        function: 'getTotalPages'
+      });
       return 1;
     }
   }
@@ -80,7 +87,11 @@ class LeaderboardService {
 
       return { success: true, rank };
     } catch (error) {
-      console.error('[LeaderboardService] Error getting user rank:', error);
+      logger.error('[LeaderboardService] Error getting user rank', error, {
+        module: 'LeaderboardService',
+        function: 'getUserRank',
+        userId
+      });
       return { success: false, error: 'RANK_FETCH_FAILED' };
     }
   }

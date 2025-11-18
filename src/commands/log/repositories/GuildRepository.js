@@ -1,5 +1,6 @@
 import { Guild } from '../../../database/models/Guild.js';
 import { cacheRepository } from './CacheRepository.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GuildRepository - Data access layer for Guild logConfig
@@ -34,7 +35,11 @@ class GuildRepository {
 
       return config;
     } catch (error) {
-      console.error(`[GuildRepository] Error getting logConfig for ${guildId}:`, error);
+      logger.error(`[GuildRepository] Error getting logConfig for ${guildId}`, error, {
+        module: 'GuildRepository',
+        function: 'getLogConfig',
+        guildId
+      });
       return null;
     }
   }
@@ -64,7 +69,12 @@ class GuildRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('[GuildRepository] Error setting up message log:', error);
+      logger.error('[GuildRepository] Error setting up message log', error, {
+        module: 'GuildRepository',
+        function: 'setupMessageLog',
+        guildId,
+        channelId
+      });
       return { success: false, error: 'SETUP_FAILED' };
     }
   }
@@ -93,7 +103,12 @@ class GuildRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('[GuildRepository] Error setting up moderation log:', error);
+      logger.error('[GuildRepository] Error setting up moderation log', error, {
+        module: 'GuildRepository',
+        function: 'setupModerationLog',
+        guildId,
+        channelId
+      });
       return { success: false, error: 'SETUP_FAILED' };
     }
   }
@@ -108,7 +123,11 @@ class GuildRepository {
       const config = await this.getLogConfig(guildId);
       return config?.message?.channelId || null;
     } catch (error) {
-      console.error('[GuildRepository] Error getting message log channel ID:', error);
+      logger.error('[GuildRepository] Error getting message log channel ID', error, {
+        module: 'GuildRepository',
+        function: 'getMessageLogChannelId',
+        guildId
+      });
       return null;
     }
   }
@@ -124,7 +143,11 @@ class GuildRepository {
       const list = config?.message?.sourceChannelIds || null;
       return Array.isArray(list) ? list.slice() : [];
     } catch (error) {
-      console.error('[GuildRepository] Error getting message log source channels:', error);
+      logger.error('[GuildRepository] Error getting message log source channels', error, {
+        module: 'GuildRepository',
+        function: 'getMessageLogSourceChannelIds',
+        guildId
+      });
       return [];
     }
   }
@@ -139,7 +162,11 @@ class GuildRepository {
       const config = await this.getLogConfig(guildId);
       return config?.moderation?.channelId || null;
     } catch (error) {
-      console.error('[GuildRepository] Error getting moderation log channel ID:', error);
+      logger.error('[GuildRepository] Error getting moderation log channel ID', error, {
+        module: 'GuildRepository',
+        function: 'getModerationLogChannelId',
+        guildId
+      });
       return null;
     }
   }

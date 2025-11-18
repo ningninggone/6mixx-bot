@@ -1,6 +1,7 @@
 // import { Guild } from '../../../database/models/Guild.js';
 // import { invalidateGuildCache } from '../../../utils/cacheManager.js';
 import { getCachedGuild } from '../../../utils/cacheManager.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GuildRepository - Data access layer for Guild coinConfig
@@ -24,7 +25,11 @@ class GuildRepository {
         }
       );
     } catch (error) {
-      console.error(`[GuildRepository] Error getting coinConfig for ${guildId}:`, error);
+      logger.error(`[GuildRepository] Error getting coinConfig for ${guildId}`, error, {
+        module: 'GuildRepository',
+        function: 'getCoinConfig',
+        guildId
+      });
       return {
         lastAwardAt: null
       };

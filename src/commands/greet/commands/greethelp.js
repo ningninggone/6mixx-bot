@@ -1,5 +1,6 @@
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { GREET_MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'greethelp',
@@ -34,7 +35,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[GREETHELP] Command error:', error);
+      logger.error('[GREETHELP] Command error', error, {
+        module: 'GreetHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(GREET_MESSAGES.ERRORS.SYSTEM);
       await message.reply({ embeds: [errorEmbed] });
     }

@@ -1,6 +1,7 @@
 import { createErrorEmbed, createSuccessEmbed } from '../../../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../../utils/messages.js';
 import { coinService, validationService } from '../../services/index.js';
+import { logger } from '../../../../utils/logger.js';
 
 export default {
   name: 'coinremove',
@@ -71,7 +72,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('❌ Lỗi lệnh coinremove:', error);
+      logger.error('Lỗi lệnh coinremove', error, {
+        module: 'CoinRemoveCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
         description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description

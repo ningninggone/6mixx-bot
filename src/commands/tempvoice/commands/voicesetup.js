@@ -12,6 +12,7 @@ import {
 import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { guildRepository } from '../repositories/index.js';
 import { validationService, channelService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'voicesetup',
@@ -81,11 +82,17 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      console.log(
-        `✅ [voicesetup] Setup complete: lobby=${lobby.id}, category=${categoryId} in ${message.guild.name}`
-      );
+      logger.info(`Setup complete: lobby=${lobby.id}, category=${categoryId} in ${message.guild.name}`, {
+        module: 'VoiceSetupCommand',
+        function: 'execute',
+        user: message.author.id
+      });
     } catch (error) {
-      console.error('❌ [voicesetup] Unexpected error:', error);
+      logger.error('[voicesetup] Unexpected error', error, {
+        module: 'VoiceSetupCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

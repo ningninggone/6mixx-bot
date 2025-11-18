@@ -1,4 +1,5 @@
 import { CoinTransaction } from '../../../database/models/CoinTransaction.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * TransactionRepository - Data access layer for CoinTransaction model
@@ -21,7 +22,10 @@ class TransactionRepository {
       const saved = await transaction.save();
       return { success: true, transaction: saved.toObject() };
     } catch (error) {
-      console.error('[TransactionRepository] Error creating transaction:', error);
+      logger.error('[TransactionRepository] Error creating transaction', error, {
+        module: 'TransactionRepository',
+        function: 'createTransaction'
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -59,7 +63,11 @@ class TransactionRepository {
         currentPage: page
       };
     } catch (error) {
-      console.error('[TransactionRepository] Error:', error);
+      logger.error('[TransactionRepository] Error', error, {
+        module: 'TransactionRepository',
+        function: 'getTransactionHistory',
+        userId
+      });
       throw error;
     }
   }
@@ -97,7 +105,10 @@ class TransactionRepository {
       const count = await CoinTransaction.countDocuments(query);
       return count;
     } catch (error) {
-      console.error('[TransactionRepository] Error counting transactions:', error);
+      logger.error('[TransactionRepository] Error counting transactions', error, {
+        module: 'TransactionRepository',
+        function: 'countTransactions'
+      });
       return 0;
     }
   }

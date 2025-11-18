@@ -5,6 +5,7 @@
  */
 
 import { ChannelType, PermissionFlagsBits } from 'discord.js';
+import { logger } from '../../../utils/logger.js';
 
 class ChannelService {
   /**
@@ -26,7 +27,12 @@ class ChannelService {
         data: channel
       };
     } catch (error) {
-      console.error('❌ [ChannelService] Error creating lobby channel:', error);
+      logger.error('[ChannelService] Error creating lobby channel', error, {
+        module: 'ChannelService',
+        function: 'createLobbyChannel',
+        guildId: guild?.id,
+        categoryId
+      });
       return {
         success: false,
         error: 'Failed to create lobby channel'
@@ -63,7 +69,13 @@ class ChannelService {
         data: channel
       };
     } catch (error) {
-      console.error('❌ [ChannelService] Error creating temp voice channel:', error);
+      logger.error('[ChannelService] Error creating temp voice channel', error, {
+        module: 'ChannelService',
+        function: 'createTempVoiceChannel',
+        guildId: guild?.id,
+        categoryId,
+        ownerId
+      });
       return {
         success: false,
         error: 'Failed to create channel'
@@ -93,7 +105,11 @@ class ChannelService {
         data: channel
       };
     } catch (error) {
-      console.error('❌ [ChannelService] Error fetching channel:', error);
+      logger.error('[ChannelService] Error fetching channel', error, {
+        module: 'ChannelService',
+        function: 'getChannel',
+        channelId
+      });
       return {
         success: false,
         error: 'Failed to fetch channel'
@@ -112,7 +128,11 @@ class ChannelService {
       await channel.setName(name);
       return { success: true };
     } catch (error) {
-      console.error('❌ [ChannelService] Error setting channel name:', error);
+      logger.error('[ChannelService] Error setting channel name', error, {
+        module: 'ChannelService',
+        function: 'setChannelName',
+        channelId: channel?.id
+      });
       return {
         success: false,
         error: 'Failed to set name'
@@ -131,7 +151,11 @@ class ChannelService {
       await channel.setUserLimit(limit);
       return { success: true };
     } catch (error) {
-      console.error('❌ [ChannelService] Error setting user limit:', error);
+      logger.error('[ChannelService] Error setting user limit', error, {
+        module: 'ChannelService',
+        function: 'setUserLimit',
+        channelId: channel?.id
+      });
       return {
         success: false,
         error: 'Failed to set limit'
@@ -149,7 +173,11 @@ class ChannelService {
       await channel.delete();
       return { success: true };
     } catch (error) {
-      console.error('❌ [ChannelService] Error deleting channel:', error);
+      logger.error('[ChannelService] Error deleting channel', error, {
+        module: 'ChannelService',
+        function: 'deleteChannel',
+        channelId: channel?.id
+      });
       return {
         success: false,
         error: 'Failed to delete channel'

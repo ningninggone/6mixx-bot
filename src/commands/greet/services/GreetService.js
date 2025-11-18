@@ -1,5 +1,6 @@
 import { guildRepository } from '../repositories/index.js';
 import { formatGreetingMessage } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GreetService - Core business logic for Greet feature
@@ -23,7 +24,12 @@ class GreetService {
       const result = await guildRepository.setupHelloGreeting(guildId, channelId, message);
       return result;
     } catch (error) {
-      console.error('[GreetService] Error setting up hello greeting:', error);
+      logger.error('[GreetService] Error setting up hello greeting', error, {
+        module: 'GreetService',
+        function: 'setupHelloGreeting',
+        guildId,
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -40,7 +46,12 @@ class GreetService {
       const result = await guildRepository.setupGoodbyeGreeting(guildId, channelId, message);
       return result;
     } catch (error) {
-      console.error('[GreetService] Error setting up goodbye greeting:', error);
+      logger.error('[GreetService] Error setting up goodbye greeting', error, {
+        module: 'GreetService',
+        function: 'setupGoodbyeGreeting',
+        guildId,
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -78,7 +89,11 @@ class GreetService {
         }
       };
     } catch (error) {
-      console.error('[GreetService] Error getting greet config:', error);
+      logger.error('[GreetService] Error getting greet config', error, {
+        module: 'GreetService',
+        function: 'getGreetConfig',
+        guildId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -101,7 +116,12 @@ class GreetService {
 
       await channel.send(message).catch(() => {});
     } catch (error) {
-      console.error('[GreetService] Error sending hello greeting:', error);
+      logger.error('[GreetService] Error sending hello greeting', error, {
+        module: 'GreetService',
+        function: 'sendHelloGreeting',
+        user: member.user?.id,
+        channelId: channel?.id
+      });
     }
   }
 
@@ -123,7 +143,12 @@ class GreetService {
 
       await channel.send(message).catch(() => {});
     } catch (error) {
-      console.error('[GreetService] Error sending goodbye greeting:', error);
+      logger.error('[GreetService] Error sending goodbye greeting', error, {
+        module: 'GreetService',
+        function: 'sendGoodbyeGreeting',
+        user: member.user?.id,
+        channelId: channel?.id
+      });
     }
   }
 }

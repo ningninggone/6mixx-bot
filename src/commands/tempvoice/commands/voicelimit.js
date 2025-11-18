@@ -11,6 +11,7 @@ import {
 import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { tempVoiceRepository } from '../repositories/index.js';
 import { validationService, channelService } from '../services/index.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'voicelimit',
@@ -73,11 +74,18 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      console.log(
-        `🔢 [voicelimit] User limit set to ${limit} for ${channel.id} by ${message.author.tag}`
-      );
+      logger.info(`User limit set to ${limit} for ${channel.id} by ${message.author.tag}`, {
+        module: 'VoiceLimitCommand',
+        function: 'execute',
+        user: message.author.id,
+        channel: channel.id
+      });
     } catch (error) {
-      console.error('❌ [voicelimit] Unexpected error:', error);
+      logger.error('[voicelimit] Unexpected error', error, {
+        module: 'VoiceLimitCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
       await message.reply({ embeds: [embed] }).catch(() => {});
     }
