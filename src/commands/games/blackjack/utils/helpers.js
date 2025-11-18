@@ -95,13 +95,10 @@ export function formatCards(cards, hideLast = false) {
 
   if (hideLast && cards.length > 0) {
     const visible = cards.slice(0, -1);
-    return (
-      visible.map(card => `${card.emoji} ${card.name}`).join(', ') +
-      `, 🂠 **Ẩn**`
-    );
+    return visible.map(card => `${card.emoji} **${card.name}**`).join(', ') + `, 🂠 **Ẩn**`;
   }
 
-  return cards.map(card => `${card.emoji} ${card.name}`).join(', ');
+  return cards.map(card => `${card.emoji} **${card.name}**`).join(', ');
 }
 
 /**
@@ -143,4 +140,3 @@ export function drawCard(deck) {
     newDeck
   };
 }
-

@@ -272,15 +272,14 @@ class BlackjackHandler {
 
     const embed = createInfoEmbed({
       title: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.TITLE,
-      description: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.DESCRIPTION,
       fields: [
         {
-          name: '🃏 Bài Của Bạn',
+          name: 'Bài Của Bạn',
           value: `${formatCards(playerCards)}\n**Điểm: ${playerScore}**`,
           inline: false
         },
         {
-          name: '🎰 Bài Nhà Cái',
+          name: 'Bài Nhà Cái',
           value: `${formatCards(dealerCards, true)}\n**Điểm: ${dealerScoreData.score}** (1 lá ẩn)`,
           inline: false
         },
@@ -347,12 +346,12 @@ class BlackjackHandler {
               : resultMsg.DESCRIPTION,
           fields: [
             {
-              name: '🃏 Bài Của Bạn',
+              name: 'Bài Của Bạn',
               value: `${formatCards(playerCards)}\n**Điểm: ${playerScore}**`,
               inline: false
             },
             {
-              name: '🎰 Bài Nhà Cái',
+              name: 'Bài Nhà Cái',
               value: `${formatCards(dealerCards)}\n**Điểm: ${dealerScore}**`,
               inline: false
             },
@@ -383,12 +382,12 @@ class BlackjackHandler {
               : resultMsg.DESCRIPTION,
           fields: [
             {
-              name: '🃏 Bài Của Bạn',
+              name: 'Bài Của Bạn',
               value: `${formatCards(playerCards)}\n**Điểm: ${playerScore}**`,
               inline: false
             },
             {
-              name: '🎰 Bài Nhà Cái',
+              name: 'Bài Nhà Cái',
               value: `${formatCards(dealerCards)}\n**Điểm: ${dealerScore}**`,
               inline: false
             },

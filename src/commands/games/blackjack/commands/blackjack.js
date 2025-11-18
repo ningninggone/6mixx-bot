@@ -116,15 +116,14 @@ export default {
         embeds: [
           createInfoEmbed({
             title: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.TITLE,
-            description: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.DESCRIPTION,
             fields: [
               {
-                name: '🃏 Bài Của Bạn',
+                name: 'Bài Của Bạn',
                 value: `${formatCards(gameState.playerCards)}\n**Điểm: ${gameState.playerScore}**`,
                 inline: false
               },
               {
-                name: '🎰 Bài Nhà Cái',
+                name: 'Bài Nhà Cái',
                 value: `${formatCards(gameState.dealerCards, true)}\n**Điểm: ${gameState.dealerScore}** (1 lá ẩn)`,
                 inline: false
               },
