@@ -51,7 +51,6 @@ import { Confession } from '../../../database/models/Confession.js';
 import { User } from '../../../database/models/User.js';
 import { transactionService, cacheRepository } from '../../coin/index.js';
 import { COIN_CONFIG } from '../../coin/utils/config.js';
-import { logger } from '../../../utils/logger.js';
 
 /**
  * Send DM notification with error handling

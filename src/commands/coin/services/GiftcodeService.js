@@ -196,7 +196,7 @@ class GiftcodeService {
       logger.error('[GiftcodeService] Error getting giftcodes by creator', error, {
         module: 'GiftcodeService',
         function: 'getGiftcodesByCreator',
-        creatorId
+        createdBy
       });
       return [];
     }

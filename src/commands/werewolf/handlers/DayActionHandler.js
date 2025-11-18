@@ -43,6 +43,7 @@ class DayActionHandler {
 
       return true; // Don't disable buttons until voting ends
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[3];
       logger.error('[DayActionHandler] Error handling day vote', error, {
         module: 'DayActionHandler',
         function: 'handleDayVote',
@@ -82,6 +83,7 @@ class DayActionHandler {
 
       return true; // Don't disable buttons until voting ends
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[3];
       logger.error('[DayActionHandler] Error handling mayor vote', error, {
         module: 'DayActionHandler',
         function: 'handleMayorVote',
@@ -123,6 +125,7 @@ class DayActionHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[3];
       logger.error('[DayActionHandler] Error handling mayor decision', error, {
         module: 'DayActionHandler',
         function: 'handleMayorDecision',

@@ -42,6 +42,7 @@ class WitchHandler {
 
       return true; // Don't disable buttons until poison action too
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[4];
       logger.error('[WitchHandler] Error handling witch save action', error, {
         module: 'WitchHandler',
         function: 'handleWitchSaveAction',
@@ -84,6 +85,7 @@ class WitchHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[4];
       logger.error('[WitchHandler] Error handling witch poison action', error, {
         module: 'WitchHandler',
         function: 'handleWitchPoisonAction',

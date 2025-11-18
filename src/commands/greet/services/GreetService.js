@@ -113,11 +113,12 @@ class GreetService {
 
       await channel.send(message).catch(() => {});
     } catch (error) {
+      const channelId = await guildRepository.getHelloChannelId(member.guild.id).catch(() => null);
       logger.error('[GreetService] Error sending hello greeting', error, {
         module: 'GreetService',
         function: 'sendHelloGreeting',
         user: member.user?.id,
-        channelId: channel?.id
+        channelId
       });
     }
   }
@@ -140,11 +141,12 @@ class GreetService {
 
       await channel.send(message).catch(() => {});
     } catch (error) {
+      const channelId = await guildRepository.getGoodbyeChannelId(member.guild.id).catch(() => null);
       logger.error('[GreetService] Error sending goodbye greeting', error, {
         module: 'GreetService',
         function: 'sendGoodbyeGreeting',
         user: member.user?.id,
-        channelId: channel?.id
+        channelId
       });
     }
   }

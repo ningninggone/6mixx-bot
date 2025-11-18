@@ -49,6 +49,7 @@ class CurseWolfHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[3];
       logger.error('[CurseWolfHandler] Error handling curse wolf action', error, {
         module: 'CurseWolfHandler',
         function: 'handleCurseWolfAction',

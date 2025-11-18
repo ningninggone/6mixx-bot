@@ -54,6 +54,7 @@ class SeerHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[3];
       logger.error('[SeerHandler] Error handling seer action', error, {
         module: 'SeerHandler',
         function: 'handleSeerAction',

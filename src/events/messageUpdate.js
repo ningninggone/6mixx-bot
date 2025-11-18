@@ -86,6 +86,7 @@ export default {
 
       await logChannel.send({ embeds: [embed] }).catch(() => {});
     } catch (error) {
+      const msg = newMessage;
       logger.error('Lỗi xử lý messageUpdate', error, {
         module: 'MessageUpdate',
         function: 'execute',

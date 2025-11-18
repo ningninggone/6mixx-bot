@@ -144,6 +144,7 @@ class GameService {
 
       return { success: true, data: stats };
     } catch (error) {
+      const channelId = game?.channelId;
       logger.error('[GameService] Error ending game', error, {
         module: 'GameService',
         function: 'endGame',

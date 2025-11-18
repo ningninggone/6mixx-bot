@@ -57,7 +57,7 @@ class PinHandler {
       logger.error('[PinHandler] Error scheduling refresh', error, {
         module: 'PinHandler',
         function: 'scheduleRefresh',
-        channelId
+        channelId: channel?.id
       });
     }
   }
@@ -99,7 +99,7 @@ class PinHandler {
       logger.error('[PinHandler] Error refreshing pin', error, {
         module: 'PinHandler',
         function: 'refreshPin',
-        channelId
+        channelId: channel?.id
       });
     }
   }

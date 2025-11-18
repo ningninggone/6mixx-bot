@@ -54,6 +54,7 @@ class GuardHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[3];
       logger.error('[GuardHandler] Error handling guard action', error, {
         module: 'GuardHandler',
         function: 'handleGuardAction',

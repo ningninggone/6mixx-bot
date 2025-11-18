@@ -35,6 +35,7 @@ export default {
         reason
       });
     } catch (error) {
+      const user = ban?.user;
       logger.error('Lỗi guildBanAdd event', error, {
         module: 'GuildBanAdd',
         function: 'execute',

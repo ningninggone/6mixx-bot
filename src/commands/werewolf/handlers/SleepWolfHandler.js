@@ -54,6 +54,7 @@ class SleepWolfHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[3];
       logger.error('[SleepWolfHandler] Error handling sleep wolf action', error, {
         module: 'SleepWolfHandler',
         function: 'handleSleepWolfAction',

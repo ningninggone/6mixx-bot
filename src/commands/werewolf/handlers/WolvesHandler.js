@@ -46,6 +46,7 @@ class WolvesHandler {
 
       return true; // Don't disable buttons until all wolves vote
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[3];
       logger.error('[WolvesHandler] Error handling wolves action', error, {
         module: 'WolvesHandler',
         function: 'handleWolvesAction',

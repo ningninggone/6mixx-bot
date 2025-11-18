@@ -80,6 +80,7 @@ class LobbyHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[2];
       logger.error('[LobbyHandler] Error handling join button', error, {
         module: 'LobbyHandler',
         function: 'handleJoinButton',
@@ -157,6 +158,7 @@ class LobbyHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[2];
       logger.error('[LobbyHandler] Error handling leave button', error, {
         module: 'LobbyHandler',
         function: 'handleLeaveButton',
@@ -285,6 +287,7 @@ class LobbyHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[2];
       logger.error('[LobbyHandler] Error handling start button', error, {
         module: 'LobbyHandler',
         function: 'handleStartButton',
@@ -398,6 +401,7 @@ class LobbyHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[2];
       logger.error('[LobbyHandler] Error handling cancel button', error, {
         module: 'LobbyHandler',
         function: 'handleCancelButton',

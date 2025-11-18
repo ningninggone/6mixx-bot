@@ -49,6 +49,7 @@ class HunterHandler {
 
       return true;
     } catch (error) {
+      const gameId = interaction.customId?.split('_')[3];
       logger.error('[HunterHandler] Error handling hunter action', error, {
         module: 'HunterHandler',
         function: 'handleHunterAction',
