@@ -328,6 +328,15 @@ class CoinHandler {
       description = `➖ Thanh toán mua ${upgradeName}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else if (transaction.type === 'giftcode') {
       description = `➕ Nhận từ Giftcode\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    } else if (transaction.type === 'baucua') {
+      // Xác định thắng hay thua dựa vào fromUserId/toUserId
+      if (transaction.fromUserId === userId) {
+        // Thua: mất tiền
+        description = `➖ Phạt trò chơi Bầu Cua\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      } else {
+        // Thắng: nhận tiền
+        description = `➕ Thưởng trò chơi Bầu Cua\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      }
     }
 
     return {

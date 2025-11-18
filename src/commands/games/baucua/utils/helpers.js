@@ -1,0 +1,102 @@
+/**
+ * Baucua Utility Helpers
+ * Random faces, format results, parse bet amount
+ */
+
+import { VALID_FACES, getFaceEmoji, getFaceName } from './constants.js';
+
+/**
+ * Random 3 mặt từ 6 emoji
+ * @returns {string[]} - Mảng 3 tên mặt (lowercase)
+ */
+export function randomThreeFaces() {
+  const faces = [...VALID_FACES];
+  const result = [];
+
+  for (let i = 0; i < 3; i++) {
+    const randomIndex = Math.floor(Math.random() * faces.length);
+    result.push(faces[randomIndex]);
+  }
+
+  return result;
+}
+
+/**
+ * Đếm số lần một mặt xuất hiện trong kết quả
+ * @param {string} selectedFace - Mặt đã chọn (lowercase)
+ * @param {string[]} resultFaces - Mảng 3 mặt kết quả
+ * @returns {number} - Số lần xuất hiện (0-3)
+ */
+export function countFaceOccurrences(selectedFace, resultFaces) {
+  const normalized = selectedFace.toLowerCase();
+  return resultFaces.filter(face => face.toLowerCase() === normalized).length;
+}
+
+/**
+ * Tính tiền thắng/thua
+ * @param {number} count - Số lần mặt xuất hiện (0-3)
+ * @param {number} betAmount - Số tiền cược
+ * @returns {number} - Số coin thay đổi (âm nếu thua, dương nếu thắng)
+ */
+export function calculateWinnings(count, betAmount) {
+  if (count === 0) {
+    // Thua: mất tiền cược
+    return -betAmount;
+  }
+  // Thắng: giữ tiền cược + nhận thêm count × betAmount
+  return count * betAmount;
+}
+
+/**
+ * Parse số tiền cược từ argument
+ * @param {string} betArg - Argument từ user ("all" hoặc số)
+ * @param {number} userBalance - Số dư hiện tại của user
+ * @returns {{success: boolean, amount?: number, error?: string}}
+ */
+export function parseBetAmount(betArg, userBalance) {
+  if (!betArg) {
+    return { success: false, error: 'MISSING_BET' };
+  }
+
+  const normalized = betArg.toLowerCase().trim();
+
+  // Xử lý "all"
+  if (normalized === 'all') {
+    if (userBalance <= 0) {
+      return { success: false, error: 'INSUFFICIENT_BALANCE' };
+    }
+    return { success: true, amount: userBalance };
+  }
+
+  // Parse số
+  const amount = parseInt(normalized, 10);
+  if (isNaN(amount) || amount <= 0) {
+    return { success: false, error: 'INVALID_AMOUNT' };
+  }
+
+  if (amount > userBalance) {
+    return { success: false, error: 'INSUFFICIENT_BALANCE' };
+  }
+
+  return { success: true, amount };
+}
+
+/**
+ * Format kết quả 3 mặt thành chuỗi hiển thị
+ * @param {string[]} faces - Mảng 3 tên mặt
+ * @returns {string} - Chuỗi hiển thị với emoji
+ */
+export function formatResultFaces(faces) {
+  return faces.map(face => `${getFaceEmoji(face)} ${getFaceName(face)}`).join(' | ');
+}
+
+/**
+ * Format số coin với emoji
+ * @param {number} amount - Số coin
+ * @param {string} emoji - Emoji coin
+ * @returns {string}
+ */
+export function formatCoinAmount(amount, emoji) {
+  const sign = amount >= 0 ? '+' : '';
+  return `${sign}${amount.toLocaleString('vi-VN')} ${emoji}`;
+}

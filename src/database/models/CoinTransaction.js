@@ -30,7 +30,8 @@ const coinTransactionSchema = new mongoose.Schema(
         'confession_approve',
         'shop_purchase_album',
         'shop_purchase_upgrade',
-        'giftcode'
+        'giftcode',
+        'baucua'
       ],
       index: true
     },
