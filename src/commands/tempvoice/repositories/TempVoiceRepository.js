@@ -82,6 +82,22 @@ class TempVoiceRepository {
    */
   async update(tempVoice) {
     try {
+      // If channelId is null, use $unset to remove the field entirely
+      // This prevents duplicate key errors with sparse unique index
+      if (tempVoice.channelId === null || tempVoice.channelId === undefined) {
+        // Use findByIdAndUpdate with new: true to return updated document in one query
+        const updated = await TempVoice.findByIdAndUpdate(
+          tempVoice._id,
+          { $unset: { channelId: '' } },
+          { new: true } // Return the updated document
+        );
+
+        return {
+          success: true,
+          data: updated
+        };
+      }
+
       const saved = await tempVoice.save();
 
       return {
@@ -140,4 +156,3 @@ class TempVoiceRepository {
 // Singleton instance
 const tempVoiceRepository = new TempVoiceRepository();
 export default tempVoiceRepository;
-

@@ -179,7 +179,8 @@ export default {
                 await channelService.deleteChannel(freshChannel);
               }
 
-              // Update database: set channelId to null (keep record for future restoration)
+              // Update database: remove channelId field (keep record for future restoration)
+              // Using null to trigger $unset in repository (prevents duplicate key error)
               tempVoice.channelId = null;
               await tempVoiceRepository.update(tempVoice);
 
