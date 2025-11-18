@@ -6,7 +6,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { blackjackService, validationService } from '../services/index.js';
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
-import { formatCards, formatScore } from '../utils/helpers.js';
+import { formatCards } from '../utils/helpers.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 import { userRepository } from '../../../coin/repositories/index.js';
 import { cacheRepository } from '../repositories/index.js';
@@ -84,13 +84,18 @@ export default {
         const error = result.error;
         const errorMsg = BLACKJACK_MESSAGES.ERRORS[error] || BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR;
 
+        // Get additional data if available for error messages
+        const currentBalance = result.currentBalance || userBalance;
+        const errorBetAmount = result.betAmount || betAmount;
+        const minBet = result.minBet || validation.minBet || BLACKJACK_CONFIG.MIN_BET;
+
         return message.reply({
           embeds: [
             createErrorEmbed({
               title: errorMsg.TITLE,
               description:
                 typeof errorMsg.DESCRIPTION === 'function'
-                  ? errorMsg.DESCRIPTION(result.currentBalance, result.betAmount)
+                  ? errorMsg.DESCRIPTION(currentBalance, errorBetAmount || minBet)
                   : errorMsg.DESCRIPTION
             })
           ]

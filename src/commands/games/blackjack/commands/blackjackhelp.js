@@ -3,7 +3,6 @@ import { createErrorEmbed, createInfoEmbed } from '../../../../utils/createEmbed
 
 // Feature imports
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
-import { BLACKJACK_CONFIG } from '../utils/config.js';
 
 export default {
   name: 'blackjackhelp',

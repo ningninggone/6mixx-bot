@@ -12,13 +12,7 @@ import { userRepository } from '../../../coin/repositories/index.js';
 import { transactionService } from '../../../coin/services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
-import {
-  createDeck,
-  drawCard,
-  calculateScore,
-  isBlackjack,
-  isBust
-} from '../utils/helpers.js';
+import { createDeck, drawCard, calculateScore, isBust } from '../utils/helpers.js';
 import { GAME_STATES } from '../utils/constants.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
@@ -310,17 +304,12 @@ class BlackjackService {
         card.hidden = false;
       });
 
+      // Calculate initial dealer score (all cards now visible)
+      let dealerScoreData = calculateScore(gameState.dealerCards);
+      gameState.dealerScore = dealerScoreData.score;
+
       // Dealer draws until score >= DEALER_MIN_SCORE
-      while (true) {
-        const dealerVisibleCards = gameState.dealerCards.filter(c => !c.hidden);
-        const dealerScoreData = calculateScore(dealerVisibleCards);
-        gameState.dealerScore = dealerScoreData.score;
-
-        // Check if dealer should stop
-        if (dealerScoreData.score >= BLACKJACK_CONFIG.DEALER_MIN_SCORE) {
-          break;
-        }
-
+      while (dealerScoreData.score < BLACKJACK_CONFIG.DEALER_MIN_SCORE) {
         // Draw a card
         const drawResult = drawCard(gameState.deck);
         if (!drawResult.card) {
@@ -330,11 +319,11 @@ class BlackjackService {
 
         gameState.dealerCards.push({ ...drawResult.card, hidden: false });
         gameState.deck = drawResult.newDeck;
-      }
 
-      // Final score calculation
-      const finalDealerScoreData = calculateScore(gameState.dealerCards);
-      gameState.dealerScore = finalDealerScoreData.score;
+        // Recalculate score
+        dealerScoreData = calculateScore(gameState.dealerCards);
+        gameState.dealerScore = dealerScoreData.score;
+      }
 
       // Game finished - calculate result
       gameState.state = GAME_STATES.FINISHED;
@@ -366,102 +355,102 @@ class BlackjackService {
       const dealerScore = gameState.dealerScore;
       const betAmount = gameState.betAmount;
 
-        // Calculate result
-        let resultType;
-        let coinChange = 0;
-        let winnings = 0;
+      // Calculate result
+      let resultType;
+      let coinChange = 0;
+      let winnings = 0;
 
-        if (bustReason === 'PLAYER_BUST' || playerScore > 21) {
-          // Player busts - loses
-          resultType = 'PLAYER_BUST';
-          coinChange = -betAmount;
-          winnings = 0;
-        } else if (dealerScore > 21) {
-          // Dealer busts - player wins
-          resultType = 'DEALER_BUST';
-          winnings = betAmount; // 1:1 payout (betAmount + winnings = 2× betAmount)
-          coinChange = betAmount; // Net change (already deducted betAmount)
-        } else if (playerScore > dealerScore) {
-          // Player wins
-          resultType = 'PLAYER_WIN';
-          winnings = betAmount; // 1:1 payout
-          coinChange = betAmount;
-        } else if (dealerScore > playerScore) {
-          // Dealer wins
-          resultType = 'PLAYER_LOSE';
-          coinChange = -betAmount;
-          winnings = 0;
-        } else {
-          // Push (tie)
-          resultType = 'PUSH';
-          coinChange = 0; // Refund betAmount
-          winnings = 0;
+      if (bustReason === 'PLAYER_BUST' || playerScore > 21) {
+        // Player busts - loses
+        resultType = 'PLAYER_BUST';
+        coinChange = -betAmount;
+        winnings = 0;
+      } else if (dealerScore > 21) {
+        // Dealer busts - player wins
+        resultType = 'DEALER_BUST';
+        winnings = betAmount; // 1:1 payout (betAmount + winnings = 2× betAmount)
+        coinChange = betAmount; // Net change (already deducted betAmount)
+      } else if (playerScore > dealerScore) {
+        // Player wins
+        resultType = 'PLAYER_WIN';
+        winnings = betAmount; // 1:1 payout
+        coinChange = betAmount;
+      } else if (dealerScore > playerScore) {
+        // Dealer wins
+        resultType = 'PLAYER_LOSE';
+        coinChange = -betAmount;
+        winnings = 0;
+      } else {
+        // Push (tie)
+        resultType = 'PUSH';
+        coinChange = 0; // Refund betAmount
+        winnings = 0;
+      }
+
+      // Update coin balance
+      let newBalance;
+      if (coinChange > 0) {
+        // Player wins - add winnings + refund betAmount
+        const addResult = await userRepository.addCoins(userId, betAmount + winnings);
+        if (!addResult.success) {
+          return { success: false, error: 'DATABASE_ERROR' };
         }
+        newBalance = addResult.newBalance;
+      } else if (coinChange === 0) {
+        // Push - refund betAmount
+        const addResult = await userRepository.addCoins(userId, betAmount);
+        if (!addResult.success) {
+          return { success: false, error: 'DATABASE_ERROR' };
+        }
+        newBalance = addResult.newBalance;
+      } else {
+        // Player loses - already deducted, just get balance
+        newBalance = await userRepository.getUserBalance(userId);
+      }
 
-        // Update coin balance
-        let newBalance;
+      // Log transaction
+      const description = this.#formatTransactionDescription(
+        betAmount,
+        resultType,
+        playerScore,
+        dealerScore,
+        coinChange
+      );
+
+      if (coinChange !== 0) {
         if (coinChange > 0) {
-          // Player wins - add winnings + refund betAmount
-          const addResult = await userRepository.addCoins(userId, betAmount + winnings);
-          if (!addResult.success) {
-            return { success: false, error: 'DATABASE_ERROR' };
-          }
-          newBalance = addResult.newBalance;
-        } else if (coinChange === 0) {
-          // Push - refund betAmount
-          const addResult = await userRepository.addCoins(userId, betAmount);
-          if (!addResult.success) {
-            return { success: false, error: 'DATABASE_ERROR' };
-          }
-          newBalance = addResult.newBalance;
+          await transactionService.logTransaction({
+            toUserId: userId,
+            amount: coinChange,
+            type: 'blackjack',
+            description,
+            channelId: gameState.channelId,
+            messageId: gameState.messageId
+          });
         } else {
-          // Player loses - already deducted, just get balance
-          newBalance = await userRepository.getUserBalance(userId);
+          await transactionService.logTransaction({
+            fromUserId: userId,
+            amount: betAmount,
+            type: 'blackjack',
+            description,
+            channelId: gameState.channelId,
+            messageId: gameState.messageId
+          });
         }
+      }
 
-        // Log transaction
-        const description = this.#formatTransactionDescription(
-          betAmount,
+      return {
+        success: true,
+        data: {
+          gameState,
           resultType,
+          coinChange,
+          winnings,
+          newBalance,
           playerScore,
-          dealerScore,
-          coinChange
-        );
-
-        if (coinChange !== 0) {
-          if (coinChange > 0) {
-            await transactionService.logTransaction({
-              toUserId: userId,
-              amount: coinChange,
-              type: 'blackjack',
-              description,
-              channelId: gameState.channelId,
-              messageId: gameState.messageId
-            });
-          } else {
-            await transactionService.logTransaction({
-              fromUserId: userId,
-              amount: betAmount,
-              type: 'blackjack',
-              description,
-              channelId: gameState.channelId,
-              messageId: gameState.messageId
-            });
-          }
+          dealerScore
         }
-
-        return {
-          success: true,
-          data: {
-            gameState,
-            resultType,
-            coinChange,
-            winnings,
-            newBalance,
-            playerScore,
-            dealerScore
-          }
-        };
+      };
     } catch (error) {
       console.error('[BlackjackService] Error finishing game:', error);
       return { success: false, error: 'SYSTEM_ERROR' };
@@ -492,4 +481,3 @@ class BlackjackService {
 }
 
 export const blackjackService = new BlackjackService();
-

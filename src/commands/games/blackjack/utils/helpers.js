@@ -3,7 +3,7 @@
  * All pure functions, formatting, and utility logic
  */
 
-import { DECK_KEYS, getCard, ACE_LOW_VALUE, ACE_HIGH_VALUE } from './constants.js';
+import { DECK_KEYS, getCard, ACE_HIGH_VALUE } from './constants.js';
 
 /**
  * Shuffle array using Fisher-Yates algorithm
@@ -95,7 +95,6 @@ export function formatCards(cards, hideLast = false) {
 
   if (hideLast && cards.length > 0) {
     const visible = cards.slice(0, -1);
-    const hidden = cards[cards.length - 1];
     return (
       visible.map(card => `${card.emoji} ${card.name}`).join(', ') +
       `, 🂠 **Ẩn**`

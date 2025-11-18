@@ -3,10 +3,9 @@
  * Singleton pattern
  */
 import { blackjackService } from '../services/index.js';
-import { cacheRepository } from '../repositories/index.js';
 import { createErrorEmbed, createInfoEmbed, createSuccessEmbed } from '../../../../utils/createEmbed.js';
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
-import { formatCards, formatScore, calculateScore } from '../utils/helpers.js';
+import { formatCards, calculateScore } from '../utils/helpers.js';
 import { GAME_STATES } from '../utils/constants.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
@@ -82,12 +81,17 @@ class BlackjackHandler {
       const error = result.error;
       const errorMsg = BLACKJACK_MESSAGES.ERRORS[error] || BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR;
 
+      // Get additional data if available for error messages
+      const currentBalance = result.currentBalance || 0;
+      const betAmount = result.betAmount || 0;
+      const minBet = result.minBet || BLACKJACK_CONFIG.MIN_BET;
+
       await interaction.editReply({
         embeds: [
           createErrorEmbed({
             title: errorMsg.TITLE,
             description: typeof errorMsg.DESCRIPTION === 'function'
-              ? errorMsg.DESCRIPTION(result.currentBalance, result.betAmount)
+              ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
               : errorMsg.DESCRIPTION
           })
         ],
@@ -125,12 +129,17 @@ class BlackjackHandler {
       const error = result.error;
       const errorMsg = BLACKJACK_MESSAGES.ERRORS[error] || BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR;
 
+      // Get additional data if available for error messages
+      const currentBalance = result.currentBalance || 0;
+      const betAmount = result.betAmount || 0;
+      const minBet = result.minBet || BLACKJACK_CONFIG.MIN_BET;
+
       await interaction.editReply({
         embeds: [
           createErrorEmbed({
             title: errorMsg.TITLE,
             description: typeof errorMsg.DESCRIPTION === 'function'
-              ? errorMsg.DESCRIPTION(result.currentBalance, result.betAmount)
+              ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
               : errorMsg.DESCRIPTION
           })
         ],
@@ -160,12 +169,17 @@ class BlackjackHandler {
       const error = result.error;
       const errorMsg = BLACKJACK_MESSAGES.ERRORS[error] || BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR;
 
+      // Get additional data if available for error messages
+      const currentBalance = result.currentBalance || 0;
+      const betAmount = result.betAmount || 0;
+      const minBet = result.minBet || BLACKJACK_CONFIG.MIN_BET;
+
       await interaction.editReply({
         embeds: [
           createErrorEmbed({
             title: errorMsg.TITLE,
             description: typeof errorMsg.DESCRIPTION === 'function'
-              ? errorMsg.DESCRIPTION(result.currentBalance, result.betAmount)
+              ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
               : errorMsg.DESCRIPTION
           })
         ],
