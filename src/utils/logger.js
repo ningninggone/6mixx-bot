@@ -47,7 +47,24 @@ class Logger {
     const timestamp = this.getTimestamp();
     const module = context.module || 'Unknown';
     const func = context.function || 'Unknown';
-    return `[${timestamp}] [${level}] [${module}] [${func}] ${message}`;
+
+    // Add icons based on log level
+    let icon = '';
+    switch (level) {
+      case 'INFO':
+        icon = 'ℹ️';
+        break;
+      case 'WARN':
+        icon = '⚠️';
+        break;
+      case 'ERROR':
+        icon = '❌';
+        break;
+      default:
+        icon = '📝';
+    }
+
+    return `${icon} [${timestamp}] [${level}] [${module}] [${func}] ${message}`;
   }
 
   /**
