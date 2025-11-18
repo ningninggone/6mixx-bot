@@ -16,6 +16,7 @@ import {
 import { confessionService, validationService } from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
 import { BUTTON_PREFIXES } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'cfssetup',
@@ -165,7 +166,11 @@ export default {
 
       await message.reply({ embeds: [successEmbed] });
     } catch (error) {
-      console.error('[CFSSETUP] Command error:', error);
+      logger.error('[CFSSETUP] Command error', error, {
+        module: 'CfsSetupCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

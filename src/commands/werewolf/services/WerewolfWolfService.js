@@ -2,6 +2,7 @@ import { werewolfGameService, werewolfChannelService } from './index.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
 import { MESSAGES } from '../utils/messages.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfWolfService - Wolf-related actions (Wolves, Sleep Wolf, Curse Wolf, Witch)
@@ -95,7 +96,12 @@ class WerewolfWolfService {
 
       return updateResult;
     } catch (error) {
-      console.error('[WerewolfWolfService] Error executing wolves vote:', error);
+      logger.error('[WerewolfWolfService] Error executing wolves vote', error, {
+        module: 'WerewolfWolfService',
+        function: 'executeWolvesVote',
+        gameId,
+        userId
+      });
       return { success: false, error: 'WOLVES_VOTE_FAILED' };
     }
   }
@@ -154,7 +160,12 @@ class WerewolfWolfService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfWolfService] Error executing sleep wolf action:', error);
+      logger.error('[WerewolfWolfService] Error executing sleep wolf action', error, {
+        module: 'WerewolfWolfService',
+        function: 'executeSleepWolfAction',
+        gameId,
+        userId
+      });
       return { success: false, error: 'SLEEP_WOLF_ACTION_FAILED' };
     }
   }
@@ -222,7 +233,12 @@ class WerewolfWolfService {
         return updateResult;
       }
     } catch (error) {
-      console.error('[WerewolfWolfService] Error executing curse wolf action:', error);
+      logger.error('[WerewolfWolfService] Error executing curse wolf action', error, {
+        module: 'WerewolfWolfService',
+        function: 'executeCurseWolfAction',
+        gameId,
+        userId
+      });
       return { success: false, error: 'CURSE_WOLF_ACTION_FAILED' };
     }
   }
@@ -300,7 +316,12 @@ class WerewolfWolfService {
         return updateResult;
       }
     } catch (error) {
-      console.error('[WerewolfWolfService] Error executing witch save action:', error);
+      logger.error('[WerewolfWolfService] Error executing witch save action', error, {
+        module: 'WerewolfWolfService',
+        function: 'executeWitchSaveAction',
+        gameId,
+        userId
+      });
       return { success: false, error: 'WITCH_SAVE_FAILED' };
     }
   }
@@ -383,7 +404,12 @@ class WerewolfWolfService {
         return updateResult;
       }
     } catch (error) {
-      console.error('[WerewolfWolfService] Error executing witch poison action:', error);
+      logger.error('[WerewolfWolfService] Error executing witch poison action', error, {
+        module: 'WerewolfWolfService',
+        function: 'executeWitchPoisonAction',
+        gameId,
+        userId
+      });
       return { success: false, error: 'WITCH_POISON_FAILED' };
     }
   }
@@ -417,7 +443,12 @@ class WerewolfWolfService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfWolfService] Error skipping sleep wolf action:', error);
+      logger.error('[WerewolfWolfService] Error skipping sleep wolf action', error, {
+        module: 'WerewolfWolfService',
+        function: 'skipSleepWolfAction',
+        gameId,
+        userId
+      });
       return { success: false, error: 'SLEEP_WOLF_SKIP_FAILED' };
     }
   }
@@ -443,7 +474,11 @@ class WerewolfWolfService {
 
       return { success: true, data: targets };
     } catch (error) {
-      console.error('[WerewolfWolfService] Error getting sleep wolf targets:', error);
+      logger.error('[WerewolfWolfService] Error getting sleep wolf targets', error, {
+        module: 'WerewolfWolfService',
+        function: 'getSleepWolfTargets',
+        gameId
+      });
       return { success: false, error: 'TARGETS_FAILED' };
     }
   }
@@ -469,7 +504,11 @@ class WerewolfWolfService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfWolfService] Error sending sleep wolf DM:', error);
+      logger.error('[WerewolfWolfService] Error sending sleep wolf DM', error, {
+        module: 'WerewolfWolfService',
+        function: 'sendSleepWolfResultDM',
+        userId
+      });
     }
   }
 
@@ -492,7 +531,11 @@ class WerewolfWolfService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfWolfService] Error sending sleep wolf skip DM:', error);
+      logger.error('[WerewolfWolfService] Error sending sleep wolf skip DM', error, {
+        module: 'WerewolfWolfService',
+        function: 'sendSleepWolfSkipDM',
+        userId
+      });
     }
   }
 
@@ -517,7 +560,11 @@ class WerewolfWolfService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfWolfService] Error sending curse wolf DM:', error);
+      logger.error('[WerewolfWolfService] Error sending curse wolf DM', error, {
+        module: 'WerewolfWolfService',
+        function: 'sendCurseWolfResultDM',
+        userId
+      });
     }
   }
 
@@ -542,7 +589,11 @@ class WerewolfWolfService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfWolfService] Error sending witch save DM:', error);
+      logger.error('[WerewolfWolfService] Error sending witch save DM', error, {
+        module: 'WerewolfWolfService',
+        function: 'sendWitchSaveResultDM',
+        userId
+      });
     }
   }
 
@@ -567,7 +618,11 @@ class WerewolfWolfService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfWolfService] Error sending witch poison DM:', error);
+      logger.error('[WerewolfWolfService] Error sending witch poison DM', error, {
+        module: 'WerewolfWolfService',
+        function: 'sendWitchPoisonResultDM',
+        userId
+      });
     }
   }
 
@@ -639,7 +694,12 @@ class WerewolfWolfService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfWolfService] Error sending wolves vote update:', error);
+      logger.error('[WerewolfWolfService] Error sending wolves vote update', error, {
+        module: 'WerewolfWolfService',
+        function: 'sendWolvesVoteUpdate',
+        gameId,
+        voterId
+      });
     }
   }
 }

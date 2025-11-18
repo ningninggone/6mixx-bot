@@ -1,6 +1,7 @@
 // Utilities
 import { getCachedGuild } from '../../../utils/cacheManager.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { gameRepository } from '../repositories/index.js';
@@ -94,7 +95,14 @@ export default {
         WordChainGame.updateOne(
           { channelId: message.channel.id, endedAt: null },
           { $push: { players: searchInfo.newPlayer } }
-        ).catch(err => console.error('❌ Lỗi khi update searchCount:', err));
+        ).catch(err =>
+          logger.error('❌ Lỗi khi update searchCount', err, {
+            module: 'WcSearchCommand',
+            function: 'execute',
+            user: message.author?.id,
+            channel: message.channel?.id
+          })
+        );
       } else {
         // Existing player - increment
         const playerIndex = game.players.findIndex(p => p.userId === userId);
@@ -102,7 +110,14 @@ export default {
           WordChainGame.updateOne(
             { channelId: message.channel.id, endedAt: null },
             { $inc: { [`players.${playerIndex}.searchCount`]: 1 } }
-          ).catch(err => console.error('❌ Lỗi khi update searchCount:', err));
+          ).catch(err =>
+            logger.error('❌ Lỗi khi update searchCount', err, {
+              module: 'WcSearchCommand',
+              function: 'execute',
+              user: message.author?.id,
+              channel: message.channel?.id
+            })
+          );
         }
       }
 
@@ -139,7 +154,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[WCSEARCH] Command error:', error);
+      logger.error('[WCSEARCH] Command error', error, {
+        module: 'WcSearchCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

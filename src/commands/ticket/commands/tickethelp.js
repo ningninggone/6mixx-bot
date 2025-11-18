@@ -6,6 +6,7 @@
 // External dependencies
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { MESSAGES } from '../utils/messages.js';
@@ -49,7 +50,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[TICKETHELP] Command error:', error);
+      logger.error('[TICKETHELP] Command error', error, {
+        module: 'TicketHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }

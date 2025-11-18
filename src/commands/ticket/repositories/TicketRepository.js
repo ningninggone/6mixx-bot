@@ -10,6 +10,7 @@
 
 import { Ticket } from '../../../database/models/Ticket.js';
 import { cacheRepository } from './CacheRepository.js';
+import { logger } from '../../../utils/logger.js';
 
 class TicketRepository {
   /**
@@ -23,7 +24,11 @@ class TicketRepository {
       const ticket = await Ticket.findOne({ guildId, ticketId }).lean();
       return ticket;
     } catch (error) {
-      console.error(`[TicketRepository] Error finding ticket ${ticketId}:`, error);
+      logger.error(`[TicketRepository] Error finding ticket ${ticketId}`, error, {
+        module: 'TicketRepository',
+        function: 'findById',
+        ticketId
+      });
       return null;
     }
   }
@@ -38,7 +43,11 @@ class TicketRepository {
       const ticket = await Ticket.findOne({ channelId }).lean();
       return ticket;
     } catch (error) {
-      console.error(`[TicketRepository] Error finding ticket by channel ${channelId}:`, error);
+      logger.error(`[TicketRepository] Error finding ticket by channel ${channelId}`, error, {
+        module: 'TicketRepository',
+        function: 'findByChannelId',
+        channelId
+      });
       return null;
     }
   }
@@ -57,7 +66,10 @@ class TicketRepository {
 
       return lastTicket ? lastTicket.ticketId + 1 : 1;
     } catch (error) {
-      console.error('[TicketRepository] Error getting next ticket ID:', error);
+      logger.error('[TicketRepository] Error getting next ticket ID', error, {
+        module: 'TicketRepository',
+        function: 'getNextTicketId'
+      });
       return 1;
     }
   }
@@ -73,7 +85,11 @@ class TicketRepository {
       const saved = await ticket.save();
       return { success: true, data: saved.toObject() };
     } catch (error) {
-      console.error('[TicketRepository] Error creating ticket:', error);
+      logger.error('[TicketRepository] Error creating ticket', error, {
+        module: 'TicketRepository',
+        function: 'create',
+        userId: data.authorId
+      });
       return { success: false, error: 'CREATE_FAILED' };
     }
   }
@@ -98,7 +114,11 @@ class TicketRepository {
 
       return { success: true, data: ticket };
     } catch (error) {
-      console.error('[TicketRepository] Error updating ticket:', error);
+      logger.error('[TicketRepository] Error updating ticket', error, {
+        module: 'TicketRepository',
+        function: 'update',
+        channelId
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }
@@ -120,7 +140,10 @@ class TicketRepository {
 
       return { success: true, data: tickets };
     } catch (error) {
-      console.error('[TicketRepository] Error finding tickets with pagination:', error);
+      logger.error('[TicketRepository] Error finding tickets with pagination', error, {
+        module: 'TicketRepository',
+        function: 'findWithPagination'
+      });
       return { success: false, error: 'QUERY_FAILED' };
     }
   }
@@ -134,7 +157,10 @@ class TicketRepository {
     try {
       return await Ticket.countDocuments(query);
     } catch (error) {
-      console.error('[TicketRepository] Error counting tickets:', error);
+      logger.error('[TicketRepository] Error counting tickets', error, {
+        module: 'TicketRepository',
+        function: 'count'
+      });
       return 0;
     }
   }

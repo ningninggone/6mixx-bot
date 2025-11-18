@@ -9,6 +9,7 @@ import {
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { hasManageWebhooksPermission } from '../../../utils/checkPermissions.js';
+import { logger } from '../../../utils/logger.js';
 import { formatWebhookList } from '../utils/helpers.js';
 import { MESSAGES as MESSAGES } from '../utils/messages.js';
 import { EMBED_LIMITS } from '../utils/constants.js';
@@ -101,11 +102,18 @@ export default {
       await message.reply({ embeds: [embed] });
 
       // Log
-      console.log(
-        `📋 [whlist] Displayed ${webhooks.length} webhooks for ${message.author.tag} in ${message.guild.name}`
-      );
+      logger.info(`📋 [whlist] Displayed ${webhooks.length} webhooks`, {
+        module: 'WhListCommand',
+        function: 'execute',
+        user: message.author?.id,
+        webhooksCount: webhooks.length
+      });
     } catch (error) {
-      console.error('❌ [whlist] Unexpected error:', error);
+      logger.error('❌ [whlist] Unexpected error', error, {
+        module: 'WhListCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

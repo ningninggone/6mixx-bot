@@ -42,6 +42,7 @@ import {
 } from '../../../utils/createEmbed.js';
 import { EMBED_COLORS } from '../../../config/embeds.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { logger } from '../../../utils/logger.js';
 
 // Database
 import { Confession } from '../../../database/models/Confession.js';
@@ -478,7 +479,11 @@ class ConfessionHandler {
 
       await message.edit({ embeds: [successEmbed], components: [] }).catch(() => {});
     } catch (error) {
-      console.error('[ConfessionHandler] Error handling approve button:', error);
+      logger.error('[ConfessionHandler] Error handling approve button', error, {
+        module: 'ConfessionHandler',
+        function: 'handleApproveButton',
+        user: interaction.user?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: MESSAGES.ERRORS.CANNOT_APPROVE.TITLE,
         description: MESSAGES.ERRORS.CANNOT_APPROVE.DESCRIPTION

@@ -1,5 +1,6 @@
 import { assignRoles, getRoleInfo, formatRoleList, getRoleDistribution } from '../../../database/data/werewolf.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfRoleService - Role assignment and role management
@@ -33,7 +34,11 @@ class WerewolfRoleService {
       const roles = assignRoles(playerCount);
       return { success: true, data: roles };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error assigning roles:', error);
+      logger.error('[WerewolfRoleService] Error assigning roles', error, {
+        module: 'WerewolfRoleService',
+        function: 'assignRolesForGame',
+        playerCount
+      });
       return { success: false, error: 'ROLE_ASSIGNMENT_FAILED' };
     }
   }
@@ -61,7 +66,11 @@ class WerewolfRoleService {
 
       return { success: true, data: distribution };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error getting role distribution:', error);
+      logger.error('[WerewolfRoleService] Error getting role distribution', error, {
+        module: 'WerewolfRoleService',
+        function: 'getRoleDistribution',
+        playerCount
+      });
       return { success: false, error: 'DISTRIBUTION_FAILED' };
     }
   }
@@ -81,7 +90,11 @@ class WerewolfRoleService {
 
       return { success: true, data: roleInfo };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error getting role info:', error);
+      logger.error('[WerewolfRoleService] Error getting role info', error, {
+        module: 'WerewolfRoleService',
+        function: 'getRoleInfo',
+        roleId
+      });
       return { success: false, error: 'ROLE_INFO_FAILED' };
     }
   }
@@ -96,7 +109,11 @@ class WerewolfRoleService {
       const formattedList = formatRoleList(playerCount);
       return { success: true, data: formattedList };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error formatting role list:', error);
+      logger.error('[WerewolfRoleService] Error formatting role list', error, {
+        module: 'WerewolfRoleService',
+        function: 'formatRoleListForDisplay',
+        playerCount
+      });
       return { success: false, error: 'FORMAT_FAILED' };
     }
   }
@@ -129,7 +146,11 @@ class WerewolfRoleService {
       const hasAction = roleInfoResult.data.hasNightAction || false;
       return { success: true, data: hasAction };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error checking night action:', error);
+      logger.error('[WerewolfRoleService] Error checking night action', error, {
+        module: 'WerewolfRoleService',
+        function: 'hasNightAction',
+        roleId
+      });
       return { success: false, error: 'NIGHT_ACTION_CHECK_FAILED' };
     }
   }
@@ -149,7 +170,11 @@ class WerewolfRoleService {
       const displayName = roleInfoResult.data.name || 'Không xác định';
       return { success: true, data: displayName };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error getting role display name:', error);
+      logger.error('[WerewolfRoleService] Error getting role display name', error, {
+        module: 'WerewolfRoleService',
+        function: 'getRoleDisplayName',
+        roleId
+      });
       return { success: false, error: 'DISPLAY_NAME_FAILED' };
     }
   }
@@ -169,7 +194,11 @@ class WerewolfRoleService {
       const description = roleInfoResult.data.description || 'Không có mô tả';
       return { success: true, data: description };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error getting role description:', error);
+      logger.error('[WerewolfRoleService] Error getting role description', error, {
+        module: 'WerewolfRoleService',
+        function: 'getRoleDescription',
+        roleId
+      });
       return { success: false, error: 'DESCRIPTION_FAILED' };
     }
   }
@@ -225,7 +254,11 @@ class WerewolfRoleService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error validating role assignment:', error);
+      logger.error('[WerewolfRoleService] Error validating role assignment', error, {
+        module: 'WerewolfRoleService',
+        function: 'validateRoleAssignment',
+        playerCount
+      });
       return { success: false, error: 'VALIDATION_FAILED' };
     }
   }
@@ -241,7 +274,10 @@ class WerewolfRoleService {
       const roles = Object.values(WEREWOLF_ROLES);
       return { success: true, data: roles };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error getting all roles:', error);
+      logger.error('[WerewolfRoleService] Error getting all roles', error, {
+        module: 'WerewolfRoleService',
+        function: 'getAllRoles'
+      });
       return { success: false, error: 'GET_ROLES_FAILED' };
     }
   }
@@ -297,7 +333,11 @@ class WerewolfRoleService {
       const emoji = roleInfoResult.data.emoji || '❓';
       return { success: true, data: emoji };
     } catch (error) {
-      console.error('[WerewolfRoleService] Error getting role emoji:', error);
+      logger.error('[WerewolfRoleService] Error getting role emoji', error, {
+        module: 'WerewolfRoleService',
+        function: 'getRoleEmoji',
+        roleId
+      });
       return { success: false, error: 'EMOJI_FAILED' };
     }
   }

@@ -1,5 +1,6 @@
 import { Guild } from '../../../database/models/Guild.js';
 import { cacheRepository } from './CacheRepository.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GuildRepository - Data access layer for Guild onlyMediaConfig
@@ -34,7 +35,10 @@ class GuildRepository {
 
       return config;
     } catch (error) {
-      console.error(`[GuildRepository] Error getting onlyMediaConfig for ${guildId}:`, error);
+      logger.error(`[GuildRepository] Error getting onlyMediaConfig for ${guildId}`, error, {
+        module: 'GuildRepository',
+        function: 'getOnlyMediaConfig'
+      });
       return null;
     }
   }
@@ -80,7 +84,10 @@ class GuildRepository {
         }
       };
     } catch (error) {
-      console.error('[GuildRepository] Error adding channels:', error);
+      logger.error('[GuildRepository] Error adding channels', error, {
+        module: 'GuildRepository',
+        function: 'addChannels'
+      });
       return { success: false, error: 'ADD_FAILED' };
     }
   }
@@ -116,7 +123,10 @@ class GuildRepository {
         }
       };
     } catch (error) {
-      console.error('[GuildRepository] Error removing channels:', error);
+      logger.error('[GuildRepository] Error removing channels', error, {
+        module: 'GuildRepository',
+        function: 'removeChannels'
+      });
       return { success: false, error: 'REMOVE_FAILED' };
     }
   }
@@ -131,7 +141,10 @@ class GuildRepository {
       const config = await this.getOnlyMediaConfig(guildId);
       return config?.channelIds || [];
     } catch (error) {
-      console.error('[GuildRepository] Error getting channel IDs:', error);
+      logger.error('[GuildRepository] Error getting channel IDs', error, {
+        module: 'GuildRepository',
+        function: 'getChannelIds'
+      });
       return [];
     }
   }

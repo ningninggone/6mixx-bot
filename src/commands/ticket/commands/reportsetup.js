@@ -12,6 +12,7 @@ import {
   createWarningEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { ticketService, validationService } from '../services/index.js';
@@ -141,7 +142,11 @@ export default {
 
       await message.reply({ embeds: [successEmbed] });
     } catch (error) {
-      console.error('[REPORTSETUP] Command error:', error);
+      logger.error('[REPORTSETUP] Command error', error, {
+        module: 'ReportSetupCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
       await message.reply({ embeds: [errorEmbed] });
     }

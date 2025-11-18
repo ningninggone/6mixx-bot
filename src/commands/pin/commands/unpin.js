@@ -1,6 +1,7 @@
 // External dependencies
 import { hasManageMessagesPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { pinService } from '../services/index.js';
@@ -65,7 +66,11 @@ export default {
         message.delete().catch(() => {});
       }, TIMING.COMMAND_FEEDBACK_DELETE);
     } catch (error) {
-      console.error('[UNPIN] Command error:', error);
+      logger.error('[UNPIN] Command error', error, {
+        module: 'UnpinCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

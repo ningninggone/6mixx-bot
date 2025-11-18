@@ -1,4 +1,5 @@
 import { BATCH_DELAY } from '../utils/constants.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * CacheRepository - Quản lý cache và processing locks
@@ -156,7 +157,11 @@ class CacheRepository {
   async flushAllPendingUpdates(flushCallback) {
     const channels = Array.from(this.#pendingUpdates.keys());
 
-    console.log(`🔄 Flushing ${channels.length} pending updates...`);
+    logger.info(`🔄 Flushing ${channels.length} pending updates...`, {
+      module: 'CacheRepository',
+      function: 'flushAllPendingUpdates',
+      channelsCount: channels.length
+    });
 
     await Promise.all(
       channels.map(async channelId => {
@@ -173,7 +178,10 @@ class CacheRepository {
       })
     );
 
-    console.log('✅ All pending updates flushed');
+    logger.info('✅ All pending updates flushed', {
+      module: 'CacheRepository',
+      function: 'flushAllPendingUpdates'
+    });
   }
 }
 

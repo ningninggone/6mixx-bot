@@ -3,6 +3,7 @@ import { calculateDeaths, delay, delayWithSkip } from '../utils/helpers.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
 import { MESSAGES } from '../utils/messages.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfDayService - Day phase orchestration and voting
@@ -69,7 +70,11 @@ class WerewolfDayService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfDayService] Error starting day phase:', error);
+      logger.error('[WerewolfDayService] Error starting day phase', error, {
+        module: 'WerewolfDayService',
+        function: 'startDayPhase',
+        gameId
+      });
       return { success: false, error: 'DAY_START_FAILED' };
     }
   }
@@ -125,7 +130,11 @@ class WerewolfDayService {
         await this.handleHunterDeaths(gameId, deaths, client, discussionChannel);
       }
     } catch (error) {
-      console.error('[WerewolfDayService] Error processing deaths:', error);
+      logger.error('[WerewolfDayService] Error processing deaths', error, {
+        module: 'WerewolfDayService',
+        function: 'processDeaths',
+        gameId
+      });
     }
   }
 
@@ -181,7 +190,11 @@ class WerewolfDayService {
         }
       }
     } catch (error) {
-      console.error('[WerewolfDayService] Error sending death announcements:', error);
+      logger.error('[WerewolfDayService] Error sending death announcements', error, {
+        module: 'WerewolfDayService',
+        function: 'sendDeathAnnouncements',
+        gameId
+      });
     }
   }
 
@@ -217,7 +230,11 @@ class WerewolfDayService {
         await this.processMayorElection(gameId, discussionChannel);
       }
     } catch (error) {
-      console.error('[WerewolfDayService] Error handling mayor election:', error);
+      logger.error('[WerewolfDayService] Error handling mayor election', error, {
+        module: 'WerewolfDayService',
+        function: 'handleMayorElection',
+        gameId
+      });
     }
   }
 
@@ -277,7 +294,11 @@ class WerewolfDayService {
       // Mute discussion channel
       await this.muteDiscussionChannel(gameId, discussionChannel);
     } catch (error) {
-      console.error('[WerewolfDayService] Error in discussion phase:', error);
+      logger.error('[WerewolfDayService] Error in discussion phase', error, {
+        module: 'WerewolfDayService',
+        function: 'startDiscussion',
+        gameId
+      });
     }
   }
 
@@ -294,7 +315,11 @@ class WerewolfDayService {
       const { werewolfVoteService } = await import('./WerewolfVoteService.js');
       await werewolfVoteService.startVoting(gameId, discussionChannel);
     } catch (error) {
-      console.error('[WerewolfDayService] Error starting voting:', error);
+      logger.error('[WerewolfDayService] Error starting voting', error, {
+        module: 'WerewolfDayService',
+        function: 'startVoting',
+        gameId
+      });
     }
   }
 
@@ -331,7 +356,11 @@ class WerewolfDayService {
         await hunterHandler.handleHunterDeath(hunterId, gameId, client, discussionChannel);
       }
     } catch (error) {
-      console.error('[WerewolfDayService] Error handling hunter deaths:', error);
+      logger.error('[WerewolfDayService] Error handling hunter deaths', error, {
+        module: 'WerewolfDayService',
+        function: 'handleHunterDeaths',
+        gameId
+      });
     }
   }
 
@@ -361,7 +390,11 @@ class WerewolfDayService {
 
       // Send voting buttons (placeholder - actual implementation in handlers)
     } catch (error) {
-      console.error('[WerewolfDayService] Error starting mayor election:', error);
+      logger.error('[WerewolfDayService] Error starting mayor election', error, {
+        module: 'WerewolfDayService',
+        function: 'startMayorElection',
+        gameId
+      });
     }
   }
 
@@ -408,7 +441,11 @@ class WerewolfDayService {
         });
       }
     } catch (error) {
-      console.error('[WerewolfDayService] Error processing mayor election:', error);
+      logger.error('[WerewolfDayService] Error processing mayor election', error, {
+        module: 'WerewolfDayService',
+        function: 'processMayorElection',
+        gameId
+      });
     }
   }
 
@@ -433,7 +470,11 @@ class WerewolfDayService {
           .catch(() => {});
       }
     } catch (error) {
-      console.error('[WerewolfDayService] Error unmuting discussion channel:', error);
+      logger.error('[WerewolfDayService] Error unmuting discussion channel', error, {
+        module: 'WerewolfDayService',
+        function: 'unmuteDiscussionChannel',
+        gameId
+      });
     }
   }
 
@@ -458,7 +499,11 @@ class WerewolfDayService {
           .catch(() => {});
       }
     } catch (error) {
-      console.error('[WerewolfDayService] Error muting discussion channel:', error);
+      logger.error('[WerewolfDayService] Error muting discussion channel', error, {
+        module: 'WerewolfDayService',
+        function: 'muteDiscussionChannel',
+        gameId
+      });
     }
   }
 
@@ -481,7 +526,11 @@ class WerewolfDayService {
         client
       );
     } catch (error) {
-      console.error('[WerewolfDayService] Error moving to graveyard:', error);
+      logger.error('[WerewolfDayService] Error moving to graveyard', error, {
+        module: 'WerewolfDayService',
+        function: 'moveToGraveyard',
+        userId
+      });
     }
   }
 
@@ -504,7 +553,11 @@ class WerewolfDayService {
         client
       );
     } catch (error) {
-      console.error('[WerewolfDayService] Error removing from wolf den:', error);
+      logger.error('[WerewolfDayService] Error removing from wolf den', error, {
+        module: 'WerewolfDayService',
+        function: 'removeFromWolfDen',
+        userId
+      });
     }
   }
 
@@ -521,7 +574,12 @@ class WerewolfDayService {
       const { werewolfChannelService } = await import('./index.js');
       await werewolfChannelService.muteDeadPlayerInDiscussion(guildId, channelId, userId, client);
     } catch (error) {
-      console.error('[WerewolfDayService] Error muting dead player in discussion:', error);
+      logger.error('[WerewolfDayService] Error muting dead player in discussion', error, {
+        module: 'WerewolfDayService',
+        function: 'muteDeadPlayerInDiscussion',
+        userId,
+        channelId
+      });
     }
   }
 
@@ -538,7 +596,12 @@ class WerewolfDayService {
       const { werewolfChannelService } = await import('./index.js');
       await werewolfChannelService.mutePlayerInDiscussion(guildId, channelId, userId, client);
     } catch (error) {
-      console.error('[WerewolfDayService] Error muting player:', error);
+      logger.error('[WerewolfDayService] Error muting player', error, {
+        module: 'WerewolfDayService',
+        function: 'mutePlayerInDiscussion',
+        userId,
+        channelId
+      });
     }
   }
 
@@ -556,7 +619,11 @@ class WerewolfDayService {
 
       return { success: true, data: channel };
     } catch (error) {
-      console.error('[WerewolfDayService] Error getting discussion channel:', error);
+      logger.error('[WerewolfDayService] Error getting discussion channel', error, {
+        module: 'WerewolfDayService',
+        function: 'getDiscussionChannel',
+        channelId
+      });
       return { success: false, error: 'CHANNEL_NOT_FOUND' };
     }
   }

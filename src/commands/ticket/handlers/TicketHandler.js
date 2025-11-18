@@ -15,6 +15,7 @@ import { ticketService, validationService } from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
 import { TICKET_TYPE, BUTTON_PREFIXES, FILTERS } from '../utils/constants.js';
 import { createTicketListField, getStatusText } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 class TicketHandler {
   /**
@@ -76,7 +77,11 @@ class TicketHandler {
       });
       await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
-      console.error('[TicketHandler] Error in handleReportButton:', error);
+      logger.error('[TicketHandler] Error in handleReportButton', error, {
+        module: 'TicketHandler',
+        function: 'handleReportButton',
+        user: interaction.user?.id
+      });
       await this.#handleError(interaction, MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
     }
   }
@@ -140,7 +145,11 @@ class TicketHandler {
       });
       await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
-      console.error('[TicketHandler] Error in handleFeedbackButton:', error);
+      logger.error('[TicketHandler] Error in handleFeedbackButton', error, {
+        module: 'TicketHandler',
+        function: 'handleFeedbackButton',
+        user: interaction.user?.id
+      });
       await this.#handleError(interaction, MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
     }
   }
@@ -236,7 +245,11 @@ class TicketHandler {
         userId
       });
     } catch (error) {
-      console.error('[TicketHandler] Error in handleListInteraction:', error);
+      logger.error('[TicketHandler] Error in handleListInteraction', error, {
+        module: 'TicketHandler',
+        function: 'handleListInteraction',
+        user: interaction.user?.id
+      });
       await this.#handleError(interaction, MESSAGES.ERRORS.CANNOT_UPDATE_LIST);
     }
   }

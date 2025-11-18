@@ -4,6 +4,7 @@ import { WORDCHAIN_CONFIG } from '../utils/config.js';
 // Utilities
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
@@ -50,7 +51,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[WCHELP] Command error:', error);
+      logger.error('[WCHELP] Command error', error, {
+        module: 'WcHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

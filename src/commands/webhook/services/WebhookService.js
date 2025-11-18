@@ -6,6 +6,7 @@
 
 import { DISCORD_API } from '../utils/constants.js';
 import { parseWebhookUrl } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 class WebhookService {
   /**
@@ -29,7 +30,11 @@ class WebhookService {
         data: webhook
       };
     } catch (error) {
-      console.error('❌ [WebhookService] Error creating Discord webhook:', error);
+      logger.error('❌ [WebhookService] Error creating Discord webhook', error, {
+        module: 'WebhookService',
+        function: 'createDiscordWebhook',
+        channelId: channel?.id
+      });
       return {
         success: false,
         error: 'Failed to create Discord webhook',
@@ -47,7 +52,11 @@ class WebhookService {
     try {
       const parsed = parseWebhookUrl(webhookUrl);
       if (!parsed) {
-        console.error('❌ [WebhookService] Invalid webhook URL format:', webhookUrl);
+        logger.error('❌ [WebhookService] Invalid webhook URL format', null, {
+          module: 'WebhookService',
+          function: 'deleteDiscordWebhook',
+          webhookUrl
+        });
         return {
           success: false,
           error: 'Invalid webhook URL format'
@@ -72,9 +81,11 @@ class WebhookService {
 
       // Log other error codes but don't throw
       if (!response.ok) {
-        console.warn(
-          `⚠️ [WebhookService] Failed to delete webhook from Discord API: HTTP ${response.status}`
-        );
+        logger.warn('⚠️ [WebhookService] Failed to delete webhook from Discord API', null, {
+          module: 'WebhookService',
+          function: 'deleteDiscordWebhook',
+          status: response.status
+        });
       }
 
       return {
@@ -82,7 +93,10 @@ class WebhookService {
         error: `HTTP ${response.status}`
       };
     } catch (error) {
-      console.error('❌ [WebhookService] Error deleting Discord webhook:', error);
+      logger.error('❌ [WebhookService] Error deleting Discord webhook', error, {
+        module: 'WebhookService',
+        function: 'deleteDiscordWebhook'
+      });
       return {
         success: false,
         error: 'Network error'
@@ -114,9 +128,12 @@ class WebhookService {
       });
 
       if (!response.ok) {
-        console.error(
-          `❌ [WebhookService] Webhook send failed: HTTP ${response.status}: ${response.statusText}`
-        );
+        logger.error('❌ [WebhookService] Webhook send failed', null, {
+          module: 'WebhookService',
+          function: 'sendWebhookMessage',
+          status: response.status,
+          statusText: response.statusText
+        });
         return {
           success: false,
           error: `HTTP ${response.status}`
@@ -125,7 +142,10 @@ class WebhookService {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [WebhookService] Error sending webhook message:', error);
+      logger.error('❌ [WebhookService] Error sending webhook message', error, {
+        module: 'WebhookService',
+        function: 'sendWebhookMessage'
+      });
       return {
         success: false,
         error: 'Network error'

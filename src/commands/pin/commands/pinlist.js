@@ -1,6 +1,7 @@
 // External dependencies
 import { hasManageMessagesPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { pinService } from '../services/index.js';
@@ -78,7 +79,11 @@ export default {
         ]
       });
     } catch (error) {
-      console.error('[PINLIST] Command error:', error);
+      logger.error('[PINLIST] Command error', error, {
+        module: 'PinListCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

@@ -1,5 +1,6 @@
 import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
 import { MESSAGES } from './utils/messages.js';
+import { logger } from '../../utils/logger.js';
 
 export default {
   name: 'avatar',
@@ -33,7 +34,11 @@ export default {
 
       await message.reply({ embeds });
     } catch (error) {
-      console.error('❌ Lỗi lệnh avatar:', error);
+      logger.error('Lỗi lệnh avatar', error, {
+        module: 'AvatarCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: MESSAGES.SYSTEM.ERROR.TITLE,
         description: MESSAGES.SYSTEM.ERROR.DESCRIPTION

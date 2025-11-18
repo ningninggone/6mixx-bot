@@ -3,6 +3,7 @@ import { MessageFlags } from 'discord.js';
 import { createErrorEmbed, createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * EndGameHandler - Handle end-game interactions
@@ -76,7 +77,12 @@ class EndGameHandler {
       );
 
       if (cleanupResult.success) {
-        console.log(`🗑️ Đã archive threads của game Ma Sói`);
+        logger.info('Đã archive threads của game Ma Sói', {
+          module: 'EndGameHandler',
+          function: 'handleRestartButton',
+          gameId,
+          user: interaction.user?.id
+        });
       }
 
       // Create new lobby (this would need to be implemented in lobby service)
@@ -93,7 +99,11 @@ class EndGameHandler {
 
       return true;
     } catch (error) {
-      console.error('[EndGameHandler] Error handling restart button:', error);
+      logger.error('[EndGameHandler] Error handling restart button', error, {
+        module: 'EndGameHandler',
+        function: 'handleRestartButton',
+        user: interaction.user?.id
+      });
 
       if (!interaction.replied) {
         await interaction.reply({
@@ -174,7 +184,12 @@ class EndGameHandler {
       );
 
       if (cleanupResult.success) {
-        console.log(`🗑️ Đã archive threads của game Ma Sói`);
+        logger.info('Đã archive threads của game Ma Sói', {
+          module: 'EndGameHandler',
+          function: 'handleCleanupButton',
+          gameId,
+          user: interaction.user?.id
+        });
       }
 
       await interaction.editReply({
@@ -189,7 +204,11 @@ class EndGameHandler {
 
       return true;
     } catch (error) {
-      console.error('[EndGameHandler] Error handling cleanup button:', error);
+      logger.error('[EndGameHandler] Error handling cleanup button', error, {
+        module: 'EndGameHandler',
+        function: 'handleCleanupButton',
+        user: interaction.user?.id
+      });
 
       if (!interaction.replied) {
         await interaction.reply({

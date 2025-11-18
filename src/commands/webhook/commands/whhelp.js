@@ -5,6 +5,7 @@
 
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { hasManageWebhooksPermission } from '../../../utils/checkPermissions.js';
+import { logger } from '../../../utils/logger.js';
 import { MESSAGES as MESSAGES } from '../utils/messages.js';
 
 export default {
@@ -45,9 +46,17 @@ export default {
       await message.reply({ embeds: [embed] });
 
       // Log
-      console.log(`📖 [whhelp] Help displayed for ${message.author.tag} in ${message.guild.name}`);
+      logger.info('📖 [whhelp] Help displayed', {
+        module: 'WhHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
     } catch (error) {
-      console.error('❌ [whhelp] Unexpected error:', error);
+      logger.error('❌ [whhelp] Unexpected error', error, {
+        module: 'WhHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

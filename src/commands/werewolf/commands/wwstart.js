@@ -5,6 +5,7 @@ import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js
 import { werewolfLobbyService } from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'wwstart',
@@ -89,7 +90,11 @@ export default {
       // Delete command message
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('[wwstart] Command error:', error);
+      logger.error('[wwstart] Command error', error, {
+        module: 'WwStartCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

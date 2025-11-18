@@ -6,6 +6,7 @@
 import { ChannelType } from 'discord.js';
 import { updateNumberInChannelName } from '../utils/helpers.js';
 import guildRepository from '../repositories/GuildRepository.js';
+import { logger } from '../../../utils/logger.js';
 
 class ChannelService {
   /**
@@ -26,7 +27,10 @@ class ChannelService {
         data: channel
       };
     } catch (error) {
-      console.error('❌ [ChannelService] Error creating stat channel:', error);
+      logger.error('❌ [ChannelService] Error creating stat channel', error, {
+        module: 'ChannelService',
+        function: 'createStatChannel'
+      });
       return {
         success: false,
         error: 'Failed to create stat channel'
@@ -50,7 +54,11 @@ class ChannelService {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [ChannelService] Error updating stat channel name:', error);
+      logger.error('❌ [ChannelService] Error updating stat channel name', error, {
+        module: 'ChannelService',
+        function: 'updateStatChannelName',
+        channelId: channel?.id
+      });
       return {
         success: false,
         error: 'Failed to update stat channel name'
@@ -68,7 +76,11 @@ class ChannelService {
       await channel.delete();
       return { success: true };
     } catch (error) {
-      console.error('❌ [ChannelService] Error deleting channel:', error);
+      logger.error('❌ [ChannelService] Error deleting channel', error, {
+        module: 'ChannelService',
+        function: 'deleteChannel',
+        channelId: channel?.id
+      });
       return {
         success: false,
         error: 'Failed to delete channel'
@@ -94,7 +106,11 @@ class ChannelService {
           deletedChannels.push('Member stat channel');
         }
       } catch (error) {
-        console.error('❌ [ChannelService] Error deleting member stat channel:', error);
+        logger.error('❌ [ChannelService] Error deleting member stat channel', error, {
+          module: 'ChannelService',
+          function: 'deleteOldChannels',
+          channelId: config.memberStatChannelId
+        });
       }
     }
 
@@ -108,9 +124,15 @@ class ChannelService {
             deletedChannels.push(`Role stat channel (${roleStat.roleId})`);
           }
         } catch (error) {
-          console.error(
-            `❌ [ChannelService] Error deleting role stat channel ${roleStat.channelId}:`,
-            error
+          logger.error(
+            `❌ [ChannelService] Error deleting role stat channel ${roleStat.channelId}`,
+            error,
+            {
+              module: 'ChannelService',
+              function: 'deleteOldChannels',
+              channelId: roleStat.channelId,
+              roleId: roleStat.roleId
+            }
           );
         }
       }
@@ -166,7 +188,10 @@ class ChannelService {
         };
       }
     } catch (error) {
-      console.error('❌ [ChannelService] Error updating member stat channel:', error);
+      logger.error('❌ [ChannelService] Error updating member stat channel', error, {
+        module: 'ChannelService',
+        function: 'updateMemberStatChannel'
+      });
       return {
         success: false,
         error: 'Failed to update member stat channel'
@@ -220,7 +245,11 @@ class ChannelService {
         };
       }
     } catch (error) {
-      console.error('❌ [ChannelService] Error updating role stat channel:', error);
+      logger.error('❌ [ChannelService] Error updating role stat channel', error, {
+        module: 'ChannelService',
+        function: 'updateRoleStatChannel',
+        roleId: role?.id
+      });
       return {
         success: false,
         error: 'Failed to update role stat channel'

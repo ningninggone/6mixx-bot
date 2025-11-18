@@ -9,6 +9,7 @@ import {
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { hasManageWebhooksPermission } from '../../../utils/checkPermissions.js';
+import { logger } from '../../../utils/logger.js';
 import { parseName } from '../utils/helpers.js';
 import { MESSAGES as MESSAGES } from '../utils/messages.js';
 import { webhookRepository, cacheRepository } from '../repositories/index.js';
@@ -117,7 +118,12 @@ export default {
       });
 
       if (!saveResult.success) {
-        console.error('❌ [whcreate] Failed to save webhook to DB:', saveResult.error);
+        logger.error('❌ [whcreate] Failed to save webhook to DB', null, {
+          module: 'WhCreateCommand',
+          function: 'execute',
+          user: message.author?.id,
+          error: saveResult.error
+        });
 
         // Try to delete the Discord webhook we just created
         await webhookService.deleteDiscordWebhook(webhook.url);
@@ -160,11 +166,18 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      console.log(
-        `✅ [whcreate] Webhook created: ${webhookId} (${parsedName}) by ${message.author.tag} in ${message.guild.name}`
-      );
+      logger.info(`✅ [whcreate] Webhook created: ${webhookId} (${parsedName})`, {
+        module: 'WhCreateCommand',
+        function: 'execute',
+        user: message.author?.id,
+        webhookId
+      });
     } catch (error) {
-      console.error('❌ [whcreate] Unexpected error:', error);
+      logger.error('❌ [whcreate] Unexpected error', error, {
+        module: 'WhCreateCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

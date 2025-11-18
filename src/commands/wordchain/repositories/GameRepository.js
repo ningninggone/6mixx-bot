@@ -1,5 +1,6 @@
 import { WordChainGame } from '../../../database/models/WordChainGame.js';
 import { cacheRepository } from './CacheRepository.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GameRepository - Data access layer cho WordChain games
@@ -36,7 +37,11 @@ class GameRepository {
 
       return null;
     } catch (error) {
-      console.error(`❌ Error finding active game for channel ${channelId}:`, error);
+      logger.error(`❌ Error finding active game for channel ${channelId}`, error, {
+        module: 'GameRepository',
+        function: 'findActiveGame',
+        channelId
+      });
       return null;
     }
   }
@@ -60,7 +65,11 @@ class GameRepository {
 
       return gameState;
     } catch (error) {
-      console.error('❌ Error creating game:', error);
+      logger.error('❌ Error creating game', error, {
+        module: 'GameRepository',
+        function: 'createGame',
+        channelId: gameData.channelId
+      });
       return null;
     }
   }
@@ -76,7 +85,11 @@ class GameRepository {
       await WordChainGame.updateOne({ channelId, endedAt: null }, { $set: updates });
       return true;
     } catch (error) {
-      console.error(`❌ Error updating game for channel ${channelId}:`, error);
+      logger.error(`❌ Error updating game for channel ${channelId}`, error, {
+        module: 'GameRepository',
+        function: 'updateGame',
+        channelId
+      });
       return false;
     }
   }
@@ -94,7 +107,11 @@ class GameRepository {
       );
       return true;
     } catch (error) {
-      console.error(`❌ Error deleting game for channel ${channelId}:`, error);
+      logger.error(`❌ Error deleting game for channel ${channelId}`, error, {
+        module: 'GameRepository',
+        function: 'deleteGame',
+        channelId
+      });
       return false;
     }
   }
@@ -112,7 +129,11 @@ class GameRepository {
       });
       return true;
     } catch (error) {
-      console.error('❌ Error hard deleting games:', error);
+      logger.error('❌ Error hard deleting games', error, {
+        module: 'GameRepository',
+        function: 'hardDeleteGames',
+        channelIdsCount: channelIds.length
+      });
       return false;
     }
   }
@@ -215,11 +236,19 @@ class GameRepository {
       }
 
       const dbWrites = 1 + (Object.keys(incrementOps).length > 0 ? 1 : 0);
-      console.log(
-        `✅ Batch update: ${updates.length} operations → ${dbWrites} DB write(s) (channel: ${channelId})`
-      );
+      logger.info(`✅ Batch update: ${updates.length} operations → ${dbWrites} DB write(s)`, {
+        module: 'GameRepository',
+        function: 'flushBatchUpdates',
+        channelId,
+        operationsCount: updates.length,
+        dbWrites
+      });
     } catch (err) {
-      console.error('❌ Lỗi khi batch update game state:', err);
+      logger.error('❌ Lỗi khi batch update game state', err, {
+        module: 'GameRepository',
+        function: 'flushBatchUpdates',
+        channelId
+      });
     }
   }
 

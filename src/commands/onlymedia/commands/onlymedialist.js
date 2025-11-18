@@ -7,6 +7,7 @@ import {
 import { onlyMediaService } from '../services/index.js';
 import { ONLYMEDIA_MESSAGES } from '../utils/messages.js';
 import { formatChannelList } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'onlymedialist',
@@ -51,7 +52,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[ONLYMEDIALIST] Command error:', error);
+      logger.error('[ONLYMEDIALIST] Command error', error, {
+        module: 'OnlyMediaListCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(ONLYMEDIA_MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] });
     }

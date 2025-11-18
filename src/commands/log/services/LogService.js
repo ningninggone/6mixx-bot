@@ -27,7 +27,6 @@ class LogService {
       logger.error('[LogService] Error setting up message log', error, {
         module: 'LogService',
         function: 'setupMessageLog',
-        guildId,
         channelId
       });
       return { success: false, error: 'SYSTEM_ERROR' };
@@ -48,7 +47,6 @@ class LogService {
       logger.error('[LogService] Error setting up moderation log', error, {
         module: 'LogService',
         function: 'setupModerationLog',
-        guildId,
         channelId
       });
       return { success: false, error: 'SYSTEM_ERROR' };
@@ -81,8 +79,7 @@ class LogService {
     } catch (error) {
       logger.error('[LogService] Error getting log config', error, {
         module: 'LogService',
-        function: 'getLogConfig',
-        guildId
+        function: 'getLogConfig'
       });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
@@ -144,7 +141,6 @@ class LogService {
       logger.error('[LogService] Error sending moderation log', error, {
         module: 'LogService',
         function: 'sendModerationLog',
-        guildId: guild?.id,
         action
       });
     }
@@ -169,7 +165,6 @@ class LogService {
       logger.error('[LogService] Error checking message channel', error, {
         module: 'LogService',
         function: 'shouldLogMessageChannel',
-        guildId,
         channelId
       });
       return false;

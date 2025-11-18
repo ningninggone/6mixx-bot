@@ -1,5 +1,6 @@
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { LOG_MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'loghelp',
@@ -34,7 +35,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[LOGHELP] Command error:', error);
+      logger.error('[LOGHELP] Command error', error, {
+        module: 'LogHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(LOG_MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }

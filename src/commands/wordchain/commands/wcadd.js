@@ -1,5 +1,6 @@
 // Utilities
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { WORDCHAIN_MESSAGES } from '../utils/messages.js';
@@ -31,7 +32,12 @@ export default {
       const suggestionChannel = client.channels.cache.get(WORD_SUGGESTION_CHANNEL_ID);
 
       if (!suggestionChannel) {
-        console.error(`[WCADD] Suggestion channel not found: ${WORD_SUGGESTION_CHANNEL_ID}`);
+        logger.error(`[WCADD] Suggestion channel not found: ${WORD_SUGGESTION_CHANNEL_ID}`, null, {
+          module: 'WcAddCommand',
+          function: 'execute',
+          user: message.author?.id,
+          channelId: WORD_SUGGESTION_CHANNEL_ID
+        });
         return message.reply({
           embeds: [
             createErrorEmbed({
@@ -69,7 +75,11 @@ export default {
         ]
       });
     } catch (error) {
-      console.error('[WCADD] Command error:', error);
+      logger.error('[WCADD] Command error', error, {
+        module: 'WcAddCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

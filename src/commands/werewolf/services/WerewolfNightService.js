@@ -8,6 +8,7 @@ import { delay, createPlayerButtons, createButtonRows } from '../utils/helpers.j
 import { WEREWOLF_CONFIG } from '../utils/config.js';
 import { MESSAGES } from '../utils/messages.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfNightService - Night phase orchestration
@@ -72,7 +73,11 @@ class WerewolfNightService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfNightService] Error starting night phase:', error);
+      logger.error('[WerewolfNightService] Error starting night phase', error, {
+        module: 'WerewolfNightService',
+        function: 'startNightPhase',
+        gameId
+      });
       return { success: false, error: 'NIGHT_START_FAILED' };
     }
   }
@@ -98,7 +103,11 @@ class WerewolfNightService {
           .catch(() => {});
       }
     } catch (error) {
-      console.error('[WerewolfNightService] Error muting discussion channel:', error);
+      logger.error('[WerewolfNightService] Error muting discussion channel', error, {
+        module: 'WerewolfNightService',
+        function: 'muteDiscussionChannel',
+        gameId
+      });
     }
   }
 
@@ -139,7 +148,11 @@ class WerewolfNightService {
       const result = await werewolfGameService.updateNightActions(gameId, nightActions);
       return result;
     } catch (error) {
-      console.error('[WerewolfNightService] Error resetting night actions:', error);
+      logger.error('[WerewolfNightService] Error resetting night actions', error, {
+        module: 'WerewolfNightService',
+        function: 'resetNightActions',
+        gameId
+      });
       return { success: false, error: 'RESET_FAILED' };
     }
   }
@@ -192,7 +205,11 @@ class WerewolfNightService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfNightService] Error executing night actions:', error);
+      logger.error('[WerewolfNightService] Error executing night actions', error, {
+        module: 'WerewolfNightService',
+        function: 'executeNightActions',
+        gameId
+      });
       return { success: false, error: 'EXECUTION_FAILED' };
     }
   }
@@ -210,7 +227,12 @@ class WerewolfNightService {
 
       return gameResult.data.players.some(p => p.role === roleId && p.isAlive);
     } catch (error) {
-      console.error('[WerewolfNightService] Error checking role:', error);
+      logger.error('[WerewolfNightService] Error checking role', error, {
+        module: 'WerewolfNightService',
+        function: 'hasRole',
+        gameId,
+        roleId
+      });
       return false;
     }
   }
@@ -272,7 +294,11 @@ class WerewolfNightService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error executing guard action:', error);
+      logger.error('[WerewolfNightService] Error executing guard action', error, {
+        module: 'WerewolfNightService',
+        function: 'executeGuardAction',
+        gameId
+      });
     }
   }
 
@@ -333,7 +359,11 @@ class WerewolfNightService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error executing seer action:', error);
+      logger.error('[WerewolfNightService] Error executing seer action', error, {
+        module: 'WerewolfNightService',
+        function: 'executeSeerAction',
+        gameId
+      });
     }
   }
 
@@ -394,7 +424,11 @@ class WerewolfNightService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error executing sleep wolf action:', error);
+      logger.error('[WerewolfNightService] Error executing sleep wolf action', error, {
+        module: 'WerewolfNightService',
+        function: 'executeSleepWolfAction',
+        gameId
+      });
     }
   }
 
@@ -461,7 +495,11 @@ class WerewolfNightService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error executing wolves action:', error);
+      logger.error('[WerewolfNightService] Error executing wolves action', error, {
+        module: 'WerewolfNightService',
+        function: 'executeWolvesAction',
+        gameId
+      });
     }
   }
 
@@ -531,7 +569,11 @@ class WerewolfNightService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error executing curse wolf action:', error);
+      logger.error('[WerewolfNightService] Error executing curse wolf action', error, {
+        module: 'WerewolfNightService',
+        function: 'executeCurseWolfAction',
+        gameId
+      });
     }
   }
 
@@ -605,7 +647,11 @@ class WerewolfNightService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error executing witch action:', error);
+      logger.error('[WerewolfNightService] Error executing witch action', error, {
+        module: 'WerewolfNightService',
+        function: 'executeWitchAction',
+        gameId
+      });
     }
   }
 
@@ -625,7 +671,11 @@ class WerewolfNightService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfNightService] Error ending night phase:', error);
+      logger.error('[WerewolfNightService] Error ending night phase', error, {
+        module: 'WerewolfNightService',
+        function: 'endNightPhase',
+        gameId
+      });
       return { success: false, error: 'END_NIGHT_FAILED' };
     }
   }
@@ -664,7 +714,12 @@ class WerewolfNightService {
         components: buttonRows
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error sending guard action DM:', error);
+      logger.error('[WerewolfNightService] Error sending guard action DM', error, {
+        module: 'WerewolfNightService',
+        function: 'sendGuardActionDM',
+        userId,
+        gameId
+      });
     }
   }
 
@@ -702,7 +757,12 @@ class WerewolfNightService {
         components: buttonRows
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error sending sleep wolf action DM:', error);
+      logger.error('[WerewolfNightService] Error sending sleep wolf action DM', error, {
+        module: 'WerewolfNightService',
+        function: 'sendSleepWolfActionDM',
+        userId,
+        gameId
+      });
     }
   }
 
@@ -740,7 +800,12 @@ class WerewolfNightService {
         components: buttonRows
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error sending seer action DM:', error);
+      logger.error('[WerewolfNightService] Error sending seer action DM', error, {
+        module: 'WerewolfNightService',
+        function: 'sendSeerActionDM',
+        userId,
+        gameId
+      });
     }
   }
 
@@ -771,7 +836,12 @@ class WerewolfNightService {
         components: buttonRows
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error sending wolves voting DM:', error);
+      logger.error('[WerewolfNightService] Error sending wolves voting DM', error, {
+        module: 'WerewolfNightService',
+        function: 'sendWolvesVotingDM',
+        userId,
+        gameId
+      });
     }
   }
 
@@ -814,7 +884,12 @@ class WerewolfNightService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error sending curse wolf action DM:', error);
+      logger.error('[WerewolfNightService] Error sending curse wolf action DM', error, {
+        module: 'WerewolfNightService',
+        function: 'sendCurseWolfActionDM',
+        userId,
+        gameId
+      });
     }
   }
 
@@ -898,7 +973,12 @@ class WerewolfNightService {
         components: components
       });
     } catch (error) {
-      console.error('[WerewolfNightService] Error sending witch action DM:', error);
+      logger.error('[WerewolfNightService] Error sending witch action DM', error, {
+        module: 'WerewolfNightService',
+        function: 'sendWitchActionDM',
+        userId,
+        gameId
+      });
     }
   }
 }

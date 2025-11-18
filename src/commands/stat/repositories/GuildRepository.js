@@ -5,6 +5,7 @@
 
 import { Guild } from '../../../database/models/Guild.js';
 import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
+import { logger } from '../../../utils/logger.js';
 
 class GuildRepository {
   /**
@@ -20,7 +21,10 @@ class GuildRepository {
         data: guild?.statConfig || null
       };
     } catch (error) {
-      console.error('❌ [GuildRepository] Error getting stat config:', error);
+      logger.error('❌ [GuildRepository] Error getting stat config', error, {
+        module: 'GuildRepository',
+        function: 'getStatConfig'
+      });
       return {
         success: false,
         error: 'Failed to get stat config'
@@ -55,7 +59,10 @@ class GuildRepository {
 
       return { success: true };
     } catch (error) {
-      console.error('❌ [GuildRepository] Error saving stat config:', error);
+      logger.error('❌ [GuildRepository] Error saving stat config', error, {
+        module: 'GuildRepository',
+        function: 'saveStatConfig'
+      });
       return {
         success: false,
         error: 'Failed to save stat config'
@@ -107,7 +114,11 @@ class GuildRepository {
       invalidateGuildCache(guildId);
       return { success: true };
     } catch (error) {
-      console.error('❌ [GuildRepository] Error adding role stat:', error);
+      logger.error('❌ [GuildRepository] Error adding role stat', error, {
+        module: 'GuildRepository',
+        function: 'addRoleStat',
+        roleId
+      });
       return {
         success: false,
         error: 'Failed to add role stat'
@@ -135,7 +146,11 @@ class GuildRepository {
       invalidateGuildCache(guildId);
       return { success: true };
     } catch (error) {
-      console.error('❌ [GuildRepository] Error removing role stat:', error);
+      logger.error('❌ [GuildRepository] Error removing role stat', error, {
+        module: 'GuildRepository',
+        function: 'removeRoleStat',
+        roleId
+      });
       return {
         success: false,
         error: 'Failed to remove role stat'
@@ -162,7 +177,10 @@ class GuildRepository {
       invalidateGuildCache(guildId);
       return { success: true };
     } catch (error) {
-      console.error('❌ [GuildRepository] Error clearing member stat:', error);
+      logger.error('❌ [GuildRepository] Error clearing member stat', error, {
+        module: 'GuildRepository',
+        function: 'clearMemberStatChannel'
+      });
       return {
         success: false,
         error: 'Failed to clear member stat'

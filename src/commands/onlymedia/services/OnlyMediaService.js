@@ -1,5 +1,6 @@
 import { guildRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * OnlyMediaService - Core business logic for OnlyMedia feature
@@ -68,7 +69,10 @@ class OnlyMediaService {
         }
       };
     } catch (error) {
-      console.error('[OnlyMediaService] Error adding channels:', error);
+      logger.error('[OnlyMediaService] Error adding channels', error, {
+        module: 'OnlyMediaService',
+        function: 'addChannels'
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -102,7 +106,10 @@ class OnlyMediaService {
         }
       };
     } catch (error) {
-      console.error('[OnlyMediaService] Error removing channels:', error);
+      logger.error('[OnlyMediaService] Error removing channels', error, {
+        module: 'OnlyMediaService',
+        function: 'removeChannels'
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -121,7 +128,10 @@ class OnlyMediaService {
         data: { channelIds }
       };
     } catch (error) {
-      console.error('[OnlyMediaService] Error getting channel list:', error);
+      logger.error('[OnlyMediaService] Error getting channel list', error, {
+        module: 'OnlyMediaService',
+        function: 'getChannelList'
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -137,7 +147,11 @@ class OnlyMediaService {
       const channelIds = await guildRepository.getChannelIds(guildId);
       return channelIds.includes(channelId);
     } catch (error) {
-      console.error('[OnlyMediaService] Error checking channel:', error);
+      logger.error('[OnlyMediaService] Error checking channel', error, {
+        module: 'OnlyMediaService',
+        function: 'isOnlyMediaChannel',
+        channelId
+      });
       return false;
     }
   }

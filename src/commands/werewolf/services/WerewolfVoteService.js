@@ -3,6 +3,7 @@ import { delayWithSkip } from '../utils/helpers.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
 import { MESSAGES } from '../utils/messages.js';
 import { createWarningEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfVoteService - Voting logic and tie handling
@@ -58,7 +59,11 @@ class WerewolfVoteService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfVoteService] Error starting voting:', error);
+      logger.error('[WerewolfVoteService] Error starting voting', error, {
+        module: 'WerewolfVoteService',
+        function: 'startVoting',
+        gameId
+      });
       return { success: false, error: 'VOTING_START_FAILED' };
     }
   }
@@ -96,7 +101,12 @@ class WerewolfVoteService {
       const updateResult = await werewolfGameService.updateDayVotes(gameId, dayVotes, allVoted);
       return updateResult;
     } catch (error) {
-      console.error('[WerewolfVoteService] Error handling day vote:', error);
+      logger.error('[WerewolfVoteService] Error handling day vote', error, {
+        module: 'WerewolfVoteService',
+        function: 'handleDayVote',
+        gameId,
+        voterId
+      });
       return { success: false, error: 'VOTE_FAILED' };
     }
   }
@@ -150,7 +160,11 @@ class WerewolfVoteService {
         await this.handleTieVote(gameId, candidates, discussionChannel);
       }
     } catch (error) {
-      console.error('[WerewolfVoteService] Error processing voting results:', error);
+      logger.error('[WerewolfVoteService] Error processing voting results', error, {
+        module: 'WerewolfVoteService',
+        function: 'processVotingResults',
+        gameId
+      });
     }
   }
 
@@ -174,7 +188,11 @@ class WerewolfVoteService {
       // Move to next night
       await this.advanceToNextNight(gameId);
     } catch (error) {
-      console.error('[WerewolfVoteService] Error handling no votes:', error);
+      logger.error('[WerewolfVoteService] Error handling no votes', error, {
+        module: 'WerewolfVoteService',
+        function: 'handleNoVotes',
+        gameId
+      });
     }
   }
 
@@ -237,7 +255,12 @@ class WerewolfVoteService {
       // Move to next night
       await this.advanceToNextNight(gameId);
     } catch (error) {
-      console.error('[WerewolfVoteService] Error executing hanging:', error);
+      logger.error('[WerewolfVoteService] Error executing hanging', error, {
+        module: 'WerewolfVoteService',
+        function: 'executeHanging',
+        gameId,
+        targetId
+      });
     }
   }
 
@@ -310,7 +333,11 @@ class WerewolfVoteService {
         await this.advanceToNextNight(gameId);
       }
     } catch (error) {
-      console.error('[WerewolfVoteService] Error handling tie vote:', error);
+      logger.error('[WerewolfVoteService] Error handling tie vote', error, {
+        module: 'WerewolfVoteService',
+        function: 'handleTieVote',
+        gameId
+      });
     }
   }
 
@@ -339,7 +366,12 @@ class WerewolfVoteService {
 
       await this.executeHanging(gameId, targetId, discussionChannel);
     } catch (error) {
-      console.error('[WerewolfVoteService] Error executing mayor decision:', error);
+      logger.error('[WerewolfVoteService] Error executing mayor decision', error, {
+        module: 'WerewolfVoteService',
+        function: 'executeMayorDecision',
+        gameId,
+        targetId
+      });
     }
   }
 
@@ -376,7 +408,12 @@ class WerewolfVoteService {
       const updateResult = await werewolfGameService.updateMayorVotes(gameId, mayorVotes, allVoted);
       return updateResult;
     } catch (error) {
-      console.error('[WerewolfVoteService] Error handling mayor vote:', error);
+      logger.error('[WerewolfVoteService] Error handling mayor vote', error, {
+        module: 'WerewolfVoteService',
+        function: 'handleMayorVote',
+        gameId,
+        voterId
+      });
       return { success: false, error: 'MAYOR_VOTE_FAILED' };
     }
   }
@@ -441,7 +478,12 @@ class WerewolfVoteService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfVoteService] Error handling hunter shot:', error);
+      logger.error('[WerewolfVoteService] Error handling hunter shot', error, {
+        module: 'WerewolfVoteService',
+        function: 'handleHunterShot',
+        gameId,
+        hunterId
+      });
       return { success: false, error: 'HUNTER_SHOT_FAILED' };
     }
   }
@@ -468,7 +510,11 @@ class WerewolfVoteService {
         // await werewolfNightService.startNightPhase(gameId, client);
       }, WEREWOLF_CONFIG.TIMING.PHASE_TRANSITION_DELAY);
     } catch (error) {
-      console.error('[WerewolfVoteService] Error advancing to next night:', error);
+      logger.error('[WerewolfVoteService] Error advancing to next night', error, {
+        module: 'WerewolfVoteService',
+        function: 'advanceToNextNight',
+        gameId
+      });
     }
   }
 

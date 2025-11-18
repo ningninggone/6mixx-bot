@@ -10,6 +10,7 @@
 
 import { pinRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
+import { logger } from '../../../utils/logger.js';
 
 class PinService {
   /**
@@ -49,7 +50,11 @@ class PinService {
         created: result.created
       };
     } catch (error) {
-      console.error('[PinService] Error creating/updating pin:', error);
+      logger.error('[PinService] Error creating/updating pin', error, {
+        module: 'PinService',
+        function: 'createOrUpdatePin',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -91,7 +96,11 @@ class PinService {
         entry
       };
     } catch (error) {
-      console.error('[PinService] Error removing pin:', error);
+      logger.error('[PinService] Error removing pin', error, {
+        module: 'PinService',
+        function: 'removePin',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -126,7 +135,11 @@ class PinService {
 
       return result;
     } catch (error) {
-      console.error('[PinService] Error starting pin:', error);
+      logger.error('[PinService] Error starting pin', error, {
+        module: 'PinService',
+        function: 'startPin',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -153,7 +166,11 @@ class PinService {
 
       return result;
     } catch (error) {
-      console.error('[PinService] Error stopping pin:', error);
+      logger.error('[PinService] Error stopping pin', error, {
+        module: 'PinService',
+        function: 'stopPin',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -171,7 +188,10 @@ class PinService {
         channels: config.channels || []
       };
     } catch (error) {
-      console.error('[PinService] Error getting pin list:', error);
+      logger.error('[PinService] Error getting pin list', error, {
+        module: 'PinService',
+        function: 'getPinList'
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -186,7 +206,10 @@ class PinService {
       const result = await pinRepository.clearAllPinEntries(guildId);
       return result;
     } catch (error) {
-      console.error('[PinService] Error clearing all pins:', error);
+      logger.error('[PinService] Error clearing all pins', error, {
+        module: 'PinService',
+        function: 'clearAllPins'
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -203,7 +226,11 @@ class PinService {
       const result = await pinRepository.setLastMessageId(guildId, channelId, messageId);
       return result;
     } catch (error) {
-      console.error('[PinService] Error updating last message ID:', error);
+      logger.error('[PinService] Error updating last message ID', error, {
+        module: 'PinService',
+        function: 'updateLastMessageId',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -222,7 +249,11 @@ class PinService {
         entry
       };
     } catch (error) {
-      console.error('[PinService] Error getting pin entry:', error);
+      logger.error('[PinService] Error getting pin entry', error, {
+        module: 'PinService',
+        function: 'getPinEntry',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }

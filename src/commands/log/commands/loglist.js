@@ -7,6 +7,7 @@ import {
 import { logService } from '../services/index.js';
 import { LOG_MESSAGES } from '../utils/messages.js';
 import { formatLogConfig } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'loglist',
@@ -55,7 +56,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[LOGLIST] Command error:', error);
+      logger.error('[LOGLIST] Command error', error, {
+        module: 'LogListCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(LOG_MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }

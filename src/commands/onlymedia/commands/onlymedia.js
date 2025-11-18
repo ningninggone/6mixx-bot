@@ -7,6 +7,7 @@ import {
 import { onlyMediaService } from '../services/index.js';
 import { ONLYMEDIA_MESSAGES } from '../utils/messages.js';
 import { parseChannelIds } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'onlymedia',
@@ -117,7 +118,11 @@ export default {
 
       await message.reply({ embeds: [successEmbed] });
     } catch (error) {
-      console.error('[ONLYMEDIA] Command error:', error);
+      logger.error('[ONLYMEDIA] Command error', error, {
+        module: 'OnlyMediaCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(ONLYMEDIA_MESSAGES.ERRORS.CANNOT_SETUP);
       await message.reply({ embeds: [errorEmbed] });
     }

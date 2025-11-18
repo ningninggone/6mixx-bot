@@ -5,6 +5,7 @@ import {
   createInfoEmbed,
   createSuccessEmbed
 } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { pinService } from '../services/index.js';
@@ -102,7 +103,11 @@ export default {
         message.delete().catch(() => {});
       }, TIMING.COMMAND_FEEDBACK_DELETE);
     } catch (error) {
-      console.error('[PINCANCEL] Command error:', error);
+      logger.error('[PINCANCEL] Command error', error, {
+        module: 'PinCancelCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

@@ -27,7 +27,6 @@ class GreetService {
       logger.error('[GreetService] Error setting up hello greeting', error, {
         module: 'GreetService',
         function: 'setupHelloGreeting',
-        guildId,
         channelId
       });
       return { success: false, error: 'SYSTEM_ERROR' };
@@ -49,7 +48,6 @@ class GreetService {
       logger.error('[GreetService] Error setting up goodbye greeting', error, {
         module: 'GreetService',
         function: 'setupGoodbyeGreeting',
-        guildId,
         channelId
       });
       return { success: false, error: 'SYSTEM_ERROR' };
@@ -91,8 +89,7 @@ class GreetService {
     } catch (error) {
       logger.error('[GreetService] Error getting greet config', error, {
         module: 'GreetService',
-        function: 'getGreetConfig',
-        guildId
+        function: 'getGreetConfig'
       });
       return { success: false, error: 'SYSTEM_ERROR' };
     }

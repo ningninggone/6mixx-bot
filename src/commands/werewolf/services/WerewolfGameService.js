@@ -1,6 +1,7 @@
 import { werewolfGameRepository } from '../repositories/index.js';
 import { checkWinCondition } from '../utils/helpers.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfGameService - Core game logic and state management
@@ -23,7 +24,11 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.create(gameData);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error creating game:', error);
+      logger.error('[WerewolfGameService] Error creating game', error, {
+        module: 'WerewolfGameService',
+        function: 'createGame',
+        guildId: gameData.guildId
+      });
       return { success: false, error: 'GAME_CREATION_FAILED' };
     }
   }
@@ -38,7 +43,11 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.delete(gameId);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error canceling game:', error);
+      logger.error('[WerewolfGameService] Error canceling game', error, {
+        module: 'WerewolfGameService',
+        function: 'cancelGame',
+        gameId
+      });
       return { success: false, error: 'GAME_CANCEL_FAILED' };
     }
   }
@@ -78,7 +87,11 @@ class WerewolfGameService {
 
       return { success: true, canStart: true };
     } catch (error) {
-      console.error('[WerewolfGameService] Error checking game start conditions:', error);
+      logger.error('[WerewolfGameService] Error checking game start conditions', error, {
+        module: 'WerewolfGameService',
+        function: 'canStartGame',
+        gameId
+      });
       return { success: false, error: 'VALIDATION_FAILED' };
     }
   }
@@ -142,7 +155,11 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.update(gameId, updateData);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error starting game:', error);
+      logger.error('[WerewolfGameService] Error starting game', error, {
+        module: 'WerewolfGameService',
+        function: 'startGame',
+        gameId
+      });
       return { success: false, error: 'GAME_START_FAILED' };
     }
   }
@@ -166,7 +183,11 @@ class WerewolfGameService {
         winner: winner
       };
     } catch (error) {
-      console.error('[WerewolfGameService] Error checking win condition:', error);
+      logger.error('[WerewolfGameService] Error checking win condition', error, {
+        module: 'WerewolfGameService',
+        function: 'checkWinCondition',
+        gameId
+      });
       return { success: false, error: 'WIN_CHECK_FAILED' };
     }
   }
@@ -182,7 +203,12 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.endGame(gameId, winner);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error ending game:', error);
+      logger.error('[WerewolfGameService] Error ending game', error, {
+        module: 'WerewolfGameService',
+        function: 'endGame',
+        gameId,
+        winner
+      });
       return { success: false, error: 'GAME_END_FAILED' };
     }
   }
@@ -204,7 +230,12 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.update(gameId, updateData);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error updating game phase:', error);
+      logger.error('[WerewolfGameService] Error updating game phase', error, {
+        module: 'WerewolfGameService',
+        function: 'updateGamePhase',
+        gameId,
+        phase
+      });
       return { success: false, error: 'PHASE_UPDATE_FAILED' };
     }
   }
@@ -226,7 +257,12 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.update(gameId, updateData);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error updating game status:', error);
+      logger.error('[WerewolfGameService] Error updating game status', error, {
+        module: 'WerewolfGameService',
+        function: 'updateGameStatus',
+        gameId,
+        status
+      });
       return { success: false, error: 'STATUS_UPDATE_FAILED' };
     }
   }
@@ -242,7 +278,12 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.addPlayer(gameId, playerData);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error adding player:', error);
+      logger.error('[WerewolfGameService] Error adding player', error, {
+        module: 'WerewolfGameService',
+        function: 'addPlayer',
+        gameId,
+        userId: playerData.userId
+      });
       return { success: false, error: 'PLAYER_ADD_FAILED' };
     }
   }
@@ -258,7 +299,12 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.removePlayer(gameId, userId);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error removing player:', error);
+      logger.error('[WerewolfGameService] Error removing player', error, {
+        module: 'WerewolfGameService',
+        function: 'removePlayer',
+        gameId,
+        userId
+      });
       return { success: false, error: 'PLAYER_REMOVE_FAILED' };
     }
   }
@@ -275,7 +321,12 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.updatePlayer(gameId, userId, playerUpdates);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error updating player:', error);
+      logger.error('[WerewolfGameService] Error updating player', error, {
+        module: 'WerewolfGameService',
+        function: 'updatePlayer',
+        gameId,
+        userId
+      });
       return { success: false, error: 'PLAYER_UPDATE_FAILED' };
     }
   }
@@ -295,7 +346,12 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.updatePlayer(gameId, userId, playerUpdates);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error killing player:', error);
+      logger.error('[WerewolfGameService] Error killing player', error, {
+        module: 'WerewolfGameService',
+        function: 'killPlayer',
+        gameId,
+        userId
+      });
       return { success: false, error: 'PLAYER_KILL_FAILED' };
     }
   }
@@ -315,7 +371,12 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.updatePlayer(gameId, userId, playerUpdates);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error muting player:', error);
+      logger.error('[WerewolfGameService] Error muting player', error, {
+        module: 'WerewolfGameService',
+        function: 'mutePlayer',
+        gameId,
+        userId
+      });
       return { success: false, error: 'PLAYER_MUTE_FAILED' };
     }
   }
@@ -331,7 +392,11 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.updateNightActions(gameId, nightActions);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error updating night actions:', error);
+      logger.error('[WerewolfGameService] Error updating night actions', error, {
+        module: 'WerewolfGameService',
+        function: 'updateNightActions',
+        gameId
+      });
       return { success: false, error: 'NIGHT_ACTIONS_UPDATE_FAILED' };
     }
   }
@@ -348,7 +413,11 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.updateDayVotes(gameId, dayVotes, allVoted);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error updating day votes:', error);
+      logger.error('[WerewolfGameService] Error updating day votes', error, {
+        module: 'WerewolfGameService',
+        function: 'updateDayVotes',
+        gameId
+      });
       return { success: false, error: 'DAY_VOTES_UPDATE_FAILED' };
     }
   }
@@ -365,7 +434,11 @@ class WerewolfGameService {
       const result = await werewolfGameRepository.updateMayorVotes(gameId, mayorVotes, allVoted);
       return result;
     } catch (error) {
-      console.error('[WerewolfGameService] Error updating mayor votes:', error);
+      logger.error('[WerewolfGameService] Error updating mayor votes', error, {
+        module: 'WerewolfGameService',
+        function: 'updateMayorVotes',
+        gameId
+      });
       return { success: false, error: 'MAYOR_VOTES_UPDATE_FAILED' };
     }
   }

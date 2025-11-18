@@ -11,6 +11,7 @@ import {
   createWarningEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { ticketService } from '../services/index.js';
@@ -157,7 +158,11 @@ export default {
         components: [navRow, filterRow]
       });
     } catch (error) {
-      console.error('[FEEDBACKLIST] Command error:', error);
+      logger.error('[FEEDBACKLIST] Command error', error, {
+        module: 'FeedbackListCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] });
     }

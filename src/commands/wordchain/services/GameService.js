@@ -2,6 +2,7 @@ import { gameRepository, cacheRepository } from '../repositories/index.js';
 import { playerService } from './PlayerService.js';
 import { rewardService } from './RewardService.js';
 import { TOP_PLAYERS_COUNT } from '../utils/constants.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GameService - Core business logic cho game lifecycle
@@ -48,7 +49,11 @@ class GameService {
 
       return { success: true, data: savedGame };
     } catch (error) {
-      console.error('[GameService] Error starting game:', error);
+      logger.error('[GameService] Error starting game', error, {
+        module: 'GameService',
+        function: 'startGame',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -71,7 +76,11 @@ class GameService {
       // Start new game
       return await this.startGame(guildId, channelId, startWord);
     } catch (error) {
-      console.error('[GameService] Error resetting game:', error);
+      logger.error('[GameService] Error resetting game', error, {
+        module: 'GameService',
+        function: 'resetGame',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -105,7 +114,12 @@ class GameService {
       await rewardService.awardCoins(rewards, channelId);
 
       // Log completion
-      console.log(`🎉 WordChain kết thúc: ${rewards.length} players nhận coin`);
+      logger.info(`🎉 WordChain kết thúc: ${rewards.length} players nhận coin`, {
+        module: 'GameService',
+        function: 'endGame',
+        channelId,
+        playersCount: rewards.length
+      });
 
       // Hard delete game from DB
       await gameRepository.hardDeleteGames([channelId]);
@@ -130,7 +144,11 @@ class GameService {
 
       return { success: true, data: stats };
     } catch (error) {
-      console.error('[GameService] Error ending game:', error);
+      logger.error('[GameService] Error ending game', error, {
+        module: 'GameService',
+        function: 'endGame',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -162,7 +180,11 @@ class GameService {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[GameService] Error getting active game:', error);
+      logger.error('[GameService] Error getting active game', error, {
+        module: 'GameService',
+        function: 'getActiveGame',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -182,7 +204,11 @@ class GameService {
 
       return { success: true };
     } catch (error) {
-      console.error('[GameService] Error deleting old games:', error);
+      logger.error('[GameService] Error deleting old games', error, {
+        module: 'GameService',
+        function: 'deleteOldGames',
+        channelIdsCount: channelIds.length
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -209,7 +235,11 @@ class GameService {
 
       return { success: true };
     } catch (error) {
-      console.error('[GameService] Error updating game config:', error);
+      logger.error('[GameService] Error updating game config', error, {
+        module: 'GameService',
+        function: 'updateGameConfig',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }

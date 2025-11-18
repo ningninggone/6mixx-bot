@@ -2,6 +2,7 @@ import { werewolfWolfService } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * CurseWolfHandler - Handle curse wolf-related interactions
@@ -48,7 +49,12 @@ class CurseWolfHandler {
 
       return true;
     } catch (error) {
-      console.error('[CurseWolfHandler] Error handling curse wolf action:', error);
+      logger.error('[CurseWolfHandler] Error handling curse wolf action', error, {
+        module: 'CurseWolfHandler',
+        function: 'handleCurseWolfAction',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }

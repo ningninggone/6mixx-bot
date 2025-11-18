@@ -2,6 +2,7 @@ import { werewolfWolfService } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * SleepWolfHandler - Handle sleep wolf-related interactions
@@ -53,7 +54,12 @@ class SleepWolfHandler {
 
       return true;
     } catch (error) {
-      console.error('[SleepWolfHandler] Error handling sleep wolf action:', error);
+      logger.error('[SleepWolfHandler] Error handling sleep wolf action', error, {
+        module: 'SleepWolfHandler',
+        function: 'handleSleepWolfAction',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }

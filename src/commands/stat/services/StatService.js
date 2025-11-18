@@ -6,6 +6,7 @@
 import { ChannelType } from 'discord.js';
 import { countHumanMembers, countHumanMembersInRole } from '../utils/helpers.js';
 import guildRepository from '../repositories/GuildRepository.js';
+import { logger } from '../../../utils/logger.js';
 
 class StatService {
   /**
@@ -23,7 +24,10 @@ class StatService {
         data: count
       };
     } catch (error) {
-      console.error('❌ [StatService] Error calculating member count:', error);
+      logger.error('❌ [StatService] Error calculating member count', error, {
+        module: 'StatService',
+        function: 'calculateMemberCount'
+      });
       return {
         success: false,
         error: 'Failed to calculate member count'
@@ -47,7 +51,10 @@ class StatService {
         data: count
       };
     } catch (error) {
-      console.error('❌ [StatService] Error calculating role member count:', error);
+      logger.error('❌ [StatService] Error calculating role member count', error, {
+        module: 'StatService',
+        function: 'calculateRoleMemberCount'
+      });
       return {
         success: false,
         error: 'Failed to calculate role member count'
@@ -110,7 +117,10 @@ class StatService {
         data: updatedCount
       };
     } catch (error) {
-      console.error('❌ [StatService] Error updating all stat channels:', error);
+      logger.error('❌ [StatService] Error updating all stat channels', error, {
+        module: 'StatService',
+        function: 'updateAllStatChannels'
+      });
       return {
         success: false,
         error: 'Failed to update stat channels'
@@ -154,7 +164,11 @@ class StatService {
 
       return true;
     } catch (error) {
-      console.error('❌ [StatService] Error updating member stat channel:', error);
+      logger.error('❌ [StatService] Error updating member stat channel', error, {
+        module: 'StatService',
+        function: 'updateMemberStatChannelById',
+        channelId
+      });
       return false;
     }
   }
@@ -203,7 +217,12 @@ class StatService {
 
       return true;
     } catch (error) {
-      console.error('❌ [StatService] Error updating role stat channel:', error);
+      logger.error('❌ [StatService] Error updating role stat channel', error, {
+        module: 'StatService',
+        function: 'updateRoleStatChannelById',
+        roleId,
+        channelId
+      });
       return false;
     }
   }

@@ -1,6 +1,7 @@
 import { werewolfGameRepository } from '../repositories/index.js';
 import { createGameChannels, manageThreadMember, cleanupGameThreads } from '../utils/helpers.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfChannelService - Channel and thread management
@@ -43,7 +44,12 @@ class WerewolfChannelService {
 
       return { success: true, data: threads };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error creating game channels:', error);
+      logger.error('[WerewolfChannelService] Error creating game channels', error, {
+        module: 'WerewolfChannelService',
+        function: 'createGameChannels',
+        guildId,
+        gameId
+      });
       return { success: false, error: 'CHANNEL_CREATION_FAILED' };
     }
   }
@@ -70,7 +76,13 @@ class WerewolfChannelService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error adding player to thread:', error);
+      logger.error('[WerewolfChannelService] Error adding player to thread', error, {
+        module: 'WerewolfChannelService',
+        function: 'addPlayerToThread',
+        gameId,
+        userId,
+        threadType
+      });
       return { success: false, error: 'THREAD_MEMBER_ADD_FAILED' };
     }
   }
@@ -97,7 +109,13 @@ class WerewolfChannelService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error removing player from thread:', error);
+      logger.error('[WerewolfChannelService] Error removing player from thread', error, {
+        module: 'WerewolfChannelService',
+        function: 'removePlayerFromThread',
+        gameId,
+        userId,
+        threadType
+      });
       return { success: false, error: 'THREAD_MEMBER_REMOVE_FAILED' };
     }
   }
@@ -127,7 +145,11 @@ class WerewolfChannelService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error setting alive player permissions:', error);
+      logger.error('[WerewolfChannelService] Error setting alive player permissions', error, {
+        module: 'WerewolfChannelService',
+        function: 'setAlivePlayerPermissions',
+        channelId
+      });
       return { success: false, error: 'PERMISSION_UPDATE_FAILED' };
     }
   }
@@ -157,7 +179,11 @@ class WerewolfChannelService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error setting dead player permissions:', error);
+      logger.error('[WerewolfChannelService] Error setting dead player permissions', error, {
+        module: 'WerewolfChannelService',
+        function: 'setDeadPlayerPermissions',
+        channelId
+      });
       return { success: false, error: 'PERMISSION_UPDATE_FAILED' };
     }
   }
@@ -181,7 +207,12 @@ class WerewolfChannelService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error muting player:', error);
+      logger.error('[WerewolfChannelService] Error muting player', error, {
+        module: 'WerewolfChannelService',
+        function: 'mutePlayerInDiscussion',
+        channelId,
+        userId
+      });
       return { success: false, error: 'MUTE_FAILED' };
     }
   }
@@ -205,7 +236,12 @@ class WerewolfChannelService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error unmuting player:', error);
+      logger.error('[WerewolfChannelService] Error unmuting player', error, {
+        module: 'WerewolfChannelService',
+        function: 'unmutePlayerInDiscussion',
+        channelId,
+        userId
+      });
       return { success: false, error: 'UNMUTE_FAILED' };
     }
   }
@@ -227,7 +263,12 @@ class WerewolfChannelService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error muting dead player:', error);
+      logger.error('[WerewolfChannelService] Error muting dead player', error, {
+        module: 'WerewolfChannelService',
+        function: 'muteDeadPlayerInDiscussion',
+        channelId,
+        userId
+      });
       return { success: false, error: 'MUTE_DEAD_FAILED' };
     }
   }
@@ -253,7 +294,11 @@ class WerewolfChannelService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error cleaning up channels:', error);
+      logger.error('[WerewolfChannelService] Error cleaning up channels', error, {
+        module: 'WerewolfChannelService',
+        function: 'cleanupGameChannels',
+        gameId
+      });
       return { success: false, error: 'CLEANUP_FAILED' };
     }
   }
@@ -272,7 +317,11 @@ class WerewolfChannelService {
 
       return { success: true, data: channel };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error getting discussion channel:', error);
+      logger.error('[WerewolfChannelService] Error getting discussion channel', error, {
+        module: 'WerewolfChannelService',
+        function: 'getDiscussionChannel',
+        channelId
+      });
       return { success: false, error: 'CHANNEL_NOT_FOUND' };
     }
   }
@@ -303,7 +352,11 @@ class WerewolfChannelService {
 
       return { success: true, data: thread };
     } catch (error) {
-      console.error('[WerewolfChannelService] Error getting wolf den thread:', error);
+      logger.error('[WerewolfChannelService] Error getting wolf den thread', error, {
+        module: 'WerewolfChannelService',
+        function: 'getWolfDenThread',
+        gameId
+      });
       return { success: false, error: 'THREAD_NOT_FOUND' };
     }
   }

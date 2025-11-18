@@ -6,6 +6,7 @@ import {
   createSuccessEmbed,
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { gameService } from '../services/index.js';
@@ -115,7 +116,11 @@ export default {
       await Promise.all(tasks);
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('[WCSTART] Command error:', error);
+      logger.error('[WCSTART] Command error', error, {
+        module: 'WcStartCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

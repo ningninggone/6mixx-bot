@@ -4,6 +4,7 @@
  */
 
 import { ChannelType } from 'discord.js';
+import { logger } from '../../../utils/logger.js';
 
 class ValidationService {
   /**
@@ -35,7 +36,11 @@ class ValidationService {
         data: category
       };
     } catch (error) {
-      console.error('❌ [ValidationService] Error validating category:', error);
+      logger.error('❌ [ValidationService] Error validating category', error, {
+        module: 'ValidationService',
+        function: 'validateCategory',
+        categoryId
+      });
       return {
         success: false,
         error: 'Failed to validate category'

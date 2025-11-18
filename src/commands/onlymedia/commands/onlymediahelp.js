@@ -1,5 +1,6 @@
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { ONLYMEDIA_MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'onlymediahelp',
@@ -26,7 +27,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[ONLYMEDIAHELP] Command error:', error);
+      logger.error('[ONLYMEDIAHELP] Command error', error, {
+        module: 'OnlyMediaHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(ONLYMEDIA_MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] });
     }

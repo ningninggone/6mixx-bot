@@ -9,6 +9,7 @@ import {
   createSuccessEmbed,
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 import { STAT_MESSAGES } from '../utils/messages.js';
 import { validationService, channelService } from '../services/index.js';
 import { guildRepository } from '../repositories/index.js';
@@ -110,7 +111,11 @@ export default {
 
       await message.reply({ embeds: [successEmbed] });
     } catch (error) {
-      console.error('❌ [statsetup] Error:', error);
+      logger.error('❌ [statsetup] Error', error, {
+        module: 'StatSetupCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(STAT_MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }

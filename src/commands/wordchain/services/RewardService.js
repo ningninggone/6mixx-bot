@@ -1,6 +1,7 @@
 import { User } from '../../../database/models/User.js';
 import { transactionService, cacheRepository } from '../../coin/index.js';
 import { COIN_CONFIG } from '../../coin/utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * RewardService - Business logic cho coin rewards
@@ -68,7 +69,11 @@ class RewardService {
           try {
             // Skip if no coin change (không log transaction 0 coin)
             if (reward.total === 0) {
-              console.log(`⏭️ ${reward.username} không có thay đổi coin`);
+              logger.info(`⏭️ ${reward.username} không có thay đổi coin`, {
+                module: 'RewardService',
+                function: 'awardCoins',
+                userId: reward.userId
+              });
               return;
             }
 
@@ -118,18 +123,31 @@ class RewardService {
                 ? `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN} (${Math.abs(baseAmount)} × ${multiplier}x)`
                 : `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
 
-            console.log(`🎉 ${reward.username} ${action} ${amountText}`);
+            logger.info(`🎉 ${reward.username} ${action} ${amountText}`, {
+              module: 'RewardService',
+              function: 'awardCoins',
+              userId: reward.userId,
+              amount: finalAmount
+            });
 
             totalAwarded += reward.total;
           } catch (error) {
-            console.error(`❌ Error awarding coin to ${reward.userId}:`, error);
+            logger.error(`❌ Error awarding coin to ${reward.userId}`, error, {
+              module: 'RewardService',
+              function: 'awardCoins',
+              userId: reward.userId
+            });
           }
         })
       );
 
       return { success: true, awarded: totalAwarded };
     } catch (error) {
-      console.error('❌ Error in awardCoins:', error);
+      logger.error('❌ Error in awardCoins', error, {
+        module: 'RewardService',
+        function: 'awardCoins',
+        channelId
+      });
       return { success: false, awarded: totalAwarded };
     }
   }

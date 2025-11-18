@@ -2,6 +2,7 @@ import { werewolfVoteService } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * DayActionHandler - Handle day-related interactions
@@ -42,7 +43,12 @@ class DayActionHandler {
 
       return true; // Don't disable buttons until voting ends
     } catch (error) {
-      console.error('[DayActionHandler] Error handling day vote:', error);
+      logger.error('[DayActionHandler] Error handling day vote', error, {
+        module: 'DayActionHandler',
+        function: 'handleDayVote',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }
@@ -76,7 +82,12 @@ class DayActionHandler {
 
       return true; // Don't disable buttons until voting ends
     } catch (error) {
-      console.error('[DayActionHandler] Error handling mayor vote:', error);
+      logger.error('[DayActionHandler] Error handling mayor vote', error, {
+        module: 'DayActionHandler',
+        function: 'handleMayorVote',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }
@@ -112,7 +123,12 @@ class DayActionHandler {
 
       return true;
     } catch (error) {
-      console.error('[DayActionHandler] Error handling mayor decision:', error);
+      logger.error('[DayActionHandler] Error handling mayor decision', error, {
+        module: 'DayActionHandler',
+        function: 'handleMayorDecision',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }

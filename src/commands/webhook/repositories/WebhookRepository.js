@@ -5,6 +5,7 @@
  */
 
 import { Webhook } from '../../../database/models/Webhook.js';
+import { logger } from '../../../utils/logger.js';
 
 class WebhookRepository {
   /**
@@ -25,7 +26,11 @@ class WebhookRepository {
         data: webhook
       };
     } catch (error) {
-      console.error('❌ [WebhookRepository] Error finding webhook:', error);
+      logger.error('❌ [WebhookRepository] Error finding webhook', error, {
+        module: 'WebhookRepository',
+        function: 'findByIdAndGuild',
+        webhookId
+      });
       return {
         success: false,
         error: 'Database query failed'
@@ -58,7 +63,10 @@ class WebhookRepository {
         data: webhooks
       };
     } catch (error) {
-      console.error('❌ [WebhookRepository] Error finding guild webhooks:', error);
+      logger.error('❌ [WebhookRepository] Error finding guild webhooks', error, {
+        module: 'WebhookRepository',
+        function: 'findByGuild'
+      });
       return {
         success: false,
         error: 'Database query failed'
@@ -81,7 +89,11 @@ class WebhookRepository {
         data: savedWebhook
       };
     } catch (error) {
-      console.error('❌ [WebhookRepository] Error creating webhook:', error);
+      logger.error('❌ [WebhookRepository] Error creating webhook', error, {
+        module: 'WebhookRepository',
+        function: 'create',
+        webhookId: webhookData.webhookId
+      });
       return {
         success: false,
         error: 'Failed to save webhook'
@@ -103,7 +115,11 @@ class WebhookRepository {
         data: result
       };
     } catch (error) {
-      console.error('❌ [WebhookRepository] Error deleting webhook:', error);
+      logger.error('❌ [WebhookRepository] Error deleting webhook', error, {
+        module: 'WebhookRepository',
+        function: 'deleteById',
+        webhookDocId
+      });
       return {
         success: false,
         error: 'Failed to delete webhook'
@@ -128,7 +144,10 @@ class WebhookRepository {
         data: webhooks
       };
     } catch (error) {
-      console.error('❌ [WebhookRepository] Error finding webhooks for autocomplete:', error);
+      logger.error('❌ [WebhookRepository] Error finding webhooks for autocomplete', error, {
+        module: 'WebhookRepository',
+        function: 'findForAutocomplete'
+      });
       return {
         success: false,
         error: 'Database query failed'

@@ -37,8 +37,7 @@ class GuildRepository {
     } catch (error) {
       logger.error(`[GuildRepository] Error getting greetConfig for ${guildId}`, error, {
         module: 'GuildRepository',
-        function: 'getGreetConfig',
-        guildId
+        function: 'getGreetConfig'
       });
       return null;
     }
@@ -71,8 +70,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error setting up hello greeting', error, {
         module: 'GuildRepository',
-        function: 'setupHelloGreeting',
-        guildId
+        function: 'setupHelloGreeting'
       });
       return { success: false, error: 'SETUP_FAILED' };
     }
@@ -105,8 +103,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error setting up goodbye greeting', error, {
         module: 'GuildRepository',
-        function: 'setupGoodbyeGreeting',
-        guildId
+        function: 'setupGoodbyeGreeting'
       });
       return { success: false, error: 'SETUP_FAILED' };
     }
@@ -124,8 +121,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error getting hello channel ID', error, {
         module: 'GuildRepository',
-        function: 'getHelloChannelId',
-        guildId
+        function: 'getHelloChannelId'
       });
       return null;
     }
@@ -143,8 +139,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error getting hello message', error, {
         module: 'GuildRepository',
-        function: 'getHelloMessage',
-        guildId
+        function: 'getHelloMessage'
       });
       return null;
     }
@@ -162,8 +157,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error getting goodbye channel ID', error, {
         module: 'GuildRepository',
-        function: 'getGoodbyeChannelId',
-        guildId
+        function: 'getGoodbyeChannelId'
       });
       return null;
     }
@@ -181,8 +175,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error getting goodbye message', error, {
         module: 'GuildRepository',
-        function: 'getGoodbyeMessage',
-        guildId
+        function: 'getGoodbyeMessage'
       });
       return null;
     }

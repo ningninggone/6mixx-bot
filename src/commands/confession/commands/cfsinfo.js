@@ -13,6 +13,7 @@ import { confessionService } from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
 import { BUTTON_PREFIXES, STATUS } from '../utils/config.js';
 import { getStatusText } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'cfsinfo',
@@ -93,7 +94,11 @@ export default {
         components: buttonsRow ? [buttonsRow] : []
       });
     } catch (error) {
-      console.error('[CFSINFO] Command error:', error);
+      logger.error('[CFSINFO] Command error', error, {
+        module: 'CfsInfoCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_INFO);
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

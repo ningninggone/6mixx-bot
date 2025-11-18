@@ -2,6 +2,7 @@ import { werewolfVoteService } from '../services/index.js';
 import { MessageFlags, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * HunterHandler - Handle hunter-related interactions
@@ -48,7 +49,12 @@ class HunterHandler {
 
       return true;
     } catch (error) {
-      console.error('[HunterHandler] Error handling hunter action:', error);
+      logger.error('[HunterHandler] Error handling hunter action', error, {
+        module: 'HunterHandler',
+        function: 'handleHunterAction',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }
@@ -97,7 +103,12 @@ class HunterHandler {
         });
       }
     } catch (error) {
-      console.error('[HunterHandler] Error handling hunter death:', error);
+      logger.error('[HunterHandler] Error handling hunter death', error, {
+        module: 'HunterHandler',
+        function: 'handleHunterDeath',
+        hunterId,
+        gameId
+      });
     }
   }
 
@@ -147,7 +158,12 @@ class HunterHandler {
         components: rows
       });
     } catch (error) {
-      console.error('[HunterHandler] Error sending hunter shooting DM:', error);
+      logger.error('[HunterHandler] Error sending hunter shooting DM', error, {
+        module: 'HunterHandler',
+        function: 'sendHunterShootingDM',
+        hunterId,
+        gameId
+      });
     }
   }
 }

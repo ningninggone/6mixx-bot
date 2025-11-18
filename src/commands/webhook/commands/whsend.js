@@ -5,6 +5,7 @@
 
 import { SlashCommandBuilder, MessageFlags } from 'discord.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
+import { logger } from '../../../utils/logger.js';
 import { webhookRepository, cacheRepository, MESSAGES } from '../index.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import axios from 'axios';
@@ -144,25 +145,32 @@ export async function execute(interaction) {
         await interaction.deleteReply().catch(() => {});
 
         // Log
-        console.log(
-          `📨 [whsend] Message sent: ${webhookId} by ${interaction.user.tag} in ${
-            interaction.guild.name
-          }${
-            attachments.length > 0
-              ? ` (with ${attachments.length} file${attachments.length > 1 ? 's' : ''})`
-              : ''
-          }`
-        );
+        logger.info(`📨 [whsend] Message sent: ${webhookId}`, {
+          module: 'WhSendCommand',
+          function: 'execute',
+          user: interaction.user?.id,
+          webhookId,
+          attachmentsCount: attachments.length
+        });
       } else {
         throw new Error(`Webhook returned status ${webhookResponse.status}`);
       }
     } catch (webhookError) {
-      console.error('❌ [whsend] Webhook send error:', webhookError);
+      logger.error('❌ [whsend] Webhook send error', webhookError, {
+        module: 'WhSendCommand',
+        function: 'execute',
+        user: interaction.user?.id,
+        webhookId
+      });
       const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
       return interaction.editReply({ embeds: [embed] });
     }
   } catch (error) {
-    console.error('❌ [whsend] Unexpected error:', error);
+    logger.error('❌ [whsend] Unexpected error', error, {
+      module: 'WhSendCommand',
+      function: 'execute',
+      user: interaction.user?.id
+    });
     const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
     await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
   }
@@ -192,7 +200,11 @@ export async function autocomplete(interaction) {
 
     await interaction.respond(choices);
   } catch (error) {
-    console.error('❌ [whsend] Autocomplete error:', error);
+    logger.error('❌ [whsend] Autocomplete error', error, {
+      module: 'WhSendCommand',
+      function: 'autocomplete',
+      user: interaction.user?.id
+    });
     // Don't respond with error, just return empty choices
     await interaction.respond([]);
   }

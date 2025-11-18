@@ -2,6 +2,7 @@ import { werewolfGameService } from './index.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
 import { MESSAGES } from '../utils/messages.js';
 import { createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfActionService - Individual night actions (Guard, Seer)
@@ -63,7 +64,12 @@ class WerewolfActionService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfActionService] Error executing guard action:', error);
+      logger.error('[WerewolfActionService] Error executing guard action', error, {
+        module: 'WerewolfActionService',
+        function: 'executeGuardAction',
+        gameId,
+        userId
+      });
       return { success: false, error: 'GUARD_ACTION_FAILED' };
     }
   }
@@ -127,7 +133,12 @@ class WerewolfActionService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfActionService] Error executing seer action:', error);
+      logger.error('[WerewolfActionService] Error executing seer action', error, {
+        module: 'WerewolfActionService',
+        function: 'executeSeerAction',
+        gameId,
+        userId
+      });
       return { success: false, error: 'SEER_ACTION_FAILED' };
     }
   }
@@ -161,7 +172,12 @@ class WerewolfActionService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfActionService] Error skipping guard action:', error);
+      logger.error('[WerewolfActionService] Error skipping guard action', error, {
+        module: 'WerewolfActionService',
+        function: 'skipGuardAction',
+        gameId,
+        userId
+      });
       return { success: false, error: 'GUARD_SKIP_FAILED' };
     }
   }
@@ -195,7 +211,12 @@ class WerewolfActionService {
 
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfActionService] Error skipping seer action:', error);
+      logger.error('[WerewolfActionService] Error skipping seer action', error, {
+        module: 'WerewolfActionService',
+        function: 'skipSeerAction',
+        gameId,
+        userId
+      });
       return { success: false, error: 'SEER_SKIP_FAILED' };
     }
   }
@@ -221,7 +242,11 @@ class WerewolfActionService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfActionService] Error sending guard DM:', error);
+      logger.error('[WerewolfActionService] Error sending guard DM', error, {
+        module: 'WerewolfActionService',
+        function: 'sendGuardResultDM',
+        userId
+      });
     }
   }
 
@@ -244,7 +269,11 @@ class WerewolfActionService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfActionService] Error sending guard skip DM:', error);
+      logger.error('[WerewolfActionService] Error sending guard skip DM', error, {
+        module: 'WerewolfActionService',
+        function: 'sendGuardSkipDM',
+        userId
+      });
     }
   }
 
@@ -275,7 +304,11 @@ class WerewolfActionService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfActionService] Error sending seer DM:', error);
+      logger.error('[WerewolfActionService] Error sending seer DM', error, {
+        module: 'WerewolfActionService',
+        function: 'sendSeerResultDM',
+        userId
+      });
     }
   }
 
@@ -298,7 +331,11 @@ class WerewolfActionService {
         ]
       });
     } catch (error) {
-      console.error('[WerewolfActionService] Error sending seer skip DM:', error);
+      logger.error('[WerewolfActionService] Error sending seer skip DM', error, {
+        module: 'WerewolfActionService',
+        function: 'sendSeerSkipDM',
+        userId
+      });
     }
   }
 
@@ -323,7 +360,11 @@ class WerewolfActionService {
 
       return { success: true, data: targets };
     } catch (error) {
-      console.error('[WerewolfActionService] Error getting guard targets:', error);
+      logger.error('[WerewolfActionService] Error getting guard targets', error, {
+        module: 'WerewolfActionService',
+        function: 'getGuardTargets',
+        gameId
+      });
       return { success: false, error: 'TARGETS_FAILED' };
     }
   }
@@ -346,7 +387,12 @@ class WerewolfActionService {
 
       return { success: true, data: alivePlayers };
     } catch (error) {
-      console.error('[WerewolfActionService] Error getting seer targets:', error);
+      logger.error('[WerewolfActionService] Error getting seer targets', error, {
+        module: 'WerewolfActionService',
+        function: 'getSeerTargets',
+        gameId,
+        userId
+      });
       return { success: false, error: 'TARGETS_FAILED' };
     }
   }

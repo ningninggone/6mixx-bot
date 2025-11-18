@@ -6,6 +6,7 @@ import { createErrorEmbed, createWarningEmbed, createSuccessEmbed } from '../../
 import { werewolfGameService, werewolfChannelService, werewolfGameRepository } from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'wwcancel',
@@ -54,13 +55,23 @@ export default {
       );
 
       if (cleanupResult.success) {
-        console.log(`🗑️ Đã archive threads của game Ma Sói`);
+        logger.info('Đã archive threads của game Ma Sói', {
+          module: 'WwCancelCommand',
+          function: 'execute',
+          gameId: game._id,
+          user: message.author?.id
+        });
       }
 
       // Delete game from database
       const deleteResult = await werewolfGameService.cancelGame(game._id);
       if (deleteResult.success) {
-        console.log(`🗑️ Đã xóa game Ma Sói khỏi database`);
+        logger.info('Đã xóa game Ma Sói khỏi database', {
+          module: 'WwCancelCommand',
+          function: 'execute',
+          gameId: game._id,
+          user: message.author?.id
+        });
       }
 
       // Send success message
@@ -81,7 +92,11 @@ export default {
       // Delete command message
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('[wwcancel] Command error:', error);
+      logger.error('[wwcancel] Command error', error, {
+        module: 'WwCancelCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

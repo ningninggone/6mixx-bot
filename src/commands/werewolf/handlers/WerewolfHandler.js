@@ -10,6 +10,7 @@ import {
   dayActionHandler,
   endGameHandler
 } from './index.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfHandler - Route werewolf button interactions to specific handlers
@@ -117,7 +118,12 @@ class WerewolfHandler {
 
       return false; // Not handled
     } catch (error) {
-      console.error('[WerewolfHandler] Error routing button interaction:', error);
+      logger.error('[WerewolfHandler] Error routing button interaction', error, {
+        module: 'WerewolfHandler',
+        function: 'handleButtonInteraction',
+        user: interaction.user?.id,
+        customId: interaction.customId
+      });
       return false;
     }
   }

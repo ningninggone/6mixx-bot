@@ -1,5 +1,6 @@
 // External dependencies
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { PIN_MESSAGES } from '../utils/messages.js';
@@ -29,7 +30,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('[PINHELP] Command error:', error);
+      logger.error('[PINHELP] Command error', error, {
+        module: 'PinHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

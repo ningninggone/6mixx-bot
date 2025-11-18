@@ -15,6 +15,7 @@ import {
 import { confessionService } from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
 import { BUTTON_PREFIXES, FILTERS } from '../utils/config.js';
+import { logger } from '../../../utils/logger.js';
 import {
   parsePageNumber,
   parseFilter,
@@ -96,7 +97,11 @@ export default {
         components: [navRow, filterRow]
       });
     } catch (error) {
-      console.error('[CFSLIST] Command error:', error);
+      logger.error('[CFSLIST] Command error', error, {
+        module: 'CfsListCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

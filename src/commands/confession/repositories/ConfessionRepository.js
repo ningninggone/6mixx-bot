@@ -39,7 +39,6 @@ class ConfessionRepository {
       logger.error(`[ConfessionRepository] Error finding confession ${confessionId}`, error, {
         module: 'ConfessionRepository',
         function: 'findById',
-        guildId,
         confessionId
       });
       return null;
@@ -103,7 +102,6 @@ class ConfessionRepository {
       logger.error('[ConfessionRepository] Error creating confession', error, {
         module: 'ConfessionRepository',
         function: 'create',
-        guildId: data.guildId,
         userId: data.userId
       });
       return { success: false, error: ERROR_CODES.CANNOT_SUBMIT };
@@ -134,7 +132,6 @@ class ConfessionRepository {
       logger.error('[ConfessionRepository] Error updating confession', error, {
         module: 'ConfessionRepository',
         function: 'update',
-        guildId,
         confessionId
       });
       return { success: false, error: ERROR_CODES.OPERATION_FAILED };
@@ -155,7 +152,6 @@ class ConfessionRepository {
       logger.error('[ConfessionRepository] Error deleting confession', error, {
         module: 'ConfessionRepository',
         function: 'delete',
-        guildId,
         confessionId
       });
       return { success: false, error: ERROR_CODES.CANNOT_DELETE };
@@ -178,8 +174,7 @@ class ConfessionRepository {
     } catch (error) {
       logger.error('[ConfessionRepository] Error getting next confession ID', error, {
         module: 'ConfessionRepository',
-        function: 'getNextConfessionId',
-        guildId
+        function: 'getNextConfessionId'
       });
       return 1;
     }

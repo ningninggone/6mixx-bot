@@ -2,6 +2,7 @@ import { werewolfActionService } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * SeerHandler - Handle seer-related interactions
@@ -53,7 +54,12 @@ class SeerHandler {
 
       return true;
     } catch (error) {
-      console.error('[SeerHandler] Error handling seer action:', error);
+      logger.error('[SeerHandler] Error handling seer action', error, {
+        module: 'SeerHandler',
+        function: 'handleSeerAction',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }

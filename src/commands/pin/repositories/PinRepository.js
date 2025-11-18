@@ -10,6 +10,7 @@
 
 import { Guild } from '../../../database/models/Guild.js';
 import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManager.js';
+import { logger } from '../../../utils/logger.js';
 
 class PinRepository {
   /**
@@ -22,7 +23,10 @@ class PinRepository {
       const guild = await getCachedGuild(guildId);
       return guild?.pinConfig ?? { channels: [] };
     } catch (error) {
-      console.error(`[PinRepository] Error getting pin config for guild ${guildId}:`, error);
+      logger.error(`[PinRepository] Error getting pin config for guild ${guildId}`, error, {
+        module: 'PinRepository',
+        function: 'getPinConfig'
+      });
       return { channels: [] };
     }
   }
@@ -38,7 +42,11 @@ class PinRepository {
       const config = await this.getPinConfig(guildId);
       return config.channels?.find(c => c.channelId === channelId) || null;
     } catch (error) {
-      console.error(`[PinRepository] Error getting pin entry for channel ${channelId}:`, error);
+      logger.error(`[PinRepository] Error getting pin entry for channel ${channelId}`, error, {
+        module: 'PinRepository',
+        function: 'getPinEntry',
+        channelId
+      });
       return null;
     }
   }
@@ -104,7 +112,11 @@ class PinRepository {
       invalidateGuildCache(guildId);
       return { success: true, created: idx === -1 };
     } catch (error) {
-      console.error('[PinRepository] Error upserting pin entry:', error);
+      logger.error('[PinRepository] Error upserting pin entry', error, {
+        module: 'PinRepository',
+        function: 'upsertPinEntry',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -136,7 +148,11 @@ class PinRepository {
       invalidateGuildCache(guildId);
       return { success: true };
     } catch (error) {
-      console.error('[PinRepository] Error removing pin entry:', error);
+      logger.error('[PinRepository] Error removing pin entry', error, {
+        module: 'PinRepository',
+        function: 'removePinEntry',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -167,7 +183,11 @@ class PinRepository {
       invalidateGuildCache(guildId);
       return { success: true };
     } catch (error) {
-      console.error('[PinRepository] Error setting pin active:', error);
+      logger.error('[PinRepository] Error setting pin active', error, {
+        module: 'PinRepository',
+        function: 'setPinActive',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -197,7 +217,11 @@ class PinRepository {
       invalidateGuildCache(guildId);
       return { success: true };
     } catch (error) {
-      console.error('[PinRepository] Error setting last message ID:', error);
+      logger.error('[PinRepository] Error setting last message ID', error, {
+        module: 'PinRepository',
+        function: 'setLastMessageId',
+        channelId
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }
@@ -223,7 +247,10 @@ class PinRepository {
 
       return { success: true, count, entries };
     } catch (error) {
-      console.error('[PinRepository] Error clearing all pin entries:', error);
+      logger.error('[PinRepository] Error clearing all pin entries', error, {
+        module: 'PinRepository',
+        function: 'clearAllPinEntries'
+      });
       return { success: false, error: 'SYSTEM_ERROR' };
     }
   }

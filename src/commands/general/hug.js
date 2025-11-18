@@ -1,5 +1,6 @@
 import { createErrorEmbed, createSuccessEmbed } from '../../utils/createEmbed.js';
 import { MESSAGES } from './utils/messages.js';
+import { logger } from '../../utils/logger.js';
 
 export default {
   name: 'hug',
@@ -34,7 +35,11 @@ export default {
         allowedMentions: { parse: ['users'] }
       });
     } catch (error) {
-      console.error('❌ Lỗi lệnh hug:', error);
+      logger.error('Lỗi lệnh hug', error, {
+        module: 'HugCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed({
         title: MESSAGES.SYSTEM.ERROR.TITLE,
         description: MESSAGES.SYSTEM.ERROR.DESCRIPTION

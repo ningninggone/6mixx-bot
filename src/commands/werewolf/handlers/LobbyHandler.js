@@ -7,6 +7,7 @@ import {
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * LobbyHandler - Handle lobby-related interactions
@@ -79,7 +80,12 @@ class LobbyHandler {
 
       return true;
     } catch (error) {
-      console.error('[LobbyHandler] Error handling join button:', error);
+      logger.error('[LobbyHandler] Error handling join button', error, {
+        module: 'LobbyHandler',
+        function: 'handleJoinButton',
+        user: interaction.user?.id,
+        gameId
+      });
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({
           embeds: [
@@ -151,7 +157,12 @@ class LobbyHandler {
 
       return true;
     } catch (error) {
-      console.error('[LobbyHandler] Error handling leave button:', error);
+      logger.error('[LobbyHandler] Error handling leave button', error, {
+        module: 'LobbyHandler',
+        function: 'handleLeaveButton',
+        user: interaction.user?.id,
+        gameId
+      });
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({
           embeds: [
@@ -274,7 +285,12 @@ class LobbyHandler {
 
       return true;
     } catch (error) {
-      console.error('[LobbyHandler] Error handling start button:', error);
+      logger.error('[LobbyHandler] Error handling start button', error, {
+        module: 'LobbyHandler',
+        function: 'handleStartButton',
+        user: interaction.user?.id,
+        gameId
+      });
 
       if (!interaction.replied) {
         await interaction.reply({
@@ -382,7 +398,12 @@ class LobbyHandler {
 
       return true;
     } catch (error) {
-      console.error('[LobbyHandler] Error handling cancel button:', error);
+      logger.error('[LobbyHandler] Error handling cancel button', error, {
+        module: 'LobbyHandler',
+        function: 'handleCancelButton',
+        user: interaction.user?.id,
+        gameId
+      });
       await interaction.reply({
         embeds: [
           createErrorEmbed({
@@ -412,7 +433,11 @@ class LobbyHandler {
         });
       }
     } catch (error) {
-      console.error('[LobbyHandler] Error updating lobby embed:', error);
+      logger.error('[LobbyHandler] Error updating lobby embed', error, {
+        module: 'LobbyHandler',
+        function: 'updateLobbyEmbed',
+        gameId
+      });
     }
   }
 }

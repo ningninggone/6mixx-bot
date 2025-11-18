@@ -7,6 +7,7 @@
 import { ChannelType } from 'discord.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { ticketService, validationService } from '../services/index.js';
@@ -72,10 +73,18 @@ export default {
 
       // Delete channel
       await channel.delete().catch(err => {
-        console.error('[CLOSETICKET] Error deleting channel:', err);
+        logger.error('[CLOSETICKET] Error deleting channel', err, {
+          module: 'CloseTicketCommand',
+          function: 'execute',
+          channelId: channel?.id
+        });
       });
     } catch (error) {
-      console.error('[CLOSETICKET] Command error:', error);
+      logger.error('[CLOSETICKET] Command error', error, {
+        module: 'CloseTicketCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CLOSE_TICKET);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

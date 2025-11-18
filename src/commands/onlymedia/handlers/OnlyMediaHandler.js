@@ -3,6 +3,7 @@ import { hasMediaAttachments } from '../utils/helpers.js';
 import { ONLYMEDIA_MESSAGES } from '../utils/messages.js';
 import { TIMING } from '../utils/constants.js';
 import { createWarningEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * OnlyMediaHandler - Handle message interception for onlyMedia channels
@@ -53,7 +54,12 @@ class OnlyMediaHandler {
         }
       }
     } catch (error) {
-      console.error('[OnlyMediaHandler] Error handling message:', error);
+      logger.error('[OnlyMediaHandler] Error handling message', error, {
+        module: 'OnlyMediaHandler',
+        function: 'handleMessage',
+        user: message.author?.id,
+        channel: message.channel?.id
+      });
     }
   }
 }

@@ -2,6 +2,7 @@ import { werewolfWolfService } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WitchHandler - Handle witch-related interactions
@@ -41,7 +42,12 @@ class WitchHandler {
 
       return true; // Don't disable buttons until poison action too
     } catch (error) {
-      console.error('[WitchHandler] Error handling witch save action:', error);
+      logger.error('[WitchHandler] Error handling witch save action', error, {
+        module: 'WitchHandler',
+        function: 'handleWitchSaveAction',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }
@@ -78,7 +84,12 @@ class WitchHandler {
 
       return true;
     } catch (error) {
-      console.error('[WitchHandler] Error handling witch poison action:', error);
+      logger.error('[WitchHandler] Error handling witch poison action', error, {
+        module: 'WitchHandler',
+        function: 'handleWitchPoisonAction',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }

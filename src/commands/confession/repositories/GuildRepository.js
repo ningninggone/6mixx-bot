@@ -25,8 +25,7 @@ class GuildRepository {
     } catch (error) {
       logger.error(`[GuildRepository] Error getting confession config for ${guildId}`, error, {
         module: 'GuildRepository',
-        function: 'getConfessionConfig',
-        guildId
+        function: 'getConfessionConfig'
       });
       return null;
     }
@@ -60,8 +59,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error saving confession config', error, {
         module: 'GuildRepository',
-        function: 'saveConfessionConfig',
-        guildId
+        function: 'saveConfessionConfig'
       });
       return { success: false, error: ERROR_CODES.OPERATION_FAILED };
     }

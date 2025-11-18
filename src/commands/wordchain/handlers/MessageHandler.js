@@ -1,5 +1,6 @@
 import { getCachedGuild } from '../../../utils/cacheManager.js';
 import { createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 import { gameRepository, cacheRepository } from '../repositories/index.js';
 import { gameService, validationService, playerService, rewardService } from '../services/index.js';
 import { getRandomWord } from '../utils/helpers.js';
@@ -130,7 +131,12 @@ class MessageHandler {
         await this._handleGameEnd(message, game);
       }
     } catch (error) {
-      console.error('❌ Lỗi khi xử lý word chain message:', error);
+      logger.error('❌ Lỗi khi xử lý word chain message', error, {
+        module: 'MessageHandler',
+        function: '_processWord',
+        user: message.author?.id,
+        channel: message.channel?.id
+      });
       await message.react(this.#RED_TICK).catch(() => {});
     }
   }
@@ -173,7 +179,12 @@ class MessageHandler {
     const endResult = await gameService.endGame(game, message.author.id, message.author.username);
 
     if (!endResult.success) {
-      console.error('❌ Failed to end game:', endResult.error);
+      logger.error('❌ Failed to end game', null, {
+        module: 'MessageHandler',
+        function: '_handleGameEnd',
+        channel: message.channel?.id,
+        error: endResult.error
+      });
       return;
     }
 

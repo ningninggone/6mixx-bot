@@ -2,6 +2,7 @@ import { assignRoles, getRoleInfo, formatRoleList } from '../../../database/data
 import { werewolfGameService, werewolfChannelService, werewolfGameRepository } from './index.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfLobbyService - Lobby management and player coordination
@@ -47,7 +48,13 @@ class WerewolfLobbyService {
       const result = await werewolfGameService.createGame(gameData);
       return result;
     } catch (error) {
-      console.error('[WerewolfLobbyService] Error creating lobby:', error);
+      logger.error('[WerewolfLobbyService] Error creating lobby', error, {
+        module: 'WerewolfLobbyService',
+        function: 'createLobby',
+        guildId,
+        channelId,
+        hostId
+      });
       return { success: false, error: 'LOBBY_CREATION_FAILED' };
     }
   }
@@ -101,7 +108,12 @@ class WerewolfLobbyService {
       const result = await werewolfGameService.addPlayer(gameId, playerData);
       return result;
     } catch (error) {
-      console.error('[WerewolfLobbyService] Error joining lobby:', error);
+      logger.error('[WerewolfLobbyService] Error joining lobby', error, {
+        module: 'WerewolfLobbyService',
+        function: 'joinLobby',
+        gameId,
+        userId
+      });
       return { success: false, error: 'JOIN_FAILED' };
     }
   }
@@ -137,7 +149,12 @@ class WerewolfLobbyService {
       const result = await werewolfGameService.removePlayer(gameId, userId);
       return result;
     } catch (error) {
-      console.error('[WerewolfLobbyService] Error leaving lobby:', error);
+      logger.error('[WerewolfLobbyService] Error leaving lobby', error, {
+        module: 'WerewolfLobbyService',
+        function: 'leaveLobby',
+        gameId,
+        userId
+      });
       return { success: false, error: 'LEAVE_FAILED' };
     }
   }
@@ -172,7 +189,12 @@ class WerewolfLobbyService {
       const result = await werewolfGameService.cancelGame(gameId);
       return result;
     } catch (error) {
-      console.error('[WerewolfLobbyService] Error canceling lobby:', error);
+      logger.error('[WerewolfLobbyService] Error canceling lobby', error, {
+        module: 'WerewolfLobbyService',
+        function: 'cancelLobby',
+        gameId,
+        userId
+      });
       return { success: false, error: 'CANCEL_FAILED' };
     }
   }
@@ -270,7 +292,12 @@ class WerewolfLobbyService {
 
       return { success: true, data: startResult.data };
     } catch (error) {
-      console.error('[WerewolfLobbyService] Error starting game:', error);
+      logger.error('[WerewolfLobbyService] Error starting game', error, {
+        module: 'WerewolfLobbyService',
+        function: 'startGame',
+        gameId,
+        userId
+      });
       return { success: false, error: 'START_FAILED' };
     }
   }
@@ -339,7 +366,11 @@ class WerewolfLobbyService {
 
       return { success: true, data: embedData };
     } catch (error) {
-      console.error('[WerewolfLobbyService] Error getting lobby embed data:', error);
+      logger.error('[WerewolfLobbyService] Error getting lobby embed data', error, {
+        module: 'WerewolfLobbyService',
+        function: 'getLobbyEmbedData',
+        gameId
+      });
       return { success: false, error: 'EMBED_DATA_FAILED' };
     }
   }
@@ -366,7 +397,11 @@ class WerewolfLobbyService {
       await dmChannel.send({ embeds: [embed] });
       return { success: true };
     } catch (error) {
-      console.error(`[WerewolfLobbyService] Error sending role DM to ${player.userId}:`, error);
+      logger.error(`[WerewolfLobbyService] Error sending role DM to ${player.userId}`, error, {
+        module: 'WerewolfLobbyService',
+        function: 'sendRoleDM',
+        userId: player.userId
+      });
       return { success: false, error: 'DM_SEND_FAILED' };
     }
   }
@@ -390,7 +425,11 @@ class WerewolfLobbyService {
       await Promise.all(promises);
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfLobbyService] Error sending role DMs:', error);
+      logger.error('[WerewolfLobbyService] Error sending role DMs', error, {
+        module: 'WerewolfLobbyService',
+        function: 'sendRoleDMs',
+        gameId
+      });
       return { success: false, error: 'DM_SEND_FAILED' };
     }
   }

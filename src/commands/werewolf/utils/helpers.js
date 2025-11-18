@@ -3,6 +3,7 @@ import { getRoleInfo } from '../../../database/data/werewolf.js';
 import { createInfoEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
 import { WEREWOLF_CONFIG } from './config.js';
 import { MESSAGES } from './messages.js';
+import { logger } from '../../../utils/logger.js';
 
 // Import config values for use in helper functions
 const { TIMING } = WEREWOLF_CONFIG;
@@ -90,7 +91,11 @@ export async function createGameChannels(guild, game, discussionChannelId) {
 
     return threads;
   } catch (error) {
-    console.error('❌ Lỗi khi tạo threads:', error);
+    logger.error('Lỗi khi tạo threads', error, {
+      module: 'WerewolfHelpers',
+      function: 'createGameChannels',
+      discussionChannelId
+    });
     throw error;
   }
 }
@@ -117,7 +122,13 @@ export async function manageThreadMember(guild, threadIds, userId, action, threa
       await thread.members.remove(userId).catch(() => {});
     }
   } catch (error) {
-    console.error(`❌ Lỗi khi ${action} member ${userId} vào thread ${threadType}:`, error);
+    logger.error(`Lỗi khi ${action} member vào thread`, error, {
+      module: 'WerewolfHelpers',
+      function: 'manageThreadMember',
+      userId,
+      threadType,
+      action
+    });
   }
 }
 
@@ -142,7 +153,11 @@ export async function cleanupGameThreads(guild, threadIds, archiveOnly = true) {
       }
     }
   } catch (error) {
-    console.error('❌ Lỗi khi cleanup threads:', error);
+    logger.error('Lỗi khi cleanup threads', error, {
+      module: 'WerewolfHelpers',
+      function: 'cleanupGameThreads',
+      archiveOnly
+    });
   }
 }
 

@@ -2,6 +2,7 @@
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { getCachedGuild } from '../../../utils/cacheManager.js';
 import { createErrorEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { gameService } from '../services/index.js';
@@ -79,7 +80,11 @@ export default {
       // Delete command message
       await message.delete().catch(() => {});
     } catch (error) {
-      console.error('[WCRESET] Command error:', error);
+      logger.error('[WCRESET] Command error', error, {
+        module: 'WcResetCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       await message.reply({
         embeds: [
           createErrorEmbed({

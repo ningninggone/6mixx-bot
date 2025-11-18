@@ -4,6 +4,7 @@
  */
 
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 import { STAT_MESSAGES } from '../utils/messages.js';
 
 export default {
@@ -36,7 +37,11 @@ export default {
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
-      console.error('❌ [stathelp] Error:', error);
+      logger.error('❌ [stathelp] Error', error, {
+        module: 'StatHelpCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(STAT_MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }

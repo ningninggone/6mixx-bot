@@ -2,6 +2,7 @@ import { werewolfWolfService } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WolvesHandler - Handle wolves-related interactions
@@ -45,7 +46,12 @@ class WolvesHandler {
 
       return true; // Don't disable buttons until all wolves vote
     } catch (error) {
-      console.error('[WolvesHandler] Error handling wolves action:', error);
+      logger.error('[WolvesHandler] Error handling wolves action', error, {
+        module: 'WolvesHandler',
+        function: 'handleWolvesAction',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }

@@ -9,6 +9,7 @@ import {
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
 import { hasManageWebhooksPermission } from '../../../utils/checkPermissions.js';
+import { logger } from '../../../utils/logger.js';
 import { MESSAGES as MESSAGES } from '../utils/messages.js';
 import { webhookRepository, cacheRepository } from '../repositories/index.js';
 import { validationService, webhookService } from '../services/index.js';
@@ -77,7 +78,12 @@ export default {
       const dbDeleteResult = await webhookRepository.deleteById(webhookData._id);
 
       if (!dbDeleteResult.success) {
-        console.error('❌ [whremove] Failed to delete webhook from DB:', dbDeleteResult.error);
+        logger.error('❌ [whremove] Failed to delete webhook from DB', null, {
+          module: 'WhRemoveCommand',
+          function: 'execute',
+          user: message.author?.id,
+          error: dbDeleteResult.error
+        });
 
         // If Discord deletion succeeded but DB failed
         if (discordDeleteResult.success) {
@@ -118,18 +124,27 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      console.log(
-        `🗑️ [whremove] Webhook removed: ${webhookId} (${webhookData.name}) by ${message.author.tag} in ${message.guild.name}`
-      );
+      logger.info(`🗑️ [whremove] Webhook removed: ${webhookId} (${webhookData.name})`, {
+        module: 'WhRemoveCommand',
+        function: 'execute',
+        user: message.author?.id,
+        webhookId
+      });
 
       // Warning if Discord deletion failed
       if (!discordDeleteResult.success) {
-        console.warn(
-          `⚠️ [whremove] Webhook ${webhookId} was removed from DB but may still exist in Discord`
-        );
+        logger.warn('⚠️ [whremove] Webhook was removed from DB but may still exist in Discord', null, {
+          module: 'WhRemoveCommand',
+          function: 'execute',
+          webhookId
+        });
       }
     } catch (error) {
-      console.error('❌ [whremove] Unexpected error:', error);
+      logger.error('❌ [whremove] Unexpected error', error, {
+        module: 'WhRemoveCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK);
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

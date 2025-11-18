@@ -2,6 +2,7 @@ import { werewolfActionService } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
 import { createErrorEmbed } from '../../../utils/createEmbed.js';
 import { MESSAGES } from '../utils/messages.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * GuardHandler - Handle guard-related interactions
@@ -53,7 +54,12 @@ class GuardHandler {
 
       return true;
     } catch (error) {
-      console.error('[GuardHandler] Error handling guard action:', error);
+      logger.error('[GuardHandler] Error handling guard action', error, {
+        module: 'GuardHandler',
+        function: 'handleGuardAction',
+        user: interaction.user?.id,
+        gameId
+      });
       return false;
     }
   }

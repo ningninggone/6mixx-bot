@@ -5,6 +5,7 @@
 
 import { pinService } from '../services/index.js';
 import { TIMING } from '../utils/constants.js';
+import { logger } from '../../../utils/logger.js';
 
 class PinHandler {
   // Debounce timers per channel
@@ -23,7 +24,11 @@ class PinHandler {
       // Schedule refresh with debounce
       await this.#scheduleRefresh(message.channel);
     } catch (error) {
-      console.error('[PinHandler] Error handling message create:', error);
+      logger.error('[PinHandler] Error handling message create', error, {
+        module: 'PinHandler',
+        function: 'handleMessageCreate',
+        channel: message.channel?.id
+      });
     }
   }
 
@@ -49,7 +54,11 @@ class PinHandler {
 
       this.#channelTimers.set(channelId, timeoutId);
     } catch (error) {
-      console.error('[PinHandler] Error scheduling refresh:', error);
+      logger.error('[PinHandler] Error scheduling refresh', error, {
+        module: 'PinHandler',
+        function: 'scheduleRefresh',
+        channelId
+      });
     }
   }
 
@@ -87,7 +96,11 @@ class PinHandler {
         await pinService.updateLastMessageId(guildId, channelId, sent.id);
       }
     } catch (error) {
-      console.error('[PinHandler] Error refreshing pin:', error);
+      logger.error('[PinHandler] Error refreshing pin', error, {
+        module: 'PinHandler',
+        function: 'refreshPin',
+        channelId
+      });
     }
   }
 

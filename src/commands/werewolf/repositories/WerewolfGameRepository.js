@@ -1,4 +1,5 @@
 import { WerewolfGame } from '../../../database/models/WerewolfGame.js';
+import { logger } from '../../../utils/logger.js';
 
 /**
  * WerewolfGameRepository - Data access layer for WerewolfGame model
@@ -23,7 +24,11 @@ class WerewolfGameRepository {
       }
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error finding game by ID:', error);
+      logger.error('[WerewolfGameRepository] Error finding game by ID', error, {
+        module: 'WerewolfGameRepository',
+        function: 'findById',
+        gameId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -45,7 +50,11 @@ class WerewolfGameRepository {
       }
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error finding active game:', error);
+      logger.error('[WerewolfGameRepository] Error finding active game', error, {
+        module: 'WerewolfGameRepository',
+        function: 'findActiveByGuild',
+        guildId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -67,7 +76,11 @@ class WerewolfGameRepository {
       }
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error finding active game by channel:', error);
+      logger.error('[WerewolfGameRepository] Error finding active game by channel', error, {
+        module: 'WerewolfGameRepository',
+        function: 'findActiveByChannel',
+        channelId
+      });
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
@@ -83,7 +96,11 @@ class WerewolfGameRepository {
       const savedGame = await game.save();
       return { success: true, data: savedGame.toObject() };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error creating game:', error);
+      logger.error('[WerewolfGameRepository] Error creating game', error, {
+        module: 'WerewolfGameRepository',
+        function: 'create',
+        guildId: gameData.guildId
+      });
       return { success: false, error: 'CREATE_FAILED' };
     }
   }
@@ -108,7 +125,11 @@ class WerewolfGameRepository {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error updating game:', error);
+      logger.error('[WerewolfGameRepository] Error updating game', error, {
+        module: 'WerewolfGameRepository',
+        function: 'update',
+        gameId
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }
@@ -138,7 +159,11 @@ class WerewolfGameRepository {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error updating game state:', error);
+      logger.error('[WerewolfGameRepository] Error updating game state', error, {
+        module: 'WerewolfGameRepository',
+        function: 'updateState',
+        gameId
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }
@@ -153,7 +178,11 @@ class WerewolfGameRepository {
       await WerewolfGame.findByIdAndDelete(gameId);
       return { success: true };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error deleting game:', error);
+      logger.error('[WerewolfGameRepository] Error deleting game', error, {
+        module: 'WerewolfGameRepository',
+        function: 'delete',
+        gameId
+      });
       return { success: false, error: 'DELETE_FAILED' };
     }
   }
@@ -178,7 +207,12 @@ class WerewolfGameRepository {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error adding player:', error);
+      logger.error('[WerewolfGameRepository] Error adding player', error, {
+        module: 'WerewolfGameRepository',
+        function: 'addPlayer',
+        gameId,
+        userId: playerData.userId
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }
@@ -203,7 +237,12 @@ class WerewolfGameRepository {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error removing player:', error);
+      logger.error('[WerewolfGameRepository] Error removing player', error, {
+        module: 'WerewolfGameRepository',
+        function: 'removePlayer',
+        gameId,
+        userId
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }
@@ -229,7 +268,12 @@ class WerewolfGameRepository {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error updating player:', error);
+      logger.error('[WerewolfGameRepository] Error updating player', error, {
+        module: 'WerewolfGameRepository',
+        function: 'updatePlayer',
+        gameId,
+        userId
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }
@@ -254,7 +298,11 @@ class WerewolfGameRepository {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error updating night actions:', error);
+      logger.error('[WerewolfGameRepository] Error updating night actions', error, {
+        module: 'WerewolfGameRepository',
+        function: 'updateNightActions',
+        gameId
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }
@@ -285,7 +333,11 @@ class WerewolfGameRepository {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error updating day votes:', error);
+      logger.error('[WerewolfGameRepository] Error updating day votes', error, {
+        module: 'WerewolfGameRepository',
+        function: 'updateDayVotes',
+        gameId
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }
@@ -316,7 +368,11 @@ class WerewolfGameRepository {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error updating mayor votes:', error);
+      logger.error('[WerewolfGameRepository] Error updating mayor votes', error, {
+        module: 'WerewolfGameRepository',
+        function: 'updateMayorVotes',
+        gameId
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }
@@ -347,7 +403,12 @@ class WerewolfGameRepository {
 
       return { success: true, data: game };
     } catch (error) {
-      console.error('[WerewolfGameRepository] Error ending game:', error);
+      logger.error('[WerewolfGameRepository] Error ending game', error, {
+        module: 'WerewolfGameRepository',
+        function: 'endGame',
+        gameId,
+        winner
+      });
       return { success: false, error: 'UPDATE_FAILED' };
     }
   }

@@ -4,6 +4,7 @@ import { logService, validationService } from '../services/index.js';
 import { LOG_MESSAGES } from '../utils/messages.js';
 import { VALID_SUBCOMMANDS } from '../utils/constants.js';
 import { parseSourceChannelIds } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'log',
@@ -88,7 +89,11 @@ export default {
         return message.reply({ embeds: [embed] });
       }
     } catch (error) {
-      console.error('[LOG] Command error:', error);
+      logger.error('[LOG] Command error', error, {
+        module: 'LogCommand',
+        function: 'execute',
+        user: message.author?.id
+      });
       const embed = createErrorEmbed(LOG_MESSAGES.ERRORS.SYSTEM_ERROR);
       await message.reply({ embeds: [embed] });
     }

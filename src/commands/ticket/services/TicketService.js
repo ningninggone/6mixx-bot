@@ -16,6 +16,7 @@ import { getCachedGuild, invalidateGuildCache } from '../../../utils/cacheManage
 import { Guild } from '../../../database/models/Guild.js';
 import { TICKET_STATUS, ERROR_CODES, VALIDATION } from '../utils/constants.js';
 import { buildTicketQuery } from '../utils/helpers.js';
+import { logger } from '../../../utils/logger.js';
 
 class TicketService {
   /**
@@ -34,7 +35,10 @@ class TicketService {
 
       return { success: true, data: config };
     } catch (error) {
-      console.error('[TicketService] Error getting config:', error);
+      logger.error('[TicketService] Error getting config', error, {
+        module: 'TicketService',
+        function: 'getConfig'
+      });
       return { success: false, error: ERROR_CODES.SYSTEM_ERROR };
     }
   }
@@ -79,7 +83,11 @@ class TicketService {
 
       return { success: true, data: guild.ticketConfig };
     } catch (error) {
-      console.error('[TicketService] Error setting up config:', error);
+      logger.error('[TicketService] Error setting up config', error, {
+        module: 'TicketService',
+        function: 'setupConfig',
+        type
+      });
       return { success: false, error: ERROR_CODES.SYSTEM_ERROR };
     }
   }
@@ -159,7 +167,12 @@ class TicketService {
         }
       };
     } catch (error) {
-      console.error('[TicketService] Error creating ticket:', error);
+      logger.error('[TicketService] Error creating ticket', error, {
+        module: 'TicketService',
+        function: 'createTicket',
+        userId: user?.id,
+        type
+      });
       return { success: false, error: ERROR_CODES.SYSTEM_ERROR };
     }
   }
@@ -203,7 +216,12 @@ class TicketService {
 
       return { success: true, data: result.data };
     } catch (error) {
-      console.error('[TicketService] Error closing ticket:', error);
+      logger.error('[TicketService] Error closing ticket', error, {
+        module: 'TicketService',
+        function: 'closeTicket',
+        channelId,
+        closedBy
+      });
       return { success: false, error: ERROR_CODES.SYSTEM_ERROR };
     }
   }
@@ -265,7 +283,13 @@ class TicketService {
         }
       };
     } catch (error) {
-      console.error('[TicketService] Error getting ticket list:', error);
+      logger.error('[TicketService] Error getting ticket list', error, {
+        module: 'TicketService',
+        function: 'getTicketList',
+        type,
+        filter,
+        page
+      });
       return { success: false, error: ERROR_CODES.SYSTEM_ERROR };
     }
   }

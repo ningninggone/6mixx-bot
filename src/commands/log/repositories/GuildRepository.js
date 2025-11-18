@@ -37,8 +37,7 @@ class GuildRepository {
     } catch (error) {
       logger.error(`[GuildRepository] Error getting logConfig for ${guildId}`, error, {
         module: 'GuildRepository',
-        function: 'getLogConfig',
-        guildId
+        function: 'getLogConfig'
       });
       return null;
     }
@@ -72,7 +71,6 @@ class GuildRepository {
       logger.error('[GuildRepository] Error setting up message log', error, {
         module: 'GuildRepository',
         function: 'setupMessageLog',
-        guildId,
         channelId
       });
       return { success: false, error: 'SETUP_FAILED' };
@@ -106,7 +104,6 @@ class GuildRepository {
       logger.error('[GuildRepository] Error setting up moderation log', error, {
         module: 'GuildRepository',
         function: 'setupModerationLog',
-        guildId,
         channelId
       });
       return { success: false, error: 'SETUP_FAILED' };
@@ -125,8 +122,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error getting message log channel ID', error, {
         module: 'GuildRepository',
-        function: 'getMessageLogChannelId',
-        guildId
+        function: 'getMessageLogChannelId'
       });
       return null;
     }
@@ -145,8 +141,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error getting message log source channels', error, {
         module: 'GuildRepository',
-        function: 'getMessageLogSourceChannelIds',
-        guildId
+        function: 'getMessageLogSourceChannelIds'
       });
       return [];
     }
@@ -164,8 +159,7 @@ class GuildRepository {
     } catch (error) {
       logger.error('[GuildRepository] Error getting moderation log channel ID', error, {
         module: 'GuildRepository',
-        function: 'getModerationLogChannelId',
-        guildId
+        function: 'getModerationLogChannelId'
       });
       return null;
     }
