@@ -92,13 +92,22 @@ async function main() {
     await client.login(process.env.DISCORD_TOKEN);
 
     // Initialize logger with client after login
-    client.once('ready', () => {
+    // Check if client is already ready (in case event was emitted before listener)
+    if (client.isReady()) {
       logger.init(client);
       logger.info('Logger initialized with Discord client', {
         module: 'Main',
         function: 'main'
       });
-    });
+    } else {
+      client.once('clientReady', () => {
+        logger.init(client);
+        logger.info('Logger initialized with Discord client', {
+          module: 'Main',
+          function: 'main'
+        });
+      });
+    }
   } catch (error) {
     logger.error('Lỗi khi khởi động bot', error, {
       module: 'Main',
