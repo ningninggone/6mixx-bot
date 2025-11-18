@@ -43,8 +43,9 @@ export function calculateWinnings(count, betAmount) {
     // Thua: mất tiền cược
     return -betAmount;
   }
-  // Thắng: giữ tiền cược + nhận thêm count × betAmount
-  return count * betAmount;
+  // Thắng: nhận lại tiền cược + nhận thêm count × betAmount
+  // Ví dụ: cược 10.000, thắng 1 lần → nhận lại 10.000 + 10.000 = 20.000
+  return betAmount + count * betAmount;
 }
 
 /**
@@ -79,6 +80,78 @@ export function parseBetAmount(betArg, userBalance) {
   }
 
   return { success: true, amount };
+}
+
+/**
+ * Parse nhiều mặt cược từ arguments
+ * Format: face1 amount1 face2 amount2 ...
+ * @param {string[]} args - Arguments từ user
+ * @param {number} userBalance - Số dư hiện tại của user
+ * @param {number} minBet - Minimum bet amount
+ * @returns {{success: boolean, bets?: Array<{face: string, amount: number}>, totalAmount?: number, error?: string}}
+ */
+export function parseMultipleBets(args, userBalance, minBet) {
+  if (args.length < 2 || args.length % 2 !== 0) {
+    return { success: false, error: 'INVALID_FORMAT' };
+  }
+
+  // Check if "all" is used - if so, only allow 1 bet
+  const hasAll = args.some((arg, index) => index % 2 === 1 && arg.toLowerCase().trim() === 'all');
+  if (hasAll && args.length > 2) {
+    return { success: false, error: 'ALL_SINGLE_FACE_ONLY' };
+  }
+
+  const bets = [];
+  const seenFaces = new Set();
+  let totalAmount = 0;
+
+  for (let i = 0; i < args.length; i += 2) {
+    const faceArg = args[i]?.toLowerCase().trim();
+    const betArg = args[i + 1]?.trim();
+
+    if (!faceArg || !betArg) {
+      return { success: false, error: 'MISSING_ARGUMENTS' };
+    }
+
+    // Validate face
+    const normalizedFace = faceArg.toLowerCase();
+    if (!VALID_FACES.includes(normalizedFace)) {
+      return { success: false, error: 'INVALID_FACE', invalidFace: faceArg };
+    }
+
+    // Check duplicate face
+    if (seenFaces.has(normalizedFace)) {
+      return { success: false, error: 'DUPLICATE_FACE', duplicateFace: normalizedFace };
+    }
+    seenFaces.add(normalizedFace);
+
+    // Parse bet amount
+    const parseResult = parseBetAmount(betArg, userBalance);
+    if (!parseResult.success) {
+      return { success: false, error: parseResult.error, face: normalizedFace };
+    }
+
+    const amount = parseResult.amount;
+
+    // Check min bet for this specific bet
+    if (amount < minBet) {
+      return { success: false, error: 'BET_TOO_SMALL', face: normalizedFace, minBet };
+    }
+
+    totalAmount += amount;
+
+    bets.push({
+      face: normalizedFace,
+      amount
+    });
+  }
+
+  // Check total balance - ensure total doesn't exceed user balance
+  if (totalAmount > userBalance) {
+    return { success: false, error: 'INSUFFICIENT_BALANCE', totalAmount, userBalance };
+  }
+
+  return { success: true, bets, totalAmount };
 }
 
 /**

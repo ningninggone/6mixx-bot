@@ -17,13 +17,12 @@ import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BaucuaService {
   /**
-   * Play a game of Baucua
+   * Play a game of Baucua with multiple bets
    * @param {string} userId - User ID
-   * @param {string} selectedFace - Selected face (normalized lowercase)
-   * @param {number} betAmount - Bet amount
+   * @param {Array<{face: string, amount: number}>} bets - Array of bets [{face, amount}, ...]
    * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
    */
-  async playGame(userId, selectedFace, betAmount) {
+  async playGame(userId, bets) {
     try {
       // Check if user is already playing (lock check)
       if (cacheRepository.isLocked(userId)) {
@@ -32,11 +31,14 @@ class BaucuaService {
 
       // Execute game logic with lock
       return await cacheRepository.withLock(userId, async () => {
+        // Calculate total bet amount
+        const totalBetAmount = bets.reduce((sum, bet) => sum + bet.amount, 0);
+
         // Get user balance
         const currentBalance = await userRepository.getUserBalance(userId);
 
         // Validate balance again (in case it changed)
-        const balanceValidation = validationService.validateBalance(currentBalance, betAmount);
+        const balanceValidation = validationService.validateBalance(currentBalance, totalBetAmount);
         if (!balanceValidation.success) {
           return balanceValidation;
         }
@@ -44,24 +46,34 @@ class BaucuaService {
         // Random 3 faces
         const resultFaces = randomThreeFaces();
 
-        // Count occurrences
-        const count = countFaceOccurrences(selectedFace, resultFaces);
+        // Calculate winnings for each bet
+        const betResults = bets.map(bet => {
+          const count = countFaceOccurrences(bet.face, resultFaces);
+          const coinChange = calculateWinnings(count, bet.amount);
+          return {
+            face: bet.face,
+            amount: bet.amount,
+            count,
+            coinChange,
+            isWin: count > 0
+          };
+        });
 
-        // Calculate winnings (can be negative if lost)
-        const coinChange = calculateWinnings(count, betAmount);
+        // Calculate total coin change
+        const totalCoinChange = betResults.reduce((sum, result) => sum + result.coinChange, 0);
 
         // Update user coins
         let newBalance;
-        if (coinChange > 0) {
-          // Win: add coins
-          const addResult = await userRepository.addCoins(userId, coinChange);
+        if (totalCoinChange > 0) {
+          // Net win: add coins
+          const addResult = await userRepository.addCoins(userId, totalCoinChange);
           if (!addResult.success) {
             return { success: false, error: 'DATABASE_ERROR' };
           }
           newBalance = addResult.newBalance;
         } else {
-          // Lose: remove coins
-          const removeResult = await userRepository.removeCoins(userId, Math.abs(coinChange));
+          // Net loss: remove coins
+          const removeResult = await userRepository.removeCoins(userId, Math.abs(totalCoinChange));
           if (!removeResult.success) {
             return { success: false, error: 'DATABASE_ERROR' };
           }
@@ -70,19 +82,19 @@ class BaucuaService {
 
         // Format result description
         const resultDescription = this.#formatTransactionDescription(
-          selectedFace,
+          bets,
           resultFaces,
-          count,
-          coinChange
+          betResults,
+          totalCoinChange
         );
 
         // Log transaction
         // For wins: use toUserId with positive amount
-        // For losses: use fromUserId with bet amount
-        if (coinChange > 0) {
+        // For losses: use fromUserId with total bet amount
+        if (totalCoinChange > 0) {
           await transactionService.logTransaction({
             toUserId: userId,
-            amount: coinChange,
+            amount: totalCoinChange,
             type: 'baucua',
             description: resultDescription,
             channelId: null,
@@ -91,7 +103,7 @@ class BaucuaService {
         } else {
           await transactionService.logTransaction({
             fromUserId: userId,
-            amount: betAmount,
+            amount: totalBetAmount,
             type: 'baucua',
             description: resultDescription,
             channelId: null,
@@ -102,13 +114,13 @@ class BaucuaService {
         return {
           success: true,
           data: {
-            selectedFace,
-            betAmount,
+            bets,
+            betResults,
             resultFaces: resultFaces, // Raw array for rolling effect
-            count,
-            coinChange,
+            totalBetAmount,
+            totalCoinChange,
             newBalance,
-            isWin: count > 0
+            hasWin: betResults.some(r => r.isWin)
           }
         };
       });
@@ -120,19 +132,19 @@ class BaucuaService {
 
   /**
    * Format transaction description
-   * @param {string} selectedFace - Selected face
+   * @param {Array<{face: string, amount: number}>} bets - Array of bets
    * @param {string[]} resultFaces - Result faces array
-   * @param {number} count - Occurrence count
-   * @param {number} coinChange - Coin change amount
+   * @param {Array<{face: string, count: number, coinChange: number}>} betResults - Bet results
+   * @param {number} totalCoinChange - Total coin change
    * @returns {string}
    */
-  #formatTransactionDescription(selectedFace, resultFaces, count, coinChange) {
-    const faceName = getFaceName(selectedFace);
+  #formatTransactionDescription(bets, resultFaces, betResults, totalCoinChange) {
+    const betStr = bets.map(b => `${getFaceName(b.face)} (${b.amount})`).join(', ');
     const resultStr = resultFaces.map(f => getFaceName(f)).join(', ');
-    const status = count > 0 ? 'Thắng' : 'Thua';
-    const changeStr = coinChange >= 0 ? `+${coinChange}` : `${coinChange}`;
+    const status = totalCoinChange > 0 ? 'Thắng' : 'Thua';
+    const changeStr = totalCoinChange >= 0 ? `+${totalCoinChange}` : `${totalCoinChange}`;
 
-    return `Bầu Cua: Cược ${faceName} | Kết quả: ${resultStr} (${count} lần) | ${status} ${changeStr} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    return `Bầu Cua: Cược ${betStr} | Kết quả: ${resultStr} | ${status} ${changeStr} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
 }
 

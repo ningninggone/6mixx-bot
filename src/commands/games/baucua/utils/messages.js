@@ -15,7 +15,23 @@ export const BAUCUA_MESSAGES = {
     },
     MISSING_ARGUMENTS: {
       TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: 'Vui lòng nhập mặt cược và số tiền.\nCú pháp: `.baucua <mặt> <số tiền|all>`'
+      DESCRIPTION:
+        'Vui lòng nhập mặt cược và số tiền.\nCú pháp: `.baucua <mặt1> <số tiền1> [mặt2] [số tiền2] ...`'
+    },
+    INVALID_FORMAT: {
+      TITLE: 'Không Thể Xử Lý Lệnh',
+      DESCRIPTION:
+        'Định dạng không hợp lệ. Số lượng tham số phải là số chẵn (mặt + số tiền).\nCú pháp: `.baucua <mặt1> <số tiền1> [mặt2] [số tiền2] ...`'
+    },
+    DUPLICATE_FACE: {
+      TITLE: 'Không Thể Xử Lý Lệnh',
+      DESCRIPTION: face =>
+        `Bạn không thể đặt cược cùng một mặt nhiều lần. Mặt "${face}" đã được sử dụng.`
+    },
+    ALL_SINGLE_FACE_ONLY: {
+      TITLE: 'Không Thể Xử Lý Lệnh',
+      DESCRIPTION:
+        'Khi sử dụng "all", bạn chỉ có thể đặt cược vào một mặt duy nhất.\nCú pháp: `.baucua <mặt> all`'
     },
     INVALID_BET_AMOUNT: {
       TITLE: 'Không Thể Xử Lý Lệnh',
@@ -52,6 +68,16 @@ export const BAUCUA_MESSAGES = {
       WIN_LOSS_FIELD: 'Thắng/Thua',
       COIN_CHANGE_FIELD: 'Coin lời/lỗ',
       CURRENT_BALANCE_FIELD: 'Số dư hiện tại'
+    },
+    CONFIRMATION: {
+      TITLE: 'Xác Nhận Đặt Cược',
+      DESCRIPTION: 'Vui lòng xác nhận đặt cược trước khi quay.',
+      TOTAL_BET_FIELD: 'Tổng số tiền cược',
+      BET_DETAILS_FIELD: 'Chi tiết cược'
+    },
+    CANCELLED: {
+      TITLE: 'Đã Hủy',
+      DESCRIPTION: 'Bạn đã hủy đặt cược.'
     }
   },
 
@@ -78,7 +104,7 @@ export const BAUCUA_MESSAGES = {
       COMMANDS: {
         NAME: 'Lệnh',
         VALUE:
-          '`.baucua <mặt> <số tiền|all>` - Đặt cược vào một mặt\n' +
+          '`.baucua <mặt1> <số tiền1> [mặt2] [số tiền2] ...` - Đặt cược vào một hoặc nhiều mặt (tối đa 6 mặt)\n' +
           '`.baucuahelp` - Hiển thị hướng dẫn này'
       },
       FACES: {
@@ -90,9 +116,12 @@ export const BAUCUA_MESSAGES = {
       BETTING: {
         NAME: 'Cách đặt cược',
         VALUE: minBet =>
-          '• Nhập số tiền cụ thể: `.baucua cua 1000`\n' +
-          '• Cược tất cả: `.baucua bau all`\n' +
-          `• Tối thiểu: ${minBet.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+          '• Đặt cược một mặt: `.baucua cua 1000`\n' +
+          '• Đặt cược nhiều mặt: `.baucua tom 10000 bau 20000 ca 10000`\n' +
+          '• Cược tất cả cho một mặt: `.baucua bau all`\n' +
+          `• Tối thiểu mỗi mặt: ${minBet.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
+          '• Tối đa 6 mặt cùng lúc\n' +
+          '• Sau khi đặt cược, bạn cần xác nhận trước khi quay'
       },
       REWARDS: {
         NAME: 'Tỷ lệ thắng',
