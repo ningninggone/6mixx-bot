@@ -3,6 +3,7 @@ import { werewolfHandler } from '../commands/werewolf/handlers/index.js';
 import { confessionHandler } from '../commands/confession/index.js';
 import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
 import { coinHandler } from '../commands/coin/index.js';
+import { blackjackHandler } from '../commands/games/blackjack/index.js';
 
 /**
  * Event: interactionCreate
@@ -114,6 +115,14 @@ export default {
       // ============================================
       if (customId.startsWith('coinlog_')) {
         const handled = await coinHandler.handleLogButton(interaction);
+        if (handled) return;
+      }
+
+      // ============================================
+      // BLACKJACK BUTTONS
+      // ============================================
+      if (customId.startsWith('blackjack_')) {
+        const handled = await blackjackHandler.handleButtonInteraction(interaction);
         if (handled) return;
       }
 
