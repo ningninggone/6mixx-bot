@@ -71,13 +71,16 @@ class BaucuaService {
             return { success: false, error: 'DATABASE_ERROR' };
           }
           newBalance = addResult.newBalance;
-        } else {
+        } else if (totalCoinChange < 0) {
           // Net loss: remove coins
           const removeResult = await userRepository.removeCoins(userId, Math.abs(totalCoinChange));
           if (!removeResult.success) {
             return { success: false, error: 'DATABASE_ERROR' };
           }
           newBalance = removeResult.newBalance;
+        } else {
+          // No change: get current balance without updating
+          newBalance = await userRepository.getUserBalance(userId);
         }
 
         // Format result description
@@ -88,9 +91,7 @@ class BaucuaService {
           totalCoinChange
         );
 
-        // Log transaction
-        // For wins: use toUserId with positive amount
-        // For losses: use fromUserId with total bet amount
+        // Log transaction only if there's a coin change (not 0)
         if (totalCoinChange > 0) {
           await transactionService.logTransaction({
             toUserId: userId,
@@ -100,7 +101,7 @@ class BaucuaService {
             channelId: null,
             messageId: null
           });
-        } else {
+        } else if (totalCoinChange < 0) {
           await transactionService.logTransaction({
             fromUserId: userId,
             amount: totalBetAmount,
@@ -110,6 +111,7 @@ class BaucuaService {
             messageId: null
           });
         }
+        // If totalCoinChange === 0, don't log transaction
 
         return {
           success: true,
