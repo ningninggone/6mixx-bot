@@ -35,16 +35,18 @@ class PermissionService {
         allow: [PermissionFlagsBits.Connect]
       });
 
-      // Allow trusted roles
+      // Allow trusted roles (filter out invalid IDs)
       for (const roleId of trustedRoleIds) {
+        if (!roleId || typeof roleId !== 'string') continue;
         overwrites.push({
           id: roleId,
           allow: [PermissionFlagsBits.Connect]
         });
       }
 
-      // Allow trusted users
+      // Allow trusted users (filter out invalid IDs)
       for (const userId of trustedUserIds) {
+        if (!userId || typeof userId !== 'string') continue;
         overwrites.push({
           id: userId,
           allow: [PermissionFlagsBits.Connect]
@@ -142,4 +144,3 @@ class PermissionService {
 // Singleton instance
 const permissionService = new PermissionService();
 export default permissionService;
-

@@ -39,6 +39,7 @@ export function parseUserLimit(input) {
 export function isValidUserLimit(limit) {
   if (limit === null) return true; // null means no limit
   if (typeof limit !== 'number') return false;
+  if (isNaN(limit)) return false; // NaN is not valid
   if (limit < LIMITS.MIN_USER_LIMIT || limit > LIMITS.MAX_USER_LIMIT) return false;
   return true;
 }

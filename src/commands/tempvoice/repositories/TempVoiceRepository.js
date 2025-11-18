@@ -82,7 +82,7 @@ class TempVoiceRepository {
    */
   async update(tempVoice) {
     try {
-      // If channelId is null, use $unset to remove the field entirely
+      // If channelId is null or undefined, use $unset to remove the field entirely
       // This prevents duplicate key errors with sparse unique index
       if (tempVoice.channelId === null || tempVoice.channelId === undefined) {
         // Use findByIdAndUpdate with new: true to return updated document in one query
@@ -98,6 +98,25 @@ class TempVoiceRepository {
         };
       }
 
+      // Before save, check if channelId was modified to null
+      // This handles cases where channelId was set to null after document was loaded
+      if (
+        tempVoice.isModified &&
+        tempVoice.isModified('channelId') &&
+        tempVoice.channelId === null
+      ) {
+        const updated = await TempVoice.findByIdAndUpdate(
+          tempVoice._id,
+          { $unset: { channelId: '' } },
+          { new: true }
+        );
+
+        return {
+          success: true,
+          data: updated
+        };
+      }
+
       const saved = await tempVoice.save();
 
       return {
@@ -105,6 +124,28 @@ class TempVoiceRepository {
         data: saved
       };
     } catch (error) {
+      // Handle duplicate key error specifically
+      if (error.code === 11000 && error.keyPattern?.channelId) {
+        // If duplicate key error on channelId, try to unset it
+        try {
+          const updated = await TempVoice.findByIdAndUpdate(
+            tempVoice._id,
+            { $unset: { channelId: '' } },
+            { new: true }
+          );
+
+          return {
+            success: true,
+            data: updated
+          };
+        } catch (retryError) {
+          console.error(
+            '❌ [TempVoiceRepository] Error retrying update after duplicate key:',
+            retryError
+          );
+        }
+      }
+
       console.error('❌ [TempVoiceRepository] Error updating temp voice:', error);
       return {
         success: false,

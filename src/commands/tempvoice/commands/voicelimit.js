@@ -3,7 +3,11 @@
  * Sets user limit for temp voice channel
  */
 
-import { createErrorEmbed, createSuccessEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createWarningEmbed
+} from '../../../utils/createEmbed.js';
 import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { tempVoiceRepository } from '../repositories/index.js';
 import { validationService, channelService } from '../services/index.js';
@@ -49,8 +53,10 @@ export default {
       // Update user limit in Discord
       await channelService.setUserLimit(channel, limit);
 
-      // Update limit in database
-      tempVoice.userLimit = limit === 0 ? null : limit;
+      // Update limit in database - ensure we don't set NaN
+      // Validation already passed, but double-check to be safe
+      const dbLimit = isNaN(limit) ? null : limit === 0 ? null : limit;
+      tempVoice.userLimit = dbLimit;
       await tempVoiceRepository.update(tempVoice);
 
       // Success response
@@ -77,4 +83,3 @@ export default {
     }
   }
 };
-
