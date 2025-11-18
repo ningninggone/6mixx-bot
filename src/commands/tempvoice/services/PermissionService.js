@@ -100,9 +100,21 @@ class PermissionService {
         return { success: false, error: 'Invalid channel' };
       }
 
-      for (const id of ids) {
-        await channel.permissionOverwrites.edit(id, { Connect: true }).catch(() => {});
+      // Filter valid IDs
+      const validIds = ids.filter(id => id && typeof id === 'string');
+      if (validIds.length === 0) {
+        return { success: true };
       }
+
+      // Use Promise.all to edit permissions in parallel (faster than sequential)
+      // This also handles existing overwrites correctly by updating them
+      await Promise.all(
+        validIds.map(id =>
+          channel.permissionOverwrites.edit(id, { Connect: true }).catch(() => {
+            // Ignore errors for invalid IDs
+          })
+        )
+      );
 
       return { success: true };
     } catch (error) {
@@ -126,9 +138,20 @@ class PermissionService {
         return { success: false, error: 'Invalid channel' };
       }
 
-      for (const id of ids) {
-        await channel.permissionOverwrites.edit(id, { Connect: null }).catch(() => {});
+      // Filter valid IDs
+      const validIds = ids.filter(id => id && typeof id === 'string');
+      if (validIds.length === 0) {
+        return { success: true };
       }
+
+      // Use Promise.all to edit permissions in parallel (faster than sequential)
+      await Promise.all(
+        validIds.map(id =>
+          channel.permissionOverwrites.edit(id, { Connect: null }).catch(() => {
+            // Ignore errors for non-existent overwrites
+          })
+        )
+      );
 
       return { success: true };
     } catch (error) {

@@ -103,6 +103,7 @@ class TempVoiceRepository {
 
   /**
    * Delete temp voice by channel ID
+   * @deprecated Not used - channels are marked as deleted (isDeleted = true) instead of being removed
    * @param {string} channelId - Discord channel ID
    * @returns {Promise<{ success: boolean, error?: string }>}
    */
@@ -122,6 +123,7 @@ class TempVoiceRepository {
 
   /**
    * Delete temp voice by owner ID
+   * @deprecated Not used - channels are marked as deleted (isDeleted = true) instead of being removed
    * @param {string} guildId - Guild ID
    * @param {string} ownerId - Owner user ID
    * @returns {Promise<{ success: boolean, error?: string }>}

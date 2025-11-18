@@ -7,10 +7,24 @@ import { CHANNEL_NAME, LIMITS } from './constants.js';
 
 /**
  * Generate default channel name for a user
- * @param {string} username - User's username
+ * @param {string|Object} memberOrUsername - User's username string or Discord member object
  * @returns {string} Default channel name
  */
-export function getDefaultChannelName(username) {
+export function getDefaultChannelName(memberOrUsername) {
+  let username;
+
+  if (typeof memberOrUsername === 'string') {
+    username = memberOrUsername;
+  } else if (memberOrUsername?.user?.username) {
+    username = memberOrUsername.user.username;
+  } else if (memberOrUsername?.displayName) {
+    username = memberOrUsername.displayName;
+  } else if (memberOrUsername?.username) {
+    username = memberOrUsername.username;
+  } else {
+    username = 'User';
+  }
+
   return CHANNEL_NAME.DEFAULT_PREFIX + username;
 }
 
@@ -90,24 +104,15 @@ export function extractMentionedIds(message) {
  * Format trusted users and roles list for display
  * @param {string[]} userIds - Array of user IDs
  * @param {string[]} roleIds - Array of role IDs
- * @returns {string} Formatted list
+ * @returns {{ users: string, roles: string }} Formatted list object
  */
 export function formatTrustedList(userIds = [], roleIds = []) {
-  const parts = [];
+  const userMentions = userIds.length > 0 ? userIds.map(id => `<@${id}>`).join(', ') : '*Chưa có*';
 
-  if (userIds.length > 0) {
-    const userMentions = userIds.map(id => `<@${id}>`).join(', ');
-    parts.push(`**Người:** ${userMentions}`);
-  }
+  const roleMentions = roleIds.length > 0 ? roleIds.map(id => `<@&${id}>`).join(', ') : '*Chưa có*';
 
-  if (roleIds.length > 0) {
-    const roleMentions = roleIds.map(id => `<@&${id}>`).join(', ');
-    parts.push(`**Vai trò:** ${roleMentions}`);
-  }
-
-  if (parts.length === 0) {
-    return '*Chưa có ai được tin cậy*';
-  }
-
-  return parts.join('\n');
+  return {
+    users: `**Người:** ${userMentions}`,
+    roles: `**Vai trò:** ${roleMentions}`
+  };
 }

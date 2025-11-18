@@ -11,9 +11,22 @@ import {
   getDefaultChannelName
 } from '../commands/tempvoice/index.js';
 import { TIMING } from '../commands/tempvoice/utils/constants.js';
+import { TempVoice } from '../database/models/TempVoice.js';
 
 // Lock to prevent concurrent channel creation for same user
 const creationLocks = new Map();
+const LOCK_TIMEOUT_MS = 30000; // 30 seconds timeout for locks
+
+// Cleanup old locks periodically to prevent memory leak
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, timestamp] of creationLocks.entries()) {
+    if (now - timestamp > LOCK_TIMEOUT_MS) {
+      creationLocks.delete(key);
+      console.log(`🧹 [voiceStateUpdate] Cleaned up stale lock: ${key}`);
+    }
+  }
+}, 60000); // Check every minute
 
 export default {
   name: 'voiceStateUpdate',
@@ -43,15 +56,21 @@ export default {
         const lockKey = `${guild.id}-${member.id}`;
 
         // Check if user is already in creation process
-        if (creationLocks.has(lockKey)) {
-          console.log(
-            `⚠️ [voiceStateUpdate] Skipping duplicate creation for ${member.id} in ${guild.id}`
-          );
-          return;
+        const existingLock = creationLocks.get(lockKey);
+        if (existingLock) {
+          const lockAge = Date.now() - existingLock;
+          if (lockAge < LOCK_TIMEOUT_MS) {
+            console.log(
+              `⚠️ [voiceStateUpdate] Skipping duplicate creation for ${member.id} in ${guild.id}`
+            );
+            return;
+          }
+          // Lock expired, remove it
+          creationLocks.delete(lockKey);
         }
 
-        // Set lock to prevent concurrent creations
-        creationLocks.set(lockKey, true);
+        // Set lock to prevent concurrent creations (store timestamp)
+        creationLocks.set(lockKey, Date.now());
 
         try {
           // Find existing temp voice record
@@ -70,9 +89,7 @@ export default {
 
             if (existingChannel) {
               // Move user to existing channel
-              if (newState.channelId === lobbyChannelId) {
-                await member.voice.setChannel(existingChannel).catch(() => {});
-              }
+              await member.voice.setChannel(existingChannel).catch(() => {});
               return;
             }
 
@@ -107,9 +124,7 @@ export default {
             await tempVoiceRepository.update(tempVoice);
 
             // Move user to new channel
-            if (newState.channelId === lobbyChannelId) {
-              await member.voice.setChannel(channel).catch(() => {});
-            }
+            await member.voice.setChannel(channel).catch(() => {});
 
             console.log(
               `🔊 [voiceStateUpdate] Restored temp voice for ${member.user.tag} in ${guild.name}`
@@ -143,9 +158,7 @@ export default {
           });
 
           // Move user to new channel
-          if (newState.channelId === lobbyChannelId) {
-            await member.voice.setChannel(channel).catch(() => {});
-          }
+          await member.voice.setChannel(channel).catch(() => {});
 
           console.log(
             `✅ [voiceStateUpdate] Created new temp voice for ${member.user.tag} in ${guild.name}`
@@ -160,39 +173,59 @@ export default {
       // 2) WHEN TEMP ROOM BECOMES EMPTY → DELETE IT
       // ============================================
       const checkIds = [leftChannelId, joinedChannelId].filter(Boolean);
-      for (const channelId of checkIds) {
-        const findResult = await tempVoiceRepository.findByChannelId(channelId);
-        if (!findResult.success || !findResult.data) continue;
+      if (checkIds.length > 0) {
+        // Batch query: Find all temp voices for channels being checked
+        const tempVoices = await TempVoice.find({
+          channelId: { $in: checkIds },
+          isDeleted: false
+        }).lean();
 
-        const tempVoice = findResult.data;
-        const channel = guild.channels.cache.get(channelId);
+        // Create map for quick lookup
+        const tempVoiceMap = new Map();
+        tempVoices.forEach(tv => {
+          if (tv.channelId) tempVoiceMap.set(tv.channelId, tv);
+        });
 
-        // Count only non-bot members
-        const humanMembers = channel?.members.filter(m => !m.user.bot).size || 0;
+        // Process each channel
+        for (const channelId of checkIds) {
+          const tempVoice = tempVoiceMap.get(channelId);
+          if (!tempVoice) continue;
 
-        if (!channel || humanMembers === 0) {
-          setTimeout(async () => {
-            try {
-              const freshChannel = guild.channels.cache.get(channelId);
-              // Check again: only count human members, ignore bots
-              const freshHumanMembers = freshChannel?.members.filter(m => !m.user.bot).size || 0;
-              if (freshChannel && freshHumanMembers > 0) return;
+          const channel = guild.channels.cache.get(channelId);
 
-              if (freshChannel) {
-                await channelService.deleteChannel(freshChannel);
+          // Count only non-bot members
+          const humanMembers = channel?.members.filter(m => !m.user.bot).size || 0;
+
+          if (!channel || humanMembers === 0) {
+            // Store tempVoice ID for use in setTimeout
+            const tempVoiceId = tempVoice._id;
+            setTimeout(async () => {
+              try {
+                const freshChannel = guild.channels.cache.get(channelId);
+                // Check again: only count human members, ignore bots
+                const freshHumanMembers = freshChannel?.members.filter(m => !m.user.bot).size || 0;
+                if (freshChannel && freshHumanMembers > 0) return;
+
+                if (freshChannel) {
+                  await channelService.deleteChannel(freshChannel);
+                }
+
+                // Reload tempVoice from database to get latest state
+                const reloadResult = await TempVoice.findById(tempVoiceId);
+                if (reloadResult && !reloadResult.isDeleted) {
+                  // Only update if not already deleted to avoid unnecessary updates
+                  reloadResult.isDeleted = true;
+                  await reloadResult.save();
+                }
+
+                console.log(
+                  `🗑️ [voiceStateUpdate] Deleted empty temp voice: ${channelId} in ${guild.name}`
+                );
+              } catch (error) {
+                console.error('❌ [voiceStateUpdate] Error deleting temp voice:', error);
               }
-
-              // Update database: mark as deleted (keep record and channelId for future restoration)
-              tempVoice.isDeleted = true;
-              await tempVoiceRepository.update(tempVoice);
-
-              console.log(
-                `🗑️ [voiceStateUpdate] Deleted empty temp voice: ${channelId} in ${guild.name}`
-              );
-            } catch (error) {
-              console.error('❌ [voiceStateUpdate] Error deleting temp voice:', error);
-            }
-          }, TIMING.DELETE_GRACE_MS);
+            }, TIMING.DELETE_GRACE_MS);
+          }
         }
       }
     } catch (error) {
