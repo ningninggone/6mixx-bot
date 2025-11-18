@@ -9,7 +9,7 @@ import {
   createSuccessEmbed
 } from '../../../../utils/createEmbed.js';
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
-import { formatCards, calculateScore } from '../utils/helpers.js';
+import { formatCards, calculateScore, formatCoinAmount } from '../utils/helpers.js';
 import { GAME_STATES } from '../utils/constants.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
@@ -325,8 +325,7 @@ class BlackjackHandler {
    * @private
    */
   async #updateFinishedGame(interaction, resultData) {
-    const { gameState, resultType, coinChange, winnings, newBalance, playerScore, dealerScore } =
-      resultData;
+    const { gameState, resultType, coinChange, newBalance, playerScore, dealerScore } = resultData;
 
     const playerCards = gameState.playerCards;
     const dealerCards = gameState.dealerCards;
@@ -335,14 +334,13 @@ class BlackjackHandler {
     const resultMsg =
       BLACKJACK_MESSAGES.RESULT[resultType] || BLACKJACK_MESSAGES.RESULT.PLAYER_LOSE;
     const isWin = coinChange > 0;
-    const isPush = coinChange === 0;
 
     const embed = isWin
       ? createSuccessEmbed({
           title: resultMsg.TITLE,
           description:
             typeof resultMsg.DESCRIPTION === 'function'
-              ? resultMsg.DESCRIPTION(gameState.betAmount, winnings)
+              ? resultMsg.DESCRIPTION()
               : resultMsg.DESCRIPTION,
           fields: [
             {
@@ -356,19 +354,12 @@ class BlackjackHandler {
               inline: false
             },
             {
-              name: '💰 Tiền Cược',
-              value: `${gameState.betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+              name: 'Tổng coin lời/lỗ',
+              value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
               inline: true
             },
             {
-              name: isPush ? '💵 Hoàn Lại' : '🎉 Tiền Thắng',
-              value: isPush
-                ? `${gameState.betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
-                : `${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-              inline: true
-            },
-            {
-              name: '💳 Số Dư Mới',
+              name: 'Số dư mới',
               value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
               inline: true
             }
@@ -378,7 +369,7 @@ class BlackjackHandler {
           title: resultMsg.TITLE,
           description:
             typeof resultMsg.DESCRIPTION === 'function'
-              ? resultMsg.DESCRIPTION(gameState.betAmount)
+              ? resultMsg.DESCRIPTION()
               : resultMsg.DESCRIPTION,
           fields: [
             {
@@ -392,12 +383,12 @@ class BlackjackHandler {
               inline: false
             },
             {
-              name: '💰 Tiền Cược',
-              value: `${gameState.betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+              name: 'Tổng coin lời/lỗ',
+              value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
               inline: true
             },
             {
-              name: '💳 Số Dư Mới',
+              name: 'Số dư mới',
               value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
               inline: true
             }

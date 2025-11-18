@@ -28,6 +28,11 @@ export default {
           inline: false
         },
         {
+          name: BLACKJACK_MESSAGES.HELP.SECTIONS.RESULT_RULES.NAME,
+          value: BLACKJACK_MESSAGES.HELP.SECTIONS.RESULT_RULES.VALUE,
+          inline: false
+        },
+        {
           name: BLACKJACK_MESSAGES.HELP.SECTIONS.PAYOUTS.NAME,
           value: BLACKJACK_MESSAGES.HELP.SECTIONS.PAYOUTS.VALUE,
           inline: false

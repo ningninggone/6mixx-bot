@@ -313,7 +313,7 @@ class CoinHandler {
           : 'Admin';
       description = `➖ Trừ tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else if (transaction.type === 'wordchain') {
-      description = `➕ Thưởng trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      description = `➕ Thưởng trò chơi **Nối Từ**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else if (transaction.type === 'confession_approve') {
       let desc = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       if (transaction.description) {
@@ -335,16 +335,16 @@ class CoinHandler {
         description = `➖ Phạt trò chơi Bầu Cua\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       } else {
         // Thắng: nhận tiền
-        description = `➕ Thưởng trò chơi Bầu Cua\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        description = `➕ Thưởng trò chơi **Bầu Cua**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       }
     } else if (transaction.type === 'blackjack') {
       // Xác định thắng hay thua dựa vào fromUserId/toUserId
       if (transaction.fromUserId === userId) {
         // Thua: mất tiền
-        description = `➖ Phạt trò chơi Blackjack\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        description = `➖ Phạt trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       } else {
         // Thắng: nhận tiền
-        description = `➕ Thưởng trò chơi Blackjack\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        description = `➕ Thưởng trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       }
     }
 

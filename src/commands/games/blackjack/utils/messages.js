@@ -88,61 +88,50 @@ export const BLACKJACK_MESSAGES = {
   RESULT: {
     PLAYER_WIN: {
       TITLE: '🎉 Bạn Thắng!',
-      DESCRIPTION: (betAmount, winnings) =>
-        `Bạn đã thắng ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!\n(Tiền cược: ${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN} + Tiền thắng: ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN})`
+      DESCRIPTION: () => 'Bạn đã thắng!'
     },
     PLAYER_LOSE: {
       TITLE: '😢 Bạn Thua',
-      DESCRIPTION: betAmount =>
-        `Bạn đã thua ${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
+      DESCRIPTION: () => 'Bạn đã thua.'
     },
     PUSH: {
       TITLE: '🤝 Hòa',
-      DESCRIPTION: betAmount =>
-        `Ván game hòa. Bạn nhận lại ${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
+      DESCRIPTION: () => 'Ván game hòa.'
     },
     PLAYER_BUST: {
       TITLE: '💥 Bạn Đã Quá 21',
-      DESCRIPTION: betAmount =>
-        `Điểm của bạn vượt quá 21. Bạn đã thua ${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
+      DESCRIPTION: () => 'Điểm của bạn vượt quá 21. Bạn đã thua.'
     },
     DEALER_BUST: {
       TITLE: '🎉 Nhà Cái Quá 21 - Bạn Thắng!',
-      DESCRIPTION: (betAmount, winnings) =>
-        `Nhà cái đã quá 21. Bạn thắng ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+      DESCRIPTION: () => 'Nhà cái đã quá 21. Bạn thắng!'
     },
     BLACKJACK: {
       TITLE: '🃏 Blackjack!',
-      DESCRIPTION: (betAmount, winnings) =>
-        `Bạn có Blackjack! Thắng ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+      DESCRIPTION: () => 'Bạn có Blackjack!'
     },
     TWO_ACES: {
       TITLE: '🎉 Đôi A - Thắng Ngay!',
-      DESCRIPTION: (betAmount, winnings) =>
-        `Bạn có đôi A! Thắng ngay với tỷ lệ x2! Nhận ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+      DESCRIPTION: () => 'Bạn có đôi A! Thắng ngay với tỷ lệ x2!'
     },
     XI_BAN: {
       TITLE: '🎉 Xì Bàn - Thắng Ngay!',
-      DESCRIPTION: (betAmount, winnings) =>
-        `Bạn có Xì Bàn (2 Át)! Thắng ngay với tỷ lệ x2! Nhận ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+      DESCRIPTION: () => 'Bạn có Xì Bàn (2 Át)! Thắng ngay với tỷ lệ x2!'
     },
     XI_LAT: {
       TITLE: '🃏 Xì Lát - Thắng Ngay!',
-      DESCRIPTION: (betAmount, winnings) =>
-        `Bạn có Xì Lát (Át + 10/J/Q/K)! Thắng ngay với tỷ lệ x2! Nhận ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+      DESCRIPTION: () => 'Bạn có Xì Lát (Át + 10/J/Q/K)! Thắng ngay với tỷ lệ x2!'
     },
     TWENTY_ONE: {
       TITLE: '🎉 21 Điểm - Thắng Ngay!',
-      DESCRIPTION: (betAmount, winnings) =>
-        `Bạn có 21 điểm! Thắng ngay! Nhận ${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}!`
+      DESCRIPTION: () => 'Bạn có 21 điểm! Thắng ngay!'
     }
   },
 
   // Help messages
   HELP: {
-    MAIN_TITLE: 'Hướng Dẫn Trò Chơi Blackjack',
-    MAIN_DESCRIPTION:
-      'Blackjack là trò chơi bài đơn giản. Mục tiêu là có điểm gần 21 nhất mà không vượt quá.',
+    MAIN_TITLE: 'Hướng Dẫn Trò Chơi Xì Dách (Blackjack)',
+    MAIN_DESCRIPTION: 'Xì Dách là trò chơi bài. Mục tiêu là có điểm gần 21 nhất mà không vượt quá.',
 
     SECTIONS: {
       COMMANDS: {
@@ -157,24 +146,44 @@ export const BLACKJACK_MESSAGES = {
           '• Mỗi ván bắt đầu với 2 lá bài cho người chơi và nhà cái\n' +
           '• Nhà cái có 1 lá ngửa và 1 lá úp\n' +
           '• Người chơi có thể:\n' +
-          '  - **Rút bài**: Rút thêm 1 lá bài\n' +
-          '  - **Giữ bài**: Dừng lại, chuyển lượt cho nhà cái\n' +
-          '  - **DOUBLE**: Nhân đôi tiền cược, rút 1 lá và tự động dừng\n' +
-          '• Nhà cái rút bài đến khi điểm ≥ 15\n' +
-          '• Nếu điểm > 21 thì THUA'
+          '  - **Rút bài (HIT)**: Rút thêm 1 lá bài\n' +
+          '  - **Giữ bài (STAND)**: Dừng lại, chuyển lượt cho nhà cái\n' +
+          '  - **Nhân đôi cược (DOUBLE)**: Nhân đôi tiền cược, rút 1 lá và tự động dừng\n' +
+          '• Nhà cái rút bài đến khi điểm > 15 (tức ≥ 16)\n' +
+          '• Nếu điểm > 21 thì quá 21 (THUA)\n' +
+          '• Nếu có 21 điểm (bất kỳ số lá) → Thắng ngay\n' +
+          '• **Xì Bàn** (2 Át) → Thắng ngay x2 cược\n' +
+          '• **Xì Lát** (Át + 10/J/Q/K = 21 với 2 lá) → Thắng ngay x2 cược'
       },
       SCORING: {
         NAME: 'Cách Tính Điểm',
         VALUE:
           '• Số (2-10): Giá trị số\n' +
           '• J, Q, K: 10 điểm\n' +
-          '• A: 1 hoặc 11 điểm (tự động chọn giá trị tốt nhất)\n' +
-          '• Blackjack: 21 điểm với 2 lá bài'
+          '• **Át (A)**: Tính theo luật Xì Dách:\n' +
+          '  - Át + 1 lá → Át = 11\n' +
+          '  - Át + 2 lá → Át = 10 hoặc 1 (nếu > 21 thì = 1)\n' +
+          '  - Từ 3 cây trở lên có 2 Át → Át luôn = 1\n' +
+          '  - Át + 3 lá số → Át = 1\n' +
+          '• **Xì Bàn**: 2 Át (thắng ngay x2 cược)\n' +
+          '• **Xì Lát**: Át + 10/J/Q/K = 21 với 2 lá (thắng ngay x2 cược)'
+      },
+      RESULT_RULES: {
+        NAME: 'Xét Kết Quả',
+        VALUE:
+          '• Cả người chơi và nhà cái đều > 21 → **HÒA**\n' +
+          '• Người chơi và nhà cái bằng điểm → **HÒA**\n' +
+          '• Người chơi ≤ 15 và nhà cái > 21 → **HÒA**\n' +
+          '• Người chơi > nhà cái → **THẮNG**\n' +
+          '• Nhà cái > người chơi → **THUA**'
       },
       PAYOUTS: {
         NAME: 'Tỷ Lệ Trả Thưởng',
         VALUE:
-          `• **Thắng thường**: Nhận 2× tiền cược (1× cược + 1× lời)\n` +
+          `• **Xì Bàn** (2 Át): Thắng x2 cược (nhận 3× cược)\n` +
+          `• **Xì Lát** (Át + 10/J/Q/K): Thắng x2 cược (nhận 3× cược)\n` +
+          `• **21 điểm**: Thắng x1 cược (nhận 2× cược)\n` +
+          `• **Thắng thường**: Thắng x1 cược (nhận 2× cược)\n` +
           `• **Thua**: Mất toàn bộ tiền cược\n` +
           `• **Hòa (Push)**: Hoàn lại tiền cược\n` +
           `• **Tối thiểu cược**: ${BLACKJACK_CONFIG.MIN_BET.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`

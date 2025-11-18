@@ -228,3 +228,14 @@ export function drawCard(deck) {
     newDeck
   };
 }
+
+/**
+ * Format số coin với emoji (có dấu + hoặc -)
+ * @param {number} amount - Số coin
+ * @param {string} emoji - Emoji coin
+ * @returns {string}
+ */
+export function formatCoinAmount(amount, emoji) {
+  const sign = amount >= 0 ? '+' : '';
+  return `${sign}${amount.toLocaleString('vi-VN')} ${emoji}`;
+}

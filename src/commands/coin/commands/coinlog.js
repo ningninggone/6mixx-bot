@@ -76,7 +76,7 @@ function createTransactionField(transaction, userId) {
     }
     description = desc;
   } else if (transaction.type === 'wordchain') {
-    description = `➕ Thưởng trò chơi Nối Từ\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    description = `➕ Thưởng trò chơi **Nối Từ**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'shop_purchase_album') {
     const albumName = transaction.description || 'Album';
     description = `➖ Thanh toán mua ${albumName}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
@@ -92,16 +92,16 @@ function createTransactionField(transaction, userId) {
       description = `➖ Phạt trò chơi Bầu Cua\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else {
       // Thắng: nhận tiền
-      description = `➕ Thưởng trò chơi Bầu Cua\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      description = `➕ Thưởng trò chơi **Bầu Cua**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
   } else if (transaction.type === 'blackjack') {
     // Xác định thắng hay thua dựa vào fromUserId/toUserId
     if (transaction.fromUserId === userId) {
       // Thua: mất tiền
-      description = `➖ Phạt trò chơi Blackjack\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      description = `➖ Phạt trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else {
       // Thắng: nhận tiền
-      description = `➕ Thưởng trò chơi Blackjack\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      description = `➕ Thưởng trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
   }
 

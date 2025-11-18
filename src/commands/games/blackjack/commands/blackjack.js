@@ -10,14 +10,14 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { blackjackService, validationService } from '../services/index.js';
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
-import { formatCards } from '../utils/helpers.js';
+import { formatCards, formatCoinAmount } from '../utils/helpers.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 import { userRepository } from '../../../coin/repositories/index.js';
 import { cacheRepository } from '../repositories/index.js';
 
 export default {
   name: 'blackjack',
-  aliases: ['bj', '21'],
+  aliases: ['bj', '21', 'xidach', 'xd'],
   description: 'Bắt đầu ván Blackjack mới',
 
   async execute(message, args) {
@@ -113,7 +113,7 @@ export default {
         });
       }
 
-      const { gameState, newBalance, resultType, coinChange, winnings, playerScore, dealerScore } =
+      const { gameState, newBalance, resultType, coinChange, playerScore, dealerScore } =
         result.data;
 
       // Check if game finished immediately (e.g., 2 Aces)
@@ -122,14 +122,13 @@ export default {
         const resultMsg =
           BLACKJACK_MESSAGES.RESULT[resultType] || BLACKJACK_MESSAGES.RESULT.PLAYER_LOSE;
         const isWin = coinChange > 0;
-        const isPush = coinChange === 0;
 
         const embed = isWin
           ? createSuccessEmbed({
               title: resultMsg.TITLE,
               description:
                 typeof resultMsg.DESCRIPTION === 'function'
-                  ? resultMsg.DESCRIPTION(betAmount, winnings)
+                  ? resultMsg.DESCRIPTION()
                   : resultMsg.DESCRIPTION,
               fields: [
                 {
@@ -143,19 +142,12 @@ export default {
                   inline: false
                 },
                 {
-                  name: '💰 Tiền Cược',
-                  value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                  name: 'Tổng coin lời/lỗ',
+                  value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
                   inline: true
                 },
                 {
-                  name: isPush ? '💵 Hoàn Lại' : '🎉 Tiền Thắng',
-                  value: isPush
-                    ? `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
-                    : `${winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                  inline: true
-                },
-                {
-                  name: '💳 Số Dư Mới',
+                  name: 'Số dư mới',
                   value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                   inline: true
                 }
@@ -165,7 +157,7 @@ export default {
               title: resultMsg.TITLE,
               description:
                 typeof resultMsg.DESCRIPTION === 'function'
-                  ? resultMsg.DESCRIPTION(betAmount)
+                  ? resultMsg.DESCRIPTION()
                   : resultMsg.DESCRIPTION,
               fields: [
                 {
@@ -179,12 +171,12 @@ export default {
                   inline: false
                 },
                 {
-                  name: '💰 Tiền Cược',
-                  value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                  name: 'Tổng coin lời/lỗ',
+                  value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
                   inline: true
                 },
                 {
-                  name: '💳 Số Dư Mới',
+                  name: 'Số dư mới',
                   value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                   inline: true
                 }
