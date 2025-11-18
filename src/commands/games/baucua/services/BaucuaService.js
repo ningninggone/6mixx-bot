@@ -46,41 +46,68 @@ class BaucuaService {
         // Random 3 faces
         const resultFaces = randomThreeFaces();
 
-        // Calculate winnings for each bet
+        // Step 1: Remove bet amount first (deduct coins)
+        const removeResult = await userRepository.removeCoins(userId, totalBetAmount);
+        if (!removeResult.success) {
+          return { success: false, error: 'DATABASE_ERROR' };
+        }
+
+        // Step 2: Calculate winnings for each bet
         const betResults = bets.map(bet => {
           const count = countFaceOccurrences(bet.face, resultFaces);
-          const coinChange = calculateWinnings(count, bet.amount);
+          const winnings = calculateWinnings(count, bet.amount); // 0 if lose, count * betAmount if win
+          // coinChange calculation:
+          // - If lose: coinChange = -betAmount (lost the bet)
+          // - If win: coinChange = winnings (received winnings, betAmount already deducted in Step 1)
+          const coinChange = count === 0 ? -bet.amount : winnings;
           return {
             face: bet.face,
             amount: bet.amount,
             count,
-            coinChange,
+            winnings, // Total winnings (0 if lose, count * betAmount if win)
+            coinChange, // Net change for this bet (-betAmount if lose, winnings if win)
             isWin: count > 0
           };
         });
 
-        // Calculate total coin change
+        // Step 3: Calculate total winnings and net change
+        const totalWinnings = betResults.reduce((sum, result) => sum + result.winnings, 0);
+        // Total coin change = sum of all coinChange for each bet
+        // Example: bet 30k (3 bets of 10k), lose 2 win 1 (20k) → change = -10k + 20k - 10k = 0k
         const totalCoinChange = betResults.reduce((sum, result) => sum + result.coinChange, 0);
 
-        // Update user coins
+        // Debug log
+        console.log('[BaucuaService] Debug:', {
+          totalBetAmount,
+          totalWinnings,
+          totalCoinChange,
+          betResults: betResults.map(r => ({
+            face: r.face,
+            amount: r.amount,
+            winnings: r.winnings,
+            coinChange: r.coinChange
+          }))
+        });
+
+        // Step 4: Add back bet amounts + winnings for winning bets
+        // When a bet wins, user gets back betAmount (gốc) + winnings (thắng)
+        // Example: bet 10k, win 1x → add back 10k + 10k = 20k
         let newBalance;
-        if (totalCoinChange > 0) {
-          // Net win: add coins
-          const addResult = await userRepository.addCoins(userId, totalCoinChange);
+        if (totalWinnings > 0) {
+          // Calculate total to add: winnings + bet amounts for winning bets
+          const winningBetsAmount = betResults
+            .filter(result => result.isWin)
+            .reduce((sum, result) => sum + result.amount, 0);
+          const totalToAdd = totalWinnings + winningBetsAmount;
+
+          const addResult = await userRepository.addCoins(userId, totalToAdd);
           if (!addResult.success) {
             return { success: false, error: 'DATABASE_ERROR' };
           }
           newBalance = addResult.newBalance;
-        } else if (totalCoinChange < 0) {
-          // Net loss: remove coins
-          const removeResult = await userRepository.removeCoins(userId, Math.abs(totalCoinChange));
-          if (!removeResult.success) {
-            return { success: false, error: 'DATABASE_ERROR' };
-          }
-          newBalance = removeResult.newBalance;
         } else {
-          // No change: get current balance without updating
-          newBalance = await userRepository.getUserBalance(userId);
+          // No winnings, balance already deducted
+          newBalance = removeResult.newBalance;
         }
 
         // Format result description

@@ -33,19 +33,20 @@ export function countFaceOccurrences(selectedFace, resultFaces) {
 }
 
 /**
- * Tính tiền thắng/thua
+ * Tính tiền thắng
  * @param {number} count - Số lần mặt xuất hiện (0-3)
  * @param {number} betAmount - Số tiền cược
- * @returns {number} - Số coin thay đổi (âm nếu thua, dương nếu thắng)
+ * @returns {number} - Số tiền thắng (0 nếu thua, count * betAmount nếu thắng)
+ * Note: Tiền cược đã được trừ trước đó, nên khi thua trả về 0
  */
 export function calculateWinnings(count, betAmount) {
   if (count === 0) {
-    // Thua: mất tiền cược
-    return -betAmount;
+    // Thua: không nhận gì (tiền cược đã bị trừ trước đó)
+    return 0;
   }
-  // Thắng: nhận lại tiền cược + nhận thêm count × betAmount
-  // Ví dụ: cược 10.000, thắng 1 lần → nhận lại 10.000 + 10.000 = 20.000
-  return betAmount + count * betAmount;
+  // Thắng: nhận count × betAmount
+  // Ví dụ: cược 50.000, thắng 1 lần → nhận 50.000
+  return count * betAmount;
 }
 
 /**

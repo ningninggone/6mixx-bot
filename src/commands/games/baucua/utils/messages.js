@@ -127,9 +127,9 @@ export const BAUCUA_MESSAGES = {
         NAME: 'Tỷ lệ thắng',
         VALUE:
           '• **0 lần xuất hiện**: Thua, mất tiền cược\n' +
-          '• **1 lần xuất hiện**: Thắng, giữ tiền cược + nhận thêm 1× tiền cược\n' +
-          '• **2 lần xuất hiện**: Thắng, giữ tiền cược + nhận thêm 2× tiền cược\n' +
-          '• **3 lần xuất hiện**: Thắng, giữ tiền cược + nhận thêm 3× tiền cược'
+          '• **1 lần xuất hiện**: Thắng, nhận 1× tiền cược\n' +
+          '• **2 lần xuất hiện**: Thắng, nhận 2× tiền cược\n' +
+          '• **3 lần xuất hiện**: Thắng, nhận 3× tiền cược'
       }
     }
   }

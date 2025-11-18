@@ -301,10 +301,13 @@ export default {
           // Format bet results
           const betResultsText = gameData.betResults
             .map(result => {
-              const status = result.isWin
-                ? `✅ Thắng (${result.count} lần): ${formatCoinAmount(result.coinChange, COIN_CONFIG.EMOJI_MIXX_COIN)}`
-                : `❌ Thua: ${formatCoinAmount(result.coinChange, COIN_CONFIG.EMOJI_MIXX_COIN)}`;
-              return `${getFaceEmoji(result.face)} ${getFaceName(result.face)}: ${status}`;
+              if (result.isWin) {
+                // Thắng: hiển thị số tiền thắng (winnings)
+                return `${getFaceEmoji(result.face)} ${getFaceName(result.face)} x${result.count}: +${result.winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+              } else {
+                // Thua: hiển thị số tiền mất (betAmount)
+                return `${getFaceEmoji(result.face)} ${getFaceName(result.face)}: -${result.amount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+              }
             })
             .join('\n');
 
