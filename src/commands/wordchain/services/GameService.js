@@ -47,6 +47,13 @@ class GameService {
       // Cache game
       cacheRepository.set(channelId, savedGame);
 
+      logger.info(`WordChain game bắt đầu tại channel ${channelId} với từ khởi đầu: ${startWord}`, {
+        module: 'GameService',
+        function: 'startGame',
+        channelId,
+        startWord
+      });
+
       return { success: true, data: savedGame };
     } catch (error) {
       logger.error('[GameService] Error starting game', error, {

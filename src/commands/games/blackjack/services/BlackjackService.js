@@ -191,6 +191,14 @@ class BlackjackService {
         // Save game state
         cacheRepository.setGame(userId, gameState);
 
+        logger.info(`Blackjack game bắt đầu: ${userId} cược ${betAmount} coin`, {
+          module: 'BlackjackService',
+          function: 'startGame',
+          userId,
+          betAmount,
+          channelId
+        });
+
         return {
           success: true,
           data: {
@@ -686,6 +694,17 @@ class BlackjackService {
           });
         }
       }
+
+      logger.info(`Blackjack game kết thúc: ${userId} - ${resultType}, coinChange: ${coinChange}, betAmount: ${betAmount}`, {
+        module: 'BlackjackService',
+        function: 'finishGame',
+        userId,
+        resultType,
+        coinChange,
+        betAmount,
+        playerScore,
+        dealerScore
+      });
 
       return {
         success: true,

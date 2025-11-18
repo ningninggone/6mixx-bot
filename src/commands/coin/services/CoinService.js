@@ -101,6 +101,14 @@ class CoinService {
         type: 'transfer'
       });
 
+      logger.info(`Chuyển ${amount} coin từ ${fromUserId} đến ${toUserId}`, {
+        module: 'CoinService',
+        function: 'transferCoins',
+        fromUserId,
+        toUserId,
+        amount
+      });
+
       return {
         success: true,
         data: {
@@ -140,6 +148,14 @@ class CoinService {
         amount,
         type: 'admin_add',
         description: adminUserId || 'Admin'
+      });
+
+      logger.info(`Admin thêm ${amount} coin cho ${userId}`, {
+        module: 'CoinService',
+        function: 'addCoinsAdmin',
+        userId,
+        amount,
+        adminUserId
       });
 
       return { success: true, newBalance: result.newBalance };
@@ -183,6 +199,14 @@ class CoinService {
         amount,
         type: 'admin_remove',
         description: adminUserId || 'Admin'
+      });
+
+      logger.info(`Admin xóa ${amount} coin từ ${userId}`, {
+        module: 'CoinService',
+        function: 'removeCoinsAdmin',
+        userId,
+        amount,
+        adminUserId
       });
 
       return { success: true, newBalance: result.newBalance };

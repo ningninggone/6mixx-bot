@@ -25,6 +25,13 @@ export default {
         if (commandName === 'whsend') {
           const { whsendExecute } = await import('../commands/webhook/index.js');
           await whsendExecute(interaction);
+          logger.info(`Slash command executed: ${commandName} bởi ${interaction.user?.id}`, {
+            module: 'InteractionCreate',
+            function: 'execute',
+            command: commandName,
+            user: interaction.user?.id,
+            channel: interaction.channel?.id
+          });
           return;
         }
 

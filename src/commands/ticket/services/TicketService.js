@@ -159,6 +159,15 @@ class TicketService {
         return result;
       }
 
+      logger.info(`Ticket ${ticketId} được tạo bởi ${user.id} (type: ${type})`, {
+        module: 'TicketService',
+        function: 'createTicket',
+        ticketId,
+        userId: user.id,
+        type,
+        channelId: ticketChannel.id
+      });
+
       return {
         success: true,
         data: {
@@ -213,6 +222,14 @@ class TicketService {
 
       // Invalidate cache
       ticketRepository.invalidateCache(channelId);
+
+      logger.info(`Ticket ${ticket.ticketId} được đóng bởi ${closedBy}`, {
+        module: 'TicketService',
+        function: 'closeTicket',
+        ticketId: ticket.ticketId,
+        channelId,
+        closedBy
+      });
 
       return { success: true, data: result.data };
     } catch (error) {

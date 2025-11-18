@@ -202,6 +202,16 @@ class ShopService {
         description: album.name
       });
 
+      logger.info(`${userId} mua album ${album.name} với giá ${album.value} coin`, {
+        module: 'ShopService',
+        function: 'purchaseAlbum',
+        userId,
+        albumId,
+        albumName: album.name,
+        price: album.value,
+        totalAlbums
+      });
+
       return {
         success: true,
         data: {
@@ -288,6 +298,17 @@ class ShopService {
         amount: effectiveCost,
         type: 'shop_purchase_upgrade',
         description: upgrade.name
+      });
+
+      logger.info(`${userId} mua upgrade ${upgrade.name} với giá ${effectiveCost} coin (multiplier: ${currentMultiplier} → ${upgrade.multiplier})`, {
+        module: 'ShopService',
+        function: 'purchaseUpgrade',
+        userId,
+        upgradeId,
+        upgradeName: upgrade.name,
+        effectiveCost,
+        oldMultiplier: currentMultiplier,
+        newMultiplier: upgrade.multiplier
       });
 
       return {

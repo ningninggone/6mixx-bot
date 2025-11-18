@@ -128,6 +128,16 @@ class BaucuaService {
         }
         // If totalCoinChange === 0, don't log transaction
 
+        logger.info(`Baucua game: ${userId} cược ${totalBetAmount} coin, kết quả: ${resultFaces.join(', ')}, coinChange: ${totalCoinChange}`, {
+          module: 'BaucuaService',
+          function: 'playGame',
+          userId,
+          totalBetAmount,
+          totalCoinChange,
+          resultFaces: resultFaces.join(', '),
+          hasWin: betResults.some(r => r.isWin)
+        });
+
         return {
           success: true,
           data: {

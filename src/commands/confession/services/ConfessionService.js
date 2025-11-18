@@ -147,6 +147,16 @@ class ConfessionService {
       };
 
       const result = await confessionRepository.create(data);
+
+      if (result.success) {
+        logger.info(`Confession #${confessionId} được tạo bởi ${confessionData.userId}`, {
+          module: 'ConfessionService',
+          function: 'createConfession',
+          confessionId,
+          userId: confessionData.userId
+        });
+      }
+
       return result;
     } catch (error) {
       logger.error('[ConfessionService] Error creating confession', error, {
@@ -183,6 +193,16 @@ class ConfessionService {
       };
 
       const result = await confessionRepository.update(guildId, confessionId, updates);
+
+      if (result.success) {
+        logger.info(`Confession #${confessionId} được approve bởi ${approvalData.approvedBy}`, {
+          module: 'ConfessionService',
+          function: 'approveConfession',
+          confessionId,
+          approvedBy: approvalData.approvedBy
+        });
+      }
+
       return result;
     } catch (error) {
       logger.error('[ConfessionService] Error approving confession', error, {
@@ -213,6 +233,15 @@ class ConfessionService {
       const result = await confessionRepository.update(guildId, confessionId, {
         status: STATUS.REJECTED
       });
+
+      if (result.success) {
+        logger.info(`Confession #${confessionId} bị reject`, {
+          module: 'ConfessionService',
+          function: 'rejectConfession',
+          confessionId
+        });
+      }
+
       return result;
     } catch (error) {
       logger.error('[ConfessionService] Error rejecting confession', error, {

@@ -43,6 +43,15 @@ class GiftcodeService {
         return result;
       }
 
+      logger.info(`Tạo giftcode ${code.toUpperCase()}: ${coinAmount} coin, ${maxUses} lần sử dụng`, {
+        module: 'GiftcodeService',
+        function: 'createGiftcode',
+        code: code.toUpperCase(),
+        coinAmount,
+        maxUses,
+        createdBy
+      });
+
       return {
         success: true,
         giftcode: {
@@ -114,6 +123,15 @@ class GiftcodeService {
 
       // Get usage stats
       const usageStats = await giftcodeRepository.getUsageStats(code);
+
+      logger.info(`${userId} sử dụng giftcode ${code}: nhận ${finalAmount} coin`, {
+        module: 'GiftcodeService',
+        function: 'useGiftcode',
+        userId,
+        code,
+        coinAmount: finalAmount,
+        remainingUses: usageStats?.remaining || 0
+      });
 
       return {
         success: true,
@@ -222,6 +240,16 @@ class GiftcodeService {
       }
 
       const result = await giftcodeRepository.deactivateGiftcode(code);
+
+      if (result.success) {
+        logger.info(`Giftcode ${code} đã được tạm dừng bởi ${requesterId}`, {
+          module: 'GiftcodeService',
+          function: 'deactivateGiftcode',
+          code,
+          requesterId
+        });
+      }
+
       return result;
     } catch (error) {
       logger.error('[GiftcodeService] Error deactivating giftcode', error, {
