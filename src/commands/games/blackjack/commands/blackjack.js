@@ -86,27 +86,43 @@ export default {
         });
       }
 
+      // Kiểm tra xem có đủ tiền để double không
+      const balanceAfterBet = userBalance - betAmount;
+      const canDouble = balanceAfterBet >= betAmount;
+
+      // Tạo fields cho confirmation embed
+      const confirmFields = [
+        {
+          name: BLACKJACK_MESSAGES.CONFIRMATION.FIELDS.BALANCE,
+          value: `${userBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+          inline: false
+        },
+        {
+          name: BLACKJACK_MESSAGES.CONFIRMATION.FIELDS.BET_AMOUNT,
+          value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+          inline: false
+        },
+        {
+          name: BLACKJACK_MESSAGES.CONFIRMATION.FIELDS.BALANCE_AFTER_BET,
+          value: `${balanceAfterBet.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+          inline: false
+        }
+      ];
+
+      // Thêm field cảnh báo nếu không đủ tiền để double
+      if (!canDouble) {
+        confirmFields.push({
+          name: BLACKJACK_MESSAGES.CONFIRMATION.FIELDS.WARNING,
+          value: BLACKJACK_MESSAGES.CONFIRMATION.FIELDS.WARNING_VALUE,
+          inline: false
+        });
+      }
+
       // Tạo embed xác nhận
       const confirmEmbed = createWarningEmbed({
         title: BLACKJACK_MESSAGES.CONFIRMATION.TITLE,
         thumbnail: BLACKJACK_CONFIG.THUMBNAILS.CONFIRMATION,
-        fields: [
-          {
-            name: BLACKJACK_MESSAGES.CONFIRMATION.FIELDS.BALANCE,
-            value: `${userBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: false
-          },
-          {
-            name: BLACKJACK_MESSAGES.CONFIRMATION.FIELDS.BET_AMOUNT,
-            value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: false
-          },
-          {
-            name: BLACKJACK_MESSAGES.CONFIRMATION.FIELDS.BALANCE_AFTER_BET,
-            value: `${(userBalance - betAmount).toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: false
-          }
-        ]
+        fields: confirmFields
       });
 
       // Tạo buttons xác nhận/hủy

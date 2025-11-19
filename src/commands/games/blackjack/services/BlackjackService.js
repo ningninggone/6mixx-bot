@@ -401,6 +401,9 @@ class BlackjackService {
         const scoreData = calculateScore(gameState.playerCards);
         gameState.playerScore = scoreData.score;
 
+        // Lưu lại gameState với balance đã cập nhật
+        cacheRepository.setGame(userId, gameState);
+
         // Kiểm tra người chơi có 21 điểm không - thắng ngay
         if (scoreData.score === BLACKJACK_CONFIG.BLACKJACK_SCORE) {
           // Lật các lá bài của nhà cái
@@ -649,7 +652,8 @@ class BlackjackService {
         }
         newBalance = addResult.newBalance;
       } else {
-        // Người chơi thua - đã trừ rồi, chỉ cần lấy số dư
+        // Người chơi thua - đã trừ rồi, query lại để đảm bảo tính chính xác tuyệt đối
+        // (có thể có transaction khác xảy ra trong quá trình chơi)
         newBalance = await userRepository.getUserBalance(userId);
       }
 

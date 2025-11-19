@@ -82,7 +82,10 @@ export const BLACKJACK_MESSAGES = {
     FIELDS: {
       BET_AMOUNT: 'Tiền cược',
       BALANCE: 'Số dư hiện tại',
-      BALANCE_AFTER_BET: 'Số dư sau cược'
+      BALANCE_AFTER_BET: 'Số dư sau cược',
+      WARNING: 'Cảnh báo',
+      WARNING_VALUE:
+        '- Hiện tại, bạn không có đủ tiền để *Nhân đôi cược*.\n- Hãy cân nhắc nếu không muốn số dư tài khoản của mình có thể bị âm.'
     }
   },
 
