@@ -76,7 +76,8 @@ export const BAUCUA_MESSAGES = {
       BET_DETAILS_FIELD: 'Chi tiết cược',
       BET_FACES_FIELD: 'Các mặt đã cược',
       TOTAL_BET_LABEL: 'Tổng cược',
-      BALANCE_LABEL: 'Số dư hiện tại'
+      BALANCE_LABEL: 'Số dư hiện tại',
+      BALANCE_AFTER_BET_LABEL: 'Số dư sau cược'
     },
     CANCELLED: {
       TITLE: 'Đã Hủy',

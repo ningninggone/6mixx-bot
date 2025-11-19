@@ -120,14 +120,19 @@ export default {
             inline: false
           },
           {
-            name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.TOTAL_BET_LABEL,
-            value: `${totalBetAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
-          },
-          {
             name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.BALANCE_LABEL,
             value: `${userBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
+            inline: false
+          },
+          {
+            name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.TOTAL_BET_LABEL,
+            value: `${totalBetAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: false
+          },
+          {
+            name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.BALANCE_AFTER_BET_LABEL,
+            value: `${(userBalance - totalBetAmount).toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: false
           }
         ]
       });
