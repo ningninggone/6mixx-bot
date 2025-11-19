@@ -16,10 +16,8 @@ export const BLACKJACK_CONFIG = {
 
   // Điểm Blackjack (21 điểm)
   BLACKJACK_SCORE: 21,
-  // Điểm tối thiểu của nhà cái - nhà cái rút bài đến khi đạt điểm này (>= 16)
-  DEALER_MIN_SCORE: 16,
-  // Ngưỡng điểm để áp dụng luật hòa (người chơi <= 15 và nhà cái > 21 → hòa)
-  PUSH_SCORE_THRESHOLD: 15,
+  // Điểm tối thiểu của nhà cái - nhà cái rút bài đến khi đạt điểm này (>= 17)
+  DEALER_MIN_SCORE: 17,
 
   // ============================================
   // SỐ LÁ BÀI

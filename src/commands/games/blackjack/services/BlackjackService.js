@@ -437,7 +437,7 @@ class BlackjackService {
   }
 
   /**
-   * Nhà cái chơi (tự động rút bài đến khi điểm >= 16)
+   * Nhà cái chơi (tự động rút bài đến khi điểm >= 17)
    */
   async playDealerTurn(userId) {
     try {
@@ -553,16 +553,7 @@ class BlackjackService {
           coinChange = 0; // Hoàn lại betAmount
           winnings = 0;
         }
-        // Luật 3: A <= PUSH_SCORE_THRESHOLD và B > 21 → HÒA
-        else if (
-          playerScore <= BLACKJACK_CONFIG.PUSH_SCORE_THRESHOLD &&
-          dealerScore > BLACKJACK_CONFIG.BLACKJACK_SCORE
-        ) {
-          resultType = 'PUSH';
-          coinChange = 0; // Hoàn lại betAmount
-          winnings = 0;
-        }
-        // Luật 4: A > B → A THẮNG
+        // Luật 3: A > B → A THẮNG
         else if (playerScore > dealerScore) {
           // Nhưng nếu người chơi quá 21, người chơi thua
           if (playerScore > BLACKJACK_CONFIG.BLACKJACK_SCORE) {

@@ -192,7 +192,7 @@ export const BLACKJACK_MESSAGES = {
           '  - **Rút bài (HIT)**: Rút thêm 1 lá bài\n' +
           '  - **Giữ bài (STAND)**: Dừng lại, chuyển lượt cho nhà cái\n' +
           '  - **Nhân đôi cược (DOUBLE)**: Nhân đôi tiền cược, rút 1 lá và tự động dừng\n' +
-          '• Nhà cái rút bài đến khi điểm > 15 (tức ≥ 16)\n' +
+          '• Nhà cái rút bài đến khi điểm > 16 (tức ≥ 17)\n' +
           '• Nếu điểm > 21 thì quá 21 (THUA)\n' +
           '• Nếu có 21 điểm (bất kỳ số lá) → Thắng ngay\n' +
           '• **Xì Bàn** (2 Át) → Thắng ngay x2 cược\n' +
@@ -216,7 +216,6 @@ export const BLACKJACK_MESSAGES = {
         VALUE:
           '• Cả người chơi và nhà cái đều > 21 → **HÒA**\n' +
           '• Người chơi và nhà cái bằng điểm → **HÒA**\n' +
-          '• Người chơi ≤ 15 và nhà cái > 21 → **HÒA**\n' +
           '• Người chơi > nhà cái → **THẮNG**\n' +
           '• Nhà cái > người chơi → **THUA**'
       },
