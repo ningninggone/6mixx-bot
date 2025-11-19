@@ -94,5 +94,21 @@ export const MESSAGES = {
       TITLE: 'KHÔNG TÌM THẤY LUẬT',
       DESCRIPTION: 'Không tìm thấy luật với số đã nhập.'
     }
+  },
+
+  // Help command - Format: INFO/ERROR
+  HELP: {
+    PERMISSION_DENIED: {
+      TITLE: 'KHÔNG CÓ QUYỀN',
+      DESCRIPTION: 'Chỉ Quản trị viên mới có thể sử dụng `.help all`.'
+    },
+    NO_COMMANDS: {
+      TITLE: 'KHÔNG CÓ LỆNH',
+      DESCRIPTION: 'Không tìm thấy lệnh help nào.'
+    },
+    DEFAULT: {
+      TITLE: 'HƯỚNG DẪN SỬ DỤNG',
+      DESCRIPTION: 'Chọn một lệnh từ menu bên dưới để xem hướng dẫn chi tiết.'
+    }
   }
 };

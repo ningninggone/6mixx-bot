@@ -106,6 +106,46 @@ export default {
           return;
         }
 
+        // Handle help select menu
+        if (customId === 'help_select') {
+          const { executeHelpCommand } = await import('../commands/general/help.js');
+          const helpKey = interaction.values[0];
+
+          // Tạo một message object giả từ interaction để execute help command
+          const fakeMessage = {
+            author: interaction.user,
+            member: interaction.member,
+            guild: interaction.guild,
+            channel: interaction.channel,
+            reply: async () => ({})
+          };
+
+          try {
+            const embed = await executeHelpCommand(helpKey, fakeMessage);
+
+            if (embed) {
+              // Update message với embed mới và giữ nguyên select menu
+              await interaction.update({
+                embeds: [embed],
+                components: interaction.message.components
+              });
+            } else {
+              // Nếu không có embed, giữ nguyên message
+              await interaction.deferUpdate();
+            }
+          } catch (error) {
+            logger.error('Lỗi khi execute help command từ select menu', error, {
+              module: 'InteractionCreate',
+              function: 'execute',
+              helpKey,
+              user: interaction.user?.id
+            });
+            // Giữ nguyên message nếu có lỗi
+            await interaction.deferUpdate();
+          }
+          return;
+        }
+
         return; // Ignore other select menus
       }
 
