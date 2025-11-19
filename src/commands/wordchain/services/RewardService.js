@@ -120,8 +120,8 @@ class RewardService {
             const action = reward.total > 0 ? 'nhận' : 'bị phạt';
             const amountText =
               multiplier !== 1.0
-                ? `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN} (${Math.abs(baseAmount)} × ${multiplier}x)`
-                : `${Math.abs(finalAmount)} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+                ? `${Math.abs(finalAmount)} coin (${Math.abs(baseAmount)} × ${multiplier}x)`
+                : `${Math.abs(finalAmount)} coin`;
 
             logger.info(`🎉 ${reward.username} ${action} ${amountText}`, {
               module: 'RewardService',
