@@ -217,13 +217,13 @@ export default {
                 thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
                 fields: [
                   {
-                    name: BLACKJACK_MESSAGES.DEALING.FIELDS.PLAYER_CARDS,
-                    value: `${formatPlayerCards(partialPlayerCards)}\n${BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
+                    name: BLACKJACK_MESSAGES.DEALING.FIELDS.DEALER_CARDS,
+                    value: BLACKJACK_MESSAGES.DEALING.PLACEHOLDER,
                     inline: false
                   },
                   {
-                    name: BLACKJACK_MESSAGES.DEALING.FIELDS.DEALER_CARDS,
-                    value: BLACKJACK_MESSAGES.DEALING.PLACEHOLDER,
+                    name: BLACKJACK_MESSAGES.DEALING.FIELDS.PLAYER_CARDS,
+                    value: `${formatPlayerCards(partialPlayerCards)}\n${BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
                     inline: false
                   }
                 ]
@@ -253,13 +253,13 @@ export default {
                 thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
                 fields: [
                   {
-                    name: BLACKJACK_MESSAGES.DEALING.FIELDS.PLAYER_CARDS,
-                    value: `${formatPlayerCards(gameState.playerCards)}\n**Điểm: ${playerScore}**`,
+                    name: BLACKJACK_MESSAGES.DEALING.FIELDS.DEALER_CARDS,
+                    value: `${dealerCardsDisplay}\n${BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
                     inline: false
                   },
                   {
-                    name: BLACKJACK_MESSAGES.DEALING.FIELDS.DEALER_CARDS,
-                    value: `${dealerCardsDisplay}\n${BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
+                    name: BLACKJACK_MESSAGES.DEALING.FIELDS.PLAYER_CARDS,
+                    value: `${formatPlayerCards(gameState.playerCards)}\n**Điểm: ${playerScore}**`,
                     inline: false
                   }
                 ]
@@ -337,13 +337,13 @@ export default {
               thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
               fields: [
                 {
-                  name: BLACKJACK_MESSAGES.DEALING.FIELDS.PLAYER_CARDS,
-                  value: `${formatPlayerCards(partialPlayerCards)}\n${i < gameState.playerCards.length - 1 ? BLACKJACK_MESSAGES.DEALING.DEALING_CARD : `**Điểm: ${gameState.playerScore}**`}`,
+                  name: BLACKJACK_MESSAGES.DEALING.FIELDS.DEALER_CARDS,
+                  value: BLACKJACK_MESSAGES.DEALING.PLACEHOLDER,
                   inline: false
                 },
                 {
-                  name: BLACKJACK_MESSAGES.DEALING.FIELDS.DEALER_CARDS,
-                  value: BLACKJACK_MESSAGES.DEALING.PLACEHOLDER,
+                  name: BLACKJACK_MESSAGES.DEALING.FIELDS.PLAYER_CARDS,
+                  value: `${formatPlayerCards(partialPlayerCards)}\n${i < gameState.playerCards.length - 1 ? BLACKJACK_MESSAGES.DEALING.DEALING_CARD : `**Điểm: ${gameState.playerScore}**`}`,
                   inline: false
                 }
               ]
@@ -374,13 +374,13 @@ export default {
               thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
               fields: [
                 {
-                  name: BLACKJACK_MESSAGES.DEALING.FIELDS.PLAYER_CARDS,
-                  value: `${formatPlayerCards(gameState.playerCards)}\n**Điểm: ${gameState.playerScore}**`,
+                  name: BLACKJACK_MESSAGES.DEALING.FIELDS.DEALER_CARDS,
+                  value: `${dealerCardsDisplay}\n${isLastCard ? `**Điểm: ${gameState.dealerScore}** (1 lá ẩn)` : BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
                   inline: false
                 },
                 {
-                  name: BLACKJACK_MESSAGES.DEALING.FIELDS.DEALER_CARDS,
-                  value: `${dealerCardsDisplay}\n${isLastCard ? `**Điểm: ${gameState.dealerScore}** (1 lá ẩn)` : BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
+                  name: BLACKJACK_MESSAGES.DEALING.FIELDS.PLAYER_CARDS,
+                  value: `${formatPlayerCards(gameState.playerCards)}\n**Điểm: ${gameState.playerScore}**`,
                   inline: false
                 }
               ]
