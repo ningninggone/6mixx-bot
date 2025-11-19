@@ -392,6 +392,32 @@ export default {
 
           // Hiển thị game state với layout mới (giống bàn chơi thật)
           // Layout: Nhà cái ở trên, người chơi ở dưới
+          // Kiểm tra balance để quyết định có hiển thị nút Double không
+          const currentBalance = await userRepository.getUserBalance(message.author.id);
+          const canDouble = currentBalance >= betAmount;
+
+          // Tạo buttons - chỉ thêm nút Double nếu đủ tiền
+          const buttonComponents = [
+            new ButtonBuilder()
+              .setCustomId(`blackjack_hit_${message.author.id}`)
+              .setLabel('Rút bài')
+              .setStyle(ButtonStyle.Primary),
+            new ButtonBuilder()
+              .setCustomId(`blackjack_stand_${message.author.id}`)
+              .setLabel('Giữ bài')
+              .setStyle(ButtonStyle.Success)
+          ];
+
+          // Chỉ thêm nút Double nếu đủ tiền
+          if (canDouble) {
+            buttonComponents.push(
+              new ButtonBuilder()
+                .setCustomId(`blackjack_double_${message.author.id}`)
+                .setLabel('Nhân đôi cược')
+                .setStyle(ButtonStyle.Danger)
+            );
+          }
+
           const sentMessage = await interaction.editReply({
             embeds: [
               createInfoEmbed({
@@ -421,22 +447,7 @@ export default {
                 ]
               })
             ],
-            components: [
-              new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                  .setCustomId(`blackjack_hit_${message.author.id}`)
-                  .setLabel('Rút bài')
-                  .setStyle(ButtonStyle.Primary),
-                new ButtonBuilder()
-                  .setCustomId(`blackjack_stand_${message.author.id}`)
-                  .setLabel('Giữ bài')
-                  .setStyle(ButtonStyle.Success),
-                new ButtonBuilder()
-                  .setCustomId(`blackjack_double_${message.author.id}`)
-                  .setLabel('Nhân đôi cược')
-                  .setStyle(ButtonStyle.Danger)
-              )
-            ]
+            components: [new ActionRowBuilder().addComponents(...buttonComponents)]
           });
 
           // Update game state with messageId

@@ -3,6 +3,7 @@
  */
 import { blackjackService } from '../services/index.js';
 import { cacheRepository } from '../repositories/index.js';
+import { userRepository } from '../../../coin/repositories/index.js';
 import {
   createErrorEmbed,
   createInfoEmbed,
@@ -321,8 +322,12 @@ class BlackjackHandler {
       ]
     });
 
-    // Tạo buttons
-    const buttons = new ActionRowBuilder().addComponents(
+    // Kiểm tra balance để quyết định có hiển thị nút Double không
+    const currentBalance = await userRepository.getUserBalance(gameState.userId);
+    const canDouble = currentBalance >= gameState.betAmount;
+
+    // Tạo buttons - chỉ thêm nút Double nếu đủ tiền
+    const buttonComponents = [
       new ButtonBuilder()
         .setCustomId(`blackjack_hit_${gameState.userId}`)
         .setLabel('Rút bài')
@@ -330,12 +335,20 @@ class BlackjackHandler {
       new ButtonBuilder()
         .setCustomId(`blackjack_stand_${gameState.userId}`)
         .setLabel('Giữ bài')
-        .setStyle(ButtonStyle.Success),
-      new ButtonBuilder()
-        .setCustomId(`blackjack_double_${gameState.userId}`)
-        .setLabel('Nhân đôi cược')
-        .setStyle(ButtonStyle.Danger)
-    );
+        .setStyle(ButtonStyle.Success)
+    ];
+
+    // Chỉ thêm nút Double nếu đủ tiền
+    if (canDouble) {
+      buttonComponents.push(
+        new ButtonBuilder()
+          .setCustomId(`blackjack_double_${gameState.userId}`)
+          .setLabel('Nhân đôi cược')
+          .setStyle(ButtonStyle.Danger)
+      );
+    }
+
+    const buttons = new ActionRowBuilder().addComponents(...buttonComponents);
 
     const message = await interaction.editReply({
       embeds: [embed],
