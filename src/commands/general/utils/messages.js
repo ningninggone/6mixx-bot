@@ -48,5 +48,18 @@ export const MESSAGES = {
       DESCRIPTION_TARGET: (authorId, targetId) =>
         `<@${authorId}> đã ôm chặt <@${targetId}> trong vòng tay!`
     }
+  },
+
+  // Me command - Format: INFO
+  ME: {
+    DISPLAYED: {
+      TITLE: 'THÔNG TIN NGƯỜI DÙNG',
+      FIELD_USERNAME: 'Tên người dùng',
+      FIELD_ID: 'ID',
+      FIELD_ACCOUNT_CREATED: 'Tài khoản được tạo',
+      FIELD_JOINED_SERVER: 'Tham gia máy chủ',
+      FIELD_ROLES: 'Vai trò',
+      FIELD_STATUS: 'Trạng thái'
+    }
   }
 };
