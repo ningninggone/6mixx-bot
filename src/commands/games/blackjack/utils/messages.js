@@ -78,7 +78,7 @@ export const BLACKJACK_MESSAGES = {
 
   // Confirmation screen messages
   CONFIRMATION: {
-    TITLE: 'Xác Nhận Đặt Cược',
+    TITLE: 'Xác Nhận Đặt Cược Xì Dách',
     FIELDS: {
       BET_AMOUNT: 'Tiền cược',
       BALANCE: 'Số dư hiện tại',

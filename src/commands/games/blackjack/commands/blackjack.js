@@ -245,7 +245,7 @@ export default {
               } else {
                 // Từ lá thứ 2 trở đi: chỉ hiển thị lá đầu tiên + 🂠 **Ẩn**
                 const firstCard = gameState.dealerCards[0];
-                dealerCardsDisplay = `${firstCard.emoji} **${firstCard.name}**  🂠 **Ẩn**`;
+                dealerCardsDisplay = `${firstCard.emoji} **${firstCard.name}**\n🂠 **Ẩn**`;
               }
 
               const dealingEmbed = createInfoEmbed({
@@ -365,7 +365,7 @@ export default {
             } else {
               // Từ lá thứ 2 trở đi: chỉ hiển thị lá đầu tiên + 🂠 **Ẩn**
               const firstCard = gameState.dealerCards[0];
-              dealerCardsDisplay = `${firstCard.emoji} **${firstCard.name}**  🂠 **Ẩn**`;
+              dealerCardsDisplay = `${firstCard.emoji} **${firstCard.name}**\n🂠 **Ẩn**`;
             }
 
             const isLastCard = i === gameState.dealerCards.length - 1;

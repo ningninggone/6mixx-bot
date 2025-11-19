@@ -70,7 +70,7 @@ export const BAUCUA_MESSAGES = {
       CURRENT_BALANCE_FIELD: 'Số dư hiện tại'
     },
     CONFIRMATION: {
-      TITLE: 'Xác Nhận Đặt Cược',
+      TITLE: 'Xác Nhận Đặt Cược Bầu Cua',
       DESCRIPTION: 'Vui lòng xác nhận đặt cược trước khi quay.',
       TOTAL_BET_FIELD: 'Tổng số tiền cược',
       BET_DETAILS_FIELD: 'Chi tiết cược',
