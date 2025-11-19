@@ -1,9 +1,10 @@
+import { ActionRowBuilder, StringSelectMenuBuilder } from 'discord.js';
 import { createErrorEmbed, createInfoEmbed } from '../../utils/createEmbed.js';
 import { MESSAGES } from './utils/messages.js';
 import { logger } from '../../utils/logger.js';
 
 // Dữ liệu các luật
-const LUAT_DATA = {
+export const LUAT_DATA = {
   1: {
     category: 'VI PHẠM NHẸ',
     title: '🔸1. Gây nhiễu, làm loãng cuộc trò chuyện',
@@ -120,6 +121,43 @@ export default {
             })
           ]
         });
+      }
+
+      // Xử lý lệnh .luat all
+      if (args[0].toLowerCase() === 'all') {
+        // Hiển thị luật đầu tiên
+        const firstLawData = LUAT_DATA[1];
+        const embedColor = firstLawData.category.includes('NGHIÊM TRỌNG') ? 0xff0000 : 0xffaa00;
+
+        const embed = createInfoEmbed({
+          title: `${firstLawData.category}`,
+          description: `**${firstLawData.title}**\n\n${firstLawData.content}`,
+          color: embedColor
+        });
+
+        // Tạo select menu với 14 options
+        const selectMenu = new StringSelectMenuBuilder()
+          .setCustomId('luat_select')
+          .setPlaceholder('Chọn luật để xem...')
+          .addOptions(
+            Array.from({ length: 14 }, (_, i) => {
+              const lawNum = i + 1;
+              const lawData = LUAT_DATA[lawNum];
+              return {
+                label: `Luật ${lawNum}`,
+                description: lawData.title.replace(/🔸\d+\.\s*/, '').substring(0, 100),
+                value: lawNum.toString()
+              };
+            })
+          );
+
+        const row = new ActionRowBuilder().addComponents(selectMenu);
+
+        await message.reply({
+          embeds: [embed],
+          components: [row]
+        });
+        return;
       }
 
       const lawNumber = parseInt(args[0], 10);

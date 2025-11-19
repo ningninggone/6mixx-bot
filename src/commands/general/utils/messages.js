@@ -88,7 +88,7 @@ export const MESSAGES = {
   LUAT: {
     INVALID_NUMBER: {
       TITLE: 'SỐ LUẬT KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Vui lòng nhập số luật từ 1 đến 14.\nVí dụ: `.luat 1`'
+      DESCRIPTION: 'Vui lòng nhập số luật từ 1 đến 14.\nVí dụ: `.luat 1` hoặc `.luat all`'
     },
     NOT_FOUND: {
       TITLE: 'KHÔNG TÌM THẤY LUẬT',

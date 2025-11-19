@@ -77,6 +77,39 @@ export default {
       }
 
       // ============================================
+      // SELECT MENU INTERACTIONS
+      // ============================================
+      if (interaction.isStringSelectMenu()) {
+        const customId = interaction.customId;
+
+        // Handle luat select menu
+        if (customId === 'luat_select') {
+          const { LUAT_DATA } = await import('../commands/general/luat.js');
+          const lawNumber = parseInt(interaction.values[0], 10);
+          const lawData = LUAT_DATA[lawNumber];
+
+          if (lawData) {
+            const embedColor = lawData.category.includes('NGHIÊM TRỌNG') ? 0xff0000 : 0xffaa00;
+            const { createInfoEmbed } = await import('../utils/createEmbed.js');
+            const embed = createInfoEmbed({
+              title: `${lawData.category}`,
+              description: `**${lawData.title}**\n\n${lawData.content}`,
+              color: embedColor
+            });
+
+            // Update message với embed mới và giữ nguyên select menu
+            await interaction.update({
+              embeds: [embed],
+              components: interaction.message.components
+            });
+          }
+          return;
+        }
+
+        return; // Ignore other select menus
+      }
+
+      // ============================================
       // BUTTON INTERACTIONS
       // ============================================
       if (!interaction.isButton()) return;
