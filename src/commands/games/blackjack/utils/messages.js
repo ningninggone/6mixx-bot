@@ -95,7 +95,7 @@ export const BLACKJACK_MESSAGES = {
       STATUS: 'Trạng thái'
     },
     PLACEHOLDER: 'Đang chia bài...',
-    DEALING_CARD: 'Đang chia lá bài...'
+    DEALING_CARD: 'Đang chia bài...'
   },
 
   // Game state messages
@@ -145,10 +145,10 @@ export const BLACKJACK_MESSAGES = {
       TITLE: 'Hòa'
     },
     PLAYER_BUST: {
-      TITLE: 'Bạn đã quá 21'
+      TITLE: 'Bạn đã quá 21 điểm'
     },
     DEALER_BUST: {
-      TITLE: 'Nhà cái quá 21 - Bạn thắng!'
+      TITLE: 'Nhà cái đã quá 21 điểm - Bạn thắng!'
     },
     BLACKJACK: {
       TITLE: 'Blackjack!'

@@ -199,7 +199,7 @@ export default {
             });
           }
 
-          const { gameState, newBalance, resultType, coinChange, playerScore, dealerScore } =
+          const { gameState, resultType, coinChange, newBalance, playerScore, dealerScore } =
             result.data;
 
           // Check if game finished immediately (e.g., 2 Aces)
@@ -410,11 +410,6 @@ export default {
                   {
                     name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.BET_AMOUNT,
                     value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                    inline: true
-                  },
-                  {
-                    name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.BALANCE,
-                    value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                     inline: true
                   },
                   {

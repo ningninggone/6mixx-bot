@@ -71,10 +71,10 @@ export const BLACKJACK_CONFIG = {
     // Thumbnail lượt nhà cái
     DEALER_TURN:
       'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif',
-    // Thumbnail khi thắng
-    WIN: 'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CUa8PsXszOAToBDlzLU/giphy.gif',
-    // Thumbnail khi thua
-    LOSE: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CtOTVpdW9jc3BlaGo5NDV0NnR6ZHptcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/lgrZbtfFncDdVufkec/giphy.gif',
+    // Thumbnail khi thắng (giống baucua)
+    WIN: 'https://media1.giphy.com/media/v1.Y2lkPTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6C0bnpjMHFuZG5xaTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ChbF9naWZfYnlfaWQmY3Q9Zw/Ua8PsXszOAToBDlzLU/giphy.gif',
+    // Thumbnail khi thua (giống baucua)
+    LOSE: 'https://media0.giphy.com/media/v1.Y2lkPTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CtOTVpdW9jc3BlaGo5NDV0NnR6ZHptcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/lgrZbtfFncDdVufkec/giphy.gif',
     // Thumbnail khi hòa
     PUSH: 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif'
   },
