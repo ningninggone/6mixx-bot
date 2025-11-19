@@ -1,5 +1,6 @@
 import { createErrorEmbed, createSuccessEmbed } from '../../../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../../utils/messages.js';
+import { COIN_CONFIG } from '../../utils/config.js';
 import { coinService, validationService } from '../../services/index.js';
 import { logger } from '../../../../utils/logger.js';
 
@@ -49,14 +50,26 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      // Thành công
+      // Thành công - Format giống coinbalance
       const embed = createSuccessEmbed({
         title: COIN_MESSAGES.SUCCESS.ADMIN_ADD.title,
-        description: COIN_MESSAGES.SUCCESS.ADMIN_ADD.description(
-          targetUser.toString(),
-          amount.toLocaleString(),
-          result.newBalance.toLocaleString()
-        )
+        fields: [
+          {
+            name: COIN_MESSAGES.INFO.COINBALANCE.USERNAME_FIELD,
+            value: `${targetUser}`,
+            inline: false
+          },
+          {
+            name: 'Số coin đã thêm',
+            value: `**+${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: false
+          },
+          {
+            name: COIN_MESSAGES.INFO.COINBALANCE.BALANCE_FIELD,
+            value: `**${result.newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: false
+          }
+        ]
       });
 
       await message.reply({ embeds: [embed] });
