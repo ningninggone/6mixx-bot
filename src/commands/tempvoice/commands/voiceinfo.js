@@ -7,6 +7,8 @@ import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js
 import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { formatTrustedList } from '../utils/helpers.js';
 import { validationService } from '../services/index.js';
+import { tempVoiceRepository } from '../repositories/index.js';
+import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { logger } from '../../../utils/logger.js';
 
 export default {
@@ -24,18 +26,31 @@ export default {
 
       const channel = voiceValidation.data;
 
-      // Validation: Check if member is owner
-      const ownerValidation = await validationService.validateIsOwner(
-        message.guild.id,
-        message.member,
-        channel.id
-      );
-      if (!ownerValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_OWNER);
-        return message.reply({ embeds: [embed] });
-      }
+      // Check if member is admin
+      const isAdmin = hasAdministratorPermission(message.member);
 
-      const tempVoice = ownerValidation.data;
+      let tempVoice;
+      if (isAdmin) {
+        // Admin can view info of any temp voice channel
+        const result = await tempVoiceRepository.findByChannelId(channel.id);
+        if (!result.success || !result.data) {
+          const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_OWNER);
+          return message.reply({ embeds: [embed] });
+        }
+        tempVoice = result.data;
+      } else {
+        // Non-admin: must be owner
+        const ownerValidation = await validationService.validateIsOwner(
+          message.guild.id,
+          message.member,
+          channel.id
+        );
+        if (!ownerValidation.success) {
+          const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_OWNER);
+          return message.reply({ embeds: [embed] });
+        }
+        tempVoice = ownerValidation.data;
+      }
 
       // Format trusted lists
       const trusted = formatTrustedList(tempVoice.trustedUserIds, tempVoice.trustedRoleIds);
@@ -43,12 +58,12 @@ export default {
       // Create info embed
       const fields = [
         { name: 'Tên phòng', value: tempVoice.name || channel.name, inline: true },
+        { name: 'Trạng thái', value: tempVoice.isLocked ? 'Đã khóa' : 'Công khai', inline: true },
         {
           name: 'Giới hạn',
           value: tempVoice.userLimit ? String(tempVoice.userLimit) : '0 (Không giới hạn)',
-          inline: true
+          inline: false
         },
-        { name: 'Trạng thái', value: tempVoice.isLocked ? 'Đã khóa' : 'Công khai', inline: true },
         {
           name: 'Người được phép vào',
           value: trusted.users,
@@ -86,4 +101,3 @@ export default {
     }
   }
 };
-
