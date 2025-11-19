@@ -8,6 +8,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 
 // Feature imports
 import { baucuaService } from '../services/index.js';
+import { cacheRepository } from '../repositories/index.js';
 import { BAUCUA_MESSAGES } from '../utils/messages.js';
 import { getFaceEmoji, getFaceName } from '../utils/constants.js';
 import { logger } from '../../../../utils/logger.js';
@@ -349,6 +350,9 @@ export default {
 
       collector.on('end', (collected, reason) => {
         if (reason === 'time') {
+          // Unlock user khi timeout để tránh lock bị giữ lại
+          cacheRepository.unlock(message.author.id);
+
           confirmMessage
             .edit({
               embeds: [
