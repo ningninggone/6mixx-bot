@@ -1,6 +1,7 @@
 import { ActivityType } from 'discord.js';
 import { BOT_ACTIVITY } from '../config/bot.js';
 import { logger } from '../utils/logger.js';
+import { cacheRepository } from '../commands/games/blackjack/index.js';
 
 export default {
   name: 'clientReady',
@@ -33,5 +34,26 @@ export default {
       ],
       status: 'online'
     });
+
+    // Periodic cleanup for Blackjack stale locks
+    setInterval(
+      () => {
+        try {
+          const cleanedCount = cacheRepository.cleanupStaleLocks();
+          if (cleanedCount > 0) {
+            logger.info(`Đã cleanup ${cleanedCount} stale locks từ Blackjack games`, {
+              module: 'ReadyEvent',
+              function: 'cleanupStaleLocks'
+            });
+          }
+        } catch (error) {
+          logger.error('Lỗi khi cleanup stale locks', error, {
+            module: 'ReadyEvent',
+            function: 'cleanupStaleLocks'
+          });
+        }
+      },
+      5 * 60 * 1000
+    ); // Run every 5 minutes
   }
 };

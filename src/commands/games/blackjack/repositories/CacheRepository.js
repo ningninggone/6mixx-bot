@@ -10,6 +10,8 @@
 class CacheRepository {
   #games = new Map(); // userId -> gameState
   #locks = new Map(); // userId -> Promise
+  #lockTimestamps = new Map(); // userId -> timestamp (for timeout detection)
+  #LOCK_TIMEOUT = 5 * 60 * 1000; // 5 minutes
 
   /**
    * Get game state for user
@@ -62,30 +64,63 @@ class CacheRepository {
    * @returns {Promise<any>} Result from function
    */
   async withLock(userId, fn) {
+    // Check for stale lock and cleanup if needed
+    this.#checkAndCleanupStaleLock(userId);
+
     // Get current lock or create new one
     let lock = this.#locks.get(userId);
     if (!lock) {
       lock = Promise.resolve();
       this.#locks.set(userId, lock);
+      this.#lockTimestamps.set(userId, Date.now());
     }
 
     // Create new promise that waits for current lock
     const newLock = lock.then(async () => {
       try {
+        // Update timestamp when operation starts
+        this.#lockTimestamps.set(userId, Date.now());
         return await fn();
+      } catch (error) {
+        // Ensure lock is released even on error
+        const currentLock = this.#locks.get(userId);
+        if (currentLock === newLock) {
+          this.#locks.delete(userId);
+          this.#lockTimestamps.delete(userId);
+        }
+        throw error; // Re-throw to maintain error handling
       } finally {
         // Remove lock if no pending operations
         const currentLock = this.#locks.get(userId);
         if (currentLock === newLock) {
           this.#locks.delete(userId);
+          this.#lockTimestamps.delete(userId);
         }
       }
     });
 
     // Update lock
     this.#locks.set(userId, newLock);
+    this.#lockTimestamps.set(userId, Date.now());
 
     return newLock;
+  }
+
+  /**
+   * Check and cleanup stale lock (lock older than timeout)
+   * @param {string} userId - User ID
+   * @private
+   */
+  #checkAndCleanupStaleLock(userId) {
+    const timestamp = this.#lockTimestamps.get(userId);
+    if (timestamp) {
+      const age = Date.now() - timestamp;
+      if (age > this.#LOCK_TIMEOUT) {
+        // Lock is stale, remove it
+        this.#locks.delete(userId);
+        this.#lockTimestamps.delete(userId);
+      }
+    }
   }
 
   /**
@@ -94,6 +129,7 @@ class CacheRepository {
    */
   unlock(userId) {
     this.#locks.delete(userId);
+    this.#lockTimestamps.delete(userId);
   }
 
   /**
@@ -102,6 +138,28 @@ class CacheRepository {
   clear() {
     this.#games.clear();
     this.#locks.clear();
+    this.#lockTimestamps.clear();
+  }
+
+  /**
+   * Cleanup all stale locks (locks older than timeout)
+   * Should be called periodically
+   */
+  cleanupStaleLocks() {
+    const now = Date.now();
+    let cleanedCount = 0;
+
+    for (const [userId, timestamp] of this.#lockTimestamps.entries()) {
+      const age = now - timestamp;
+      if (age > this.#LOCK_TIMEOUT) {
+        // Lock is stale, remove it
+        this.#locks.delete(userId);
+        this.#lockTimestamps.delete(userId);
+        cleanedCount++;
+      }
+    }
+
+    return cleanedCount;
   }
 
   /**
@@ -122,4 +180,3 @@ class CacheRepository {
 }
 
 export const cacheRepository = new CacheRepository();
-
