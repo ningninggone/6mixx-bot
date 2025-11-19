@@ -82,5 +82,17 @@ export const MESSAGES = {
       TITLE: 'KHÔNG CÓ QUYỀN',
       DESCRIPTION: 'Chỉ Quản trị viên mới có thể sử dụng lệnh này.'
     }
+  },
+
+  // Luat command - Format: INFO
+  LUAT: {
+    INVALID_NUMBER: {
+      TITLE: 'SỐ LUẬT KHÔNG HỢP LỆ',
+      DESCRIPTION: 'Vui lòng nhập số luật từ 1 đến 14.\nVí dụ: `.luat 1`'
+    },
+    NOT_FOUND: {
+      TITLE: 'KHÔNG TÌM THẤY LUẬT',
+      DESCRIPTION: 'Không tìm thấy luật với số đã nhập.'
+    }
   }
 };
