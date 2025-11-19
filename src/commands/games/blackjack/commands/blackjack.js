@@ -356,7 +356,18 @@ export default {
           for (let i = 0; i < gameState.dealerCards.length; i++) {
             await new Promise(resolve => setTimeout(resolve, BLACKJACK_CONFIG.DEALING_DELAY_MS));
 
-            const partialDealerCards = gameState.dealerCards.slice(0, i + 1);
+            // Khi đang chia bài, luôn ẩn lá bài thứ 2 của nhà cái
+            // Chỉ hiển thị lá đầu tiên + 🂠 **Ẩn** khi có từ 2 lá trở lên
+            let dealerCardsDisplay;
+            if (i === 0) {
+              // Lá đầu tiên: hiển thị bình thường
+              dealerCardsDisplay = formatDealerCards([gameState.dealerCards[0]]);
+            } else {
+              // Từ lá thứ 2 trở đi: chỉ hiển thị lá đầu tiên + 🂠 **Ẩn**
+              const firstCard = gameState.dealerCards[0];
+              dealerCardsDisplay = `${firstCard.emoji} **${firstCard.name}**  🂠 **Ẩn**`;
+            }
+
             const isLastCard = i === gameState.dealerCards.length - 1;
             const dealingEmbed = createInfoEmbed({
               title: BLACKJACK_MESSAGES.DEALING.TITLE,
@@ -369,7 +380,7 @@ export default {
                 },
                 {
                   name: BLACKJACK_MESSAGES.DEALING.FIELDS.DEALER_CARDS,
-                  value: `${formatDealerCards(partialDealerCards, !isLastCard)}\n${isLastCard ? `**Điểm: ${gameState.dealerScore}** (1 lá ẩn)` : BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
+                  value: `${dealerCardsDisplay}\n${isLastCard ? `**Điểm: ${gameState.dealerScore}** (1 lá ẩn)` : BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
                   inline: false
                 }
               ]

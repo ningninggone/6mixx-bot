@@ -101,13 +101,13 @@ export const BLACKJACK_MESSAGES = {
   // Game state messages
   GAME_STATE: {
     PLAYER_TURN: {
-      TITLE: 'Blackjack Game - Lượt của bạn'
+      TITLE: 'Lượt của bạn'
     },
     DEALER_TURN: {
-      TITLE: 'Blackjack Game - Lượt nhà cái'
+      TITLE: 'Lượt nhà cái'
     },
     FINISHED: {
-      TITLE: 'Blackjack Game - Kết quả'
+      TITLE: 'Kết quả'
     },
     FIELDS: {
       PLAYER_CARDS: 'Bài của bạn',
