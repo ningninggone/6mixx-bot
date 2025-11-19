@@ -35,7 +35,7 @@ class BaucuaService {
         // Calculate total bet amount
         const totalBetAmount = bets.reduce((sum, bet) => sum + bet.amount, 0);
 
-        // Get user balance
+        // Get user balance once (cached during lock)
         const currentBalance = await userRepository.getUserBalance(userId);
 
         // Validate balance again (in case it changed)
@@ -47,19 +47,13 @@ class BaucuaService {
         // Random 3 faces
         const resultFaces = randomThreeFaces();
 
-        // Step 1: Remove bet amount first (deduct coins)
-        const removeResult = await userRepository.removeCoins(userId, totalBetAmount);
-        if (!removeResult.success) {
-          return { success: false, error: 'DATABASE_ERROR' };
-        }
-
-        // Step 2: Calculate winnings for each bet
+        // Calculate winnings for each bet
         const betResults = bets.map(bet => {
           const count = countFaceOccurrences(bet.face, resultFaces);
           const winnings = calculateWinnings(count, bet.amount); // 0 if lose, count * betAmount if win
           // coinChange calculation:
           // - If lose: coinChange = -betAmount (lost the bet)
-          // - If win: coinChange = winnings (received winnings, betAmount already deducted in Step 1)
+          // - If win: coinChange = winnings (received winnings, betAmount already deducted)
           const coinChange = count === 0 ? -bet.amount : winnings;
           return {
             face: bet.face,
@@ -71,32 +65,42 @@ class BaucuaService {
           };
         });
 
-        // Step 3: Calculate total winnings and net change
+        // Calculate total winnings and net change
         const totalWinnings = betResults.reduce((sum, result) => sum + result.winnings, 0);
-        // Total coin change = sum of all coinChange for each bet
-        // Example: bet 30k (3 bets of 10k), lose 2 win 1 (20k) → change = -10k + 20k - 10k = 0k
-        const totalCoinChange = betResults.reduce((sum, result) => sum + result.coinChange, 0);
+        const winningBetsAmount = betResults
+          .filter(result => result.isWin)
+          .reduce((sum, result) => sum + result.amount, 0);
 
-        // Step 4: Add back bet amounts + winnings for winning bets
-        // When a bet wins, user gets back betAmount (gốc) + winnings (thắng)
-        // Example: bet 10k, win 1x → add back 10k + 10k = 20k
-        let newBalance;
-        if (totalWinnings > 0) {
-          // Calculate total to add: winnings + bet amounts for winning bets
-          const winningBetsAmount = betResults
-            .filter(result => result.isWin)
-            .reduce((sum, result) => sum + result.amount, 0);
-          const totalToAdd = totalWinnings + winningBetsAmount;
+        // Calculate net coin change:
+        // Original logic: remove totalBetAmount, then add back (winnings + winning bets amount)
+        // Net change = -totalBetAmount + (winnings + winning bets amount)
+        // = winnings + winning bets amount - totalBetAmount
+        //
+        // Alternative calculation using coinChange per bet:
+        // coinChange for losing bet = -betAmount
+        // coinChange for winning bet = winnings (count * betAmount)
+        // totalCoinChange = sum(coinChange) = totalWinnings - (totalBetAmount - winningBetsAmount)
+        // = totalWinnings - totalBetAmount + winningBetsAmount
+        // = totalWinnings + winningBetsAmount - totalBetAmount
+        const totalCoinChange = totalWinnings + winningBetsAmount - totalBetAmount;
 
-          const addResult = await userRepository.addCoins(userId, totalToAdd);
-          if (!addResult.success) {
-            return { success: false, error: 'DATABASE_ERROR' };
+        // Perform single atomic update instead of remove + add
+        // If totalCoinChange is negative, we're deducting; if positive, we're adding
+        // When deducting, ensure user has enough balance (totalBetAmount)
+        const updateResult = await userRepository.updateCoinsAtomic(
+          userId,
+          totalCoinChange,
+          totalCoinChange < 0 ? totalBetAmount : 0 // Only check balance when deducting
+        );
+
+        if (!updateResult.success) {
+          if (updateResult.error === 'INSUFFICIENT_BALANCE') {
+            return { success: false, error: 'INSUFFICIENT_BALANCE', currentBalance };
           }
-          newBalance = addResult.newBalance;
-        } else {
-          // No winnings, balance already deducted
-          newBalance = removeResult.newBalance;
+          return { success: false, error: 'DATABASE_ERROR' };
         }
+
+        const newBalance = updateResult.newBalance;
 
         // Format result description
         const resultDescription = this.#formatTransactionDescription(
@@ -107,36 +111,49 @@ class BaucuaService {
         );
 
         // Log transaction only if there's a coin change (not 0)
-        if (totalCoinChange > 0) {
-          await transactionService.logTransaction({
-            toUserId: userId,
-            amount: totalCoinChange,
-            type: 'baucua',
-            description: resultDescription,
-            channelId: null,
-            messageId: null
-          });
-        } else if (totalCoinChange < 0) {
-          await transactionService.logTransaction({
-            fromUserId: userId,
-            amount: totalBetAmount,
-            type: 'baucua',
-            description: resultDescription,
-            channelId: null,
-            messageId: null
+        // Use non-blocking fire-and-forget for better performance
+        if (totalCoinChange !== 0) {
+          const logPromise =
+            totalCoinChange > 0
+              ? transactionService.logTransaction({
+                  toUserId: userId,
+                  amount: totalCoinChange,
+                  type: 'baucua',
+                  description: resultDescription,
+                  channelId: null,
+                  messageId: null
+                })
+              : transactionService.logTransaction({
+                  fromUserId: userId,
+                  amount: Math.abs(totalCoinChange), // Use actual loss amount, not totalBetAmount
+                  type: 'baucua',
+                  description: resultDescription,
+                  channelId: null,
+                  messageId: null
+                });
+
+          // Fire and forget - don't block game response
+          logPromise.catch(error => {
+            logger.error('[BaucuaService] Error logging transaction', error, {
+              module: 'BaucuaService',
+              function: 'playGame',
+              userId
+            });
           });
         }
-        // If totalCoinChange === 0, don't log transaction
 
-        logger.info(`Baucua game: ${userId} cược ${totalBetAmount} coin, kết quả: ${resultFaces.join(', ')}, coinChange: ${totalCoinChange}`, {
-          module: 'BaucuaService',
-          function: 'playGame',
-          userId,
-          totalBetAmount,
-          totalCoinChange,
-          resultFaces: resultFaces.join(', '),
-          hasWin: betResults.some(r => r.isWin)
-        });
+        logger.info(
+          `Baucua game: ${userId} cược ${totalBetAmount} coin, kết quả: ${resultFaces.join(', ')}, coinChange: ${totalCoinChange}`,
+          {
+            module: 'BaucuaService',
+            function: 'playGame',
+            userId,
+            totalBetAmount,
+            totalCoinChange,
+            resultFaces: resultFaces.join(', '),
+            hasWin: betResults.some(r => r.isWin)
+          }
+        );
 
         return {
           success: true,

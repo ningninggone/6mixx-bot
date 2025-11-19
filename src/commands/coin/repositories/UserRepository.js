@@ -104,6 +104,53 @@ class UserRepository {
   }
 
   /**
+   * Atomically update coins (add or subtract)
+   * More efficient than separate remove/add operations
+   * @param {string} userId - Discord user ID
+   * @param {number} amount - Amount to change (positive to add, negative to subtract)
+   * @param {number} requiredBalance - Required balance before update (for validation when deducting)
+   * @returns {Promise<{success: boolean, newBalance?: number, error?: string}>}
+   */
+  async updateCoinsAtomic(userId, amount, requiredBalance = 0) {
+    try {
+      // For negative amounts (deducting), ensure user has sufficient balance
+      if (amount < 0 && requiredBalance > 0) {
+        const result = await User.findOneAndUpdate(
+          { userId, coins: { $gte: requiredBalance } },
+          { $inc: { coins: amount } },
+          { new: true }
+        );
+
+        if (!result) {
+          return { success: false, error: 'INSUFFICIENT_BALANCE' };
+        }
+
+        return { success: true, newBalance: result.coins };
+      }
+
+      // For positive amounts or no balance requirement, simple update
+      const result = await User.findOneAndUpdate(
+        { userId },
+        { $inc: { coins: amount } },
+        { upsert: amount >= 0, new: true }
+      );
+
+      if (!result && amount < 0) {
+        return { success: false, error: 'USER_NOT_FOUND' };
+      }
+
+      return { success: true, newBalance: result.coins };
+    } catch (error) {
+      logger.error('[UserRepository] Error updating coins atomically', error, {
+        module: 'UserRepository',
+        function: 'updateCoinsAtomic',
+        userId
+      });
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
    * Update user cooldown timestamp
    * @param {string} userId - Discord user ID
    * @param {Date} timestamp - Cooldown timestamp

@@ -7,15 +7,17 @@ import { VALID_FACES, getFaceEmoji, getFaceName } from './constants.js';
 
 /**
  * Random 3 mặt từ 6 emoji
+ * Optimized: reuse VALID_FACES array directly (it's small and immutable)
  * @returns {string[]} - Mảng 3 tên mặt (lowercase)
  */
 export function randomThreeFaces() {
-  const faces = [...VALID_FACES];
-  const result = [];
+  // VALID_FACES is already an array, no need to copy for small array
+  const faces = VALID_FACES;
+  const result = new Array(3);
 
   for (let i = 0; i < 3; i++) {
     const randomIndex = Math.floor(Math.random() * faces.length);
-    result.push(faces[randomIndex]);
+    result[i] = faces[randomIndex];
   }
 
   return result;
@@ -23,13 +25,22 @@ export function randomThreeFaces() {
 
 /**
  * Đếm số lần một mặt xuất hiện trong kết quả
- * @param {string} selectedFace - Mặt đã chọn (lowercase)
- * @param {string[]} resultFaces - Mảng 3 mặt kết quả
+ * Optimized: assume inputs are already normalized (lowercase)
+ * @param {string} selectedFace - Mặt đã chọn (should be lowercase)
+ * @param {string[]} resultFaces - Mảng 3 mặt kết quả (should be lowercase)
  * @returns {number} - Số lần xuất hiện (0-3)
  */
 export function countFaceOccurrences(selectedFace, resultFaces) {
+  // Optimized: direct comparison without toLowerCase if inputs are normalized
+  // Fallback to lowercase for safety
   const normalized = selectedFace.toLowerCase();
-  return resultFaces.filter(face => face.toLowerCase() === normalized).length;
+  let count = 0;
+  for (let i = 0; i < resultFaces.length; i++) {
+    if (resultFaces[i].toLowerCase() === normalized) {
+      count++;
+    }
+  }
+  return count;
 }
 
 /**
