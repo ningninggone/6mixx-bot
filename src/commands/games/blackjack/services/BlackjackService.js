@@ -280,21 +280,6 @@ class BlackjackService {
           return result;
         }
 
-        // Kiểm tra người chơi có Xì Bàn không (2 Át) - thắng ngay với tỷ lệ x2
-        if (isXiBan(gameState.playerCards)) {
-          // Lật các lá bài của nhà cái
-          gameState.dealerCards.forEach(card => {
-            card.hidden = false;
-          });
-          const dealerScoreData = calculateScore(gameState.dealerCards);
-          gameState.dealerScore = dealerScoreData.score;
-
-          gameState.state = 'FINISHED';
-          const result = await this.#finishGame(userId, 'XI_BAN');
-          cacheRepository.deleteGame(userId);
-          return result;
-        }
-
         // Kiểm tra có quá 21 không
         if (isBust(gameState.playerCards)) {
           // Người chơi quá 21 - nhà cái vẫn cần chơi
@@ -423,21 +408,6 @@ class BlackjackService {
           }
 
           const result = await this.#finishGame(userId, 'TWENTY_ONE');
-          cacheRepository.deleteGame(userId);
-          return result;
-        }
-
-        // Kiểm tra người chơi có Xì Bàn không (2 Át) - thắng ngay với tỷ lệ x2
-        if (isXiBan(gameState.playerCards)) {
-          // Lật các lá bài của nhà cái
-          gameState.dealerCards.forEach(card => {
-            card.hidden = false;
-          });
-          const dealerScoreData = calculateScore(gameState.dealerCards);
-          gameState.dealerScore = dealerScoreData.score;
-
-          gameState.state = 'FINISHED';
-          const result = await this.#finishGame(userId, 'XI_BAN');
           cacheRepository.deleteGame(userId);
           return result;
         }
