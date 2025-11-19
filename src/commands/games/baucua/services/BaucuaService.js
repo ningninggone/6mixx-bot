@@ -1,11 +1,5 @@
 /**
- * BaucuaService - Core game logic and coin operations
- * Singleton pattern
- *
- * Responsibilities:
- * - Game logic orchestration
- * - Coin operations
- * - Transaction logging
+ * Service xử lý logic game Bầu Cua
  */
 import { userRepository } from '../../../coin/repositories/index.js';
 import { transactionService } from '../../../coin/services/index.js';
@@ -18,91 +12,94 @@ import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BaucuaService {
   /**
-   * Play a game of Baucua with multiple bets
-   * @param {string} userId - User ID
-   * @param {Array<{face: string, amount: number}>} bets - Array of bets [{face, amount}, ...]
-   * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
+   * Chơi game Bầu Cua với nhiều cược
+   *
+   * Flow:
+   * 1. Kiểm tra lock để tránh spam đồng thời
+   * 2. Validate số dư
+   * 3. Random kết quả 3 mặt
+   * 4. Tính toán thắng/thua cho từng cược
+   * 5. Cập nhật coin atomic (1 query thay vì nhiều query)
+   * 6. Log transaction (non-blocking)
    */
   async playGame(userId, bets) {
     try {
-      // Check if user is already playing (lock check)
+      // Kiểm tra lock trước để tránh race condition
+      // Nếu đã lock thì reject ngay, không cần vào withLock
       if (cacheRepository.isLocked(userId)) {
         return { success: false, error: 'ALREADY_PLAYING' };
       }
 
-      // Execute game logic with lock
+      // Thực thi game logic trong lock để đảm bảo atomicity
       return await cacheRepository.withLock(userId, async () => {
-        // Calculate total bet amount
+        // Tính tổng số tiền cược
         const totalBetAmount = bets.reduce((sum, bet) => sum + bet.amount, 0);
 
-        // Get user balance once (cached during lock)
+        // Lấy số dư hiện tại (trong lock để tránh thay đổi giữa chừng)
         const currentBalance = await userRepository.getUserBalance(userId);
 
-        // Validate balance again (in case it changed)
+        // Validate lại số dư (có thể đã thay đổi từ lúc parse)
         const balanceValidation = validationService.validateBalance(currentBalance, totalBetAmount);
         if (!balanceValidation.success) {
           return balanceValidation;
         }
 
-        // Random 3 faces
+        // Random 3 mặt từ 6 mặt có sẵn
         const resultFaces = randomThreeFaces();
 
-        // Calculate winnings for each bet
+        // Tính toán kết quả cho từng cược
         const betResults = bets.map(bet => {
           const count = countFaceOccurrences(bet.face, resultFaces);
-          const winnings = calculateWinnings(count, bet.amount); // 0 if lose, count * betAmount if win
-          // coinChange calculation:
-          // - If lose: coinChange = -betAmount (lost the bet)
-          // - If win: coinChange = winnings (received winnings, betAmount already deducted)
+          const winnings = calculateWinnings(count, bet.amount);
+
+          // coinChange: thay đổi coin cho cược này
+          // - Thua (count = 0): mất số tiền cược (-bet.amount)
+          // - Thắng (count > 0): nhận tiền thắng (winnings = count * betAmount)
+          // Lưu ý: tiền cược đã được trừ trước, nên khi thắng chỉ cộng winnings
           const coinChange = count === 0 ? -bet.amount : winnings;
+
           return {
             face: bet.face,
             amount: bet.amount,
-            count,
-            winnings, // Total winnings (0 if lose, count * betAmount if win)
-            coinChange, // Net change for this bet (-betAmount if lose, winnings if win)
+            count, // Số lần mặt xuất hiện (0-3)
+            winnings, // Tổng tiền thắng (0 nếu thua, count * betAmount nếu thắng)
+            coinChange, // Thay đổi coin cho cược này
             isWin: count > 0
           };
         });
 
-        // Calculate total winnings and net change
+        // Tính tổng tiền thắng và tổng tiền cược của các cược thắng
         const totalWinnings = betResults.reduce((sum, result) => sum + result.winnings, 0);
         const winningBetsAmount = betResults
           .filter(result => result.isWin)
           .reduce((sum, result) => sum + result.amount, 0);
 
-        // Calculate net coin change:
-        // Original logic: remove totalBetAmount, then add back (winnings + winning bets amount)
-        // Net change = -totalBetAmount + (winnings + winning bets amount)
-        // = winnings + winning bets amount - totalBetAmount
-        //
-        // Alternative calculation using coinChange per bet:
-        // coinChange for losing bet = -betAmount
-        // coinChange for winning bet = winnings (count * betAmount)
-        // totalCoinChange = sum(coinChange) = totalWinnings - (totalBetAmount - winningBetsAmount)
-        // = totalWinnings - totalBetAmount + winningBetsAmount
-        // = totalWinnings + winningBetsAmount - totalBetAmount
+        // Tính tổng thay đổi coin:
+        // = (tiền thắng + tiền cược của các cược thắng) - tổng tiền cược
+        // Ví dụ: cược 30k (3 cược 10k), thắng 1 cược 20k → change = (20k + 10k) - 30k = 0k
         const totalCoinChange = totalWinnings + winningBetsAmount - totalBetAmount;
 
-        // Perform single atomic update instead of remove + add
-        // If totalCoinChange is negative, we're deducting; if positive, we're adding
-        // When deducting, ensure user has enough balance (totalBetAmount)
+        // Cập nhật coin atomic (1 query thay vì remove + add)
+        // requiredBalance: chỉ check khi trừ coin (totalCoinChange < 0)
         const updateResult = await userRepository.updateCoinsAtomic(
           userId,
           totalCoinChange,
-          totalCoinChange < 0 ? totalBetAmount : 0 // Only check balance when deducting
+          totalCoinChange < 0 ? totalBetAmount : 0
         );
 
+        // Xử lý lỗi từ database
         if (!updateResult.success) {
           if (updateResult.error === 'INSUFFICIENT_BALANCE') {
+            // Số dư không đủ (có thể đã thay đổi sau khi validate)
             return { success: false, error: 'INSUFFICIENT_BALANCE', currentBalance };
           }
+          // Lỗi database khác
           return { success: false, error: 'DATABASE_ERROR' };
         }
 
         const newBalance = updateResult.newBalance;
 
-        // Format result description
+        // Format mô tả giao dịch để log
         const resultDescription = this.#formatTransactionDescription(
           bets,
           resultFaces,
@@ -110,12 +107,13 @@ class BaucuaService {
           totalCoinChange
         );
 
-        // Log transaction only if there's a coin change (not 0)
-        // Use non-blocking fire-and-forget for better performance
+        // Log transaction chỉ khi có thay đổi coin (không log khi totalCoinChange = 0)
+        // Sử dụng fire-and-forget để không block response
         if (totalCoinChange !== 0) {
           const logPromise =
             totalCoinChange > 0
               ? transactionService.logTransaction({
+                  // Thắng: log như nhận coin
                   toUserId: userId,
                   amount: totalCoinChange,
                   type: 'baucua',
@@ -124,15 +122,16 @@ class BaucuaService {
                   messageId: null
                 })
               : transactionService.logTransaction({
+                  // Thua: log như mất coin
                   fromUserId: userId,
-                  amount: Math.abs(totalCoinChange), // Use actual loss amount, not totalBetAmount
+                  amount: Math.abs(totalCoinChange), // Dùng giá trị tuyệt đối
                   type: 'baucua',
                   description: resultDescription,
                   channelId: null,
                   messageId: null
                 });
 
-          // Fire and forget - don't block game response
+          // Catch error nhưng không throw để không ảnh hưởng đến game
           logPromise.catch(error => {
             logger.error('[BaucuaService] Error logging transaction', error, {
               module: 'BaucuaService',
@@ -160,7 +159,7 @@ class BaucuaService {
           data: {
             bets,
             betResults,
-            resultFaces: resultFaces, // Raw array for rolling effect
+            resultFaces,
             totalBetAmount,
             totalCoinChange,
             newBalance,
@@ -179,12 +178,7 @@ class BaucuaService {
   }
 
   /**
-   * Format transaction description
-   * @param {Array<{face: string, amount: number}>} bets - Array of bets
-   * @param {string[]} resultFaces - Result faces array
-   * @param {Array<{face: string, count: number, coinChange: number}>} betResults - Bet results
-   * @param {number} totalCoinChange - Total coin change
-   * @returns {string}
+   * Định dạng mô tả giao dịch
    */
   #formatTransactionDescription(bets, resultFaces, betResults, totalCoinChange) {
     const betStr = bets.map(b => `${getFaceName(b.face)} (${b.amount})`).join(', ');

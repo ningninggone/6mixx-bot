@@ -1,17 +1,12 @@
 /**
- * Baucua Utility Helpers
- * Random faces, format results, parse bet amount
+ * Các hàm helper cho game Bầu Cua
  */
-
 import { VALID_FACES, getFaceEmoji, getFaceName } from './constants.js';
 
 /**
  * Random 3 mặt từ 6 emoji
- * Optimized: reuse VALID_FACES array directly (it's small and immutable)
- * @returns {string[]} - Mảng 3 tên mặt (lowercase)
  */
 export function randomThreeFaces() {
-  // VALID_FACES is already an array, no need to copy for small array
   const faces = VALID_FACES;
   const result = new Array(3);
 
@@ -25,14 +20,8 @@ export function randomThreeFaces() {
 
 /**
  * Đếm số lần một mặt xuất hiện trong kết quả
- * Optimized: assume inputs are already normalized (lowercase)
- * @param {string} selectedFace - Mặt đã chọn (should be lowercase)
- * @param {string[]} resultFaces - Mảng 3 mặt kết quả (should be lowercase)
- * @returns {number} - Số lần xuất hiện (0-3)
  */
 export function countFaceOccurrences(selectedFace, resultFaces) {
-  // Optimized: direct comparison without toLowerCase if inputs are normalized
-  // Fallback to lowercase for safety
   const normalized = selectedFace.toLowerCase();
   let count = 0;
   for (let i = 0; i < resultFaces.length; i++) {
@@ -45,26 +34,24 @@ export function countFaceOccurrences(selectedFace, resultFaces) {
 
 /**
  * Tính tiền thắng
- * @param {number} count - Số lần mặt xuất hiện (0-3)
- * @param {number} betAmount - Số tiền cược
- * @returns {number} - Số tiền thắng (0 nếu thua, count * betAmount nếu thắng)
- * Note: Tiền cược đã được trừ trước đó, nên khi thua trả về 0
+ *
+ * Công thức: count * betAmount
+ * - count = 0: thua, trả về 0
+ * - count = 1: thắng 1 lần, nhận 1x betAmount
+ * - count = 2: thắng 2 lần, nhận 2x betAmount
+ * - count = 3: thắng 3 lần, nhận 3x betAmount
+ *
+ * Lưu ý: Tiền cược đã được trừ trước đó, nên đây chỉ là tiền thắng thêm
  */
 export function calculateWinnings(count, betAmount) {
   if (count === 0) {
-    // Thua: không nhận gì (tiền cược đã bị trừ trước đó)
     return 0;
   }
-  // Thắng: nhận count × betAmount
-  // Ví dụ: cược 50.000, thắng 1 lần → nhận 50.000
   return count * betAmount;
 }
 
 /**
- * Parse số tiền cược từ argument
- * @param {string} betArg - Argument từ user ("all" hoặc số)
- * @param {number} userBalance - Số dư hiện tại của user
- * @returns {{success: boolean, amount?: number, error?: string}}
+ * Parse số tiền cược từ argument ("all" hoặc số)
  */
 export function parseBetAmount(betArg, userBalance) {
   if (!betArg) {
@@ -73,7 +60,6 @@ export function parseBetAmount(betArg, userBalance) {
 
   const normalized = betArg.toLowerCase().trim();
 
-  // Xử lý "all"
   if (normalized === 'all') {
     if (userBalance <= 0) {
       return { success: false, error: 'INSUFFICIENT_BALANCE' };
@@ -81,7 +67,6 @@ export function parseBetAmount(betArg, userBalance) {
     return { success: true, amount: userBalance };
   }
 
-  // Parse số
   const amount = parseInt(normalized, 10);
   if (isNaN(amount) || amount <= 0) {
     return { success: false, error: 'INVALID_AMOUNT' };
@@ -97,47 +82,54 @@ export function parseBetAmount(betArg, userBalance) {
 /**
  * Parse nhiều mặt cược từ arguments
  * Format: face1 amount1 face2 amount2 ...
- * @param {string[]} args - Arguments từ user
- * @param {number} userBalance - Số dư hiện tại của user
- * @param {number} minBet - Minimum bet amount
- * @returns {{success: boolean, bets?: Array<{face: string, amount: number}>, totalAmount?: number, error?: string}}
+ *
+ * Validation rules:
+ * - Args phải là số chẵn (mỗi cược cần face + amount)
+ * - Không được trùng mặt cược
+ * - Nếu dùng "all", chỉ được cược 1 mặt
+ * - Mỗi cược phải >= minBet
+ * - Tổng cược không được vượt quá số dư
  */
 export function parseMultipleBets(args, userBalance, minBet) {
+  // Kiểm tra format: phải có ít nhất 2 args và là số chẵn
   if (args.length < 2 || args.length % 2 !== 0) {
     return { success: false, error: 'INVALID_FORMAT' };
   }
 
-  // Check if "all" is used - if so, only allow 1 bet
+  // Kiểm tra nếu dùng "all" thì chỉ được cược 1 mặt
+  // (vì "all" có nghĩa là cược tất cả số dư)
   const hasAll = args.some((arg, index) => index % 2 === 1 && arg.toLowerCase().trim() === 'all');
   if (hasAll && args.length > 2) {
     return { success: false, error: 'ALL_SINGLE_FACE_ONLY' };
   }
 
   const bets = [];
-  const seenFaces = new Set();
+  const seenFaces = new Set(); // Dùng Set để check duplicate nhanh
   let totalAmount = 0;
 
+  // Parse từng cặp (face, amount)
   for (let i = 0; i < args.length; i += 2) {
     const faceArg = args[i]?.toLowerCase().trim();
     const betArg = args[i + 1]?.trim();
 
+    // Kiểm tra args có tồn tại không
     if (!faceArg || !betArg) {
       return { success: false, error: 'MISSING_ARGUMENTS' };
     }
 
-    // Validate face
+    // Validate mặt cược
     const normalizedFace = faceArg.toLowerCase();
     if (!VALID_FACES.includes(normalizedFace)) {
       return { success: false, error: 'INVALID_FACE', invalidFace: faceArg };
     }
 
-    // Check duplicate face
+    // Kiểm tra duplicate mặt cược
     if (seenFaces.has(normalizedFace)) {
       return { success: false, error: 'DUPLICATE_FACE', duplicateFace: normalizedFace };
     }
     seenFaces.add(normalizedFace);
 
-    // Parse bet amount
+    // Parse số tiền cược
     const parseResult = parseBetAmount(betArg, userBalance);
     if (!parseResult.success) {
       return { success: false, error: parseResult.error, face: normalizedFace };
@@ -145,7 +137,7 @@ export function parseMultipleBets(args, userBalance, minBet) {
 
     const amount = parseResult.amount;
 
-    // Check min bet for this specific bet
+    // Kiểm tra số tiền cược tối thiểu
     if (amount < minBet) {
       return { success: false, error: 'BET_TOO_SMALL', face: normalizedFace, minBet };
     }
@@ -158,7 +150,8 @@ export function parseMultipleBets(args, userBalance, minBet) {
     });
   }
 
-  // Check total balance - ensure total doesn't exceed user balance
+  // Kiểm tra tổng số tiền cược không vượt quá số dư
+  // (cần check lại vì có thể parse "all" nhiều lần)
   if (totalAmount > userBalance) {
     return { success: false, error: 'INSUFFICIENT_BALANCE', totalAmount, userBalance };
   }
@@ -168,8 +161,6 @@ export function parseMultipleBets(args, userBalance, minBet) {
 
 /**
  * Format kết quả 3 mặt thành chuỗi hiển thị
- * @param {string[]} faces - Mảng 3 tên mặt
- * @returns {string} - Chuỗi hiển thị với emoji
  */
 export function formatResultFaces(faces) {
   return faces.map(face => `${getFaceEmoji(face)} ${getFaceName(face)}`).join(' | ');
@@ -177,9 +168,6 @@ export function formatResultFaces(faces) {
 
 /**
  * Format partial result với placeholder cho rolling effect
- * @param {string[]} faces - Mảng các mặt đã quay được
- * @param {boolean} showPlaceholder - Có hiển thị placeholder không
- * @returns {string} - Chuỗi hiển thị với emoji
  */
 export function formatPartialResultFaces(faces, showPlaceholder = false) {
   const formatted = faces.map(face => `${getFaceEmoji(face)} ${getFaceName(face)}`).join(' | ');
@@ -191,9 +179,6 @@ export function formatPartialResultFaces(faces, showPlaceholder = false) {
 
 /**
  * Format số coin với emoji
- * @param {number} amount - Số coin
- * @param {string} emoji - Emoji coin
- * @returns {string}
  */
 export function formatCoinAmount(amount, emoji) {
   const sign = amount >= 0 ? '+' : '';

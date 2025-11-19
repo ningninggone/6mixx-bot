@@ -1,6 +1,5 @@
 /**
- * ValidationService - Input validation logic for Baucua
- * Singleton pattern
+ * Service xử lý validation cho Bầu Cua
  */
 import { isValidFace } from '../utils/constants.js';
 import { BAUCUA_CONFIG } from '../utils/config.js';
@@ -8,9 +7,7 @@ import { parseBetAmount } from '../utils/helpers.js';
 
 class ValidationService {
   /**
-   * Validate face name
-   * @param {string} face - Face name (case-insensitive)
-   * @returns {{success: boolean, error?: string, normalizedFace?: string}}
+   * Kiểm tra tên mặt có hợp lệ không
    */
   validateFace(face) {
     if (!face) {
@@ -26,10 +23,7 @@ class ValidationService {
   }
 
   /**
-   * Validate bet amount
-   * @param {string} betArg - Bet argument ("all" or number)
-   * @param {number} userBalance - User's current balance
-   * @returns {{success: boolean, amount?: number, error?: string}}
+   * Kiểm tra số tiền cược
    */
   validateBetAmount(betArg, userBalance) {
     const parseResult = parseBetAmount(betArg, userBalance);
@@ -39,7 +33,6 @@ class ValidationService {
 
     const amount = parseResult.amount;
 
-    // Check min bet limit
     if (amount < BAUCUA_CONFIG.MIN_BET) {
       return {
         success: false,
@@ -52,10 +45,7 @@ class ValidationService {
   }
 
   /**
-   * Validate user has sufficient balance
-   * @param {number} currentBalance - User's current balance
-   * @param {number} amount - Amount needed
-   * @returns {{success: boolean, error?: string, currentBalance?: number}}
+   * Kiểm tra số dư có đủ không
    */
   validateBalance(currentBalance, amount) {
     if (currentBalance < amount) {

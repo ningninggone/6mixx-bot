@@ -1,12 +1,10 @@
-// External dependencies
 import {
   createErrorEmbed,
   createSuccessEmbed,
-  createWarningEmbed
+  createWarningEmbed,
+  createInfoEmbed
 } from '../../../../utils/createEmbed.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-
-// Feature imports
 import { baucuaService } from '../services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { BAUCUA_MESSAGES } from '../utils/messages.js';
@@ -21,7 +19,6 @@ import {
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 import { BAUCUA_CONFIG } from '../utils/config.js';
 import { userRepository } from '../../../coin/repositories/index.js';
-import { createInfoEmbed } from '../../../../utils/createEmbed.js';
 
 export default {
   name: 'baucua',
@@ -30,7 +27,7 @@ export default {
 
   async execute(message, args) {
     try {
-      // Validate arguments
+      // Kiểm tra arguments cơ bản: cần ít nhất 2 args (face và amount)
       if (!args[0] || !args[1]) {
         return message.reply({
           embeds: [
@@ -42,12 +39,12 @@ export default {
         });
       }
 
-      // Get user balance
+      // Lấy số dư user để validate và parse bets
       const userBalance = await userRepository.getUserBalance(message.author.id);
-
-      // Parse multiple bets
       const parseResult = parseMultipleBets(args, userBalance, BAUCUA_CONFIG.MIN_BET);
 
+      // Xử lý các lỗi validation từ parseMultipleBets
+      // Mỗi error code tương ứng với một loại lỗi cụ thể
       if (!parseResult.success) {
         const error = parseResult.error;
 
@@ -146,10 +143,11 @@ export default {
         }
       }
 
+      // Parse thành công, lấy thông tin bets
       const bets = parseResult.bets;
       const totalBetAmount = parseResult.totalAmount;
 
-      // Format bet details for confirmation
+      // Format danh sách cược để hiển thị trong embed
       const betDetails = bets
         .map(
           bet =>
@@ -157,7 +155,7 @@ export default {
         )
         .join('\n');
 
-      // Show confirmation embed
+      // Tạo embed xác nhận với thông tin cược và số dư
       const confirmEmbed = createWarningEmbed({
         title: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.TITLE,
         description: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.DESCRIPTION,
@@ -180,6 +178,7 @@ export default {
         ]
       });
 
+      // Tạo buttons xác nhận/hủy với customId chứa userId để tránh conflict
       const confirmButtons = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`baucua_confirm_${message.author.id}`)
@@ -191,19 +190,25 @@ export default {
           .setStyle(ButtonStyle.Danger)
       );
 
+      // Gửi message xác nhận và lưu reference để có thể edit sau
       const confirmMessage = await message.reply({
         embeds: [confirmEmbed],
         components: [confirmButtons]
       });
 
-      // Handle button interaction
+      // Tạo collector để lắng nghe button interactions
+      // filter: chỉ chấp nhận interaction từ user gửi command
+      // time: timeout sau CONFIRMATION_TIMEOUT ms
+      // max: chỉ lấy 1 interaction đầu tiên
       const collector = confirmMessage.createMessageComponentCollector({
         filter: i => i.user.id === message.author.id,
         time: BAUCUA_CONFIG.CONFIRMATION_TIMEOUT,
         max: 1
       });
 
+      // Xử lý khi user click button
       collector.on('collect', async interaction => {
+        // User click Hủy - chỉ cần update message, không cần unlock vì chưa có lock
         if (interaction.customId === `baucua_cancel_${message.author.id}`) {
           return interaction.update({
             embeds: [
@@ -216,15 +221,17 @@ export default {
           });
         }
 
+        // User click Xác nhận - bắt đầu chơi game
         if (interaction.customId === `baucua_confirm_${message.author.id}`) {
+          // deferUpdate để tránh timeout khi xử lý game
           await interaction.deferUpdate();
-
-          // Play game
           const gameResult = await baucuaService.playGame(message.author.id, bets);
 
+          // Xử lý lỗi từ game service
           if (!gameResult.success) {
             const error = gameResult.error;
 
+            // Lỗi user đang chơi game khác (bị lock)
             if (error === 'ALREADY_PLAYING') {
               return interaction.editReply({
                 embeds: [
@@ -237,6 +244,7 @@ export default {
               });
             }
 
+            // Các lỗi khác (DATABASE_ERROR, SYSTEM_ERROR, etc.)
             return interaction.editReply({
               embeds: [
                 createErrorEmbed({
@@ -248,9 +256,10 @@ export default {
             });
           }
 
+          // Game thành công, lấy dữ liệu kết quả
           const gameData = gameResult.data;
 
-          // Gửi message "Đang quay..." ban đầu
+          // Hiển thị loading embed trước khi bắt đầu rolling effect
           const loadingEmbed = createInfoEmbed({
             title: '🎲 Đang quay...',
             description: 'Đang xử lý kết quả...',
@@ -270,12 +279,15 @@ export default {
 
           await interaction.editReply({ embeds: [loadingEmbed], components: [] });
 
-          // Hiển thị từng mặt một với delay
+          // Rolling effect: hiển thị từng mặt một với delay
+          // Lặp 3 lần để hiển thị 3 mặt lần lượt
           for (let i = 0; i < 3; i++) {
+            // Delay giữa mỗi lần hiển thị để tạo hiệu ứng quay
             await new Promise(resolve => setTimeout(resolve, BAUCUA_CONFIG.ROLLING_DELAY_MS));
 
-            // Tạo partial result với i+1 mặt đầu tiên
+            // Lấy i+1 mặt đầu tiên từ kết quả (slice(0, 1), slice(0, 2), slice(0, 3))
             const partialFaces = gameData.resultFaces.slice(0, i + 1);
+            // Format với placeholder nếu chưa hiển thị đủ 3 mặt (i < 2)
             const partialFormatted = formatPartialResultFaces(partialFaces, i < 2);
 
             const rollingEmbed = createInfoEmbed({
@@ -297,17 +309,17 @@ export default {
             await interaction.editReply({ embeds: [rollingEmbed] });
           }
 
-          // Sau khi quay xong, hiển thị kết quả cuối cùng
+          // Sau khi rolling xong, hiển thị kết quả cuối cùng
           const finalFormattedFaces = formatResultFaces(gameData.resultFaces);
 
-          // Format bet results
+          // Format kết quả từng mặt cược:
+          // - Nếu thắng: hiển thị số lần xuất hiện và số tiền thắng (winnings)
+          // - Nếu thua: hiển thị số tiền đã mất (amount)
           const betResultsText = gameData.betResults
             .map(result => {
               if (result.isWin) {
-                // Thắng: hiển thị số tiền thắng (winnings)
                 return `${getFaceEmoji(result.face)} ${getFaceName(result.face)} x${result.count}: +${result.winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
               } else {
-                // Thua: hiển thị số tiền mất (betAmount)
                 return `${getFaceEmoji(result.face)} ${getFaceName(result.face)}: -${result.amount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
               }
             })
@@ -348,11 +360,15 @@ export default {
         }
       });
 
+      // Xử lý khi collector kết thúc (timeout hoặc đã collect đủ)
       collector.on('end', (collected, reason) => {
+        // Nếu timeout: user không click button trong thời gian quy định
         if (reason === 'time') {
-          // Unlock user khi timeout để tránh lock bị giữ lại
+          // Unlock user để tránh lock bị giữ lại (phòng trường hợp có race condition)
           cacheRepository.unlock(message.author.id);
 
+          // Update message thông báo hết thời gian
+          // catch() để tránh lỗi nếu message đã bị xóa
           confirmMessage
             .edit({
               embeds: [
