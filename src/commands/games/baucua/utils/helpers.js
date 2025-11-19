@@ -164,24 +164,6 @@ export function parseMultipleBets(args, userBalance, minBet) {
 }
 
 /**
- * Format kết quả 3 mặt thành chuỗi hiển thị
- */
-export function formatResultFaces(faces) {
-  return faces.map(face => `${getFaceEmoji(face)} ${getFaceName(face)}`).join(' | ');
-}
-
-/**
- * Format partial result với placeholder cho rolling effect
- */
-export function formatPartialResultFaces(faces, showPlaceholder = false) {
-  const formatted = faces.map(face => `${getFaceEmoji(face)} ${getFaceName(face)}`).join(' | ');
-  if (showPlaceholder && faces.length < 3) {
-    return formatted + ' | ⏳ 🎲';
-  }
-  return formatted;
-}
-
-/**
  * Format số coin với emoji
  */
 export function formatCoinAmount(amount, emoji) {

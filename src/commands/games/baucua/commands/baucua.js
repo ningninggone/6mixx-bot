@@ -47,98 +47,57 @@ export default {
       // Mỗi error code tương ứng với một loại lỗi cụ thể
       if (!parseResult.success) {
         const error = parseResult.error;
+        const errorMessages = BAUCUA_MESSAGES.ERRORS;
 
-        if (error === 'INVALID_FORMAT') {
-          return message.reply({
-            embeds: [
-              createErrorEmbed({
-                title: BAUCUA_MESSAGES.ERRORS.INVALID_FORMAT.TITLE,
-                description: BAUCUA_MESSAGES.ERRORS.INVALID_FORMAT.DESCRIPTION
-              })
-            ]
-          });
-        }
+        // Map error codes to message handlers
+        const errorHandlers = {
+          INVALID_FORMAT: () => ({
+            title: errorMessages.INVALID_FORMAT.TITLE,
+            description: errorMessages.INVALID_FORMAT.DESCRIPTION
+          }),
+          MISSING_ARGUMENTS: () => ({
+            title: errorMessages.MISSING_ARGUMENTS.TITLE,
+            description: errorMessages.MISSING_ARGUMENTS.DESCRIPTION
+          }),
+          INVALID_FACE: () => ({
+            title: errorMessages.INVALID_FACE.TITLE,
+            description: errorMessages.INVALID_FACE.DESCRIPTION
+          }),
+          DUPLICATE_FACE: () => ({
+            title: errorMessages.DUPLICATE_FACE.TITLE,
+            description: errorMessages.DUPLICATE_FACE.DESCRIPTION(parseResult.duplicateFace)
+          }),
+          ALL_SINGLE_FACE_ONLY: () => ({
+            title: errorMessages.ALL_SINGLE_FACE_ONLY.TITLE,
+            description: errorMessages.ALL_SINGLE_FACE_ONLY.DESCRIPTION
+          }),
+          MISSING_BET: () => ({
+            title: errorMessages.INVALID_BET_AMOUNT.TITLE,
+            description: errorMessages.INVALID_BET_AMOUNT.DESCRIPTION
+          }),
+          INVALID_AMOUNT: () => ({
+            title: errorMessages.INVALID_BET_AMOUNT.TITLE,
+            description: errorMessages.INVALID_BET_AMOUNT.DESCRIPTION
+          }),
+          BET_TOO_SMALL: () => ({
+            title: errorMessages.BET_TOO_SMALL.TITLE,
+            description: errorMessages.BET_TOO_SMALL.DESCRIPTION(
+              parseResult.minBet || BAUCUA_CONFIG.MIN_BET
+            )
+          }),
+          INSUFFICIENT_BALANCE: () => ({
+            title: errorMessages.INSUFFICIENT_BALANCE.TITLE,
+            description: errorMessages.INSUFFICIENT_BALANCE.DESCRIPTION(
+              parseResult.userBalance || userBalance
+            )
+          })
+        };
 
-        if (error === 'MISSING_ARGUMENTS') {
+        const handler = errorHandlers[error];
+        if (handler) {
+          const messageData = handler();
           return message.reply({
-            embeds: [
-              createErrorEmbed({
-                title: BAUCUA_MESSAGES.ERRORS.MISSING_ARGUMENTS.TITLE,
-                description: BAUCUA_MESSAGES.ERRORS.MISSING_ARGUMENTS.DESCRIPTION
-              })
-            ]
-          });
-        }
-
-        if (error === 'INVALID_FACE') {
-          return message.reply({
-            embeds: [
-              createErrorEmbed({
-                title: BAUCUA_MESSAGES.ERRORS.INVALID_FACE.TITLE,
-                description: BAUCUA_MESSAGES.ERRORS.INVALID_FACE.DESCRIPTION
-              })
-            ]
-          });
-        }
-
-        if (error === 'DUPLICATE_FACE') {
-          return message.reply({
-            embeds: [
-              createErrorEmbed({
-                title: BAUCUA_MESSAGES.ERRORS.DUPLICATE_FACE.TITLE,
-                description: BAUCUA_MESSAGES.ERRORS.DUPLICATE_FACE.DESCRIPTION(
-                  parseResult.duplicateFace
-                )
-              })
-            ]
-          });
-        }
-
-        if (error === 'ALL_SINGLE_FACE_ONLY') {
-          return message.reply({
-            embeds: [
-              createErrorEmbed({
-                title: BAUCUA_MESSAGES.ERRORS.ALL_SINGLE_FACE_ONLY.TITLE,
-                description: BAUCUA_MESSAGES.ERRORS.ALL_SINGLE_FACE_ONLY.DESCRIPTION
-              })
-            ]
-          });
-        }
-
-        if (error === 'MISSING_BET' || error === 'INVALID_AMOUNT') {
-          return message.reply({
-            embeds: [
-              createErrorEmbed({
-                title: BAUCUA_MESSAGES.ERRORS.INVALID_BET_AMOUNT.TITLE,
-                description: BAUCUA_MESSAGES.ERRORS.INVALID_BET_AMOUNT.DESCRIPTION
-              })
-            ]
-          });
-        }
-
-        if (error === 'BET_TOO_SMALL') {
-          return message.reply({
-            embeds: [
-              createErrorEmbed({
-                title: BAUCUA_MESSAGES.ERRORS.BET_TOO_SMALL.TITLE,
-                description: BAUCUA_MESSAGES.ERRORS.BET_TOO_SMALL.DESCRIPTION(
-                  parseResult.minBet || BAUCUA_CONFIG.MIN_BET
-                )
-              })
-            ]
-          });
-        }
-
-        if (error === 'INSUFFICIENT_BALANCE') {
-          return message.reply({
-            embeds: [
-              createErrorEmbed({
-                title: BAUCUA_MESSAGES.ERRORS.INSUFFICIENT_BALANCE.TITLE,
-                description: BAUCUA_MESSAGES.ERRORS.INSUFFICIENT_BALANCE.DESCRIPTION(
-                  parseResult.userBalance || userBalance
-                )
-              })
-            ]
+            embeds: [createErrorEmbed(messageData)]
           });
         }
       }
@@ -152,22 +111,21 @@ export default {
 
       // Tạo embed xác nhận
       const confirmEmbed = createWarningEmbed({
-        title: 'Xác Nhận Đặt Cược',
-        thumbnail:
-          'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHY5YWIyMHN0YTA3b3BzbXp0ZmIyNHcweW80dGF2aTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CnaWZfYnlfaWQmY3Q9Zw/k4Q5Jx4gRC23nBUa72/giphy.gif',
+        title: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.TITLE,
+        thumbnail: BAUCUA_CONFIG.THUMBNAILS.CONFIRMATION,
         fields: [
           {
-            name: 'Các mặt đã cược',
+            name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.BET_FACES_FIELD,
             value: gameBoard,
             inline: false
           },
           {
-            name: 'Tổng cược',
+            name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.TOTAL_BET_LABEL,
             value: `${totalBetAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: true
           },
           {
-            name: 'Số dư',
+            name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.BALANCE_LABEL,
             value: `${userBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: true
           }
@@ -257,18 +215,17 @@ export default {
 
           // Hiển thị loading embed trước khi bắt đầu rolling effect
           const loadingEmbed = createInfoEmbed({
-            title: 'Đang quay...',
-            thumbnail:
-              'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif',
+            title: BAUCUA_MESSAGES.INFO.ROLLING.TITLE,
+            thumbnail: BAUCUA_CONFIG.THUMBNAILS.ROLLING,
             fields: [
               {
-                name: 'Các mặt đặt cược',
+                name: BAUCUA_MESSAGES.INFO.ROLLING.BET_FACES_FIELD,
                 value: gameBoard,
                 inline: false
               },
               {
-                name: 'Kết quả',
-                value: 'Đang quay...',
+                name: BAUCUA_MESSAGES.INFO.ROLLING.RESULT_FIELD,
+                value: BAUCUA_MESSAGES.INFO.ROLLING.RESULT_PLACEHOLDER,
                 inline: false
               }
             ]
@@ -284,17 +241,16 @@ export default {
             const rollingResult = formatRollingResult(partialFaces, i < 2);
 
             const rollingEmbed = createInfoEmbed({
-              title: 'Đang quay...',
-              thumbnail:
-                'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif',
+              title: BAUCUA_MESSAGES.INFO.ROLLING.TITLE,
+              thumbnail: BAUCUA_CONFIG.THUMBNAILS.ROLLING,
               fields: [
                 {
-                  name: 'Các mặt đặt cược',
+                  name: BAUCUA_MESSAGES.INFO.ROLLING.BET_FACES_FIELD,
                   value: gameBoard,
                   inline: false
                 },
                 {
-                  name: 'Kết quả',
+                  name: BAUCUA_MESSAGES.INFO.ROLLING.RESULT_FIELD,
                   value: rollingResult,
                   inline: false
                 }
@@ -313,36 +269,34 @@ export default {
           const resultEmbed = isWin ? createSuccessEmbed : createWarningEmbed;
 
           // Thumbnail dựa trên kết quả
-          const thumbnailUrl = isWin
-            ? 'https://media1.giphy.com/media/v1.Y2lkPTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6C0bnpjMHFuZG5xaTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ChbF9naWZfYnlfaWQmY3Q9Zw/Ua8PsXszOAToBDlzLU/giphy.gif'
-            : 'https://media0.giphy.com/media/v1.Y2lkPTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CtOTVpdW9jc3BlaGo5NDV0NnR6ZHptcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/lgrZbtfFncDdVufkec/giphy.gif';
+          const thumbnailUrl = isWin ? BAUCUA_CONFIG.THUMBNAILS.WIN : BAUCUA_CONFIG.THUMBNAILS.LOSE;
 
           const finalEmbed = resultEmbed({
-            title: 'Kết quả ván chơi',
+            title: BAUCUA_MESSAGES.SUCCESS.GAME_FINAL.TITLE,
             thumbnail: thumbnailUrl,
             fields: [
               {
-                name: 'Các mặt đặt cược',
+                name: BAUCUA_MESSAGES.SUCCESS.GAME_FINAL.BET_FACES_FIELD,
                 value: gameBoard,
                 inline: false
               },
               {
-                name: 'Kết quả quay',
+                name: BAUCUA_MESSAGES.SUCCESS.GAME_FINAL.ROLLING_RESULT_FIELD,
                 value: finalRollingResult,
                 inline: false
               },
               {
-                name: 'Chi tiết',
-                value: betResultsText || 'Không có cược nào',
+                name: BAUCUA_MESSAGES.SUCCESS.GAME_FINAL.DETAILS_FIELD,
+                value: betResultsText || BAUCUA_MESSAGES.SUCCESS.GAME_FINAL.NO_BETS_TEXT,
                 inline: false
               },
               {
-                name: 'Thay đổi',
+                name: BAUCUA_MESSAGES.SUCCESS.GAME_FINAL.CHANGE_FIELD,
                 value: formatCoinAmount(gameData.totalCoinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
                 inline: true
               },
               {
-                name: 'Số dư mới',
+                name: BAUCUA_MESSAGES.SUCCESS.GAME_FINAL.NEW_BALANCE_FIELD,
                 value: `${gameData.newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                 inline: true
               }
@@ -366,8 +320,8 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed({
-                  title: 'Hết thời gian',
-                  description: 'Bạn đã không xác nhận đặt cược trong thời gian quy định.'
+                  title: BAUCUA_MESSAGES.INFO.TIMEOUT.TITLE,
+                  description: BAUCUA_MESSAGES.INFO.TIMEOUT.DESCRIPTION
                 })
               ],
               components: []

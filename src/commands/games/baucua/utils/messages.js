@@ -73,16 +73,38 @@ export const BAUCUA_MESSAGES = {
       TITLE: 'Xác Nhận Đặt Cược',
       DESCRIPTION: 'Vui lòng xác nhận đặt cược trước khi quay.',
       TOTAL_BET_FIELD: 'Tổng số tiền cược',
-      BET_DETAILS_FIELD: 'Chi tiết cược'
+      BET_DETAILS_FIELD: 'Chi tiết cược',
+      BET_FACES_FIELD: 'Các mặt đã cược',
+      TOTAL_BET_LABEL: 'Tổng cược',
+      BALANCE_LABEL: 'Số dư'
     },
     CANCELLED: {
       TITLE: 'Đã Hủy',
       DESCRIPTION: 'Bạn đã hủy đặt cược.'
+    },
+    GAME_FINAL: {
+      TITLE: 'Kết quả ván chơi',
+      BET_FACES_FIELD: 'Các mặt đặt cược',
+      ROLLING_RESULT_FIELD: 'Kết quả quay',
+      DETAILS_FIELD: 'Chi tiết',
+      CHANGE_FIELD: 'Thay đổi',
+      NEW_BALANCE_FIELD: 'Số dư mới',
+      NO_BETS_TEXT: 'Không có cược nào'
     }
   },
 
   // Info messages
   INFO: {
+    ROLLING: {
+      TITLE: 'Đang quay...',
+      RESULT_PLACEHOLDER: 'Đang quay...',
+      BET_FACES_FIELD: 'Các mặt đặt cược',
+      RESULT_FIELD: 'Kết quả'
+    },
+    TIMEOUT: {
+      TITLE: 'Hết thời gian',
+      DESCRIPTION: 'Bạn đã không xác nhận đặt cược trong thời gian quy định.'
+    },
     WIN: {
       TITLE: 'Thắng',
       DESCRIPTION: (count, amount) =>
