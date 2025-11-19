@@ -315,14 +315,18 @@ export const COIN_MESSAGES = {
     ADMIN_ADD_SYNTAX: {
       title: 'CÚ PHÁP SAI',
       description:
-        '**Cách dùng:** `.coinadd` (aliases: `themcoin`) `@user <số_coin>`\n\n' +
-        '**Ví dụ:** `.coinadd @user 500` hoặc `.themcoin @user 500`'
+        '**Cách dùng:** `.coinadd` (aliases: `themcoin`) `[@user] <số_coin>`\n\n' +
+        '**Ví dụ:**\n' +
+        '• `.coinadd @user 500` - Thêm coin cho người khác\n' +
+        '• `.coinadd 500` - Thêm coin cho chính mình'
     },
     ADMIN_REMOVE_SYNTAX: {
       title: 'CÚ PHÁP SAI',
       description:
-        '**Cách dùng:** `.coinremove` (aliases: `trucoin`) `@user <số_coin>`\n\n' +
-        '**Ví dụ:** `.coinremove @user 100` hoặc `.trucoin @user 100`'
+        '**Cách dùng:** `.coinremove` (aliases: `trucoin`) `[@user] <số_coin>`\n\n' +
+        '**Ví dụ:**\n' +
+        '• `.coinremove @user 100` - Trừ coin của người khác\n' +
+        '• `.coinremove 100` - Trừ coin của chính mình'
     }
   },
 

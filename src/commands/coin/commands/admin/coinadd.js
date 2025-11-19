@@ -17,11 +17,12 @@ export default {
       }
 
       // Parse arguments
-      const targetUser = message.mentions.users.first();
-      const amountStr = args[1];
+      // Nếu không tag ai thì tự áp dụng cho chính mình
+      const targetUser = message.mentions.users.first() || message.author;
+      const amountStr = targetUser === message.author ? args[0] : args[1];
 
       // Validation
-      if (!targetUser || !amountStr) {
+      if (!amountStr) {
         const embed = createErrorEmbed(COIN_MESSAGES.VALIDATION.ADMIN_ADD_SYNTAX);
         return message.reply({ embeds: [embed] });
       }
@@ -73,4 +74,3 @@ export default {
     }
   }
 };
-
