@@ -8,13 +8,13 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { baucuaService } from '../services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { BAUCUA_MESSAGES } from '../utils/messages.js';
-import { getFaceEmoji, getFaceName } from '../utils/constants.js';
 import { logger } from '../../../../utils/logger.js';
 import {
   formatCoinAmount,
-  formatResultFaces,
-  formatPartialResultFaces,
-  parseMultipleBets
+  parseMultipleBets,
+  formatGameBoard,
+  formatRollingResult,
+  formatBetResults
 } from '../utils/helpers.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 import { BAUCUA_CONFIG } from '../utils/config.js';
@@ -147,31 +147,27 @@ export default {
       const bets = parseResult.bets;
       const totalBetAmount = parseResult.totalAmount;
 
-      // Format danh sách cược để hiển thị trong embed
-      const betDetails = bets
-        .map(
-          bet =>
-            `${getFaceEmoji(bet.face)} ${getFaceName(bet.face)}: ${bet.amount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
-        )
-        .join('\n');
+      // Format bàn chơi
+      const gameBoard = formatGameBoard(bets, COIN_CONFIG.EMOJI_MIXX_COIN);
 
-      // Tạo embed xác nhận với thông tin cược và số dư
+      // Tạo embed xác nhận
       const confirmEmbed = createWarningEmbed({
-        title: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.TITLE,
-        description: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.DESCRIPTION,
+        title: 'Xác nhận đặt cược',
+        thumbnail:
+          'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHY5YWIyMHN0YTA3b3BzbXp0ZmIyNHcweW80dGF2aTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CnaWZfYnlfaWQmY3Q9Zw/k4Q5Jx4gRC23nBUa72/giphy.gif',
         fields: [
           {
-            name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.BET_DETAILS_FIELD,
-            value: betDetails,
+            name: 'Các mặt đã cược',
+            value: gameBoard,
             inline: false
           },
           {
-            name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.TOTAL_BET_FIELD,
+            name: 'Tổng cược',
             value: `${totalBetAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: true
           },
           {
-            name: 'Số dư hiện tại',
+            name: 'Số dư',
             value: `${userBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: true
           }
@@ -261,18 +257,19 @@ export default {
 
           // Hiển thị loading embed trước khi bắt đầu rolling effect
           const loadingEmbed = createInfoEmbed({
-            title: '🎲 Đang quay...',
-            description: 'Đang xử lý kết quả...',
+            title: 'Đang quay...',
+            thumbnail:
+              'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif',
             fields: [
               {
-                name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.BET_DETAILS_FIELD,
-                value: betDetails,
+                name: 'Các mặt đặt cược',
+                value: gameBoard,
                 inline: false
               },
               {
-                name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.TOTAL_BET_FIELD,
-                value: `${totalBetAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                inline: true
+                name: 'Kết quả',
+                value: 'Đang quay...',
+                inline: false
               }
             ]
           });
@@ -280,27 +277,25 @@ export default {
           await interaction.editReply({ embeds: [loadingEmbed], components: [] });
 
           // Rolling effect: hiển thị từng mặt một với delay
-          // Lặp 3 lần để hiển thị các mặt lần lượt
           for (let i = 0; i < 3; i++) {
-            // Delay giữa mỗi lần hiển thị để tạo hiệu ứng quay
             await new Promise(resolve => setTimeout(resolve, BAUCUA_CONFIG.ROLLING_DELAY_MS));
 
-            // Lấy i+1 mặt đầu tiên từ kết quả (slice(0, 1), slice(0, 2), slice(0, 3))
             const partialFaces = gameData.resultFaces.slice(0, i + 1);
-            // Format với placeholder nếu chưa hiển thị đủ 3 mặt
-            const partialFormatted = formatPartialResultFaces(partialFaces, i < 2);
+            const rollingResult = formatRollingResult(partialFaces, i < 2);
 
             const rollingEmbed = createInfoEmbed({
-              title: '🎲 Đang quay...',
+              title: 'Đang quay...',
+              thumbnail:
+                'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif',
               fields: [
                 {
-                  name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.BET_DETAILS_FIELD,
-                  value: betDetails,
+                  name: 'Các mặt đặt cược',
+                  value: gameBoard,
                   inline: false
                 },
                 {
-                  name: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.RESULT_FIELD,
-                  value: partialFormatted,
+                  name: 'Kết quả',
+                  value: rollingResult,
                   inline: false
                 }
               ]
@@ -310,46 +305,44 @@ export default {
           }
 
           // Sau khi rolling xong, hiển thị kết quả cuối cùng
-          const finalFormattedFaces = formatResultFaces(gameData.resultFaces);
+          const finalRollingResult = formatRollingResult(gameData.resultFaces, false);
+          const betResultsText = formatBetResults(gameData.betResults, COIN_CONFIG.EMOJI_MIXX_COIN);
 
-          // Format kết quả từng mặt cược:
-          // - Nếu thắng: hiển thị số lần xuất hiện và số tiền thắng (winnings)
-          // - Nếu thua: hiển thị số tiền đã mất (amount)
-          const betResultsText = gameData.betResults
-            .map(result => {
-              if (result.isWin) {
-                return `${getFaceEmoji(result.face)} ${getFaceName(result.face)} x${result.count}: +${result.winnings.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-              } else {
-                return `${getFaceEmoji(result.face)} ${getFaceName(result.face)}: -${result.amount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-              }
-            })
-            .join('\n');
+          // Xác định màu embed dựa trên kết quả
+          const isWin = gameData.totalCoinChange > 0;
+          const resultEmbed = isWin ? createSuccessEmbed : createWarningEmbed;
 
-          const finalEmbed = createSuccessEmbed({
-            title: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.TITLE,
+          // Thumbnail dựa trên kết quả
+          const thumbnailUrl = isWin
+            ? 'https://media1.giphy.com/media/v1.Y2lkPTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6C0bnpjMHFuZG5xaTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ChbF9naWZfYnlfaWQmY3Q9Zw/Ua8PsXszOAToBDlzLU/giphy.gif'
+            : 'https://media0.giphy.com/media/v1.Y2lkPTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CtOTVpdW9jc3BlaGo5NDV0NnR6ZHptcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/lgrZbtfFncDdVufkec/giphy.gif';
+
+          const finalEmbed = resultEmbed({
+            title: isWin ? 'Kết quả - Bạn thắng!' : 'Kết quả - Bạn thua',
+            thumbnail: thumbnailUrl,
             fields: [
               {
-                name: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.BET_DETAILS_FIELD,
-                value: betDetails,
+                name: 'Các mặt đặt cược',
+                value: gameBoard,
                 inline: false
               },
               {
-                name: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.RESULT_FIELD,
-                value: finalFormattedFaces,
+                name: 'Kết quả quay',
+                value: finalRollingResult,
                 inline: false
               },
               {
-                name: 'Kết quả từng mặt',
-                value: betResultsText,
+                name: 'Chi tiết',
+                value: betResultsText || 'Không có cược nào',
                 inline: false
               },
               {
-                name: 'Tổng coin lời/lỗ',
+                name: 'Thay đổi',
                 value: formatCoinAmount(gameData.totalCoinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
                 inline: true
               },
               {
-                name: BAUCUA_MESSAGES.SUCCESS.GAME_RESULT.CURRENT_BALANCE_FIELD,
+                name: 'Số dư mới',
                 value: `${gameData.newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                 inline: true
               }

@@ -1,8 +1,7 @@
 /**
  * Các hàm helper cho game Bầu Cua
  */
-import { VALID_FACES, getFaceEmoji, getFaceName } from './constants.js';
-import { BAUCUA_CONFIG } from './config.js';
+import { VALID_FACES, getFaceEmoji, getFaceName, FACES } from './constants.js';
 
 /**
  * Random 3 mặt từ 6 emoji
@@ -101,7 +100,9 @@ export function parseMultipleBets(args, userBalance, minBet) {
 
   // Kiểm tra nếu dùng "all" thì chỉ được cược 1 mặt
   // (vì "all" có nghĩa là cược tất cả số dư)
-  const hasAll = args.some((arg, index) => index % ARGS_PER_BET === 1 && arg.toLowerCase().trim() === 'all');
+  const hasAll = args.some(
+    (arg, index) => index % ARGS_PER_BET === 1 && arg.toLowerCase().trim() === 'all'
+  );
   if (hasAll && args.length > ARGS_PER_BET) {
     return { success: false, error: 'ALL_SINGLE_FACE_ONLY' };
   }
@@ -175,7 +176,7 @@ export function formatResultFaces(faces) {
 export function formatPartialResultFaces(faces, showPlaceholder = false) {
   const formatted = faces.map(face => `${getFaceEmoji(face)} ${getFaceName(face)}`).join(' | ');
   if (showPlaceholder && faces.length < 3) {
-    return formatted + ' | ⏳ Đang quay...';
+    return formatted + ' | ⏳ 🎲';
   }
   return formatted;
 }
@@ -186,4 +187,68 @@ export function formatPartialResultFaces(faces, showPlaceholder = false) {
 export function formatCoinAmount(amount, emoji) {
   const sign = amount >= 0 ? '+' : '';
   return `${sign}${amount.toLocaleString('vi-VN')} ${emoji}`;
+}
+
+/**
+ * Format bàn chơi chỉ hiển thị các mặt đã đặt cược
+ * @param {Array} bets - Danh sách các cược đã đặt
+ * @param {string} coinEmoji - Emoji coin
+ * @returns {string}
+ */
+export function formatGameBoard(bets = [], coinEmoji) {
+  if (!bets || bets.length === 0) {
+    return 'Chưa có cược nào';
+  }
+
+  // Chỉ hiển thị các mặt đã đặt cược, format gọn gàng
+  return bets
+    .map(bet => {
+      const faceData = FACES[bet.face];
+      return `${faceData.emoji} **${faceData.name}** - ${bet.amount.toLocaleString('vi-VN')} ${coinEmoji}`;
+    })
+    .join('\n');
+}
+
+/**
+ * Format kết quả quay
+ * @param {Array} faces - Mảng 3 mặt kết quả
+ * @param {boolean} showPlaceholder - Có hiển thị placeholder không
+ * @returns {string}
+ */
+export function formatRollingResult(faces, showPlaceholder = false) {
+  if (faces.length === 0) {
+    return '🎲';
+  }
+
+  const formatted = faces
+    .map(face => {
+      const faceData = FACES[face];
+      return `${faceData.emoji} **${faceData.name}**`;
+    })
+    .join(' • ');
+
+  if (showPlaceholder && faces.length < 3) {
+    return formatted + ' • 🎲';
+  }
+
+  return formatted;
+}
+
+/**
+ * Format kết quả từng mặt cược
+ * @param {Array} betResults - Kết quả từng mặt cược
+ * @param {string} coinEmoji - Emoji coin
+ * @returns {string}
+ */
+export function formatBetResults(betResults, coinEmoji) {
+  return betResults
+    .map(result => {
+      const faceData = FACES[result.face];
+      if (result.isWin) {
+        return `${faceData.emoji} **${faceData.name}** x${result.count} → +${result.winnings.toLocaleString('vi-VN')} ${coinEmoji}`;
+      } else {
+        return `${faceData.emoji} **${faceData.name}** → -${result.amount.toLocaleString('vi-VN')} ${coinEmoji}`;
+      }
+    })
+    .join('\n');
 }
