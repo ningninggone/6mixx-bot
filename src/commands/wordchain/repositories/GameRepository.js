@@ -234,15 +234,6 @@ class GameRepository {
       if (Object.keys(incrementOps).length > 0) {
         await WordChainGame.updateOne({ channelId, endedAt: null }, { $inc: incrementOps });
       }
-
-      const dbWrites = 1 + (Object.keys(incrementOps).length > 0 ? 1 : 0);
-      logger.info(`✅ Batch update: ${updates.length} operations → ${dbWrites} DB write(s)`, {
-        module: 'GameRepository',
-        function: 'flushBatchUpdates',
-        channelId,
-        operationsCount: updates.length,
-        dbWrites
-      });
     } catch (err) {
       logger.error('❌ Lỗi khi batch update game state', err, {
         module: 'GameRepository',
