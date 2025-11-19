@@ -21,7 +21,7 @@ class BlackjackService {
   /**
    * Bắt đầu ván game mới
    */
-  async startGame(userId, betAmount, messageId, channelId, canDouble = false) {
+  async startGame(userId, betAmount, messageId, channelId) {
     try {
       // Kiểm tra user đang chơi game khác không
       if (cacheRepository.isLocked(userId) || cacheRepository.hasGame(userId)) {
@@ -30,10 +30,10 @@ class BlackjackService {
 
       // Thực thi game logic với lock
       return await cacheRepository.withLock(userId, async () => {
-        // Lấy số dư user
+        // Lấy số dư user để validate
         const currentBalance = await userRepository.getUserBalance(userId);
 
-        // Validate số tiền cược
+        // Validate số tiền cược (phải đủ tiền để cược ban đầu)
         const betValidation = validationService.validateBetAmount(
           betAmount,
           BLACKJACK_CONFIG.MIN_BET,
@@ -43,7 +43,7 @@ class BlackjackService {
           return betValidation;
         }
 
-        // Trừ số tiền cược (deduct coins)
+        // Trừ số tiền cược
         const removeResult = await userRepository.removeCoins(userId, betAmount);
         if (!removeResult.success) {
           return { success: false, error: 'DATABASE_ERROR' };
@@ -185,7 +185,6 @@ class BlackjackService {
         const gameState = {
           userId,
           betAmount,
-          canDouble, // Lưu flag này để không cần check lại trong suốt ván game
           deck,
           playerCards,
           dealerCards,
@@ -380,19 +379,7 @@ class BlackjackService {
           return { success: false, error: 'GAME_NOT_FOUND' };
         }
 
-        // Lấy số dư hiện tại
-        const currentBalance = await userRepository.getUserBalance(userId);
-
-        // Validate có thể nhân đôi không
-        const doubleValidation = validationService.validateDoubleDown(
-          currentBalance,
-          gameState.betAmount
-        );
-        if (!doubleValidation.success) {
-          return doubleValidation;
-        }
-
-        // Trừ thêm số tiền cược
+        // Trừ đủ số tiền cược (cho phép âm tiền)
         const removeResult = await userRepository.removeCoins(userId, gameState.betAmount);
         if (!removeResult.success) {
           return { success: false, error: 'DATABASE_ERROR' };

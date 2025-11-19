@@ -153,9 +153,6 @@ export default {
         if (interaction.customId === `blackjack_confirm_${message.author.id}`) {
           await interaction.deferUpdate();
 
-          // Kiểm tra có đủ tiền để double không (chỉ check 1 lần duy nhất)
-          const canDouble = userBalance - betAmount >= betAmount;
-
           // Hiển thị loading embed với dealing animation
           const loadingEmbed = createInfoEmbed({
             title: BLACKJACK_MESSAGES.DEALING.TITLE,
@@ -171,13 +168,12 @@ export default {
 
           await interaction.editReply({ embeds: [loadingEmbed], components: [] });
 
-          // Start game - truyền canDouble vào
+          // Start game - luôn cho phép double (cho phép âm tiền)
           const result = await blackjackService.startGame(
             message.author.id,
             betAmount,
             null, // messageId will be set after reply
-            message.channel.id,
-            canDouble
+            message.channel.id
           );
 
           if (!result.success) {
@@ -396,10 +392,7 @@ export default {
 
           // Hiển thị game state với layout mới (giống bàn chơi thật)
           // Layout: Nhà cái ở trên, người chơi ở dưới
-          // Dùng canDouble từ gameState (đã check khi confirm, không cần check lại)
-          const canShowDouble = gameState.canDouble ?? false;
-
-          // Tạo buttons - chỉ thêm nút Double nếu đủ tiền
+          // Luôn hiển thị nút Double (cho phép âm tiền)
           const buttonComponents = [
             new ButtonBuilder()
               .setCustomId(`blackjack_hit_${message.author.id}`)
@@ -408,18 +401,12 @@ export default {
             new ButtonBuilder()
               .setCustomId(`blackjack_stand_${message.author.id}`)
               .setLabel('Giữ bài')
-              .setStyle(ButtonStyle.Success)
+              .setStyle(ButtonStyle.Success),
+            new ButtonBuilder()
+              .setCustomId(`blackjack_double_${message.author.id}`)
+              .setLabel('Nhân đôi cược')
+              .setStyle(ButtonStyle.Danger)
           ];
-
-          // Chỉ thêm nút Double nếu đủ tiền
-          if (canShowDouble) {
-            buttonComponents.push(
-              new ButtonBuilder()
-                .setCustomId(`blackjack_double_${message.author.id}`)
-                .setLabel('Nhân đôi cược')
-                .setStyle(ButtonStyle.Danger)
-            );
-          }
 
           const sentMessage = await interaction.editReply({
             embeds: [

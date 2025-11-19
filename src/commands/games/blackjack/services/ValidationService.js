@@ -14,6 +14,7 @@ class ValidationService {
       return { success: false, error: 'BET_TOO_SMALL', minBet };
     }
 
+    // Check balance - phải đủ tiền để cược ban đầu
     if (amount > balance) {
       return { success: false, error: 'INSUFFICIENT_BALANCE', balance, betAmount: amount };
     }

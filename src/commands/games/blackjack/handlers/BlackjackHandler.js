@@ -321,10 +321,7 @@ class BlackjackHandler {
       ]
     });
 
-    // Dùng canDouble từ gameState (đã check khi confirm, không cần check lại)
-    const canDouble = gameState.canDouble ?? false;
-
-    // Tạo buttons - chỉ thêm nút Double nếu đủ tiền
+    // Luôn hiển thị nút Double (cho phép âm tiền)
     const buttonComponents = [
       new ButtonBuilder()
         .setCustomId(`blackjack_hit_${gameState.userId}`)
@@ -333,18 +330,12 @@ class BlackjackHandler {
       new ButtonBuilder()
         .setCustomId(`blackjack_stand_${gameState.userId}`)
         .setLabel('Giữ bài')
-        .setStyle(ButtonStyle.Success)
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId(`blackjack_double_${gameState.userId}`)
+        .setLabel('Nhân đôi cược')
+        .setStyle(ButtonStyle.Danger)
     ];
-
-    // Chỉ thêm nút Double nếu đủ tiền
-    if (canDouble) {
-      buttonComponents.push(
-        new ButtonBuilder()
-          .setCustomId(`blackjack_double_${gameState.userId}`)
-          .setLabel('Nhân đôi cược')
-          .setStyle(ButtonStyle.Danger)
-      );
-    }
 
     const buttons = new ActionRowBuilder().addComponents(...buttonComponents);
 
