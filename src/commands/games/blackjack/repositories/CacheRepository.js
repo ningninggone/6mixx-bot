@@ -1,73 +1,55 @@
 /**
- * CacheRepository - Game state management and lock mechanism
- * Singleton pattern
- *
- * Responsibilities:
- * - Store game states in memory
- * - Lock mechanism to prevent concurrent games
- * - Game state CRUD operations
+ * Repository quản lý trạng thái game và cơ chế lock
  */
 class CacheRepository {
   #games = new Map(); // userId -> gameState
   #locks = new Map(); // userId -> Promise
-  #lockTimestamps = new Map(); // userId -> timestamp (for timeout detection)
-  #LOCK_TIMEOUT = 5 * 60 * 1000; // 5 minutes
+  #lockTimestamps = new Map(); // userId -> timestamp (để phát hiện timeout)
+  #LOCK_TIMEOUT = 5 * 60 * 1000; // 5 phút
 
   /**
-   * Get game state for user
-   * @param {string} userId - User ID
-   * @returns {Object|null} Game state or null
+   * Lấy trạng thái game của user
    */
   getGame(userId) {
     return this.#games.get(userId) || null;
   }
 
   /**
-   * Set game state for user
-   * @param {string} userId - User ID
-   * @param {Object} gameState - Game state object
+   * Lưu trạng thái game của user
    */
   setGame(userId, gameState) {
     this.#games.set(userId, gameState);
   }
 
   /**
-   * Delete game state for user
-   * @param {string} userId - User ID
+   * Xóa trạng thái game của user
    */
   deleteGame(userId) {
     this.#games.delete(userId);
   }
 
   /**
-   * Check if user has an active game
-   * @param {string} userId - User ID
-   * @returns {boolean}
+   * Kiểm tra user có game đang chơi không
    */
   hasGame(userId) {
     return this.#games.has(userId);
   }
 
   /**
-   * Check if user is locked (has pending operation)
-   * @param {string} userId - User ID
-   * @returns {boolean}
+   * Kiểm tra user có đang bị lock không (có thao tác đang chờ)
    */
   isLocked(userId) {
     return this.#locks.has(userId);
   }
 
   /**
-   * Execute function with lock to prevent concurrent operations
-   * @param {string} userId - User ID
-   * @param {Function} fn - Function to execute within lock
-   * @returns {Promise<any>} Result from function
+   * Thực thi function với lock để tránh thao tác đồng thời
    */
   async withLock(userId, fn) {
-    // Check for stale lock and cleanup if needed
+    // Kiểm tra và cleanup lock cũ nếu cần
     this.#checkAndCleanupStaleLock(userId);
 
-    // Get current lock or create new one
+    // Lấy lock hiện tại hoặc tạo mới
     let lock = this.#locks.get(userId);
     if (!lock) {
       lock = Promise.resolve();
@@ -75,22 +57,22 @@ class CacheRepository {
       this.#lockTimestamps.set(userId, Date.now());
     }
 
-    // Create new promise that waits for current lock
+    // Tạo promise mới chờ lock hiện tại
     const newLock = lock.then(async () => {
       try {
-        // Update timestamp when operation starts
+        // Cập nhật timestamp khi bắt đầu thao tác
         this.#lockTimestamps.set(userId, Date.now());
         return await fn();
       } catch (error) {
-        // Ensure lock is released even on error
+        // Đảm bảo lock được giải phóng ngay cả khi có lỗi
         const currentLock = this.#locks.get(userId);
         if (currentLock === newLock) {
           this.#locks.delete(userId);
           this.#lockTimestamps.delete(userId);
         }
-        throw error; // Re-throw to maintain error handling
+        throw error;
       } finally {
-        // Remove lock if no pending operations
+        // Xóa lock nếu không còn thao tác nào đang chờ
         const currentLock = this.#locks.get(userId);
         if (currentLock === newLock) {
           this.#locks.delete(userId);
@@ -99,7 +81,7 @@ class CacheRepository {
       }
     });
 
-    // Update lock
+    // Cập nhật lock
     this.#locks.set(userId, newLock);
     this.#lockTimestamps.set(userId, Date.now());
 
@@ -107,8 +89,7 @@ class CacheRepository {
   }
 
   /**
-   * Check and cleanup stale lock (lock older than timeout)
-   * @param {string} userId - User ID
+   * Kiểm tra và cleanup lock cũ (lock quá thời gian timeout)
    * @private
    */
   #checkAndCleanupStaleLock(userId) {
@@ -116,7 +97,7 @@ class CacheRepository {
     if (timestamp) {
       const age = Date.now() - timestamp;
       if (age > this.#LOCK_TIMEOUT) {
-        // Lock is stale, remove it
+        // Lock đã cũ, xóa nó
         this.#locks.delete(userId);
         this.#lockTimestamps.delete(userId);
       }
@@ -124,8 +105,7 @@ class CacheRepository {
   }
 
   /**
-   * Force unlock user (remove lock)
-   * @param {string} userId - User ID
+   * Buộc unlock user (xóa lock)
    */
   unlock(userId) {
     this.#locks.delete(userId);
@@ -133,7 +113,7 @@ class CacheRepository {
   }
 
   /**
-   * Clear all games and locks
+   * Xóa tất cả games và locks
    */
   clear() {
     this.#games.clear();
@@ -142,8 +122,8 @@ class CacheRepository {
   }
 
   /**
-   * Cleanup all stale locks (locks older than timeout)
-   * Should be called periodically
+   * Cleanup tất cả lock cũ (lock quá thời gian timeout)
+   * Nên được gọi định kỳ
    */
   cleanupStaleLocks() {
     const now = Date.now();
@@ -152,7 +132,7 @@ class CacheRepository {
     for (const [userId, timestamp] of this.#lockTimestamps.entries()) {
       const age = now - timestamp;
       if (age > this.#LOCK_TIMEOUT) {
-        // Lock is stale, remove it
+        // Lock đã cũ, xóa nó
         this.#locks.delete(userId);
         this.#lockTimestamps.delete(userId);
         cleanedCount++;
@@ -163,16 +143,14 @@ class CacheRepository {
   }
 
   /**
-   * Get number of active games
-   * @returns {number}
+   * Lấy số lượng game đang chơi
    */
   getGameCount() {
     return this.#games.size;
   }
 
   /**
-   * Get number of active locks
-   * @returns {number}
+   * Lấy số lượng lock đang hoạt động
    */
   getLockCount() {
     return this.#locks.size;

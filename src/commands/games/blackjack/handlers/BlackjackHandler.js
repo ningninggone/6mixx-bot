@@ -1,6 +1,5 @@
 /**
- * BlackjackHandler - Handle Discord button interactions
- * Singleton pattern
+ * Handler xử lý các tương tác button Discord cho game Blackjack
  */
 import { blackjackService } from '../services/index.js';
 import {
@@ -18,15 +17,13 @@ import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BlackjackHandler {
   /**
-   * Handle button interaction
-   * @param {ButtonInteraction} interaction - Discord button interaction
-   * @returns {Promise<boolean>} True if handled, false otherwise
+   * Xử lý tương tác button
    */
   async handleButtonInteraction(interaction) {
     try {
       const customId = interaction.customId;
 
-      // Check if it's a blackjack button
+      // Kiểm tra có phải button blackjack không
       if (!customId.startsWith('blackjack_')) {
         return false;
       }
@@ -39,13 +36,13 @@ class BlackjackHandler {
 
       const [, action, userId] = parts;
 
-      // Validate user (only owner can click)
+      // Validate user (chỉ owner mới có thể click)
       if (interaction.user.id !== userId) {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: 'Không Thể Xử Lý',
-              description: 'Chỉ người chơi của ván game này mới có thể thực hiện hành động này.'
+              title: BLACKJACK_MESSAGES.ERRORS.UNAUTHORIZED.TITLE,
+              description: BLACKJACK_MESSAGES.ERRORS.UNAUTHORIZED.DESCRIPTION
             })
           ],
           flags: MessageFlags.Ephemeral
@@ -53,7 +50,7 @@ class BlackjackHandler {
         return true;
       }
 
-      // Handle different actions
+      // Xử lý các hành động khác nhau
       switch (action) {
         case 'hit':
           return await this.#handleHit(interaction, userId);
@@ -75,197 +72,150 @@ class BlackjackHandler {
   }
 
   /**
-   * Handle Rút bài action
-   * @param {ButtonInteraction} interaction - Discord interaction
-   * @param {string} userId - User ID
-   * @returns {Promise<boolean>}
+   * Xử lý hành động Rút bài
    * @private
    */
   async #handleHit(interaction, userId) {
-    // Show loading feedback immediately
+    // Hiển thị loading feedback ngay lập tức
     await interaction.deferUpdate();
 
-    // Show loading message
-    const loadingEmbed = createInfoEmbed({
-      title: '🎰 Đang Xử Lý...',
-      description: '🔄 Đang rút bài cho bạn...',
-      fields: [
-        {
-          name: '⏳ Vui lòng đợi',
-          value: 'Đang xử lý hành động của bạn...',
-          inline: false
-        }
-      ]
-    });
-
+    // Hiển thị message loading
     await interaction.editReply({
-      embeds: [loadingEmbed],
+      embeds: [this.#createLoadingEmbed('hit')],
       components: []
     });
 
     const result = await blackjackService.hit(userId);
 
     if (!result.success) {
-      const error = result.error;
-      const errorMsg = BLACKJACK_MESSAGES.ERRORS[error] || BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR;
-
-      // Get additional data if available for error messages
-      const currentBalance = result.currentBalance || 0;
-      const betAmount = result.betAmount || 0;
-      const minBet = result.minBet || BLACKJACK_CONFIG.MIN_BET;
-
-      await interaction.editReply({
-        embeds: [
-          createErrorEmbed({
-            title: errorMsg.TITLE,
-            description:
-              typeof errorMsg.DESCRIPTION === 'function'
-                ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
-                : errorMsg.DESCRIPTION
-          })
-        ],
-        components: []
-      });
+      await this.#handleError(interaction, result);
       return true;
     }
 
     const gameState = result.data.gameState;
 
-    // Check if game finished (bust)
+    // Kiểm tra game đã kết thúc chưa (quá 21)
     if (gameState.state === GAME_STATES.FINISHED) {
       await this.#updateFinishedGame(interaction, result.data);
       return true;
     }
 
-    // Update with new game state
+    // Cập nhật với trạng thái game mới
     await this.#updateGameMessage(interaction, gameState);
     return true;
   }
 
   /**
-   * Handle Giữ bài action
-   * @param {ButtonInteraction} interaction - Discord interaction
-   * @param {string} userId - User ID
-   * @returns {Promise<boolean>}
+   * Xử lý hành động Giữ bài
    * @private
    */
   async #handleStand(interaction, userId) {
-    // Show loading feedback immediately
+    // Hiển thị loading feedback ngay lập tức
     await interaction.deferUpdate();
 
-    // Show loading message
-    const loadingEmbed = createInfoEmbed({
-      title: '🎰 Đang Xử Lý...',
-      description: '🔄 Đang chuyển lượt cho nhà cái...',
-      fields: [
-        {
-          name: '⏳ Vui lòng đợi',
-          value: 'Nhà cái đang rút bài...',
-          inline: false
-        }
-      ]
-    });
-
+    // Hiển thị message loading
     await interaction.editReply({
-      embeds: [loadingEmbed],
+      embeds: [this.#createLoadingEmbed('stand')],
       components: []
     });
 
     const result = await blackjackService.stand(userId);
 
     if (!result.success) {
-      const error = result.error;
-      const errorMsg = BLACKJACK_MESSAGES.ERRORS[error] || BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR;
-
-      // Get additional data if available for error messages
-      const currentBalance = result.currentBalance || 0;
-      const betAmount = result.betAmount || 0;
-      const minBet = result.minBet || BLACKJACK_CONFIG.MIN_BET;
-
-      await interaction.editReply({
-        embeds: [
-          createErrorEmbed({
-            title: errorMsg.TITLE,
-            description:
-              typeof errorMsg.DESCRIPTION === 'function'
-                ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
-                : errorMsg.DESCRIPTION
-          })
-        ],
-        components: []
-      });
+      await this.#handleError(interaction, result);
       return true;
     }
 
-    // Game finished - show result
+    // Game đã kết thúc - hiển thị kết quả
     await this.#updateFinishedGame(interaction, result.data);
     return true;
   }
 
   /**
-   * Handle Nhân đôi cược action
-   * @param {ButtonInteraction} interaction - Discord interaction
-   * @param {string} userId - User ID
-   * @returns {Promise<boolean>}
+   * Xử lý hành động Nhân đôi cược
    * @private
    */
   async #handleDouble(interaction, userId) {
-    // Show loading feedback immediately
+    // Hiển thị loading feedback ngay lập tức
     await interaction.deferUpdate();
 
-    // Show loading message
-    const loadingEmbed = createInfoEmbed({
-      title: '🎰 Đang Xử Lý...',
-      description: '🔄 Đang nhân đôi cược và rút bài...',
-      fields: [
-        {
-          name: '⏳ Vui lòng đợi',
-          value: 'Đang xử lý hành động của bạn...',
-          inline: false
-        }
-      ]
-    });
-
+    // Hiển thị message loading
     await interaction.editReply({
-      embeds: [loadingEmbed],
+      embeds: [this.#createLoadingEmbed('double')],
       components: []
     });
 
     const result = await blackjackService.doubleDown(userId);
 
     if (!result.success) {
-      const error = result.error;
-      const errorMsg = BLACKJACK_MESSAGES.ERRORS[error] || BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR;
-
-      // Get additional data if available for error messages
-      const currentBalance = result.currentBalance || 0;
-      const betAmount = result.betAmount || 0;
-      const minBet = result.minBet || BLACKJACK_CONFIG.MIN_BET;
-
-      await interaction.editReply({
-        embeds: [
-          createErrorEmbed({
-            title: errorMsg.TITLE,
-            description:
-              typeof errorMsg.DESCRIPTION === 'function'
-                ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
-                : errorMsg.DESCRIPTION
-          })
-        ],
-        components: []
-      });
+      await this.#handleError(interaction, result);
       return true;
     }
 
-    // Game finished - show result
+    // Game đã kết thúc - hiển thị kết quả
     await this.#updateFinishedGame(interaction, result.data);
     return true;
   }
 
   /**
-   * Update game message with current state
-   * @param {ButtonInteraction} interaction - Discord interaction
-   * @param {Object} gameState - Game state
+   * Xử lý phản hồi lỗi
+   * @private
+   */
+  async #handleError(interaction, result) {
+    const error = result.error;
+    const errorMsg = BLACKJACK_MESSAGES.ERRORS[error] || BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR;
+
+    // Lấy dữ liệu bổ sung nếu có cho error messages
+    const currentBalance = result.currentBalance || 0;
+    const betAmount = result.betAmount || 0;
+    const minBet = result.minBet || BLACKJACK_CONFIG.MIN_BET;
+
+    await interaction.editReply({
+      embeds: [
+        createErrorEmbed({
+          title: errorMsg.TITLE,
+          description:
+            typeof errorMsg.DESCRIPTION === 'function'
+              ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
+              : errorMsg.DESCRIPTION
+        })
+      ],
+      components: []
+    });
+  }
+
+  /**
+   * Tạo embed loading cho hành động
+   * @private
+   */
+  #createLoadingEmbed(action) {
+    const descriptions = {
+      hit: BLACKJACK_MESSAGES.LOADING.HIT_DESCRIPTION,
+      stand: BLACKJACK_MESSAGES.LOADING.STAND_DESCRIPTION,
+      double: BLACKJACK_MESSAGES.LOADING.DOUBLE_DESCRIPTION
+    };
+
+    const messages = {
+      hit: BLACKJACK_MESSAGES.LOADING.HIT_MESSAGE,
+      stand: BLACKJACK_MESSAGES.LOADING.STAND_MESSAGE,
+      double: BLACKJACK_MESSAGES.LOADING.DOUBLE_MESSAGE
+    };
+
+    return createInfoEmbed({
+      title: BLACKJACK_MESSAGES.LOADING.TITLE,
+      description: descriptions[action] || descriptions.hit,
+      fields: [
+        {
+          name: BLACKJACK_MESSAGES.LOADING.WAIT_FIELD,
+          value: messages[action] || messages.hit,
+          inline: false
+        }
+      ]
+    });
+  }
+
+  /**
+   * Cập nhật message với trạng thái game hiện tại
    * @private
    */
   async #updateGameMessage(interaction, gameState) {
@@ -279,29 +229,29 @@ class BlackjackHandler {
       title: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.TITLE,
       fields: [
         {
-          name: 'Bài Của Bạn',
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
           value: `${formatCards(playerCards)}\n**Điểm: ${playerScore}**`,
           inline: false
         },
         {
-          name: 'Bài Nhà Cái',
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS,
           value: `${formatCards(dealerCards, true)}\n**Điểm: ${dealerScoreData.score}** (1 lá ẩn)`,
           inline: false
         },
         {
-          name: '💰 Tiền Cược',
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.BET_AMOUNT,
           value: `${gameState.betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
           inline: true
         },
         {
-          name: '📊 Trạng Thái',
-          value: 'Đang chờ bạn chọn hành động',
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.STATUS,
+          value: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.WAITING_ACTION,
           inline: true
         }
       ]
     });
 
-    // Create buttons
+    // Tạo buttons
     const buttons = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`blackjack_hit_${gameState.userId}`)
@@ -324,12 +274,10 @@ class BlackjackHandler {
   }
 
   /**
-   * Update message with finished game result
-   * @param {ButtonInteraction} interaction - Discord interaction
-   * @param {Object} resultData - Result data from service
+   * Tạo embed kết quả game đã kết thúc
    * @private
    */
-  async #updateFinishedGame(interaction, resultData) {
+  #createFinishedGameEmbed(resultData) {
     const { gameState, resultType, coinChange, newBalance, playerScore, dealerScore } = resultData;
 
     const playerCards = gameState.playerCards;
@@ -340,65 +288,47 @@ class BlackjackHandler {
       BLACKJACK_MESSAGES.RESULT[resultType] || BLACKJACK_MESSAGES.RESULT.PLAYER_LOSE;
     const isWin = coinChange > 0;
 
-    const embed = isWin
-      ? createSuccessEmbed({
-          title: resultMsg.TITLE,
-          description:
-            typeof resultMsg.DESCRIPTION === 'function'
-              ? resultMsg.DESCRIPTION()
-              : resultMsg.DESCRIPTION,
-          fields: [
-            {
-              name: 'Bài Của Bạn',
-              value: `${formatCards(playerCards)}\n**Điểm: ${playerScore}**`,
-              inline: false
-            },
-            {
-              name: 'Bài Nhà Cái',
-              value: `${formatCards(dealerCards)}\n**Điểm: ${dealerScore}**`,
-              inline: false
-            },
-            {
-              name: 'Tổng coin lời/lỗ',
-              value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
-              inline: true
-            },
-            {
-              name: 'Số dư mới',
-              value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-              inline: true
-            }
-          ]
-        })
-      : createErrorEmbed({
-          title: resultMsg.TITLE,
-          description:
-            typeof resultMsg.DESCRIPTION === 'function'
-              ? resultMsg.DESCRIPTION()
-              : resultMsg.DESCRIPTION,
-          fields: [
-            {
-              name: 'Bài Của Bạn',
-              value: `${formatCards(playerCards)}\n**Điểm: ${playerScore}**`,
-              inline: false
-            },
-            {
-              name: 'Bài Nhà Cái',
-              value: `${formatCards(dealerCards)}\n**Điểm: ${dealerScore}**`,
-              inline: false
-            },
-            {
-              name: 'Tổng coin lời/lỗ',
-              value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
-              inline: true
-            },
-            {
-              name: 'Số dư mới',
-              value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-              inline: true
-            }
-          ]
-        });
+    const fields = [
+      {
+        name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
+        value: `${formatCards(playerCards)}\n**Điểm: ${playerScore}**`,
+        inline: false
+      },
+      {
+        name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS,
+        value: `${formatCards(dealerCards)}\n**Điểm: ${dealerScore}**`,
+        inline: false
+      },
+      {
+        name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.COIN_CHANGE,
+        value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
+        inline: true
+      },
+      {
+        name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.NEW_BALANCE,
+        value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+        inline: true
+      }
+    ];
+
+    const embedConfig = {
+      title: resultMsg.TITLE,
+      description:
+        typeof resultMsg.DESCRIPTION === 'function'
+          ? resultMsg.DESCRIPTION()
+          : resultMsg.DESCRIPTION,
+      fields
+    };
+
+    return isWin ? createSuccessEmbed(embedConfig) : createErrorEmbed(embedConfig);
+  }
+
+  /**
+   * Cập nhật message với kết quả game đã kết thúc
+   * @private
+   */
+  async #updateFinishedGame(interaction, resultData) {
+    const embed = this.#createFinishedGameEmbed(resultData);
 
     await interaction.editReply({
       embeds: [embed],

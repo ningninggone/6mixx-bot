@@ -1,14 +1,10 @@
 /**
- * Blackjack Utility Helpers
- * All pure functions, formatting, and utility logic
+ * Các hàm helper cho game Blackjack
  */
-
 import { DECK_KEYS, getCard, ACE_HIGH_VALUE, ACE_LOW_VALUE } from './constants.js';
 
 /**
- * Shuffle array using Fisher-Yates algorithm
- * @param {Array} array - Array to shuffle
- * @returns {Array} Shuffled array (new array)
+ * Xáo trộn bộ bài sử dụng thuật toán Fisher-Yates
  */
 export function shuffleDeck(deck) {
   const shuffled = [...deck];
@@ -20,29 +16,27 @@ export function shuffleDeck(deck) {
 }
 
 /**
- * Create a new shuffled deck
- * @returns {Array<string>} Array of card keys
+ * Tạo bộ bài mới đã xáo trộn
  */
 export function createDeck() {
   return shuffleDeck(DECK_KEYS);
 }
 
 /**
- * Calculate score from cards, handling Ace as 1 or 11 according to Xì Dách rules
- * Rules:
+ * Tính điểm từ các lá bài, xử lý Át theo luật Xì Dách
+ *
+ * Luật:
  * - Át + 1 lá → Át = 11
  * - Át + 2 lá số/hình → Át = 10 hoặc 1 (nếu > 21 thì = 1)
  * - Từ 3 cây trở lên có 2 Át → Át luôn = 1
  * - Át + 3 lá số → Át = 1
- * @param {Array<{key: string, value: number}>} cards - Array of card objects
- * @returns {{score: number, isSoft: boolean}} Score and whether it's a soft hand (has Ace = 11)
  */
 export function calculateScore(cards) {
   if (!cards || cards.length === 0) {
     return { score: 0, isSoft: false };
   }
 
-  // Separate Aces and non-Aces
+  // Tách Át và các lá không phải Át
   const aces = [];
   const nonAces = [];
 
@@ -54,7 +48,7 @@ export function calculateScore(cards) {
     }
   }
 
-  // Calculate base score from non-Aces
+  // Tính điểm cơ bản từ các lá không phải Át
   let baseScore = 0;
   for (const card of nonAces) {
     baseScore += card.value;
@@ -63,9 +57,8 @@ export function calculateScore(cards) {
   const aceCount = aces.length;
   const totalCards = cards.length;
 
-  // Apply Xì Dách Ace rules
+  // Áp dụng luật Át Xì Dách
   if (aceCount === 0) {
-    // No Aces
     return { score: baseScore, isSoft: false };
   }
 
@@ -77,12 +70,12 @@ export function calculateScore(cards) {
 
   if (totalCards === 3 && aceCount === 1) {
     // Át + 2 lá → Át = 10 hoặc 1 (nếu > 21 thì = 1)
-    // Try Át = 11 first
+    // Thử Át = 11 trước
     const scoreWith11 = baseScore + ACE_HIGH_VALUE;
     if (scoreWith11 <= 21) {
       return { score: scoreWith11, isSoft: true };
     }
-    // If > 21, Át = 1
+    // Nếu > 21, Át = 1
     return { score: baseScore + ACE_LOW_VALUE, isSoft: false };
   }
 
@@ -98,14 +91,14 @@ export function calculateScore(cards) {
     return { score, isSoft: false };
   }
 
-  // General case: Try to maximize score without busting
-  // Start with all Aces as 11
+  // Trường hợp tổng quát: Cố gắng tối đa điểm mà không quá 21
+  // Bắt đầu với tất cả Át = 11
   let score = baseScore + aceCount * ACE_HIGH_VALUE;
   let usedAces = aceCount;
 
-  // If bust, convert Aces to 1 one by one
+  // Nếu quá 21, chuyển Át thành 1 từng cái một
   while (score > 21 && usedAces > 0) {
-    score -= ACE_HIGH_VALUE - ACE_LOW_VALUE; // Convert one Ace from 11 to 1
+    score -= ACE_HIGH_VALUE - ACE_LOW_VALUE; // Chuyển một Át từ 11 thành 1
     usedAces--;
   }
 
@@ -114,9 +107,7 @@ export function calculateScore(cards) {
 }
 
 /**
- * Check if hand is Blackjack (21 with exactly 2 cards)
- * @param {Array<{key: string, value: number}>} cards - Array of card objects
- * @returns {boolean}
+ * Kiểm tra có Blackjack không (21 điểm với đúng 2 lá)
  */
 export function isBlackjack(cards) {
   if (!cards || cards.length !== 2) return false;
@@ -125,9 +116,7 @@ export function isBlackjack(cards) {
 }
 
 /**
- * Check if hand has exactly 2 Aces (Xì Bàn)
- * @param {Array<{key: string, value: number}>} cards - Array of card objects
- * @returns {boolean}
+ * Kiểm tra có đúng 2 Át không (Xì Bàn)
  */
 export function isTwoAces(cards) {
   if (!cards || cards.length !== 2) return false;
@@ -135,37 +124,31 @@ export function isTwoAces(cards) {
 }
 
 /**
- * Check if hand is Xì Bàn (2 Aces) - alias for isTwoAces
- * @param {Array<{key: string, value: number}>} cards - Array of card objects
- * @returns {boolean}
+ * Kiểm tra có Xì Bàn không (2 Át) - alias cho isTwoAces
  */
 export function isXiBan(cards) {
   return isTwoAces(cards);
 }
 
 /**
- * Check if hand is Xì Lát (Ace + 10/J/Q/K = 21 with exactly 2 cards)
- * @param {Array<{key: string, value: number}>} cards - Array of card objects
- * @returns {boolean}
+ * Kiểm tra có Xì Lát không (Át + 10/J/Q/K = 21 với đúng 2 lá)
  */
 export function isXiLat(cards) {
   if (!cards || cards.length !== 2) return false;
 
-  // Check if one card is Ace and the other is 10/J/Q/K (value = 10)
+  // Kiểm tra một lá là Át và lá kia là 10/J/Q/K (value = 10)
   const hasAce = cards[0].value === ACE_HIGH_VALUE || cards[1].value === ACE_HIGH_VALUE;
   const hasTen = cards[0].value === 10 || cards[1].value === 10;
 
   if (!hasAce || !hasTen) return false;
 
-  // Verify score is exactly 21
+  // Xác minh điểm chính xác là 21
   const { score } = calculateScore(cards);
   return score === 21;
 }
 
 /**
- * Check if hand is quá 21 (score > 21)
- * @param {Array<{key: string, value: number}>} cards - Array of card objects
- * @returns {boolean}
+ * Kiểm tra có quá 21 không
  */
 export function isBust(cards) {
   const { score } = calculateScore(cards);
@@ -173,10 +156,7 @@ export function isBust(cards) {
 }
 
 /**
- * Format cards for display
- * @param {Array<{key: string, emoji: string, name: string}>} cards - Array of card objects
- * @param {boolean} hideLast - Whether to hide the last card
- * @returns {string} Formatted card string
+ * Format các lá bài để hiển thị
  */
 export function formatCards(cards, hideLast = false) {
   if (!cards || cards.length === 0) return 'Không có bài';
@@ -190,22 +170,7 @@ export function formatCards(cards, hideLast = false) {
 }
 
 /**
- * Format score for display
- * @param {number} score - Score value
- * @param {boolean} isSoft - Whether it's a soft hand
- * @returns {string} Formatted score string
- */
-export function formatScore(score, isSoft = false) {
-  if (isSoft) {
-    return `${score} (Soft)`;
-  }
-  return `${score}`;
-}
-
-/**
- * Draw a card from deck
- * @param {Array<string>} deck - Deck array
- * @returns {{card: Object|null, newDeck: Array<string>}} Card object and new deck
+ * Rút một lá bài từ bộ bài
  */
 export function drawCard(deck) {
   if (!deck || deck.length === 0) {
@@ -231,9 +196,6 @@ export function drawCard(deck) {
 
 /**
  * Format số coin với emoji (có dấu + hoặc -)
- * @param {number} amount - Số coin
- * @param {string} emoji - Emoji coin
- * @returns {string}
  */
 export function formatCoinAmount(amount, emoji) {
   const sign = amount >= 0 ? '+' : '';

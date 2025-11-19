@@ -1,14 +1,9 @@
 /**
- * ValidationService - Input validation logic
- * Singleton pattern
+ * Service xử lý validation cho Blackjack
  */
 class ValidationService {
   /**
-   * Validate bet amount
-   * @param {number} amount - Bet amount
-   * @param {number} minBet - Minimum bet
-   * @param {number} balance - User balance
-   * @returns {{success: boolean, error?: string}}
+   * Kiểm tra số tiền cược
    */
   validateBetAmount(amount, minBet, balance) {
     if (!amount || isNaN(amount) || amount <= 0) {
@@ -27,9 +22,7 @@ class ValidationService {
   }
 
   /**
-   * Validate game exists
-   * @param {Object|null} game - Game state
-   * @returns {{success: boolean, error?: string}}
+   * Kiểm tra game có tồn tại không
    */
   validateGameExists(game) {
     if (!game) {
@@ -40,10 +33,7 @@ class ValidationService {
   }
 
   /**
-   * Validate game state
-   * @param {Object} game - Game state
-   * @param {string|Array<string>} expectedStates - Expected state(s)
-   * @returns {{success: boolean, error?: string}}
+   * Kiểm tra trạng thái game
    */
   validateGameState(game, expectedStates) {
     if (!game) {
@@ -59,10 +49,7 @@ class ValidationService {
   }
 
   /**
-   * Validate user can double down
-   * @param {number} currentBalance - Current user balance
-   * @param {number} betAmount - Current bet amount
-   * @returns {{success: boolean, error?: string}}
+   * Kiểm tra người chơi có thể nhân đôi cược không
    */
   validateDoubleDown(currentBalance, betAmount) {
     if (currentBalance < betAmount) {
@@ -79,4 +66,3 @@ class ValidationService {
 }
 
 export const validationService = new ValidationService();
-

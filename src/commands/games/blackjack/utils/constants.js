@@ -1,31 +1,26 @@
 /**
- * Blackjack Constants
- * Card deck and game state constants
+ * Các hằng số cho game Blackjack
  */
-
 import { playingCard } from '../../../../database/data/playing-card.js';
 
 // ============================================
-// DECK CONSTANTS
+// HẰNG SỐ BỘ BÀI
 // ============================================
 
 /**
- * Array of all 52 card keys from playingCard
+ * Mảng chứa tất cả 52 key lá bài từ playingCard
  */
 export const DECK_KEYS = Object.keys(playingCard);
 
 /**
- * Get card object from key
- * @param {string} key - Card key (e.g., 'a_tep', 'k_bich')
- * @returns {Object|null} Card object with emoji, value, name
+ * Lấy object lá bài từ key
  */
 export function getCard(key) {
   return playingCard[key] || null;
 }
 
 /**
- * Get all cards as array
- * @returns {Array<{key: string, emoji: string, value: number, name: string}>}
+ * Lấy tất cả các lá bài dưới dạng array
  */
 export function getAllCards() {
   return DECK_KEYS.map(key => ({
@@ -35,7 +30,7 @@ export function getAllCards() {
 }
 
 // ============================================
-// GAME STATES
+// TRẠNG THÁI GAME
 // ============================================
 
 export const GAME_STATES = {
@@ -45,13 +40,12 @@ export const GAME_STATES = {
 };
 
 // ============================================
-// CARD VALUES
+// GIÁ TRỊ LÁ BÀI
 // ============================================
 
 /**
- * Ace can be 1 or 11
- * Other cards use their value from playingCard
+ * Át có thể là 1 hoặc 11
+ * Các lá bài khác sử dụng giá trị từ playingCard
  */
 export const ACE_LOW_VALUE = 1;
 export const ACE_HIGH_VALUE = 11;
-

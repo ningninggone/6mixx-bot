@@ -124,65 +124,39 @@ export default {
           BLACKJACK_MESSAGES.RESULT[resultType] || BLACKJACK_MESSAGES.RESULT.PLAYER_LOSE;
         const isWin = coinChange > 0;
 
-        const embed = isWin
-          ? createSuccessEmbed({
-              title: resultMsg.TITLE,
-              description:
-                typeof resultMsg.DESCRIPTION === 'function'
-                  ? resultMsg.DESCRIPTION()
-                  : resultMsg.DESCRIPTION,
-              fields: [
-                {
-                  name: '🃏 Bài Của Bạn',
-                  value: `${formatCards(gameState.playerCards)}\n**Điểm: ${playerScore}**`,
-                  inline: false
-                },
-                {
-                  name: '🎰 Bài Nhà Cái',
-                  value: `${formatCards(gameState.dealerCards)}\n**Điểm: ${dealerScore}**`,
-                  inline: false
-                },
-                {
-                  name: 'Tổng coin lời/lỗ',
-                  value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
-                  inline: true
-                },
-                {
-                  name: 'Số dư mới',
-                  value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                  inline: true
-                }
-              ]
-            })
-          : createErrorEmbed({
-              title: resultMsg.TITLE,
-              description:
-                typeof resultMsg.DESCRIPTION === 'function'
-                  ? resultMsg.DESCRIPTION()
-                  : resultMsg.DESCRIPTION,
-              fields: [
-                {
-                  name: '🃏 Bài Của Bạn',
-                  value: `${formatCards(gameState.playerCards)}\n**Điểm: ${playerScore}**`,
-                  inline: false
-                },
-                {
-                  name: '🎰 Bài Nhà Cái',
-                  value: `${formatCards(gameState.dealerCards)}\n**Điểm: ${dealerScore}**`,
-                  inline: false
-                },
-                {
-                  name: 'Tổng coin lời/lỗ',
-                  value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
-                  inline: true
-                },
-                {
-                  name: 'Số dư mới',
-                  value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                  inline: true
-                }
-              ]
-            });
+        const fields = [
+          {
+            name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS_WITH_EMOJI,
+            value: `${formatCards(gameState.playerCards)}\n**Điểm: ${playerScore}**`,
+            inline: false
+          },
+          {
+            name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS_WITH_EMOJI,
+            value: `${formatCards(gameState.dealerCards)}\n**Điểm: ${dealerScore}**`,
+            inline: false
+          },
+          {
+            name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.COIN_CHANGE,
+            value: formatCoinAmount(coinChange, COIN_CONFIG.EMOJI_MIXX_COIN),
+            inline: true
+          },
+          {
+            name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.NEW_BALANCE,
+            value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: true
+          }
+        ];
+
+        const embedConfig = {
+          title: resultMsg.TITLE,
+          description:
+            typeof resultMsg.DESCRIPTION === 'function'
+              ? resultMsg.DESCRIPTION()
+              : resultMsg.DESCRIPTION,
+          fields
+        };
+
+        const embed = isWin ? createSuccessEmbed(embedConfig) : createErrorEmbed(embedConfig);
 
         return message.reply({ embeds: [embed] });
       }
@@ -194,22 +168,22 @@ export default {
             title: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.TITLE,
             fields: [
               {
-                name: 'Bài Của Bạn',
+                name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
                 value: `${formatCards(gameState.playerCards)}\n**Điểm: ${gameState.playerScore}**`,
                 inline: false
               },
               {
-                name: 'Bài Nhà Cái',
+                name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS,
                 value: `${formatCards(gameState.dealerCards, true)}\n**Điểm: ${gameState.dealerScore}** (1 lá ẩn)`,
                 inline: false
               },
               {
-                name: '💰 Tiền Cược',
+                name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.BET_AMOUNT,
                 value: `${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                 inline: true
               },
               {
-                name: '💳 Số Dư',
+                name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.BALANCE,
                 value: `${newBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                 inline: true
               }

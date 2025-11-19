@@ -53,6 +53,10 @@ export const BLACKJACK_MESSAGES = {
     SYSTEM_ERROR: {
       TITLE: 'Không Thể Xử Lý Yêu Cầu',
       DESCRIPTION: 'Đã xảy ra lỗi hệ thống, vui lòng thử lại sau.'
+    },
+    UNAUTHORIZED: {
+      TITLE: 'Không Thể Xử Lý',
+      DESCRIPTION: 'Chỉ người chơi của ván game này mới có thể thực hiện hành động này.'
     }
   },
 
@@ -81,7 +85,31 @@ export const BLACKJACK_MESSAGES = {
     FINISHED: {
       TITLE: '🎰 Blackjack Game - Kết Quả',
       DESCRIPTION: 'Ván game đã kết thúc.'
+    },
+    FIELDS: {
+      PLAYER_CARDS: 'Bài Của Bạn',
+      PLAYER_CARDS_WITH_EMOJI: '🃏 Bài Của Bạn',
+      DEALER_CARDS: 'Bài Nhà Cái',
+      DEALER_CARDS_WITH_EMOJI: '🎰 Bài Nhà Cái',
+      COIN_CHANGE: 'Tổng coin lời/lỗ',
+      NEW_BALANCE: 'Số dư mới',
+      BET_AMOUNT: '💰 Tiền Cược',
+      BALANCE: '💳 Số Dư',
+      STATUS: '📊 Trạng Thái',
+      WAITING_ACTION: 'Đang chờ bạn chọn hành động'
     }
+  },
+
+  // Loading messages
+  LOADING: {
+    TITLE: '🎰 Đang Xử Lý...',
+    HIT_DESCRIPTION: '🔄 Đang rút bài cho bạn...',
+    STAND_DESCRIPTION: '🔄 Đang chuyển lượt cho nhà cái...',
+    DOUBLE_DESCRIPTION: '🔄 Đang nhân đôi cược và rút bài...',
+    WAIT_FIELD: '⏳ Vui lòng đợi',
+    HIT_MESSAGE: 'Đang xử lý hành động của bạn...',
+    STAND_MESSAGE: 'Nhà cái đang rút bài...',
+    DOUBLE_MESSAGE: 'Đang xử lý hành động của bạn...'
   },
 
   // Result messages
