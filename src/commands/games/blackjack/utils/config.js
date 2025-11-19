@@ -27,8 +27,6 @@ export const BLACKJACK_CONFIG = {
 
   // Số lá bài ban đầu cho mỗi người chơi
   INITIAL_CARDS: 2,
-  // Số lá bài để được phép nhân đôi cược
-  DOUBLE_DOWN_CARDS: 2,
 
   // ============================================
   // GIÁ TRỊ LÁ BÀI

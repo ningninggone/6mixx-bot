@@ -379,11 +379,6 @@ class BlackjackService {
           return { success: false, error: 'GAME_NOT_FOUND' };
         }
 
-        // Kiểm tra người chơi có đúng số lá để nhân đôi không
-        if (gameState.playerCards.length !== BLACKJACK_CONFIG.DOUBLE_DOWN_CARDS) {
-          return { success: false, error: 'INVALID_GAME_STATE' };
-        }
-
         // Lấy số dư hiện tại
         const currentBalance = await userRepository.getUserBalance(userId);
 
