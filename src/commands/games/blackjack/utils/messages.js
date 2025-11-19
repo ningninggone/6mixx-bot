@@ -107,7 +107,7 @@ export const BLACKJACK_MESSAGES = {
       TITLE: 'Lượt nhà cái'
     },
     FINISHED: {
-      TITLE: 'Kết quả'
+      TITLE: 'Kết quả ván chơi'
     },
     FIELDS: {
       PLAYER_CARDS: 'Bài của bạn',
@@ -117,7 +117,8 @@ export const BLACKJACK_MESSAGES = {
       BET_AMOUNT: 'Tiền cược',
       BALANCE: 'Số dư',
       STATUS: 'Trạng thái',
-      WAITING_ACTION: 'Đang chờ bạn chọn hành động'
+      WAITING_ACTION: 'Đang chờ bạn chọn hành động',
+      DETAILS: 'Chi tiết'
     }
   },
 

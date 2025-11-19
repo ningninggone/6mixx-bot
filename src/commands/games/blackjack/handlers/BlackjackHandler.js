@@ -347,8 +347,8 @@ class BlackjackHandler {
         inline: false
       },
       {
-        name: 'Chi tiết',
-        value: resultMsg.TITLE,
+        name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DETAILS,
+        value: `${resultMsg.TITLE} • ${playerScore} → ${dealerScore}`,
         inline: false
       },
       {
@@ -364,7 +364,7 @@ class BlackjackHandler {
     ];
 
     const embedConfig = {
-      title: resultMsg.TITLE,
+      title: BLACKJACK_MESSAGES.GAME_STATE.FINISHED.TITLE,
       thumbnail,
       fields
     };

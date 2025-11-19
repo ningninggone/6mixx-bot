@@ -298,8 +298,8 @@ export default {
                 inline: false
               },
               {
-                name: 'Chi tiết',
-                value: resultMsg.TITLE,
+                name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DETAILS,
+                value: `${resultMsg.TITLE} • ${playerScore} → ${dealerScore}`,
                 inline: false
               },
               {
@@ -315,7 +315,7 @@ export default {
             ];
 
             const embedConfig = {
-              title: resultMsg.TITLE,
+              title: BLACKJACK_MESSAGES.GAME_STATE.FINISHED.TITLE,
               thumbnail,
               fields
             };
