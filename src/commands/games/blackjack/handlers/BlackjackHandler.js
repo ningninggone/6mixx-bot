@@ -3,7 +3,6 @@
  */
 import { blackjackService } from '../services/index.js';
 import { cacheRepository } from '../repositories/index.js';
-import { userRepository } from '../../../coin/repositories/index.js';
 import {
   createErrorEmbed,
   createInfoEmbed,
@@ -322,9 +321,8 @@ class BlackjackHandler {
       ]
     });
 
-    // Kiểm tra balance để quyết định có hiển thị nút Double không
-    const currentBalance = await userRepository.getUserBalance(gameState.userId);
-    const canDouble = currentBalance >= gameState.betAmount;
+    // Dùng canDouble từ gameState (đã check khi confirm, không cần check lại)
+    const canDouble = gameState.canDouble ?? false;
 
     // Tạo buttons - chỉ thêm nút Double nếu đủ tiền
     const buttonComponents = [

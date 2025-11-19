@@ -21,7 +21,7 @@ class BlackjackService {
   /**
    * Bắt đầu ván game mới
    */
-  async startGame(userId, betAmount, messageId, channelId) {
+  async startGame(userId, betAmount, messageId, channelId, canDouble = false) {
     try {
       // Kiểm tra user đang chơi game khác không
       if (cacheRepository.isLocked(userId) || cacheRepository.hasGame(userId)) {
@@ -185,6 +185,7 @@ class BlackjackService {
         const gameState = {
           userId,
           betAmount,
+          canDouble, // Lưu flag này để không cần check lại trong suốt ván game
           deck,
           playerCards,
           dealerCards,
