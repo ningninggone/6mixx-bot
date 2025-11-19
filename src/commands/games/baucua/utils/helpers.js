@@ -9,9 +9,9 @@ import { BAUCUA_CONFIG } from './config.js';
  */
 export function randomThreeFaces() {
   const faces = VALID_FACES;
-  const result = new Array(BAUCUA_CONFIG.NUM_FACES_TO_ROLL);
+  const result = new Array(3);
 
-  for (let i = 0; i < BAUCUA_CONFIG.NUM_FACES_TO_ROLL; i++) {
+  for (let i = 0; i < 3; i++) {
     const randomIndex = Math.floor(Math.random() * faces.length);
     result[i] = faces[randomIndex];
   }
@@ -92,7 +92,7 @@ export function parseBetAmount(betArg, userBalance) {
  * - Tổng cược không được vượt quá số dư
  */
 export function parseMultipleBets(args, userBalance, minBet) {
-  const ARGS_PER_BET = BAUCUA_CONFIG.MIN_ARGS_REQUIRED;
+  const ARGS_PER_BET = 2; // face + amount
 
   // Kiểm tra format: phải có ít nhất ARGS_PER_BET args và là số chẵn
   if (args.length < ARGS_PER_BET || args.length % ARGS_PER_BET !== 0) {
@@ -174,7 +174,7 @@ export function formatResultFaces(faces) {
  */
 export function formatPartialResultFaces(faces, showPlaceholder = false) {
   const formatted = faces.map(face => `${getFaceEmoji(face)} ${getFaceName(face)}`).join(' | ');
-  if (showPlaceholder && faces.length < BAUCUA_CONFIG.NUM_FACES_TO_ROLL) {
+  if (showPlaceholder && faces.length < 3) {
     return formatted + ' | ⏳ Đang quay...';
   }
   return formatted;

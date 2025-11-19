@@ -1,13 +1,4 @@
 /**
- * Baucua Constants
- * Emoji IDs and face names mapping
- */
-
-// ============================================
-// FACE EMOJI MAPPING
-// ============================================
-
-/**
  * Mapping từ tên mặt (lowercase) sang thông tin mặt
  */
 export const FACES = {

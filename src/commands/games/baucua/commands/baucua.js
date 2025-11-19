@@ -27,7 +27,7 @@ export default {
 
   async execute(message, args) {
     try {
-      // Kiểm tra arguments cơ bản: cần ít nhất MIN_ARGS_REQUIRED args (face và amount)
+      // Kiểm tra arguments cơ bản: cần ít nhất 2 args (face và amount)
       if (!args[0] || !args[1]) {
         return message.reply({
           embeds: [
@@ -199,11 +199,11 @@ export default {
       // Tạo collector để lắng nghe button interactions
       // filter: chỉ chấp nhận interaction từ user gửi command
       // time: timeout sau CONFIRMATION_TIMEOUT ms
-      // max: chỉ lấy MAX_INTERACTIONS interaction đầu tiên
+      // max: chỉ lấy 1 interaction đầu tiên
       const collector = confirmMessage.createMessageComponentCollector({
         filter: i => i.user.id === message.author.id,
         time: BAUCUA_CONFIG.CONFIRMATION_TIMEOUT,
-        max: BAUCUA_CONFIG.MAX_INTERACTIONS
+        max: 1
       });
 
       // Xử lý khi user click button
@@ -280,15 +280,15 @@ export default {
           await interaction.editReply({ embeds: [loadingEmbed], components: [] });
 
           // Rolling effect: hiển thị từng mặt một với delay
-          // Lặp NUM_FACES_TO_ROLL lần để hiển thị các mặt lần lượt
-          for (let i = 0; i < BAUCUA_CONFIG.NUM_FACES_TO_ROLL; i++) {
+          // Lặp 3 lần để hiển thị các mặt lần lượt
+          for (let i = 0; i < 3; i++) {
             // Delay giữa mỗi lần hiển thị để tạo hiệu ứng quay
             await new Promise(resolve => setTimeout(resolve, BAUCUA_CONFIG.ROLLING_DELAY_MS));
 
             // Lấy i+1 mặt đầu tiên từ kết quả (slice(0, 1), slice(0, 2), slice(0, 3))
             const partialFaces = gameData.resultFaces.slice(0, i + 1);
-            // Format với placeholder nếu chưa hiển thị đủ NUM_FACES_TO_ROLL mặt
-            const partialFormatted = formatPartialResultFaces(partialFaces, i < BAUCUA_CONFIG.NUM_FACES_TO_ROLL - 1);
+            // Format với placeholder nếu chưa hiển thị đủ 3 mặt
+            const partialFormatted = formatPartialResultFaces(partialFaces, i < 2);
 
             const rollingEmbed = createInfoEmbed({
               title: '🎲 Đang quay...',
