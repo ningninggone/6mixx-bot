@@ -4,14 +4,14 @@
  */
 
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
-import { FACE_EMOJIS, FACE_NAMES, VALID_FACES } from './constants.js';
+import { FACES, VALID_FACES } from './constants.js';
 
 export const BAUCUA_MESSAGES = {
   // Error messages - Format: KHÔNG THỂ + [verb]
   ERRORS: {
     INVALID_FACE: {
       TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: `Mặt cược không hợp lệ. Vui lòng chọn một trong các mặt sau:\n${VALID_FACES.map(face => `- ${FACE_NAMES[face]} ${FACE_EMOJIS[face]}`).join('\n')}`
+      DESCRIPTION: `Mặt cược không hợp lệ. Vui lòng chọn một trong các mặt sau:\n${VALID_FACES.map(face => `- ${FACES[face].name} ${FACES[face].emoji}`).join('\n')}`
     },
     MISSING_ARGUMENTS: {
       TITLE: 'Không Thể Xử Lý Lệnh',
@@ -110,7 +110,7 @@ export const BAUCUA_MESSAGES = {
       FACES: {
         NAME: 'Các mặt có thể cược',
         VALUE: VALID_FACES.map(
-          face => `${FACE_NAMES[face]} ${FACE_EMOJIS[face]} (\`${face}\`)`
+          face => `${FACES[face].name} ${FACES[face].emoji} (\`${face}\`)`
         ).join('\n')
       },
       BETTING: {

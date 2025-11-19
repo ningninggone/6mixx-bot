@@ -2,15 +2,16 @@
  * Các hàm helper cho game Bầu Cua
  */
 import { VALID_FACES, getFaceEmoji, getFaceName } from './constants.js';
+import { BAUCUA_CONFIG } from './config.js';
 
 /**
  * Random 3 mặt từ 6 emoji
  */
 export function randomThreeFaces() {
   const faces = VALID_FACES;
-  const result = new Array(3);
+  const result = new Array(BAUCUA_CONFIG.NUM_FACES_TO_ROLL);
 
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < BAUCUA_CONFIG.NUM_FACES_TO_ROLL; i++) {
     const randomIndex = Math.floor(Math.random() * faces.length);
     result[i] = faces[randomIndex];
   }
@@ -91,15 +92,17 @@ export function parseBetAmount(betArg, userBalance) {
  * - Tổng cược không được vượt quá số dư
  */
 export function parseMultipleBets(args, userBalance, minBet) {
-  // Kiểm tra format: phải có ít nhất 2 args và là số chẵn
-  if (args.length < 2 || args.length % 2 !== 0) {
+  const ARGS_PER_BET = BAUCUA_CONFIG.MIN_ARGS_REQUIRED;
+
+  // Kiểm tra format: phải có ít nhất ARGS_PER_BET args và là số chẵn
+  if (args.length < ARGS_PER_BET || args.length % ARGS_PER_BET !== 0) {
     return { success: false, error: 'INVALID_FORMAT' };
   }
 
   // Kiểm tra nếu dùng "all" thì chỉ được cược 1 mặt
   // (vì "all" có nghĩa là cược tất cả số dư)
-  const hasAll = args.some((arg, index) => index % 2 === 1 && arg.toLowerCase().trim() === 'all');
-  if (hasAll && args.length > 2) {
+  const hasAll = args.some((arg, index) => index % ARGS_PER_BET === 1 && arg.toLowerCase().trim() === 'all');
+  if (hasAll && args.length > ARGS_PER_BET) {
     return { success: false, error: 'ALL_SINGLE_FACE_ONLY' };
   }
 
@@ -108,7 +111,7 @@ export function parseMultipleBets(args, userBalance, minBet) {
   let totalAmount = 0;
 
   // Parse từng cặp (face, amount)
-  for (let i = 0; i < args.length; i += 2) {
+  for (let i = 0; i < args.length; i += ARGS_PER_BET) {
     const faceArg = args[i]?.toLowerCase().trim();
     const betArg = args[i + 1]?.trim();
 
@@ -171,7 +174,7 @@ export function formatResultFaces(faces) {
  */
 export function formatPartialResultFaces(faces, showPlaceholder = false) {
   const formatted = faces.map(face => `${getFaceEmoji(face)} ${getFaceName(face)}`).join(' | ');
-  if (showPlaceholder && faces.length < 3) {
+  if (showPlaceholder && faces.length < BAUCUA_CONFIG.NUM_FACES_TO_ROLL) {
     return formatted + ' | ⏳ Đang quay...';
   }
   return formatted;

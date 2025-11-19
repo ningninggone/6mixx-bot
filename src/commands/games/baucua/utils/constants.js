@@ -8,33 +8,45 @@
 // ============================================
 
 /**
- * Mapping từ tên mặt (lowercase) sang emoji ID
+ * Mapping từ tên mặt (lowercase) sang thông tin mặt
  */
-export const FACE_EMOJIS = {
-  cua: '<:cua:1440197364320309358>',
-  bau: '<:bau:1440197371052036206>',
-  tom: '<:tom:1440197373165965373>',
-  nai: '<:nai:1440197362353049775>',
-  ca: '<:ca:1440197366060683364>',
-  ga: '<:ga:1440197367818358884>'
-};
-
-/**
- * Mapping từ tên mặt sang tên hiển thị
- */
-export const FACE_NAMES = {
-  cua: 'Cua',
-  bau: 'Bầu',
-  tom: 'Tôm',
-  nai: 'Nai',
-  ca: 'Cá',
-  ga: 'Gà'
+export const FACES = {
+  cua: {
+    id: 'cua',
+    name: 'Cua',
+    emoji: '<:cua:1440197364320309358>'
+  },
+  bau: {
+    id: 'bau',
+    name: 'Bầu',
+    emoji: '<:bau:1440197371052036206>'
+  },
+  tom: {
+    id: 'tom',
+    name: 'Tôm',
+    emoji: '<:tom:1440197373165965373>'
+  },
+  nai: {
+    id: 'nai',
+    name: 'Nai',
+    emoji: '<:nai:1440197362353049775>'
+  },
+  ca: {
+    id: 'ca',
+    name: 'Cá',
+    emoji: '<:ca:1440197366060683364>'
+  },
+  ga: {
+    id: 'ga',
+    name: 'Gà',
+    emoji: '<:ga:1440197367818358884>'
+  }
 };
 
 /**
  * Danh sách tất cả các mặt hợp lệ
  */
-export const VALID_FACES = Object.keys(FACE_EMOJIS);
+export const VALID_FACES = Object.keys(FACES);
 
 /**
  * Kiểm tra mặt có hợp lệ không
@@ -53,7 +65,7 @@ export function isValidFace(face) {
  */
 export function getFaceEmoji(face) {
   if (!isValidFace(face)) return null;
-  return FACE_EMOJIS[face.toLowerCase()];
+  return FACES[face.toLowerCase()].emoji;
 }
 
 /**
@@ -63,5 +75,5 @@ export function getFaceEmoji(face) {
  */
 export function getFaceName(face) {
   if (!isValidFace(face)) return null;
-  return FACE_NAMES[face.toLowerCase()];
+  return FACES[face.toLowerCase()].name;
 }
