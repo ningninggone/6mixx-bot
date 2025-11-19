@@ -133,17 +133,21 @@ export const MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Webhook',
 
     SECTIONS: {
-      HELP_COMMANDS: {
-        NAME: 'Các lệnh thường dùng',
-        VALUE: () =>
-          '1. `.whcreate <id> <tên> <link_avatar>` - Tạo webhook mới\n' +
-          '2. `/whsend webhook:<id> message:<nội_dung>` - Gửi tin nhắn với mật danh là webhook\n' +
-          '3. `.whlist` - Xem danh sách các webhook\n' +
-          '4. `.whremove <id>` - Xóa webhook bất kỳ bằng ID'
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: (commands) =>
+          commands.map(cmd => {
+            if (cmd === 'whcreate') return '`.whcreate <id> <tên> <link_avatar>` — Tạo webhook mới';
+            if (cmd === 'whsend') return '`/whsend webhook:<id> message:<nội_dung>` — Gửi tin nhắn với mật danh là webhook';
+            if (cmd === 'whlist') return '`.whlist` — Xem danh sách các webhook';
+            if (cmd === 'whremove') return '`.whremove <id>` — Xóa webhook bất kỳ bằng ID';
+            return `\`.${cmd}\``;
+          }).join('\n')
       },
       RULES: {
-        NAME: 'Cách tạo webhook',
+        NAME: 'Luật Chơi',
         VALUE:
+          '**Cách tạo webhook:**\n' +
           '• ID: Tên định danh duy nhất (chỉ chữ cái, số, _, -)\n' +
           '• Tên: Tên hiển thị (tự động tách từ viết hoa)\n' +
           '• Avatar: Link ảnh đại diện hợp lệ'

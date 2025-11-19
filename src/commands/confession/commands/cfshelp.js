@@ -4,10 +4,14 @@
 
 // External dependencies
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { MESSAGES } from '../utils/messages.js';
-import { logger } from '../../../utils/logger.js';
+import {
+  filterCommandsByPermission,
+  getAdminCommands
+} from '../../../utils/helpPermissionHelper.js';
 
 export default {
   name: 'cfshelp',
@@ -16,20 +20,40 @@ export default {
 
   async execute(message) {
     try {
+      // Define all commands in confession module
+      const allCommands = ['cfssetup', 'cfslist', 'cfsinfo'];
+
+      // Get admin commands
+      const adminCommands = getAdminCommands(allCommands);
+
+      // Filter admin commands by permission
+      const allowedAdminCommands = filterCommandsByPermission(
+        message.member,
+        adminCommands
+      );
+
+      // Build fields
+      const fields = [];
+
+      // Add ADMIN_COMMANDS field if user has permission for at least one admin command
+      if (allowedAdminCommands.length > 0) {
+        fields.push({
+          name: MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.NAME,
+          value: MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.VALUE(allowedAdminCommands),
+          inline: false
+        });
+      }
+
+      // Add RULES field
+      fields.push({
+        name: MESSAGES.HELP.SECTIONS.RULES.NAME,
+        value: MESSAGES.HELP.SECTIONS.RULES.VALUE,
+        inline: false
+      });
+
       const embed = createInfoEmbed({
         title: MESSAGES.HELP.MAIN_TITLE,
-        fields: [
-          {
-            name: MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
-            value: MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
-            inline: false
-          },
-          {
-            name: MESSAGES.HELP.SECTIONS.RULES.NAME,
-            value: MESSAGES.HELP.SECTIONS.RULES.VALUE,
-            inline: false
-          }
-        ]
+        fields
       });
 
       await message.reply({ embeds: [embed] });

@@ -1,9 +1,9 @@
 // External dependencies
 import { createErrorEmbed, createInfoEmbed } from '../../../../utils/createEmbed.js';
+import { logger } from '../../../../utils/logger.js';
 
 // Feature imports
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
-import { logger } from '../../../../utils/logger.js';
 
 export default {
   name: 'blackjackhelp',
@@ -14,8 +14,8 @@ export default {
     try {
       const fields = [
         {
-          name: BLACKJACK_MESSAGES.HELP.SECTIONS.COMMANDS.NAME,
-          value: BLACKJACK_MESSAGES.HELP.SECTIONS.COMMANDS.VALUE,
+          name: BLACKJACK_MESSAGES.HELP.SECTIONS.USER_COMMANDS.NAME,
+          value: BLACKJACK_MESSAGES.HELP.SECTIONS.USER_COMMANDS.VALUE,
           inline: false
         },
         {

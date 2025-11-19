@@ -102,8 +102,8 @@ export const PIN_MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Ghim Tự Động',
 
     SECTIONS: {
-      HELP_COMMANDS: {
-        NAME: 'Các lệnh thường dùng',
+      USER_COMMANDS: {
+        NAME: 'Lệnh Người Dùng',
         VALUE: () =>
           '1. `.pin <nội dung>` — Thiết lập/cập nhật nội dung ghim của kênh hiện tại\n' +
           '2. `.unpin` — Xóa cấu hình ghim của kênh hiện tại\n' +

@@ -10,7 +10,8 @@ export const GREET_MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -88,22 +89,24 @@ export const GREET_MESSAGES = {
     DESCRIPTION: 'Hệ thống greet gửi thông báo khi thành viên tham gia hoặc rời server.',
 
     SECTIONS: {
-      SETUP: {
-        NAME: 'THIẾT LẬP',
-        VALUE: prefix =>
-          `\`${prefix}greet hello <kênh_log> <message>\` - Thiết lập kênh + thông điệp chào mừng\n` +
-          `\`${prefix}greet goodbye <kênh_log> <message>\` - Thiết lập kênh + thông điệp tạm biệt`
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: commands =>
+          commands
+            .map(cmd => {
+              if (cmd === 'greet')
+                return '`.greet hello <kênh_log> <message>` — Thiết lập kênh + thông điệp chào mừng\n`.greet goodbye <kênh_log> <message>` — Thiết lập kênh + thông điệp tạm biệt';
+              if (cmd === 'greetlist') return '`.greetlist` — Xem cấu hình hệ thống greet';
+              return `\`.${cmd}\``;
+            })
+            .join('\n')
       },
-      USAGE: {
-        NAME: 'CÁCH DÙNG',
-        VALUE:
-          '1) Chỉ Admin mới dùng được lệnh `greet`.\n' +
-          '2) `<message>` có thể dùng placeholder `<tag>` để mention thành viên.\n' +
-          '3) Ví dụ: `Bạn <tag> vừa tham gia máy chủ.`'
-      },
-      EXAMPLES: {
-        NAME: 'VÍ DỤ',
+      RULES: {
+        NAME: 'Cách dùng',
         VALUE: prefix =>
+          '1) `<message>` có thể dùng placeholder `<tag>` để mention thành viên.\n' +
+          '2) Ví dụ: `Bạn <tag> vừa tham gia máy chủ.`\n\n' +
+          '**Ví dụ:**\n' +
           `• \`${prefix}greet hello #chao-mung Bạn <tag> vừa tham gia máy chủ.\`\n` +
           `• \`${prefix}greet goodbye #tam-biet <tag> vừa rời khỏi máy chủ\``
       }
@@ -118,4 +121,3 @@ export const GREET_MESSAGES = {
     GOODBYE: userId => `<@${userId}> vừa rời khỏi máy chủ`
   }
 };
-

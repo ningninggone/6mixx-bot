@@ -3,10 +3,16 @@
  * Displays comprehensive guide for webhook system
  */
 
+// External dependencies
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
-import { hasManageWebhooksPermission } from '../../../utils/checkPermissions.js';
 import { logger } from '../../../utils/logger.js';
+
+// Feature imports
 import { MESSAGES as MESSAGES } from '../utils/messages.js';
+import {
+  filterCommandsByPermission,
+  getAdminCommands
+} from '../../../utils/helpPermissionHelper.js';
 
 export default {
   name: 'whhelp',
@@ -15,8 +21,20 @@ export default {
 
   async execute(message) {
     try {
-      // Validation: Check Manage Webhooks permission
-      if (!hasManageWebhooksPermission(message.member)) {
+      // Define all commands in webhook module
+      const allCommands = ['whcreate', 'whsend', 'whlist', 'whremove'];
+
+      // Get admin commands
+      const adminCommands = getAdminCommands(allCommands);
+
+      // Filter admin commands by permission
+      const allowedAdminCommands = filterCommandsByPermission(
+        message.member,
+        adminCommands
+      );
+
+      // If user doesn't have permission for any admin command, show error
+      if (allowedAdminCommands.length === 0) {
         return message.reply({
           embeds: [
             createErrorEmbed({
@@ -27,32 +45,35 @@ export default {
         });
       }
 
+      // Build fields
+      const fields = [
+        {
+          name: MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.NAME,
+          value: MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.VALUE(allowedAdminCommands),
+          inline: false
+        },
+        {
+          name: MESSAGES.HELP.SECTIONS.RULES.NAME,
+          value: MESSAGES.HELP.SECTIONS.RULES.VALUE,
+          inline: false
+        }
+      ];
+
       const embed = createInfoEmbed({
         title: MESSAGES.HELP.MAIN_TITLE,
-        fields: [
-          {
-            name: MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
-            value: MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
-            inline: false
-          },
-          {
-            name: MESSAGES.HELP.SECTIONS.RULES.NAME,
-            value: MESSAGES.HELP.SECTIONS.RULES.VALUE,
-            inline: false
-          }
-        ]
+        fields
       });
 
       await message.reply({ embeds: [embed] });
 
       // Log
-      logger.info('📖 [whhelp] Help displayed', {
+      logger.info('[WHHELP] Help displayed', {
         module: 'WhHelpCommand',
         function: 'execute',
         user: message.author?.id
       });
     } catch (error) {
-      logger.error('❌ [whhelp] Unexpected error', error, {
+      logger.error('[WHHELP] Command error', error, {
         module: 'WhHelpCommand',
         function: 'execute',
         user: message.author?.id

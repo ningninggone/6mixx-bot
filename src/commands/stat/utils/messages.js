@@ -10,7 +10,8 @@ export const STAT_MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -89,29 +90,29 @@ export const STAT_MESSAGES = {
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Thống Kê',
     SECTIONS: {
-      HELP_COMMANDS: {
-        NAME: 'Các lệnh thường dùng',
-        VALUE: () =>
-          '1. `.stat member` - Tạo kênh thoại hiển thị tổng số thành viên (không tính bots)\n' +
-          '2. `.stat role <role_id>` hoặc `.stat role @Role` - Tạo kênh thoại hiển thị số lượng thành viên có vai trò đó\n' +
-          '**Lưu ý:** Có thể tạo nhiều thống kê vai trò, mỗi vai trò một kênh riêng'
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: commands =>
+          commands
+            .map(cmd => {
+              if (cmd === 'statsetup')
+                return '`.statsetup <category_id>` — Thiết lập danh mục chứa các kênh thoại thống kê';
+              if (cmd === 'stat')
+                return '`.stat member` — Tạo kênh thoại hiển thị tổng số thành viên (không tính bots)\n`.stat role <role_id>` hoặc `.stat role @Role` — Tạo kênh thoại hiển thị số lượng thành viên có vai trò đó';
+              return `\`.${cmd}\``;
+            })
+            .join('\n')
       },
       RULES: {
-        NAME: 'Tự động cập nhật',
+        NAME: 'Cách hoạt động',
         VALUE:
           'Tên kênh thoại sẽ tự động cập nhật số lượng khi:\n' +
           '• Có thành viên mới tham gia máy chủ\n' +
           '• Có thành viên nâng cấp máy chủ\n' +
           '• Có thành viên được thêm/xóa vai trò\n\n' +
-          'Bot tự động tìm số trong tên kênh và cập nhật, giữ nguyên phần text phía trước.'
-      },
-      AWARD: {
-        NAME: 'Thiết lập hệ thống',
-        VALUE:
-          '`.statsetup <category_id>` - Thiết lập danh mục chứa các kênh thoại thống kê\n' +
-          '**Lưu ý:** Khi thiết lập lại sẽ **xóa tất cả** kênh thống kê và cấu hình đã tạo trước đó.'
+          'Bot tự động tìm số trong tên kênh và cập nhật, giữ nguyên phần text phía trước.\n\n' +
+          '**Lưu ý:** Có thể tạo nhiều thống kê vai trò, mỗi vai trò một kênh riêng. Khi thiết lập lại sẽ **xóa tất cả** kênh thống kê và cấu hình đã tạo trước đó.'
       }
     }
   }
 };
-

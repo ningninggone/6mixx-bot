@@ -1,6 +1,13 @@
+// External dependencies
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
-import { GREET_MESSAGES } from '../utils/messages.js';
 import { logger } from '../../../utils/logger.js';
+
+// Feature imports
+import { GREET_MESSAGES } from '../utils/messages.js';
+import {
+  filterCommandsByPermission,
+  getAdminCommands
+} from '../../../utils/helpPermissionHelper.js';
 
 export default {
   name: 'greethelp',
@@ -11,26 +18,41 @@ export default {
     try {
       const prefix = process.env.DEFAULT_PREFIX ?? '.';
 
+      // Define all commands in greet module
+      const allCommands = ['greet', 'greetlist'];
+
+      // Get admin commands
+      const adminCommands = getAdminCommands(allCommands);
+
+      // Filter admin commands by permission
+      const allowedAdminCommands = filterCommandsByPermission(
+        message.member,
+        adminCommands
+      );
+
+      // Build fields
+      const fields = [];
+
+      // Add ADMIN_COMMANDS field if user has permission for at least one admin command
+      if (allowedAdminCommands.length > 0) {
+        fields.push({
+          name: GREET_MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.NAME,
+          value: GREET_MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.VALUE(allowedAdminCommands),
+          inline: false
+        });
+      }
+
+      // Add RULES field
+      fields.push({
+        name: GREET_MESSAGES.HELP.SECTIONS.RULES.NAME,
+        value: GREET_MESSAGES.HELP.SECTIONS.RULES.VALUE(prefix),
+        inline: false
+      });
+
       const embed = createInfoEmbed({
         title: GREET_MESSAGES.HELP.TITLE,
         description: GREET_MESSAGES.HELP.DESCRIPTION,
-        fields: [
-          {
-            name: GREET_MESSAGES.HELP.SECTIONS.SETUP.NAME,
-            value: GREET_MESSAGES.HELP.SECTIONS.SETUP.VALUE(prefix),
-            inline: false
-          },
-          {
-            name: GREET_MESSAGES.HELP.SECTIONS.USAGE.NAME,
-            value: GREET_MESSAGES.HELP.SECTIONS.USAGE.VALUE,
-            inline: false
-          },
-          {
-            name: GREET_MESSAGES.HELP.SECTIONS.EXAMPLES.NAME,
-            value: GREET_MESSAGES.HELP.SECTIONS.EXAMPLES.VALUE(prefix),
-            inline: false
-          }
-        ]
+        fields
       });
 
       await message.reply({ embeds: [embed] });

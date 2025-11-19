@@ -131,26 +131,36 @@ export const WORDCHAIN_MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Trò Chơi Nối Từ',
 
     SECTIONS: {
-      MANAGEMENT: {
-        NAME: 'Quản lý trò chơi',
-        VALUE:
-          '1. `.wcstart` (`wcst`) — Bắt đầu trò chơi tại một kênh dùng lệnh\n' +
-          '2. `.wcreset` (`wcr`) — Xóa ván hiện tại và tạo ván mới'
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: commands =>
+          commands
+            .map(cmd => {
+              if (cmd === 'wcstart')
+                return '`.wcstart` (`wcst`) — Bắt đầu trò chơi tại một kênh dùng lệnh';
+              if (cmd === 'wcreset') return '`.wcreset` (`wcr`) — Xóa ván hiện tại và tạo ván mới';
+              return `\`.${cmd}\``;
+            })
+            .join('\n')
       },
-
-      HELP_COMMANDS: {
-        NAME: 'Các lệnh thường dùng',
+      USER_COMMANDS: {
+        NAME: 'Lệnh Người Dùng',
         VALUE: maxSearches =>
-          `1. \`.wcsearch <từ>\` (\`wcs\`) — Tìm từ ghép bằng cách nhập từ đầu tiên (tối đa **${maxSearches} lần/ván**)\n` +
-          '2. `.wcadd <từ>` (`wca`) — Gửi đề xuất thêm từ chưa có vào từ điển\n' +
-          '3. `.wchelp` (`wch`) — Hiển thị hướng dẫn trò chơi nối từ'
+          `\`.wcsearch <từ>\` (\`wcs\`) — Tìm từ ghép bằng cách nhập từ đầu tiên (tối đa **${maxSearches} lần/ván**)\n` +
+          '`.wcadd <từ>` (`wca`) — Gửi đề xuất thêm từ chưa có vào từ điển\n' +
+          '`.wchelp` (`wch`) — Hiển thị hướng dẫn trò chơi nối từ'
       },
-      AWARD: {
-        NAME: 'Phần thưởng',
+      RULES: {
+        NAME: 'Luật Chơi',
         VALUE:
-          `**+${COIN_CONFIG.WORDCHAIN_WINNER_BONUS}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho người thắng\n` +
-          `**+${COIN_CONFIG.WORDCHAIN_WORD_REWARD}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho mỗi từ nối được\n` +
-          `**-${COIN_CONFIG.WORDCHAIN_SEARCH_PENALTY}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho mỗi lần tìm kiếm`
+          '• Người chơi nối từ dựa trên chữ cái cuối của từ trước\n' +
+          '• Từ phải có trong từ điển tiếng Việt\n' +
+          '• Không được lặp lại từ đã dùng\n' +
+          '• Người nào không thể nối được sẽ thua\n\n' +
+          '**Phần thưởng:**\n' +
+          `• **+${COIN_CONFIG.WORDCHAIN_WINNER_BONUS}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho người thắng\n` +
+          `• **+${COIN_CONFIG.WORDCHAIN_WORD_REWARD}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho mỗi từ nối được\n` +
+          `• **-${COIN_CONFIG.WORDCHAIN_SEARCH_PENALTY}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho mỗi lần tìm kiếm`
       }
     }
   }

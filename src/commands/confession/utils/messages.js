@@ -301,12 +301,20 @@ export const MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Confession',
 
     SECTIONS: {
-      HELP_COMMANDS: {
-        NAME: 'Các lệnh thường dùng',
-        VALUE: () =>
-          '1. `.cfslist` (aliases: `cfsl`, `cfsds`) `[page] [filter]` - Xem danh sách confession (filter: all/pending/approved/deleted)\n' +
-          '2. `.cfsinfo` (aliases: `cfs`) `<confession_id>` - Xem chi tiết confession và quản lý\n' +
-          '3. `.cfshelp` (aliases: `cfsh`) - Hiển thị hướng dẫn confession'
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: commands =>
+          commands
+            .map(cmd => {
+              if (cmd === 'cfssetup')
+                return '`.cfssetup` (`cfscaidat`) `<thread_channel_id> <approval_channel_id>` — Thiết lập hệ thống confession';
+              if (cmd === 'cfslist')
+                return '`.cfslist` (aliases: `cfsl`, `cfsds`) `[page] [filter]` — Xem danh sách confession (filter: all/pending/approved/deleted)';
+              if (cmd === 'cfsinfo')
+                return '`.cfsinfo` (aliases: `cfs`) `<confession_id>` — Xem chi tiết confession và quản lý';
+              return `\`.${cmd}\``;
+            })
+            .join('\n')
       },
       RULES: {
         NAME: 'Cách sử dụng',
@@ -318,8 +326,8 @@ export const MESSAGES = {
           '5. **Quản trị viên** duyệt/từ chối confession trong kênh duyệt\n' +
           '6. Confession được duyệt sẽ được đăng công khai vào Kênh diễn đàn\n' +
           '7. Confession bị từ chối sẽ được xóa\n' +
-          '7. **Người đăng nhận 5000 coin thưởng** khi confession được duyệt\n' +
-          '8. Người dùng nhận thông báo qua tin nhắn riêng (DM) khi confession được duyệt/từ chối'
+          '8. **Người đăng nhận 5000 coin thưởng** khi confession được duyệt\n' +
+          '9. Người dùng nhận thông báo qua tin nhắn riêng (DM) khi confession được duyệt/từ chối'
       }
     }
   },

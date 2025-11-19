@@ -16,8 +16,8 @@ export default {
         title: PIN_MESSAGES.HELP.MAIN_TITLE,
         fields: [
           {
-            name: PIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
-            value: PIN_MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
+            name: PIN_MESSAGES.HELP.SECTIONS.USER_COMMANDS.NAME,
+            value: PIN_MESSAGES.HELP.SECTIONS.USER_COMMANDS.VALUE(),
             inline: false
           },
           {

@@ -4,12 +4,15 @@
  */
 
 // External dependencies
-import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { logger } from '../../../utils/logger.js';
 
 // Feature imports
 import { MESSAGES } from '../utils/messages.js';
+import {
+  filterCommandsByPermission,
+  getAdminCommands
+} from '../../../utils/helpPermissionHelper.js';
 
 export default {
   name: 'tickethelp',
@@ -18,8 +21,26 @@ export default {
 
   async execute(message) {
     try {
-      // Validation: Check Administrator permission
-      if (!hasAdministratorPermission(message.member)) {
+      // Define all commands in ticket module
+      const allCommands = [
+        'reportsetup',
+        'feedbacksetup',
+        'reportlist',
+        'feedbacklist',
+        'closeticket'
+      ];
+
+      // Get admin commands
+      const adminCommands = getAdminCommands(allCommands);
+
+      // Filter admin commands by permission
+      const allowedAdminCommands = filterCommandsByPermission(
+        message.member,
+        adminCommands
+      );
+
+      // If user doesn't have permission for any admin command, show error
+      if (allowedAdminCommands.length === 0) {
         return message.reply({
           embeds: [
             createErrorEmbed({
@@ -30,15 +51,11 @@ export default {
         });
       }
 
+      // Build fields
       const fields = [
         {
-          name: MESSAGES.HELP.SECTIONS.HELP_COMMANDS.NAME,
-          value: MESSAGES.HELP.SECTIONS.HELP_COMMANDS.VALUE(),
-          inline: false
-        },
-        {
-          name: MESSAGES.HELP.SECTIONS.RULES.NAME,
-          value: MESSAGES.HELP.SECTIONS.RULES.VALUE,
+          name: MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.NAME,
+          value: MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.VALUE(allowedAdminCommands),
           inline: false
         }
       ];

@@ -173,12 +173,12 @@ export const BLACKJACK_MESSAGES = {
 
   // Help messages
   HELP: {
-    MAIN_TITLE: 'Hướng Dẫn Trò Chơi Xì Dách (Blackjack)',
+    MAIN_TITLE: 'Hướng Dẫn Trò Chơi Xì Dách',
     MAIN_DESCRIPTION: 'Xì Dách là trò chơi bài. Mục tiêu là có điểm gần 21 nhất mà không vượt quá.',
 
     SECTIONS: {
-      COMMANDS: {
-        NAME: 'Lệnh',
+      USER_COMMANDS: {
+        NAME: 'Lệnh Người Dùng',
         VALUE:
           '`.blackjack <số tiền cược>` - Bắt đầu ván game mới\n' +
           '`.blackjackhelp` - Hiển thị hướng dẫn này'
@@ -189,14 +189,14 @@ export const BLACKJACK_MESSAGES = {
           '• Mỗi ván bắt đầu với 2 lá bài cho người chơi và nhà cái\n' +
           '• Nhà cái có 1 lá ngửa và 1 lá úp\n' +
           '• Người chơi có thể:\n' +
-          '  - **Rút bài (HIT)**: Rút thêm 1 lá bài\n' +
-          '  - **Giữ bài (STAND)**: Dừng lại, chuyển lượt cho nhà cái\n' +
-          '  - **Nhân đôi cược (DOUBLE)**: Nhân đôi tiền cược, rút 1 lá và tự động dừng\n' +
-          '• Nhà cái rút bài đến khi điểm > 16 (tức ≥ 17)\n' +
+          '  • **Rút bài (HIT)**: Rút thêm 1 lá bài\n' +
+          '  • **Giữ bài (STAND)**: Dừng lại, chuyển lượt cho nhà cái\n' +
+          '  • **Nhân đôi cược (DOUBLE)**: Nhân đôi tiền cược, rút 1 lá và tự động dừng (nhà cái sẽ chơi tiếp)\n' +
+          '• Nhà cái rút bài đến khi điểm ≥ 17\n' +
           '• Nếu điểm > 21 thì quá 21 (THUA)\n' +
-          '• Nếu có 21 điểm (bất kỳ số lá) → Thắng ngay\n' +
-          '• **Xì Bàn** (2 Át) → Thắng ngay x2 cược\n' +
-          '• **Xì Lát** (Át + 10/J/Q/K = 21 với 2 lá) → Thắng ngay x2 cược'
+          '• **Xì Bàn** (2 Át) → Thắng ngay x2 cược (chỉ xảy ra khi chia bài ban đầu)\n' +
+          '• **Xì Lát** (Át + 10/J/Q/K = 21 với 2 lá) → Thắng ngay x2 cược (chỉ xảy ra khi chia bài ban đầu)\n' +
+          '• **21 điểm** (bất kỳ số lá) → Thắng ngay x1 cược (có thể xảy ra sau khi rút bài)'
       },
       SCORING: {
         NAME: 'Cách Tính Điểm',
@@ -204,28 +204,29 @@ export const BLACKJACK_MESSAGES = {
           '• Số (2-10): Giá trị số\n' +
           '• J, Q, K: 10 điểm\n' +
           '• **Át (A)**: Tính theo luật Xì Dách:\n' +
-          '  - Át + 1 lá → Át = 11\n' +
-          '  - Át + 2 lá → Át = 10 hoặc 1 (nếu > 21 thì = 1)\n' +
-          '  - Từ 3 cây trở lên có 2 Át → Át luôn = 1\n' +
-          '  - Át + 3 lá số → Át = 1\n' +
-          '• **Xì Bàn**: 2 Át (thắng ngay x2 cược)\n' +
-          '• **Xì Lát**: Át + 10/J/Q/K = 21 với 2 lá (thắng ngay x2 cược)'
+          '  • Át + 1 lá → Át = 11\n' +
+          '  • Át + 2 lá → Át = 10 hoặc 1 (nếu > 21 thì = 1)\n' +
+          '  • Từ 3 cây trở lên có 2 Át → Át luôn = 1\n' +
+          '  • Át + 3 lá số → Át = 1'
       },
       RESULT_RULES: {
         NAME: 'Xét Kết Quả',
         VALUE:
           '• Cả người chơi và nhà cái đều > 21 → **HÒA**\n' +
           '• Người chơi và nhà cái bằng điểm → **HÒA**\n' +
-          '• Người chơi > nhà cái → **THẮNG**\n' +
-          '• Nhà cái > người chơi → **THUA**'
+          '• Người chơi > nhà cái và ≤ 21 → **THẮNG**\n' +
+          '• Nhà cái > người chơi và ≤ 21 → **THUA**\n' +
+          '• Nhà cái > 21 và người chơi ≤ 21 (bất kỳ điểm nào) → **THẮNG**\n' +
+          '• Người chơi > 21 → **THUA** (nhưng nhà cái vẫn phải chơi đến ≥ 17 điểm)'
       },
       PAYOUTS: {
         NAME: 'Tỷ Lệ Trả Thưởng',
         VALUE:
-          `• **Xì Bàn** (2 Át): Thắng x2 cược (nhận 3× cược)\n` +
-          `• **Xì Lát** (Át + 10/J/Q/K): Thắng x2 cược (nhận 3× cược)\n` +
-          `• **21 điểm**: Thắng x1 cược (nhận 2× cược)\n` +
+          `• **Xì Bàn** (2 Át): Thắng x2 cược (nhận 3× cược) - Không kiểm tra nhà cái\n` +
+          `• **Xì Lát** (Át + 10/J/Q/K): Thắng x2 cược (nhận 3× cược) - Nếu nhà cái cũng 21 thì hòa\n` +
+          `• **21 điểm**: Thắng x1 cược (nhận 2× cược) - Nếu nhà cái cũng 21 thì hòa\n` +
           `• **Thắng thường**: Thắng x1 cược (nhận 2× cược)\n` +
+          `• **Nhà cái quá 21**: Thắng x1 cược (nhận 2× cược)\n` +
           `• **Thua**: Mất toàn bộ tiền cược\n` +
           `• **Hòa (Push)**: Hoàn lại tiền cược\n` +
           `• **Tối thiểu cược**: ${BLACKJACK_CONFIG.MIN_BET.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`

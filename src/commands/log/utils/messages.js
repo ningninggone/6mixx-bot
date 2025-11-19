@@ -10,7 +10,8 @@ export const LOG_MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -107,27 +108,28 @@ export const LOG_MESSAGES = {
       'Hệ thống log ghi lại các sự kiện chỉnh sửa/xóa tin nhắn và hành động moderation (timeout, untimeout, kick, ban, unban).',
 
     SECTIONS: {
-      SETUP: {
-        NAME: 'THIẾT LẬP',
-        VALUE: prefix =>
-          `\`${prefix}log message <kênh_log> <kênh1> <kênh2>,...\` - Log chỉnh sửa/xóa tin nhắn\n` +
-          `\`${prefix}log moderation <kênh_log>\` - Log moderation toàn hệ thống (timeout, untimeout, kick, ban, unban)`
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: commands =>
+          commands
+            .map(cmd => {
+              if (cmd === 'log')
+                return '`.log message <kênh_log> <kênh1> <kênh2>,...` — Log chỉnh sửa/xóa tin nhắn\n`.log moderation <kênh_log>` — Log moderation toàn hệ thống (timeout, untimeout, kick, ban, unban)';
+              if (cmd === 'loglist') return '`.loglist` — Xem cấu hình hệ thống log';
+              return `\`.${cmd}\``;
+            })
+            .join('\n')
       },
-      USAGE: {
-        NAME: 'CÁCH DÙNG',
-        VALUE:
-          '1) Chỉ Admin mới dùng được lệnh `log`.\n' +
-          '2) `<kênh_log>` là kênh đích nhận log.\n' +
-          '3) `message` có thể chỉ định danh sách kênh nguồn cần theo dõi (mention/ID, cho phép tách bằng dấu phẩy).\n' +
-          '4) `moderation` luôn theo dõi toàn bộ hệ thống (không phân biệt kênh).'
-      },
-      EXAMPLES: {
-        NAME: 'VÍ DỤ',
+      RULES: {
+        NAME: 'Cách dùng',
         VALUE: prefix =>
+          '1) `<kênh_log>` là kênh đích nhận log.\n' +
+          '2) `message` có thể chỉ định danh sách kênh nguồn cần theo dõi (mention/ID, cho phép tách bằng dấu phẩy).\n' +
+          '3) `moderation` luôn theo dõi toàn bộ hệ thống (không phân biệt kênh).\n\n' +
+          '**Ví dụ:**\n' +
           `• \`${prefix}log message #logs #general #memes,123456789012345678\`\n` +
           `• \`${prefix}log moderation 987654321098765432\``
       }
     }
   }
 };
-

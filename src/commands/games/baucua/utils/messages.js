@@ -124,31 +124,26 @@ export const BAUCUA_MESSAGES = {
     MAIN_DESCRIPTION: 'Đặt cược coin vào một trong 6 mặt và chờ kết quả ngẫu nhiên!',
 
     SECTIONS: {
-      COMMANDS: {
-        NAME: 'Lệnh',
+      USER_COMMANDS: {
+        NAME: 'Lệnh Người Dùng',
         VALUE:
           '`.baucua <mặt1> <số tiền1> [mặt2] [số tiền2] ...` - Đặt cược vào một hoặc nhiều mặt (tối đa 6 mặt)\n' +
           '`.baucuahelp` - Hiển thị hướng dẫn này'
       },
-      FACES: {
-        NAME: 'Các mặt có thể cược',
-        VALUE: VALID_FACES.map(
-          face => `${FACES[face].name} ${FACES[face].emoji} (\`${face}\`)`
-        ).join('\n')
-      },
-      BETTING: {
-        NAME: 'Cách đặt cược',
+      RULES: {
+        NAME: 'Các mặt cược',
         VALUE: minBet =>
+          VALID_FACES.map(face => `${FACES[face].name} ${FACES[face].emoji} (\`${face}\`)`).join(
+            '\n'
+          ) +
+          '\n\n**Cách đặt cược:**\n' +
           '• Đặt cược một mặt: `.baucua cua 1000`\n' +
           '• Đặt cược nhiều mặt: `.baucua tom 10000 bau 20000 ca 10000`\n' +
           '• Cược tất cả cho một mặt: `.baucua bau all`\n' +
           `• Tối thiểu mỗi mặt: ${minBet.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
           '• Tối đa 6 mặt cùng lúc\n' +
-          '• Sau khi đặt cược, bạn cần xác nhận trước khi quay'
-      },
-      REWARDS: {
-        NAME: 'Tỷ lệ thắng',
-        VALUE:
+          '• Sau khi đặt cược, bạn cần xác nhận trước khi quay\n\n' +
+          '**Tỷ lệ thắng:**\n' +
           '• **0 lần xuất hiện**: Thua, mất tiền cược\n' +
           '• **1 lần xuất hiện**: Thắng, nhận 1× tiền cược\n' +
           '• **2 lần xuất hiện**: Thắng, nhận 2× tiền cược\n' +

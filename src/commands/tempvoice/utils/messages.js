@@ -110,8 +110,19 @@ export const TV_MESSAGES = {
   HELP: {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Kênh Thoại Tạm Thời',
     SECTIONS: {
-      HELP_COMMANDS: {
-        NAME: 'Các lệnh thường dùng',
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: commands =>
+          commands
+            .map(cmd => {
+              if (cmd === 'voicesetup')
+                return '`.voicesetup <category_id>` — Thiết lập danh mục chứa temp voice và tạo kênh "Ấn Để Tạo Phòng"';
+              return `\`.${cmd}\``;
+            })
+            .join('\n')
+      },
+      USER_COMMANDS: {
+        NAME: 'Lệnh Người Dùng',
         VALUE: () =>
           '1. `.voicerename <tên>` (`voicename`) — Đổi tên kênh\n' +
           '2. `.voicelimit <số>` — Giới hạn người (0..99)\n' +
@@ -119,7 +130,7 @@ export const TV_MESSAGES = {
           '4. `.voicetrust <@người/@role...>` — Cho phép tham gia khi kênh bị khóa\n' +
           '5. `.voiceuntrust <@người/@role...>` — Gỡ quyền tham gia khi kênh bị khóa\n' +
           '6. `.voiceinfo` — Xem thông tin kênh\n' +
-          '7. `.voicereset` — Đặt lại các cài đặt kênh của bạn về mặc định.'
+          '7. `.voicereset` — Đặt lại các cài đặt kênh của bạn về mặc định'
       },
       RULES: {
         NAME: 'Cách hoạt động',

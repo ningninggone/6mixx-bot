@@ -270,14 +270,23 @@ export const COIN_MESSAGES = {
           VALUE: '- Nhận coin từ người khác chuyển cho'
         }
       },
-      HELP_COMMANDS: {
-        NAME: 'Các lệnh thường dùng',
-        VALUE_ADMIN: () =>
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: (commands) =>
+          commands.map(cmd => {
+            if (cmd === 'coinadd') return '`.coinadd` (`themcoin`) `[@user] <số_coin>` — Thêm coin cho user';
+            if (cmd === 'coinremove') return '`.coinremove` (`trucoin`) `[@user] <số_coin>` — Trừ coin của user';
+            return `\`.${cmd}\``;
+          }).join('\n')
+      },
+      USER_COMMANDS: {
+        NAME: 'Lệnh Người Dùng',
+        VALUE: () =>
           '1. `.coinbalance` (`tk`) — Xem coin và rank của bạn\n' +
           '2. `.coinleaderboard` (`bxh`, `rank`, `top`) — Bảng xếp hạng coin\n' +
-          '3. `.coinlog` (`lsgd`, `ls`) — Lịch sử giao dịch (transfer, game, shop, admin)\n' +
+          '3. `.coinlog` (`lsgd`, `ls`) — Lịch sử giao dịch\n' +
           '4. `.cointransfer` (`ck`, `chuyenkhoan`, `gui`) `@user 100` — Chuyển coin\n' +
-          '5. `.coinbalance @user` — Xem coin của người khác (chỉ admin)\n' +
+          '5. `.coinbalance @user` — Xem coin của người khác\n' +
           '6. `.shop` (`cuahang`) — Xem menu cửa hàng\n' +
           '7. `.shop album` — Xem cửa hàng album\n' +
           '8. `.shop booster` — Xem gói nâng cấp coin\n' +
@@ -286,18 +295,7 @@ export const COIN_MESSAGES = {
           '11. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode\n' +
           '12. `.giftcodelist` (`gclist`) — Danh sách giftcode (có bộ lọc)\n' +
           '13. `.giftcodeadd` (`gcadd`) `<mã> <số_lượt> <số_coin>` — Tạo giftcode\n' +
-          '14. `.giftcodepause` (`gcpause`) `<mã>` — Dừng giftcode',
-        VALUE_USER: () =>
-          '1. `.coinbalance` (`tk`) — Xem coin và rank của bạn\n' +
-          '2. `.coinleaderboard` (`bxh`, `rank`, `top`) — Bảng xếp hạng coin\n' +
-          '3. `.coinlog` (`lsgd`, `ls`) — Lịch sử giao dịch\n' +
-          '4. `.cointransfer` (`ck`, `chuyenkhoan`, `gui`) `@user 100` — Chuyển coin\n' +
-          '5. `.shop` (`cuahang`) — Xem menu cửa hàng\n' +
-          '6. `.shop album` — Xem cửa hàng album\n' +
-          '7. `.shop booster` — Xem gói nâng cấp coin\n' +
-          '8. `.buy` (`mua`) `<ID>` — Mua album hoặc upgrade\n' +
-          '9. `.balo` (`tui`) — Xem balo và album đã sưu tập\n' +
-          '10. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode'
+          '14. `.giftcodepause` (`gcpause`) `<mã>` — Dừng giftcode'
       }
     }
   },

@@ -10,7 +10,8 @@ export const ONLYMEDIA_MESSAGES = {
   PERMISSIONS: {
     NO_PERMISSION: {
       TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: (permissionName) => `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
+      DESCRIPTION: permissionName =>
+        `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
 
@@ -121,12 +122,18 @@ export const ONLYMEDIA_MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Chỉ Được Nhắn Kèm Ảnh/Video',
 
     SECTIONS: {
-      HELP_COMMANDS: {
-        NAME: 'Các lệnh thường dùng',
-        VALUE: () =>
-          '1. `.onlymedia add <#kênh1> <#kênh2>` - Thêm kênh vào danh sách kênh chỉ được nhắn kèm ảnh/video\n' +
-          '2. `.onlymedia remove <#kênh1> <#kênh2>` - Xóa kênh khỏi danh sách kênh chỉ được nhắn kèm ảnh/video\n' +
-          '3. `.onlymedialist` - Xem danh sách các kênh đang áp dụng kênh chỉ được nhắn kèm ảnh/video'
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: commands =>
+          commands
+            .map(cmd => {
+              if (cmd === 'onlymedia')
+                return '`.onlymedia add <#kênh1> <#kênh2>` — Thêm kênh vào danh sách kênh chỉ được nhắn kèm ảnh/video\n`.onlymedia remove <#kênh1> <#kênh2>` — Xóa kênh khỏi danh sách';
+              if (cmd === 'onlymedialist')
+                return '`.onlymedialist` — Xem danh sách các kênh đang áp dụng kênh chỉ được nhắn kèm ảnh/video';
+              return `\`.${cmd}\``;
+            })
+            .join('\n')
       },
       RULES: {
         NAME: 'Cách hoạt động',
@@ -165,4 +172,3 @@ export const ONLYMEDIA_MESSAGES = {
     }
   }
 };
-

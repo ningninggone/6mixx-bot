@@ -1,10 +1,10 @@
 // External dependencies
 import { createErrorEmbed, createInfoEmbed } from '../../../../utils/createEmbed.js';
+import { logger } from '../../../../utils/logger.js';
 
 // Feature imports
 import { BAUCUA_MESSAGES } from '../utils/messages.js';
 import { BAUCUA_CONFIG } from '../utils/config.js';
-import { logger } from '../../../../utils/logger.js';
 
 export default {
   name: 'baucuahelp',
@@ -15,23 +15,13 @@ export default {
     try {
       const fields = [
         {
-          name: BAUCUA_MESSAGES.HELP.SECTIONS.COMMANDS.NAME,
-          value: BAUCUA_MESSAGES.HELP.SECTIONS.COMMANDS.VALUE,
+          name: BAUCUA_MESSAGES.HELP.SECTIONS.USER_COMMANDS.NAME,
+          value: BAUCUA_MESSAGES.HELP.SECTIONS.USER_COMMANDS.VALUE,
           inline: false
         },
         {
-          name: BAUCUA_MESSAGES.HELP.SECTIONS.FACES.NAME,
-          value: BAUCUA_MESSAGES.HELP.SECTIONS.FACES.VALUE,
-          inline: false
-        },
-        {
-          name: BAUCUA_MESSAGES.HELP.SECTIONS.BETTING.NAME,
-          value: BAUCUA_MESSAGES.HELP.SECTIONS.BETTING.VALUE(BAUCUA_CONFIG.MIN_BET),
-          inline: false
-        },
-        {
-          name: BAUCUA_MESSAGES.HELP.SECTIONS.REWARDS.NAME,
-          value: BAUCUA_MESSAGES.HELP.SECTIONS.REWARDS.VALUE,
+          name: BAUCUA_MESSAGES.HELP.SECTIONS.RULES.NAME,
+          value: BAUCUA_MESSAGES.HELP.SECTIONS.RULES.VALUE(BAUCUA_CONFIG.MIN_BET),
           inline: false
         }
       ];

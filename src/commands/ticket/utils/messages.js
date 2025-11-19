@@ -176,18 +176,17 @@ export const MESSAGES = {
     MAIN_TITLE: 'Hướng Dẫn Hệ Thống Phiếu',
 
     SECTIONS: {
-      HELP_COMMANDS: {
-        NAME: 'Các lệnh thường dùng',
-        VALUE: () =>
-          '1. `.reportlist [page] [filter]` (`rps`) - Xem danh sách báo cáo (filter: all/open/closed)\n' +
-          '2. `.feedbacklist [page] [filter]` (`fbs`) - Xem danh sách góp ý (filter: all/open/closed)\n' +
-          '3. `.closeticket [ghi chú]` (`dongticket`) - Đóng phiếu và xóa kênh (chỉ dùng trong kênh phiếu)'
-      },
-      RULES: {
-        NAME: 'Thiết lập hệ thống',
-        VALUE:
-          '1. `.reportsetup <channel_id> <category_id>` - Thiết lập kênh báo cáo và danh mục chứa phiếu báo cáo\n' +
-          '2. `.feedbacksetup <channel_id> <category_id>` - Thiết lập kênh góp ý và danh mục chứa phiếu góp ý'
+      ADMIN_COMMANDS: {
+        NAME: 'Lệnh Quản Trị',
+        VALUE: (commands) =>
+          commands.map(cmd => {
+            if (cmd === 'reportsetup') return '`.reportsetup <channel_id> <category_id>` — Thiết lập kênh báo cáo và danh mục chứa phiếu báo cáo';
+            if (cmd === 'feedbacksetup') return '`.feedbacksetup <channel_id> <category_id>` — Thiết lập kênh góp ý và danh mục chứa phiếu góp ý';
+            if (cmd === 'reportlist') return '`.reportlist [page] [filter]` (`rps`) — Xem danh sách báo cáo (filter: all/open/closed)';
+            if (cmd === 'feedbacklist') return '`.feedbacklist [page] [filter]` (`fbs`) — Xem danh sách góp ý (filter: all/open/closed)';
+            if (cmd === 'closeticket') return '`.closeticket [ghi chú]` (`dongticket`) — Đóng phiếu và xóa kênh (chỉ dùng trong kênh phiếu)';
+            return `\`.${cmd}\``;
+          }).join('\n')
       }
     }
   },
