@@ -180,7 +180,7 @@ export function formatDealerCards(cards, hideLast = false) {
   if (hideLast && cards.length > 0) {
     const visible = cards.slice(0, -1);
     const visibleCards = visible.map(card => `${card.emoji} **${card.name}**`).join('\n');
-    return `${visibleCards}\n🂠 **Ẩn**`;
+    return `${visibleCards}\n<:la_an:1440655606133428234> **Ẩn**`;
   }
 
   return formatCardRow(cards);

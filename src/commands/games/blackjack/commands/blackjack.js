@@ -237,15 +237,15 @@ export default {
               await new Promise(resolve => setTimeout(resolve, BLACKJACK_CONFIG.DEALING_DELAY_MS));
 
               // Khi đang chia bài, luôn ẩn lá bài thứ 2 của nhà cái
-              // Chỉ hiển thị lá đầu tiên + 🂠 **Ẩn** khi có từ 2 lá trở lên
+              // Chỉ hiển thị lá đầu tiên + lá ẩn khi có từ 2 lá trở lên
               let dealerCardsDisplay;
               if (i === 0) {
                 // Lá đầu tiên: hiển thị bình thường
                 dealerCardsDisplay = formatDealerCards([gameState.dealerCards[0]]);
               } else {
-                // Từ lá thứ 2 trở đi: chỉ hiển thị lá đầu tiên + 🂠 **Ẩn**
+                // Từ lá thứ 2 trở đi: chỉ hiển thị lá đầu tiên + <:la_an:1440655606133428234> **Ẩn**
                 const firstCard = gameState.dealerCards[0];
-                dealerCardsDisplay = `${firstCard.emoji} **${firstCard.name}**\n🂠 **Ẩn**`;
+                dealerCardsDisplay = `${firstCard.emoji} **${firstCard.name}**\n<:la_an:1440655606133428234> **Ẩn**`;
               }
 
               const dealingEmbed = createInfoEmbed({
@@ -363,9 +363,9 @@ export default {
               // Lá đầu tiên: hiển thị bình thường
               dealerCardsDisplay = formatDealerCards([gameState.dealerCards[0]]);
             } else {
-              // Từ lá thứ 2 trở đi: chỉ hiển thị lá đầu tiên + 🂠 **Ẩn**
+              // Từ lá thứ 2 trở đi: chỉ hiển thị lá đầu tiên + <:la_an:1440655606133428234> **Ẩn**
               const firstCard = gameState.dealerCards[0];
-              dealerCardsDisplay = `${firstCard.emoji} **${firstCard.name}**\n🂠 **Ẩn**`;
+              dealerCardsDisplay = `${firstCard.emoji} **${firstCard.name}**\n<:la_an:1440655606133428234> **Ẩn**`;
             }
 
             const isLastCard = i === gameState.dealerCards.length - 1;

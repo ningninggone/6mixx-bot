@@ -127,11 +127,11 @@ export const BLACKJACK_MESSAGES = {
     TITLE: 'Đang xử lý...',
     HIT_DESCRIPTION: 'Đang rút bài cho bạn...',
     STAND_DESCRIPTION: 'Đang chuyển lượt cho nhà cái...',
-    DOUBLE_DESCRIPTION: 'Đang nhân đôi cược và rút bài...',
+    DOUBLE_DESCRIPTION: 'Đang rút bài...',
     WAIT_FIELD: 'Vui lòng đợi',
     HIT_MESSAGE: 'Đang xử lý hành động của bạn...',
     STAND_MESSAGE: 'Nhà cái đang rút bài...',
-    DOUBLE_MESSAGE: 'Đang xử lý hành động của bạn...'
+    DOUBLE_MESSAGE: 'Đang rút bài...'
   },
 
   // Result messages

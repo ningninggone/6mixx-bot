@@ -103,7 +103,7 @@ class BlackjackHandler {
         },
         {
           name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
-          value: `${formatPlayerCards(currentGame.playerCards)}\n**Điểm: ${currentGame.playerScore}**\n${BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
+          value: `${formatPlayerCards(currentGame.playerCards)}\n**Điểm: ${currentGame.playerScore}**\n${BLACKJACK_MESSAGES.LOADING.HIT_DESCRIPTION}`,
           inline: false
         }
       ]
