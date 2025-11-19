@@ -21,6 +21,9 @@ import { logger } from '../../../../utils/logger.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BlackjackHandler {
+  // Lưu collector reference để có thể stop và reset
+  #gameCollectors = new Map(); // userId -> collector
+
   /**
    * Xử lý tương tác button
    */
@@ -171,11 +174,38 @@ class BlackjackHandler {
     // Hiển thị loading feedback ngay lập tức
     await interaction.deferUpdate();
 
-    // Hiển thị message loading
+    // Lấy game state hiện tại để hiển thị animation
+    const currentGame = cacheRepository.getGame(userId);
+    if (!currentGame) {
+      await this.#handleError(interaction, { success: false, error: 'GAME_NOT_FOUND' });
+      return true;
+    }
+
+    // Hiển thị double animation: "Đang rút bài..." (giống hit)
+    const doubleAnimationEmbed = createInfoEmbed({
+      title: BLACKJACK_MESSAGES.LOADING.TITLE,
+      thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
+      fields: [
+        {
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS,
+          value: `${formatDealerCards(currentGame.dealerCards, true)}\n**Điểm: ${currentGame.dealerScore}** (1 lá ẩn)`,
+          inline: false
+        },
+        {
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
+          value: `${formatPlayerCards(currentGame.playerCards)}\n**Điểm: ${currentGame.playerScore}**\n${BLACKJACK_MESSAGES.LOADING.DOUBLE_DESCRIPTION}`,
+          inline: false
+        }
+      ]
+    });
+
     await interaction.editReply({
-      embeds: [this.#createLoadingEmbed('double')],
+      embeds: [doubleAnimationEmbed],
       components: []
     });
+
+    // Delay ngắn để hiển thị animation
+    await new Promise(resolve => setTimeout(resolve, BLACKJACK_CONFIG.DEALING_DELAY_MS));
 
     const result = await blackjackService.doubleDown(userId);
 
@@ -194,6 +224,12 @@ class BlackjackHandler {
    * @private
    */
   async #handleError(interaction, result) {
+    // Stop collector khi có lỗi nghiêm trọng (game không tồn tại, etc.)
+    const userId = interaction.user.id;
+    const currentGame = cacheRepository.getGame(userId);
+    if (!currentGame || currentGame.state === 'FINISHED') {
+      this.#stopCollector(userId);
+    }
     const error = result.error;
     const errorMsg = BLACKJACK_MESSAGES.ERRORS[error] || BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR;
 
@@ -280,7 +316,7 @@ class BlackjackHandler {
         {
           name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.STATUS,
           value: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.WAITING_ACTION,
-          inline: true
+          inline: false
         }
       ]
     });
@@ -301,10 +337,72 @@ class BlackjackHandler {
         .setStyle(ButtonStyle.Danger)
     );
 
-    await interaction.editReply({
+    const message = await interaction.editReply({
       embeds: [embed],
       components: [buttons]
     });
+
+    // Stop collector cũ nếu có
+    const oldCollector = this.#gameCollectors.get(gameState.userId);
+    if (oldCollector && !oldCollector.ended) {
+      oldCollector.stop('reset');
+    }
+
+    // Tạo collector mới với timer mới
+    this.setupTimeoutCollector(message, gameState.userId);
+  }
+
+  /**
+   * Setup timeout collector cho game (public method để gọi từ command)
+   */
+  setupTimeoutCollector(message, userId) {
+    const collector = message.createMessageComponentCollector({
+      filter: i => i.user.id === userId,
+      time: BLACKJACK_CONFIG.ACTION_TIMEOUT
+    });
+
+    // Lưu collector reference
+    this.#gameCollectors.set(userId, collector);
+
+    collector.on('end', (collected, reason) => {
+      // Xóa collector khỏi Map
+      this.#gameCollectors.delete(userId);
+
+      if (reason === 'time') {
+        // Timeout - end game
+        const currentGame = cacheRepository.getGame(userId);
+        if (currentGame && currentGame.state !== 'FINISHED') {
+          // Auto-stand on timeout
+          blackjackService.stand(userId).then(result => {
+            if (result.success && result.data) {
+              message
+                .edit({
+                  embeds: [
+                    createErrorEmbed({
+                      title: BLACKJACK_MESSAGES.ERRORS.GAME_TIMEOUT.TITLE,
+                      description: BLACKJACK_MESSAGES.ERRORS.GAME_TIMEOUT.DESCRIPTION
+                    })
+                  ],
+                  components: []
+                })
+                .catch(() => {});
+            }
+          });
+        }
+      }
+    });
+  }
+
+  /**
+   * Stop và cleanup collector cho user
+   * @private
+   */
+  #stopCollector(userId) {
+    const collector = this.#gameCollectors.get(userId);
+    if (collector && !collector.ended) {
+      collector.stop('game_ended');
+    }
+    this.#gameCollectors.delete(userId);
   }
 
   /**
@@ -378,6 +476,10 @@ class BlackjackHandler {
    */
   async #updateFinishedGame(interaction, resultData) {
     const embed = this.#createFinishedGameEmbed(resultData);
+
+    // Stop collector khi game kết thúc
+    const userId = resultData.gameState?.userId || interaction.user.id;
+    this.#stopCollector(userId);
 
     await interaction.editReply({
       embeds: [embed],

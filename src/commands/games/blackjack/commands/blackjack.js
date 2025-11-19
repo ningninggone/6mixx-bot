@@ -9,6 +9,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 
 // Feature imports
 import { blackjackService, validationService } from '../services/index.js';
+import { blackjackHandler } from '../handlers/index.js';
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { formatCoinAmount, formatPlayerCards, formatDealerCards } from '../utils/helpers.js';
@@ -442,36 +443,8 @@ export default {
           gameState.messageId = sentMessage.id;
           cacheRepository.setGame(message.author.id, gameState);
 
-          // Set up timeout collector
-          const gameCollector = sentMessage.createMessageComponentCollector({
-            filter: i => i.user.id === message.author.id,
-            time: BLACKJACK_CONFIG.ACTION_TIMEOUT
-          });
-
-          gameCollector.on('end', (collected, reason) => {
-            if (reason === 'time') {
-              // Timeout - end game
-              const currentGame = cacheRepository.getGame(message.author.id);
-              if (currentGame && currentGame.state !== 'FINISHED') {
-                // Auto-stand on timeout
-                blackjackService.stand(message.author.id).then(result => {
-                  if (result.success && result.data) {
-                    sentMessage
-                      .edit({
-                        embeds: [
-                          createErrorEmbed({
-                            title: BLACKJACK_MESSAGES.ERRORS.GAME_TIMEOUT.TITLE,
-                            description: BLACKJACK_MESSAGES.ERRORS.GAME_TIMEOUT.DESCRIPTION
-                          })
-                        ],
-                        components: []
-                      })
-                      .catch(() => {});
-                  }
-                });
-              }
-            }
-          });
+          // Set up timeout collector (sử dụng handler để có thể reset sau này)
+          blackjackHandler.setupTimeoutCollector(sentMessage, message.author.id);
         }
       });
 

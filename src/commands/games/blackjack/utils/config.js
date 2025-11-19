@@ -82,7 +82,7 @@ export const BLACKJACK_CONFIG = {
   // ============================================
 
   // Delay giữa các lá bài khi chia bài (ms)
-  DEALING_DELAY_MS: 800,
+  DEALING_DELAY_MS: 400,
   // Thời gian timeout cho confirmation screen (ms)
   CONFIRMATION_TIMEOUT: 30000 // 30 giây
 };
