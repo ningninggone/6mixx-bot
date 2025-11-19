@@ -107,8 +107,7 @@ export default {
       const embed = createInfoEmbed({
         title: MESSAGES.ME.DISPLAYED.TITLE,
         fields,
-        thumbnail: avatarURL,
-        hasTimestamp: true
+        thumbnail: avatarURL
       });
 
       await message.reply({ embeds: [embed] });

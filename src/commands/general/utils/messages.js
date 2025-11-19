@@ -57,9 +57,30 @@ export const MESSAGES = {
       FIELD_USERNAME: 'Tên người dùng',
       FIELD_ID: 'ID',
       FIELD_ACCOUNT_CREATED: 'Tài khoản được tạo',
-      FIELD_JOINED_SERVER: 'Tham gia máy chủ',
+      FIELD_JOINED_SERVER: 'Tham gia máy chủpnp',
       FIELD_ROLES: 'Vai trò',
       FIELD_STATUS: 'Trạng thái'
+    }
+  },
+
+  // Server command - Format: INFO (Admin only)
+  SERVER: {
+    DISPLAYED: {
+      TITLE: 'THÔNG TIN MÁY CHỦ',
+      FIELD_NAME: 'Tên máy chủ',
+      FIELD_ID: 'ID',
+      FIELD_OWNER: 'Chủ sở hữu',
+      FIELD_CREATED: 'Ngày tạo',
+      FIELD_MEMBERS: 'Thành viên',
+      FIELD_CHANNELS: 'Kênh',
+      FIELD_ROLES: 'Vai trò',
+      FIELD_EMOJIS: 'Emoji',
+      FIELD_STICKERS: 'Sticker',
+      FIELD_BOOSTS: 'Boost'
+    },
+    PERMISSION_DENIED: {
+      TITLE: 'KHÔNG CÓ QUYỀN',
+      DESCRIPTION: 'Chỉ Quản trị viên mới có thể sử dụng lệnh này.'
     }
   }
 };
