@@ -69,44 +69,65 @@ export const BLACKJACK_MESSAGES = {
     ACTION_SUCCESS: {
       TITLE: 'Đã Thực Hiện',
       DESCRIPTION: 'Hành động đã được xử lý thành công.'
+    },
+    CANCELLED: {
+      TITLE: 'Đã Hủy',
+      DESCRIPTION: 'Bạn đã hủy ván game.'
     }
+  },
+
+  // Confirmation screen messages
+  CONFIRMATION: {
+    TITLE: 'Xác Nhận Đặt Cược',
+    FIELDS: {
+      BET_AMOUNT: 'Tiền cược',
+      BALANCE: 'Số dư hiện tại',
+      BALANCE_AFTER_BET: 'Số dư sau cược'
+    }
+  },
+
+  // Dealing animation messages
+  DEALING: {
+    TITLE: 'Đang chia bài...',
+    FIELDS: {
+      DEALER_CARDS: 'Bài nhà cái',
+      PLAYER_CARDS: 'Bài của bạn',
+      STATUS: 'Trạng thái'
+    },
+    PLACEHOLDER: 'Đang chia bài...',
+    DEALING_CARD: 'Đang chia lá bài...'
   },
 
   // Game state messages
   GAME_STATE: {
     PLAYER_TURN: {
-      TITLE: '🎰 Blackjack Game - Lượt Của Bạn',
-      DESCRIPTION: 'Hãy chọn một trong các hành động bên dưới.'
+      TITLE: 'Blackjack Game - Lượt của bạn'
     },
     DEALER_TURN: {
-      TITLE: '🎰 Blackjack Game - Lượt Nhà Cái',
-      DESCRIPTION: 'Đang xử lý lượt của nhà cái...'
+      TITLE: 'Blackjack Game - Lượt nhà cái'
     },
     FINISHED: {
-      TITLE: '🎰 Blackjack Game - Kết Quả',
-      DESCRIPTION: 'Ván game đã kết thúc.'
+      TITLE: 'Blackjack Game - Kết quả'
     },
     FIELDS: {
-      PLAYER_CARDS: 'Bài Của Bạn',
-      PLAYER_CARDS_WITH_EMOJI: '🃏 Bài Của Bạn',
-      DEALER_CARDS: 'Bài Nhà Cái',
-      DEALER_CARDS_WITH_EMOJI: '🎰 Bài Nhà Cái',
-      COIN_CHANGE: 'Tổng coin lời/lỗ',
+      PLAYER_CARDS: 'Bài của bạn',
+      DEALER_CARDS: 'Bài nhà cái',
+      COIN_CHANGE: 'Thay đổi',
       NEW_BALANCE: 'Số dư mới',
-      BET_AMOUNT: '💰 Tiền Cược',
-      BALANCE: '💳 Số Dư',
-      STATUS: '📊 Trạng Thái',
+      BET_AMOUNT: 'Tiền cược',
+      BALANCE: 'Số dư',
+      STATUS: 'Trạng thái',
       WAITING_ACTION: 'Đang chờ bạn chọn hành động'
     }
   },
 
   // Loading messages
   LOADING: {
-    TITLE: '🎰 Đang Xử Lý...',
-    HIT_DESCRIPTION: '🔄 Đang rút bài cho bạn...',
-    STAND_DESCRIPTION: '🔄 Đang chuyển lượt cho nhà cái...',
-    DOUBLE_DESCRIPTION: '🔄 Đang nhân đôi cược và rút bài...',
-    WAIT_FIELD: '⏳ Vui lòng đợi',
+    TITLE: 'Đang xử lý...',
+    HIT_DESCRIPTION: 'Đang rút bài cho bạn...',
+    STAND_DESCRIPTION: 'Đang chuyển lượt cho nhà cái...',
+    DOUBLE_DESCRIPTION: 'Đang nhân đôi cược và rút bài...',
+    WAIT_FIELD: 'Vui lòng đợi',
     HIT_MESSAGE: 'Đang xử lý hành động của bạn...',
     STAND_MESSAGE: 'Nhà cái đang rút bài...',
     DOUBLE_MESSAGE: 'Đang xử lý hành động của bạn...'
@@ -115,44 +136,34 @@ export const BLACKJACK_MESSAGES = {
   // Result messages
   RESULT: {
     PLAYER_WIN: {
-      TITLE: '🎉 Bạn Thắng!',
-      DESCRIPTION: () => 'Bạn đã thắng!'
+      TITLE: 'Bạn thắng!'
     },
     PLAYER_LOSE: {
-      TITLE: '😢 Bạn Thua',
-      DESCRIPTION: () => 'Bạn đã thua.'
+      TITLE: 'Bạn thua'
     },
     PUSH: {
-      TITLE: '🤝 Hòa',
-      DESCRIPTION: () => 'Ván game hòa.'
+      TITLE: 'Hòa'
     },
     PLAYER_BUST: {
-      TITLE: '💥 Bạn Đã Quá 21',
-      DESCRIPTION: () => 'Điểm của bạn vượt quá 21. Bạn đã thua.'
+      TITLE: 'Bạn đã quá 21'
     },
     DEALER_BUST: {
-      TITLE: '🎉 Nhà Cái Quá 21 - Bạn Thắng!',
-      DESCRIPTION: () => 'Nhà cái đã quá 21. Bạn thắng!'
+      TITLE: 'Nhà cái quá 21 - Bạn thắng!'
     },
     BLACKJACK: {
-      TITLE: '🃏 Blackjack!',
-      DESCRIPTION: () => 'Bạn có Blackjack!'
+      TITLE: 'Blackjack!'
     },
     TWO_ACES: {
-      TITLE: '🎉 Đôi A - Thắng Ngay!',
-      DESCRIPTION: () => 'Bạn có đôi A! Thắng ngay với tỷ lệ x2!'
+      TITLE: 'Đôi A - Thắng ngay!'
     },
     XI_BAN: {
-      TITLE: '🎉 Xì Bàn - Thắng Ngay!',
-      DESCRIPTION: () => 'Bạn có Xì Bàn (2 Át)! Thắng ngay với tỷ lệ x2!'
+      TITLE: 'Xì Bàn - Thắng ngay!'
     },
     XI_LAT: {
-      TITLE: '🃏 Xì Lát - Thắng Ngay!',
-      DESCRIPTION: () => 'Bạn có Xì Lát (Át + 10/J/Q/K)! Thắng ngay với tỷ lệ x2!'
+      TITLE: 'Xì Lát - Thắng ngay!'
     },
     TWENTY_ONE: {
-      TITLE: '🎉 21 Điểm - Thắng Ngay!',
-      DESCRIPTION: () => 'Bạn có 21 điểm! Thắng ngay!'
+      TITLE: '21 điểm - Thắng ngay!'
     }
   },
 

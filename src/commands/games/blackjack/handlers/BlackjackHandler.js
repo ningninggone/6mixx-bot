@@ -2,13 +2,19 @@
  * Handler xử lý các tương tác button Discord cho game Blackjack
  */
 import { blackjackService } from '../services/index.js';
+import { cacheRepository } from '../repositories/index.js';
 import {
   createErrorEmbed,
   createInfoEmbed,
   createSuccessEmbed
 } from '../../../../utils/createEmbed.js';
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
-import { formatCards, calculateScore, formatCoinAmount } from '../utils/helpers.js';
+import {
+  calculateScore,
+  formatCoinAmount,
+  formatPlayerCards,
+  formatDealerCards
+} from '../utils/helpers.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { logger } from '../../../../utils/logger.js';
@@ -78,11 +84,38 @@ class BlackjackHandler {
     // Hiển thị loading feedback ngay lập tức
     await interaction.deferUpdate();
 
-    // Hiển thị message loading
+    // Lấy game state hiện tại để hiển thị animation
+    const currentGame = cacheRepository.getGame(userId);
+    if (!currentGame) {
+      await this.#handleError(interaction, { success: false, error: 'GAME_NOT_FOUND' });
+      return true;
+    }
+
+    // Hiển thị hit animation: "Đang rút bài..."
+    const hitAnimationEmbed = createInfoEmbed({
+      title: BLACKJACK_MESSAGES.LOADING.TITLE,
+      thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
+      fields: [
+        {
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS,
+          value: `${formatDealerCards(currentGame.dealerCards, true)}\n**Điểm: ${currentGame.dealerScore}** (1 lá ẩn)`,
+          inline: false
+        },
+        {
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
+          value: `${formatPlayerCards(currentGame.playerCards)}\n**Điểm: ${currentGame.playerScore}**\n${BLACKJACK_MESSAGES.DEALING.DEALING_CARD}`,
+          inline: false
+        }
+      ]
+    });
+
     await interaction.editReply({
-      embeds: [this.#createLoadingEmbed('hit')],
+      embeds: [hitAnimationEmbed],
       components: []
     });
+
+    // Delay ngắn để hiển thị animation
+    await new Promise(resolve => setTimeout(resolve, BLACKJACK_CONFIG.DEALING_DELAY_MS));
 
     const result = await blackjackService.hit(userId);
 
@@ -224,17 +257,19 @@ class BlackjackHandler {
     const dealerVisibleCards = dealerCards.filter(c => !c.hidden);
     const dealerScoreData = calculateScore(dealerVisibleCards);
 
+    // Layout giống bàn chơi thật: Nhà cái ở trên, người chơi ở dưới
     const embed = createInfoEmbed({
       title: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.TITLE,
+      thumbnail: BLACKJACK_CONFIG.THUMBNAILS.PLAYER_TURN,
       fields: [
         {
-          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
-          value: `${formatCards(playerCards)}\n**Điểm: ${playerScore}**`,
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS,
+          value: `${formatDealerCards(dealerCards, true)}\n**Điểm: ${dealerScoreData.score}** (1 lá ẩn)`,
           inline: false
         },
         {
-          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS,
-          value: `${formatCards(dealerCards, true)}\n**Điểm: ${dealerScoreData.score}** (1 lá ẩn)`,
+          name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
+          value: `${formatPlayerCards(playerCards)}\n**Điểm: ${playerScore}**`,
           inline: false
         },
         {
@@ -286,16 +321,34 @@ class BlackjackHandler {
     const resultMsg =
       BLACKJACK_MESSAGES.RESULT[resultType] || BLACKJACK_MESSAGES.RESULT.PLAYER_LOSE;
     const isWin = coinChange > 0;
+    const isPush = coinChange === 0;
 
+    // Xác định thumbnail dựa trên kết quả
+    let thumbnail;
+    if (isWin) {
+      thumbnail = BLACKJACK_CONFIG.THUMBNAILS.WIN;
+    } else if (isPush) {
+      thumbnail = BLACKJACK_CONFIG.THUMBNAILS.PUSH;
+    } else {
+      thumbnail = BLACKJACK_CONFIG.THUMBNAILS.LOSE;
+    }
+
+    // Layout giống bàn chơi thật: Nhà cái ở trên, người chơi ở dưới
+    // Đồng bộ với baucua: 5 fields (dealer cards, player cards, details, change, new balance)
     const fields = [
       {
-        name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
-        value: `${formatCards(playerCards)}\n**Điểm: ${playerScore}**`,
+        name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS,
+        value: `${formatDealerCards(dealerCards)}\n**Điểm: ${dealerScore}**`,
         inline: false
       },
       {
-        name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DEALER_CARDS,
-        value: `${formatCards(dealerCards)}\n**Điểm: ${dealerScore}**`,
+        name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.PLAYER_CARDS,
+        value: `${formatPlayerCards(playerCards)}\n**Điểm: ${playerScore}**`,
+        inline: false
+      },
+      {
+        name: 'Chi tiết',
+        value: resultMsg.TITLE,
         inline: false
       },
       {
@@ -312,10 +365,7 @@ class BlackjackHandler {
 
     const embedConfig = {
       title: resultMsg.TITLE,
-      description:
-        typeof resultMsg.DESCRIPTION === 'function'
-          ? resultMsg.DESCRIPTION()
-          : resultMsg.DESCRIPTION,
+      thumbnail,
       fields
     };
 

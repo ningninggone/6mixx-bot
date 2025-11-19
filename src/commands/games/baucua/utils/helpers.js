@@ -1,7 +1,7 @@
 /**
  * Các hàm helper cho game Bầu Cua
  */
-import { VALID_FACES, getFaceEmoji, getFaceName, FACES } from './constants.js';
+import { VALID_FACES, FACES } from './constants.js';
 
 /**
  * Random 3 mặt từ 6 emoji

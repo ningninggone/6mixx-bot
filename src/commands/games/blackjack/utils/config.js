@@ -51,5 +51,40 @@ export const BLACKJACK_CONFIG = {
     NORMAL_WIN_MULTIPLIER: 1,
     // Tỷ lệ nhân đôi cược
     DOUBLE_DOWN_MULTIPLIER: 2
-  }
+  },
+
+  // ============================================
+  // THUMBNAILS
+  // ============================================
+
+  // Thumbnail URLs cho các trạng thái game
+  THUMBNAILS: {
+    // Thumbnail màn hình xác nhận
+    CONFIRMATION:
+      'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHY5YWIyMHN0YTA3b3BzbXp0ZmIyNHcweW80dGF2aTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CnaWZfYnlfaWQmY3Q9Zw/k4Q5Jx4gRC23nBUa72/giphy.gif',
+    // Thumbnail khi đang chia bài
+    DEALING:
+      'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif',
+    // Thumbnail lượt người chơi
+    PLAYER_TURN:
+      'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif',
+    // Thumbnail lượt nhà cái
+    DEALER_TURN:
+      'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif',
+    // Thumbnail khi thắng
+    WIN: 'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CUa8PsXszOAToBDlzLU/giphy.gif',
+    // Thumbnail khi thua
+    LOSE: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6CtOTVpdW9jc3BlaGo5NDV0NnR6ZHptcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/lgrZbtfFncDdVufkec/giphy.gif',
+    // Thumbnail khi hòa
+    PUSH: 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFmbW5lanp4OWliM2s0OTKBM2Af9KHdAbE7JUAS8Mno1TZvNsq6o6ClcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0KiC2Cb6e6U3ihd8YE/giphy.gif'
+  },
+
+  // ============================================
+  // ANIMATION DELAYS
+  // ============================================
+
+  // Delay giữa các lá bài khi chia bài (ms)
+  DEALING_DELAY_MS: 800,
+  // Thời gian timeout cho confirmation screen (ms)
+  CONFIRMATION_TIMEOUT: 30000 // 30 giây
 };

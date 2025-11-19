@@ -164,17 +164,47 @@ export function isBust(cards) {
 }
 
 /**
- * Format các lá bài để hiển thị
+ * Format một hàng cards theo chiều ngang (giống bàn chơi thật)
+ */
+export function formatCardRow(cards) {
+  if (!cards || cards.length === 0) return 'Không có bài';
+  return cards.map(card => `${card.emoji} **${card.name}**`).join('  ');
+}
+
+/**
+ * Format cards của nhà cái (có thể có lá ẩn)
+ */
+export function formatDealerCards(cards, hideLast = false) {
+  if (!cards || cards.length === 0) return 'Không có bài';
+
+  if (hideLast && cards.length > 0) {
+    const visible = cards.slice(0, -1);
+    const visibleCards = visible.map(card => `${card.emoji} **${card.name}**`).join('  ');
+    return `${visibleCards}  🂠 **Ẩn**`;
+  }
+
+  return formatCardRow(cards);
+}
+
+/**
+ * Format cards của người chơi
+ */
+export function formatPlayerCards(cards) {
+  if (!cards || cards.length === 0) return 'Không có bài';
+  return formatCardRow(cards);
+}
+
+/**
+ * Format các lá bài để hiển thị (backward compatible)
  */
 export function formatCards(cards, hideLast = false) {
   if (!cards || cards.length === 0) return 'Không có bài';
 
   if (hideLast && cards.length > 0) {
-    const visible = cards.slice(0, -1);
-    return visible.map(card => `${card.emoji} **${card.name}**`).join(', ') + `, 🂠 **Ẩn**`;
+    return formatDealerCards(cards, true);
   }
 
-  return cards.map(card => `${card.emoji} **${card.name}**`).join(', ');
+  return formatCardRow(cards);
 }
 
 /**

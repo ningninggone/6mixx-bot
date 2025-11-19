@@ -9,7 +9,6 @@ import { randomThreeFaces, countFaceOccurrences, calculateWinnings } from '../ut
 import { getFaceName } from '../utils/constants.js';
 import { logger } from '../../../../utils/logger.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
-import { BAUCUA_CONFIG } from '../utils/config.js';
 
 class BaucuaService {
   /**
