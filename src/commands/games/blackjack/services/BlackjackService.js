@@ -14,7 +14,6 @@ import {
   isXiBan,
   isXiLat
 } from '../utils/helpers.js';
-import { GAME_STATES } from '../utils/constants.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
@@ -54,24 +53,25 @@ class BlackjackService {
         let deck = createDeck();
 
         // Chia bài ban đầu
-        // Người chơi: 2 lá
-        const playerCard1 = drawCard(deck);
-        deck = playerCard1.newDeck;
-        const playerCard2 = drawCard(deck);
-        deck = playerCard2.newDeck;
+        // Người chơi: INITIAL_CARDS lá
+        const playerCards = [];
+        for (let i = 0; i < BLACKJACK_CONFIG.INITIAL_CARDS; i++) {
+          const drawResult = drawCard(deck);
+          deck = drawResult.newDeck;
+          playerCards.push(drawResult.card);
+        }
 
-        const playerCards = [playerCard1.card, playerCard2.card];
+        // Nhà cái: INITIAL_CARDS lá (1 lá ẩn)
+        const dealerCards = [];
+        for (let i = 0; i < BLACKJACK_CONFIG.INITIAL_CARDS; i++) {
+          const drawResult = drawCard(deck);
+          deck = drawResult.newDeck;
+          dealerCards.push({
+            ...drawResult.card,
+            hidden: i === BLACKJACK_CONFIG.INITIAL_CARDS - 1 // Lá cuối cùng ẩn
+          });
+        }
 
-        // Nhà cái: 2 lá (1 lá ẩn)
-        const dealerCard1 = drawCard(deck);
-        deck = dealerCard1.newDeck;
-        const dealerCard2 = drawCard(deck);
-        deck = dealerCard2.newDeck;
-
-        const dealerCards = [
-          { ...dealerCard1.card, hidden: false },
-          { ...dealerCard2.card, hidden: true }
-        ];
 
         // Tính điểm
         const playerScoreData = calculateScore(playerCards);
@@ -92,7 +92,7 @@ class BlackjackService {
             dealerCards: allDealerCards,
             playerScore: playerScoreData.score,
             dealerScore: dealerScoreDataAll.score,
-            state: GAME_STATES.FINISHED,
+            state: 'FINISHED',
             messageId,
             channelId,
             createdAt: Date.now()
@@ -113,7 +113,7 @@ class BlackjackService {
             dealerCards: allDealerCards,
             playerScore: playerScoreData.score,
             dealerScore: dealerScoreDataAll.score,
-            state: GAME_STATES.FINISHED,
+            state: 'FINISHED',
             messageId,
             channelId,
             createdAt: Date.now()
@@ -121,7 +121,7 @@ class BlackjackService {
           cacheRepository.setGame(userId, tempGameState);
 
           // Kiểm tra nhà cái cũng có 21 không - nếu có thì hòa
-          if (dealerScoreDataAll.score === 21) {
+          if (dealerScoreDataAll.score === BLACKJACK_CONFIG.BLACKJACK_SCORE) {
             const result = await this.#finishGame(userId, 'PUSH');
             cacheRepository.deleteGame(userId);
             return result;
@@ -133,7 +133,7 @@ class BlackjackService {
         }
 
         // Kiểm tra người chơi có 21 điểm không (bất kỳ số lá) - thắng ngay
-        if (playerScoreData.score === 21) {
+        if (playerScoreData.score === BLACKJACK_CONFIG.BLACKJACK_SCORE) {
           const tempGameState = {
             userId,
             betAmount,
@@ -142,7 +142,7 @@ class BlackjackService {
             dealerCards: allDealerCards,
             playerScore: playerScoreData.score,
             dealerScore: dealerScoreDataAll.score,
-            state: GAME_STATES.FINISHED,
+            state: 'FINISHED',
             messageId,
             channelId,
             createdAt: Date.now()
@@ -150,7 +150,7 @@ class BlackjackService {
           cacheRepository.setGame(userId, tempGameState);
 
           // Kiểm tra nhà cái cũng có 21 không - nếu có thì hòa
-          if (dealerScoreDataAll.score === 21) {
+          if (dealerScoreDataAll.score === BLACKJACK_CONFIG.BLACKJACK_SCORE) {
             const result = await this.#finishGame(userId, 'PUSH');
             cacheRepository.deleteGame(userId);
             return result;
@@ -170,7 +170,7 @@ class BlackjackService {
           dealerCards,
           playerScore: playerScoreData.score,
           dealerScore: dealerScoreData.score,
-          state: GAME_STATES.WAITING_ACTION,
+          state: 'WAITING_ACTION',
           messageId,
           channelId,
           createdAt: Date.now()
@@ -211,7 +211,7 @@ class BlackjackService {
   async hit(userId) {
     try {
       const game = cacheRepository.getGame(userId);
-      const validation = validationService.validateGameState(game, GAME_STATES.WAITING_ACTION);
+      const validation = validationService.validateGameState(game, 'WAITING_ACTION');
       if (!validation.success) {
         return validation;
       }
@@ -238,7 +238,7 @@ class BlackjackService {
         gameState.playerScore = scoreData.score;
 
         // Kiểm tra người chơi có 21 điểm không - thắng ngay
-        if (scoreData.score === 21) {
+        if (scoreData.score === BLACKJACK_CONFIG.BLACKJACK_SCORE) {
           // Lật các lá bài của nhà cái
           gameState.dealerCards.forEach(card => {
             card.hidden = false;
@@ -246,10 +246,10 @@ class BlackjackService {
           const dealerScoreData = calculateScore(gameState.dealerCards);
           gameState.dealerScore = dealerScoreData.score;
 
-          gameState.state = GAME_STATES.FINISHED;
+          gameState.state = 'FINISHED';
 
           // Kiểm tra nhà cái cũng có 21 không - nếu có thì hòa
-          if (dealerScoreData.score === 21) {
+          if (dealerScoreData.score === BLACKJACK_CONFIG.BLACKJACK_SCORE) {
             const result = await this.#finishGame(userId, 'PUSH');
             cacheRepository.deleteGame(userId);
             return result;
@@ -269,7 +269,7 @@ class BlackjackService {
           const dealerScoreData = calculateScore(gameState.dealerCards);
           gameState.dealerScore = dealerScoreData.score;
 
-          gameState.state = GAME_STATES.FINISHED;
+          gameState.state = 'FINISHED';
           const result = await this.#finishGame(userId, 'XI_BAN');
           cacheRepository.deleteGame(userId);
           return result;
@@ -278,8 +278,8 @@ class BlackjackService {
         // Kiểm tra có quá 21 không
         if (isBust(gameState.playerCards)) {
           // Người chơi quá 21 - nhà cái vẫn cần chơi
-          // Nhà cái phải lật bài và rút đến khi > 15
-          gameState.state = GAME_STATES.DEALER_TURN;
+          // Nhà cái phải lật bài và rút đến khi >= DEALER_MIN_SCORE
+          gameState.state = 'DEALER_TURN';
           const dealerResult = await this.playDealerTurn(userId);
           return dealerResult;
         }
@@ -308,7 +308,7 @@ class BlackjackService {
   async stand(userId) {
     try {
       const game = cacheRepository.getGame(userId);
-      const validation = validationService.validateGameState(game, GAME_STATES.WAITING_ACTION);
+      const validation = validationService.validateGameState(game, 'WAITING_ACTION');
       if (!validation.success) {
         return validation;
       }
@@ -321,7 +321,7 @@ class BlackjackService {
         }
 
         // Chuyển trạng thái sang lượt nhà cái
-        gameState.state = GAME_STATES.DEALER_TURN;
+        gameState.state = 'DEALER_TURN';
 
         // Nhà cái chơi
         const dealerResult = await this.playDealerTurn(userId);
@@ -347,7 +347,7 @@ class BlackjackService {
   async doubleDown(userId) {
     try {
       const game = cacheRepository.getGame(userId);
-      const validation = validationService.validateGameState(game, GAME_STATES.WAITING_ACTION);
+      const validation = validationService.validateGameState(game, 'WAITING_ACTION');
       if (!validation.success) {
         return validation;
       }
@@ -359,8 +359,8 @@ class BlackjackService {
           return { success: false, error: 'GAME_NOT_FOUND' };
         }
 
-        // Kiểm tra người chơi có đúng 2 lá không (nhân đôi chỉ được phép với 2 lá đầu)
-        if (gameState.playerCards.length !== 2) {
+        // Kiểm tra người chơi có đúng số lá để nhân đôi không
+        if (gameState.playerCards.length !== BLACKJACK_CONFIG.DOUBLE_DOWN_CARDS) {
           return { success: false, error: 'INVALID_GAME_STATE' };
         }
 
@@ -383,7 +383,7 @@ class BlackjackService {
         }
 
         // Nhân đôi số tiền cược
-        gameState.betAmount *= 2;
+        gameState.betAmount *= BLACKJACK_CONFIG.PAYOUTS.DOUBLE_DOWN_MULTIPLIER;
 
         // Rút một lá bài
         const drawResult = drawCard(gameState.deck);
@@ -399,7 +399,7 @@ class BlackjackService {
         gameState.playerScore = scoreData.score;
 
         // Kiểm tra người chơi có 21 điểm không - thắng ngay
-        if (scoreData.score === 21) {
+        if (scoreData.score === BLACKJACK_CONFIG.BLACKJACK_SCORE) {
           // Lật các lá bài của nhà cái
           gameState.dealerCards.forEach(card => {
             card.hidden = false;
@@ -407,10 +407,10 @@ class BlackjackService {
           const dealerScoreData = calculateScore(gameState.dealerCards);
           gameState.dealerScore = dealerScoreData.score;
 
-          gameState.state = GAME_STATES.FINISHED;
+          gameState.state = 'FINISHED';
 
           // Kiểm tra nhà cái cũng có 21 không - nếu có thì hòa
-          if (dealerScoreData.score === 21) {
+          if (dealerScoreData.score === BLACKJACK_CONFIG.BLACKJACK_SCORE) {
             const result = await this.#finishGame(userId, 'PUSH');
             cacheRepository.deleteGame(userId);
             return result;
@@ -430,7 +430,7 @@ class BlackjackService {
           const dealerScoreData = calculateScore(gameState.dealerCards);
           gameState.dealerScore = dealerScoreData.score;
 
-          gameState.state = GAME_STATES.FINISHED;
+          gameState.state = 'FINISHED';
           const result = await this.#finishGame(userId, 'XI_BAN');
           cacheRepository.deleteGame(userId);
           return result;
@@ -439,14 +439,14 @@ class BlackjackService {
         // Kiểm tra có quá 21 không
         if (isBust(gameState.playerCards)) {
           // Người chơi quá 21 - nhà cái vẫn cần chơi
-          // Nhà cái phải lật bài và rút đến khi > 15
-          gameState.state = GAME_STATES.DEALER_TURN;
+          // Nhà cái phải lật bài và rút đến khi >= DEALER_MIN_SCORE
+          gameState.state = 'DEALER_TURN';
           const dealerResult = await this.playDealerTurn(userId);
           return dealerResult;
         }
 
         // Tự động giữ bài (nhà cái chơi)
-        gameState.state = GAME_STATES.DEALER_TURN;
+        gameState.state = 'DEALER_TURN';
         const dealerResult = await this.playDealerTurn(userId);
         return dealerResult;
       });
@@ -479,8 +479,8 @@ class BlackjackService {
       let dealerScoreData = calculateScore(gameState.dealerCards);
       gameState.dealerScore = dealerScoreData.score;
 
-      // Nhà cái rút bài đến khi điểm > 15 (tức >= 16)
-      while (dealerScoreData.score <= 15) {
+      // Nhà cái rút bài đến khi điểm >= DEALER_MIN_SCORE
+      while (dealerScoreData.score < BLACKJACK_CONFIG.DEALER_MIN_SCORE) {
         // Rút một lá bài
         const drawResult = drawCard(gameState.deck);
         if (!drawResult.card) {
@@ -497,7 +497,7 @@ class BlackjackService {
       }
 
       // Game kết thúc - tính kết quả
-      gameState.state = GAME_STATES.FINISHED;
+      gameState.state = 'FINISHED';
       const result = await this.#finishGame(userId, null);
       cacheRepository.deleteGame(userId);
 
@@ -548,13 +548,13 @@ class BlackjackService {
       if (bustReason === 'XI_BAN' || bustReason === 'XI_LAT') {
         // Xì Bàn hoặc Xì Lát - thắng ngay với tỷ lệ x2
         resultType = bustReason;
-        winnings = betAmount * 2; // Tỷ lệ x2 (betAmount + 2× winnings = 3× betAmount)
-        coinChange = betAmount * 2; // Thay đổi ròng (đã trừ betAmount trước đó)
+        winnings = betAmount * BLACKJACK_CONFIG.PAYOUTS.SPECIAL_WIN_MULTIPLIER; // Tỷ lệ x2 (betAmount + 2× winnings = 3× betAmount)
+        coinChange = betAmount * BLACKJACK_CONFIG.PAYOUTS.SPECIAL_WIN_MULTIPLIER; // Thay đổi ròng (đã trừ betAmount trước đó)
       } else if (bustReason === 'TWENTY_ONE') {
         // Người chơi có 21 điểm - thắng ngay với tỷ lệ x1
         resultType = 'TWENTY_ONE';
-        winnings = betAmount; // Tỷ lệ 1:1
-        coinChange = betAmount; // Thay đổi ròng (đã trừ betAmount trước đó)
+        winnings = betAmount * BLACKJACK_CONFIG.PAYOUTS.NORMAL_WIN_MULTIPLIER; // Tỷ lệ 1:1
+        coinChange = betAmount * BLACKJACK_CONFIG.PAYOUTS.NORMAL_WIN_MULTIPLIER; // Thay đổi ròng (đã trừ betAmount trước đó)
       } else if (bustReason === 'PUSH') {
         // Hòa - hoàn lại betAmount
         resultType = 'PUSH';
@@ -563,7 +563,7 @@ class BlackjackService {
       } else {
         // Kết thúc game bình thường - áp dụng luật kết quả Xì Dách
         // Luật 1: Cả A và B đều > 21 → HÒA
-        if (playerScore > 21 && dealerScore > 21) {
+        if (playerScore > BLACKJACK_CONFIG.BLACKJACK_SCORE && dealerScore > BLACKJACK_CONFIG.BLACKJACK_SCORE) {
           resultType = 'PUSH';
           coinChange = 0; // Hoàn lại betAmount
           winnings = 0;
@@ -574,8 +574,8 @@ class BlackjackService {
           coinChange = 0; // Hoàn lại betAmount
           winnings = 0;
         }
-        // Luật 3: A <= 15 và B > 21 → HÒA
-        else if (playerScore <= 15 && dealerScore > 21) {
+        // Luật 3: A <= PUSH_SCORE_THRESHOLD và B > 21 → HÒA
+        else if (playerScore <= BLACKJACK_CONFIG.PUSH_SCORE_THRESHOLD && dealerScore > BLACKJACK_CONFIG.BLACKJACK_SCORE) {
           resultType = 'PUSH';
           coinChange = 0; // Hoàn lại betAmount
           winnings = 0;
@@ -583,24 +583,24 @@ class BlackjackService {
         // Luật 4: A > B → A THẮNG
         else if (playerScore > dealerScore) {
           // Nhưng nếu người chơi quá 21, người chơi thua
-          if (playerScore > 21) {
+          if (playerScore > BLACKJACK_CONFIG.BLACKJACK_SCORE) {
             resultType = 'PLAYER_BUST';
             coinChange = -betAmount;
             winnings = 0;
           } else {
             resultType = 'PLAYER_WIN';
-            winnings = betAmount; // Tỷ lệ 1:1
-            coinChange = betAmount;
+            winnings = betAmount * BLACKJACK_CONFIG.PAYOUTS.NORMAL_WIN_MULTIPLIER; // Tỷ lệ 1:1
+            coinChange = betAmount * BLACKJACK_CONFIG.PAYOUTS.NORMAL_WIN_MULTIPLIER;
           }
         }
         // Luật 5: B > A → A THUA
         else if (dealerScore > playerScore) {
           // Nhưng nếu nhà cái quá 21 và người chơi không quá 21, người chơi thắng
-          if (dealerScore > 21 && playerScore <= 21) {
+          if (dealerScore > BLACKJACK_CONFIG.BLACKJACK_SCORE && playerScore <= BLACKJACK_CONFIG.BLACKJACK_SCORE) {
             resultType = 'DEALER_BUST';
-            winnings = betAmount; // Tỷ lệ 1:1
-            coinChange = betAmount;
-          } else if (playerScore > 21) {
+            winnings = betAmount * BLACKJACK_CONFIG.PAYOUTS.NORMAL_WIN_MULTIPLIER; // Tỷ lệ 1:1
+            coinChange = betAmount * BLACKJACK_CONFIG.PAYOUTS.NORMAL_WIN_MULTIPLIER;
+          } else if (playerScore > BLACKJACK_CONFIG.BLACKJACK_SCORE) {
             resultType = 'PLAYER_BUST';
             coinChange = -betAmount;
             winnings = 0;

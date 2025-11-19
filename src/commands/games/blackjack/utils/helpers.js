@@ -1,7 +1,8 @@
 /**
  * Các hàm helper cho game Blackjack
  */
-import { DECK_KEYS, getCard, ACE_HIGH_VALUE, ACE_LOW_VALUE } from './constants.js';
+import { DECK_KEYS, getCard } from './constants.js';
+import { BLACKJACK_CONFIG } from './config.js';
 
 /**
  * Xáo trộn bộ bài sử dụng thuật toán Fisher-Yates
@@ -41,7 +42,7 @@ export function calculateScore(cards) {
   const nonAces = [];
 
   for (const card of cards) {
-    if (card.value === ACE_HIGH_VALUE) {
+    if (card.value === BLACKJACK_CONFIG.ACE_HIGH_VALUE) {
       aces.push(card);
     } else {
       nonAces.push(card);
@@ -64,45 +65,45 @@ export function calculateScore(cards) {
 
   if (totalCards === 2 && aceCount === 1) {
     // Át + 1 lá → Át = 11
-    const score = baseScore + ACE_HIGH_VALUE;
+    const score = baseScore + BLACKJACK_CONFIG.ACE_HIGH_VALUE;
     return { score, isSoft: true };
   }
 
   if (totalCards === 3 && aceCount === 1) {
     // Át + 2 lá → Át = 10 hoặc 1 (nếu > 21 thì = 1)
     // Thử Át = 11 trước
-    const scoreWith11 = baseScore + ACE_HIGH_VALUE;
-    if (scoreWith11 <= 21) {
+    const scoreWith11 = baseScore + BLACKJACK_CONFIG.ACE_HIGH_VALUE;
+    if (scoreWith11 <= BLACKJACK_CONFIG.BLACKJACK_SCORE) {
       return { score: scoreWith11, isSoft: true };
     }
     // Nếu > 21, Át = 1
-    return { score: baseScore + ACE_LOW_VALUE, isSoft: false };
+    return { score: baseScore + BLACKJACK_CONFIG.ACE_LOW_VALUE, isSoft: false };
   }
 
   if (totalCards >= 3 && aceCount >= 2) {
     // Từ 3 cây trở lên có 2 Át → Át luôn = 1
-    const score = baseScore + aceCount * ACE_LOW_VALUE;
+    const score = baseScore + aceCount * BLACKJACK_CONFIG.ACE_LOW_VALUE;
     return { score, isSoft: false };
   }
 
   if (totalCards >= 4 && aceCount === 1) {
     // Át + 3 lá số → Át = 1
-    const score = baseScore + ACE_LOW_VALUE;
+    const score = baseScore + BLACKJACK_CONFIG.ACE_LOW_VALUE;
     return { score, isSoft: false };
   }
 
   // Trường hợp tổng quát: Cố gắng tối đa điểm mà không quá 21
   // Bắt đầu với tất cả Át = 11
-  let score = baseScore + aceCount * ACE_HIGH_VALUE;
+  let score = baseScore + aceCount * BLACKJACK_CONFIG.ACE_HIGH_VALUE;
   let usedAces = aceCount;
 
   // Nếu quá 21, chuyển Át thành 1 từng cái một
-  while (score > 21 && usedAces > 0) {
-    score -= ACE_HIGH_VALUE - ACE_LOW_VALUE; // Chuyển một Át từ 11 thành 1
+  while (score > BLACKJACK_CONFIG.BLACKJACK_SCORE && usedAces > 0) {
+    score -= BLACKJACK_CONFIG.ACE_HIGH_VALUE - BLACKJACK_CONFIG.ACE_LOW_VALUE; // Chuyển một Át từ 11 thành 1
     usedAces--;
   }
 
-  const isSoft = usedAces > 0 && score <= 21;
+  const isSoft = usedAces > 0 && score <= BLACKJACK_CONFIG.BLACKJACK_SCORE;
   return { score, isSoft };
 }
 
@@ -110,17 +111,20 @@ export function calculateScore(cards) {
  * Kiểm tra có Blackjack không (21 điểm với đúng 2 lá)
  */
 export function isBlackjack(cards) {
-  if (!cards || cards.length !== 2) return false;
+  if (!cards || cards.length !== BLACKJACK_CONFIG.INITIAL_CARDS) return false;
   const { score } = calculateScore(cards);
-  return score === 21;
+  return score === BLACKJACK_CONFIG.BLACKJACK_SCORE;
 }
 
 /**
  * Kiểm tra có đúng 2 Át không (Xì Bàn)
  */
 export function isTwoAces(cards) {
-  if (!cards || cards.length !== 2) return false;
-  return cards[0].value === ACE_HIGH_VALUE && cards[1].value === ACE_HIGH_VALUE;
+  if (!cards || cards.length !== BLACKJACK_CONFIG.INITIAL_CARDS) return false;
+  return (
+    cards[0].value === BLACKJACK_CONFIG.ACE_HIGH_VALUE &&
+    cards[1].value === BLACKJACK_CONFIG.ACE_HIGH_VALUE
+  );
 }
 
 /**
@@ -134,17 +138,21 @@ export function isXiBan(cards) {
  * Kiểm tra có Xì Lát không (Át + 10/J/Q/K = 21 với đúng 2 lá)
  */
 export function isXiLat(cards) {
-  if (!cards || cards.length !== 2) return false;
+  if (!cards || cards.length !== BLACKJACK_CONFIG.INITIAL_CARDS) return false;
 
   // Kiểm tra một lá là Át và lá kia là 10/J/Q/K (value = 10)
-  const hasAce = cards[0].value === ACE_HIGH_VALUE || cards[1].value === ACE_HIGH_VALUE;
-  const hasTen = cards[0].value === 10 || cards[1].value === 10;
+  const hasAce =
+    cards[0].value === BLACKJACK_CONFIG.ACE_HIGH_VALUE ||
+    cards[1].value === BLACKJACK_CONFIG.ACE_HIGH_VALUE;
+  const hasTen =
+    cards[0].value === BLACKJACK_CONFIG.FACE_CARD_VALUE ||
+    cards[1].value === BLACKJACK_CONFIG.FACE_CARD_VALUE;
 
   if (!hasAce || !hasTen) return false;
 
   // Xác minh điểm chính xác là 21
   const { score } = calculateScore(cards);
-  return score === 21;
+  return score === BLACKJACK_CONFIG.BLACKJACK_SCORE;
 }
 
 /**
@@ -152,7 +160,7 @@ export function isXiLat(cards) {
  */
 export function isBust(cards) {
   const { score } = calculateScore(cards);
-  return score > 21;
+  return score > BLACKJACK_CONFIG.BLACKJACK_SCORE;
 }
 
 /**

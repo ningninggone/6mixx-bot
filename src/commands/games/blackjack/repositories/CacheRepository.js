@@ -1,11 +1,13 @@
 /**
  * Repository quản lý trạng thái game và cơ chế lock
  */
+import { BLACKJACK_CONFIG } from '../utils/config.js';
+
 class CacheRepository {
   #games = new Map(); // userId -> gameState
   #locks = new Map(); // userId -> Promise
   #lockTimestamps = new Map(); // userId -> timestamp (để phát hiện timeout)
-  #LOCK_TIMEOUT = 5 * 60 * 1000; // 5 phút
+  #LOCK_TIMEOUT = BLACKJACK_CONFIG.LOCK_TIMEOUT;
 
   /**
    * Lấy trạng thái game của user

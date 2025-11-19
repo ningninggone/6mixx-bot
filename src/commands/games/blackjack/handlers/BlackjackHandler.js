@@ -9,7 +9,6 @@ import {
 } from '../../../../utils/createEmbed.js';
 import { BLACKJACK_MESSAGES } from '../utils/messages.js';
 import { formatCards, calculateScore, formatCoinAmount } from '../utils/helpers.js';
-import { GAME_STATES } from '../utils/constants.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { logger } from '../../../../utils/logger.js';
@@ -95,7 +94,7 @@ class BlackjackHandler {
     const gameState = result.data.gameState;
 
     // Kiểm tra game đã kết thúc chưa (quá 21)
-    if (gameState.state === GAME_STATES.FINISHED) {
+    if (gameState.state === 'FINISHED') {
       await this.#updateFinishedGame(interaction, result.data);
       return true;
     }

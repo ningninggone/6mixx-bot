@@ -28,24 +28,3 @@ export function getAllCards() {
     ...playingCard[key]
   }));
 }
-
-// ============================================
-// TRẠNG THÁI GAME
-// ============================================
-
-export const GAME_STATES = {
-  WAITING_ACTION: 'WAITING_ACTION',
-  DEALER_TURN: 'DEALER_TURN',
-  FINISHED: 'FINISHED'
-};
-
-// ============================================
-// GIÁ TRỊ LÁ BÀI
-// ============================================
-
-/**
- * Át có thể là 1 hoặc 11
- * Các lá bài khác sử dụng giá trị từ playingCard
- */
-export const ACE_LOW_VALUE = 1;
-export const ACE_HIGH_VALUE = 11;
