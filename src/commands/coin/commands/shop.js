@@ -142,13 +142,20 @@ function createNavigationButtons(currentPage, totalPages) {
 /**
  * Create subcategory select menu
  */
-function createSubcategorySelect(subcategories) {
+function createSubcategorySelect(subcategories, selectedSubcategoryId = null) {
   const options = subcategories.map(sub => {
     // Truncate name if too long for select option (max 100 chars)
     const label = sub.name.length > 100 ? sub.name.substring(0, 97) + '...' : sub.name;
     const value = sub._id.toString();
+    const isSelected = selectedSubcategoryId && value === selectedSubcategoryId.toString();
 
-    return new StringSelectMenuOptionBuilder().setLabel(label).setValue(value);
+    const option = new StringSelectMenuOptionBuilder().setLabel(label).setValue(value);
+
+    if (isSelected) {
+      option.setDefault(true);
+    }
+
+    return option;
   });
 
   const select = new StringSelectMenuBuilder()
@@ -253,7 +260,7 @@ async function showShopByCategoryName(message, categoryName) {
     // Create embed and components
     const embed = createShopEmbed(products, category.name, defaultSubcategory.name, 1, totalPages);
     const navButtons = createNavigationButtons(1, totalPages);
-    const subcategorySelect = createSubcategorySelect(subcategories);
+    const subcategorySelect = createSubcategorySelect(subcategories, defaultSubcategory._id);
 
     await message.reply({
       embeds: [embed],

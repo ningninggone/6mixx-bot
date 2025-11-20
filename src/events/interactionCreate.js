@@ -146,7 +146,7 @@ export default {
             // Create new embed and components
             const newEmbed = createShopEmbed(products, category.name, subcategoryName, 1, totalPages);
             const newNavButtons = createNavigationButtons(1, totalPages);
-            const newSubcategorySelect = createSubcategorySelect(subcategories);
+            const newSubcategorySelect = createSubcategorySelect(subcategories, subcategoryId);
 
             // Update message
             await interaction.update({
@@ -349,7 +349,7 @@ export default {
             // Create new embed and components
             const newEmbed = createShopEmbed(products, category.name, subcategory.name, newPage, totalPages);
             const newNavButtons = createNavigationButtons(newPage, totalPages);
-            const newSubcategorySelect = createSubcategorySelect(subcategories);
+            const newSubcategorySelect = createSubcategorySelect(subcategories, subcategory._id);
 
             // Update message
             await interaction.update({
