@@ -29,7 +29,7 @@ const shopPurchaseItemSchema = new mongoose.Schema(
 
 // Indexes
 shopPurchaseItemSchema.index({ purchaseId: 1 });
-shopPurchaseItemSchema.index({ productId: 1 });
-shopPurchaseItemSchema.index({ productVersionId: 1 });
+shopPurchaseItemSchema.index({ productId: 1, createdAt: -1 }); // Query lịch sử mua sản phẩm
+shopPurchaseItemSchema.index({ productVersionId: 1, createdAt: -1 }); // Query lịch sử mua version
 
 export const ShopPurchaseItem = mongoose.model('ShopPurchaseItem', shopPurchaseItemSchema);

@@ -19,4 +19,7 @@ const shopSubcategorySchema = new mongoose.Schema(
 // Unique constraint
 shopSubcategorySchema.index({ name: 1, categoryId: 1 }, { unique: true });
 
+// Index cho query subcategories theo category
+shopSubcategorySchema.index({ categoryId: 1 });
+
 export const ShopSubcategory = mongoose.model('ShopSubcategory', shopSubcategorySchema);
