@@ -1,220 +1,144 @@
-import {
-  createSuccessEmbed,
-  createErrorEmbed,
-  createWarningEmbed
-} from '../../../utils/createEmbed.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { createInfoEmbed, createErrorEmbed } from '../../../utils/createEmbed.js';
+import { ShopProduct, User } from '../../../database/models/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
-import { shopService } from '../services/index.js';
-import { COIN_MESSAGES } from '../utils/messages.js';
 import { logger } from '../../../utils/logger.js';
 
 export default {
   name: 'buy',
   aliases: ['mua'],
-  description: 'Mua album từ cửa hàng',
+  description: 'Mua sản phẩm từ cửa hàng MixxShop (.buy <mã> [số lượng])',
 
   async execute(message, args) {
     try {
-      // Validation 1: Check album ID provided
-      const albumId = args[0]?.toUpperCase();
-      if (!albumId) {
-        const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.BUY.MISSING_INFO.title,
-          description: COIN_MESSAGES.INFO.BUY.MISSING_INFO.description
+      // Validation: Check product code provided
+      const productCode = args[0]?.toUpperCase();
+
+      if (!productCode) {
+        const embed = createErrorEmbed({
+          title: 'Thiếu thông tin',
+          description:
+            'Vui lòng cung cấp mã sản phẩm!\n\n**Cách sử dụng:** `.buy <mã sản phẩm> [số lượng]`\n**Ví dụ:** `.buy MV001` hoặc `.buy MV001 2`'
         });
         return message.reply({ embeds: [embed] });
       }
 
-      // Debug: Log albumId
-      logger.info(`User: ${message.author.username}, albumId: "${albumId}"`, {
-        module: 'BuyCommand',
-        function: 'execute',
-        user: message.author.id
-      });
+      // Parse quantity (optional, default to 1)
+      const quantityStr = args[1];
+      let quantity = 1; // Default quantity
 
-      // Prepare result variable
-      let result;
-
-      // Check if this is an upgrade purchase
-      if (albumId.startsWith('UPGRADE_')) {
-        // This is an upgrade purchase
-        const upgrade = await shopService.getUpgradeById(albumId);
-        if (!upgrade) {
-          const embed = createWarningEmbed({
-            title: 'Gói nâng cấp không tồn tại',
-            description: `Gói nâng cấp **${albumId}** không tồn tại.`
+      if (quantityStr) {
+        quantity = parseInt(quantityStr);
+        if (isNaN(quantity) || quantity < 1) {
+          const embed = createErrorEmbed({
+            title: 'Số lượng không hợp lệ',
+            description:
+              'Vui lòng nhập số lượng hợp lệ (tối thiểu 1)!\n\n**Cách sử dụng:** `.buy <mã sản phẩm> [số lượng]`\n**Ví dụ:** `.buy MV001` hoặc `.buy MV001 2`'
           });
           return message.reply({ embeds: [embed] });
         }
+      }
 
-        // Purchase upgrade
-        result = await shopService.purchaseUpgrade(message.author.id, albumId);
-        logger.info(`Upgrade result: ${JSON.stringify(result)}`, {
+      logger.info(
+        `Buy command: ${message.author.username}, productCode: "${productCode}", quantity: ${quantity}`,
+        {
           module: 'BuyCommand',
           function: 'execute',
           user: message.author.id
-        });
-      } else if (shopService.getAlbumById(albumId)) {
-        // This is an album purchase
-        // Purchase album
-        result = await shopService.purchaseAlbum(message.author.id, albumId, message.member);
-        logger.info(`Album result: ${JSON.stringify(result)}`, {
-          module: 'BuyCommand',
-          function: 'execute',
-          user: message.author.id
-        });
-      } else {
-        // Invalid album ID format
-        const embed = createWarningEmbed({
-          title: 'ID không hợp lệ',
-          description: `ID **${albumId}** không hợp lệ. Sử dụng ID từ cửa hàng (.shop album hoặc .shop booster)`
+        }
+      );
+
+      // Find product by code
+      const product = await ShopProduct.findOne({ code: productCode });
+      if (!product) {
+        const embed = createErrorEmbed({
+          title: 'Sản phẩm không tồn tại',
+          description: `Không tìm thấy sản phẩm với mã **${productCode}**!\n\nSử dụng lệnh \`.shop\` để xem danh sách sản phẩm và mã của chúng.`
         });
         return message.reply({ embeds: [embed] });
       }
 
-      // Handle purchase result
-      if (!result || !result.success) {
-        switch (result.error) {
-          case 'ALREADY_OWNED': {
-            const album = shopService.getAlbumById(albumId);
-            const embed = createWarningEmbed({
-              title: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.title,
-              description: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.description(album.name)
-            });
-            return message.reply({ embeds: [embed] });
-          }
+      // Product versions will be checked during actual purchase in button handler
+      // const hasVersions = await ShopProductVersion.countDocuments({ productId: product._id }) > 0;
 
-          case 'ALREADY_HAS_HIGHER_MULTIPLIER': {
-            const embed = createWarningEmbed({
-              title: 'Đã có gói cao hơn',
-              description: 'Bạn đã có gói nâng cấp cao hơn hoặc bằng gói này rồi.'
-            });
-            return message.reply({ embeds: [embed] });
-          }
+      // Calculate total cost
+      const totalCost = product.price * quantity;
 
-          case 'UPGRADE_NOT_FOUND': {
-            const embed = createWarningEmbed({
-              title: 'Gói nâng cấp không tồn tại',
-              description: `Gói nâng cấp **${albumId}** không tồn tại.`
-            });
-            return message.reply({ embeds: [embed] });
-          }
-
-          case 'INSUFFICIENT_BALANCE': {
-            if (albumId.startsWith('UPGRADE_')) {
-              const upgrade = await shopService.getUpgradeById(albumId);
-              const shortBy = upgrade.cost - result.currentBalance;
-              const embed = createErrorEmbed({
-                title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.title,
-                description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.description(
-                  upgrade.cost.toLocaleString(),
-                  result.currentBalance.toLocaleString(),
-                  shortBy.toLocaleString()
-                )
-              });
-              return message.reply({ embeds: [embed] });
-            } else {
-              const album = shopService.getAlbumById(albumId);
-              const shortBy = album.value - result.currentBalance;
-              const embed = createErrorEmbed({
-                title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.title,
-                description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.description(
-                  album.value.toLocaleString(),
-                  result.currentBalance.toLocaleString(),
-                  shortBy.toLocaleString()
-                )
-              });
-              return message.reply({ embeds: [embed] });
-            }
-          }
-
-          case 'USER_NOT_FOUND': {
-            const embed = createErrorEmbed({
-              title: COIN_MESSAGES.INFO.BUY.USER_NOT_FOUND.title,
-              description: COIN_MESSAGES.INFO.BUY.USER_NOT_FOUND.description
-            });
-            return message.reply({ embeds: [embed] });
-          }
-
-          case 'DATABASE_ERROR':
-          default: {
-            const embed = createErrorEmbed({
-              title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
-              description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
-            });
-            return message.reply({ embeds: [embed] });
-          }
-        }
+      // Get user balance
+      const user = await User.findOne({ userId: message.author.id });
+      if (!user) {
+        const embed = createErrorEmbed({
+          title: 'Người dùng chưa đăng ký',
+          description: 'Bạn chưa có tài khoản coin! Hãy sử dụng lệnh khác để đăng ký trước.'
+        });
+        return message.reply({ embeds: [embed] });
       }
 
-      // Success - create notification embed
-      let embed;
+      const currentBalance = user.balance || 0;
+      const newBalance = currentBalance - totalCost;
 
-      if (albumId.startsWith('UPGRADE_')) {
-        // Upgrade purchase success
-        const fields = [
-          {
-            name: '🎯 GÓI NÂNG CẤP',
-            value: `**${result.data.upgradeName}**\n`,
-            inline: false
-          },
-          {
-            name: '📊 THAY ĐỔI',
-            value: `Trước: **${result.data.oldMultiplier}x**\nSau: **${result.data.newMultiplier}x**`,
-            inline: true
-          },
-          {
-            name: '💰 SỐ DƯ MỚI',
-            value: `**${result.data.newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
-          }
-        ];
-
-        embed = createSuccessEmbed({
-          title: '🎉 NÂNG CẤP THÀNH CÔNG!',
-          fields
+      // Check if user has enough balance
+      if (currentBalance < totalCost) {
+        const shortBy = totalCost - currentBalance;
+        const embed = createErrorEmbed({
+          title: 'Không đủ coin',
+          description: `Bạn cần **${totalCost.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} nhưng chỉ có **${currentBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}.\n\n**Thiếu:** ${shortBy.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
         });
-      } else {
-        // Album purchase success
-        const album = shopService.getAlbumById(albumId);
-        const fields = [
-          {
-            name: COIN_MESSAGES.INFO.BUY.SUCCESS.ALBUM_FIELD,
-            value: `${album.emoji} **${album.name}**`,
-            inline: false
-          },
-          {
-            name: COIN_MESSAGES.INFO.BUY.SUCCESS.BALANCE_FIELD,
-            value: `**${result.data.newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
-          },
-          {
-            name: COIN_MESSAGES.INFO.BUY.SUCCESS.TOTAL_ALBUMS_FIELD,
-            value: `**${result.data.totalAlbums}** album`,
-            inline: true
-          }
-        ];
-
-        // Add role info if applicable
-        if (result.data.roleId) {
-          fields.push({
-            name: COIN_MESSAGES.INFO.BUY.SUCCESS.ROLE_FIELD,
-            value: `<@&${result.data.roleId}>`,
-            inline: false
-          });
-        }
-
-        embed = createSuccessEmbed({
-          title: COIN_MESSAGES.INFO.BUY.SUCCESS.title,
-          description: COIN_MESSAGES.INFO.BUY.SUCCESS.description(
-            message.author.toString(),
-            album.name
-          ),
-          fields
-        });
+        return message.reply({ embeds: [embed] });
       }
 
-      await message.reply({ embeds: [embed] });
+      // Create confirmation embed
+      const confirmEmbed = createInfoEmbed({
+        title: 'Xác nhận mua hàng',
+        description: `Bạn có đồng ý mua **${product.name}** không?`,
+        fields: [
+          {
+            name: '🏷️ Sản phẩm',
+            value: `**${product.name}**\nMã: **${product.code}**`,
+            inline: false
+          },
+          {
+            name: '📦 Số lượng',
+            value: `**${quantity}**`,
+            inline: true
+          },
+          {
+            name: '💰 Thành tiền',
+            value: `**${totalCost.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: true
+          },
+          {
+            name: '💵 Số dư hiện tại',
+            value: `**${currentBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: true
+          },
+          {
+            name: '💵 Số dư sau thanh toán',
+            value: `**${newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: true
+          }
+        ],
+        footer: {
+          text: 'Nhấn "Thanh toán" để xác nhận hoặc "Hủy" để hủy giao dịch'
+        }
+      });
+
+      // Create buttons
+      const buttons = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`buy_confirm_${message.author.id}_${productCode}_${quantity}`)
+          .setLabel('💳 Thanh toán')
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId(`buy_cancel_${message.author.id}`)
+          .setLabel('❌ Hủy')
+          .setStyle(ButtonStyle.Danger)
+      );
+
+      await message.reply({
+        embeds: [confirmEmbed],
+        components: [buttons]
+      });
     } catch (error) {
       logger.error('Lỗi lệnh buy', error, {
         module: 'BuyCommand',
@@ -222,8 +146,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.INFO.BUY.ERROR.title,
-        description: COIN_MESSAGES.INFO.BUY.ERROR.description
+        title: 'Lỗi hệ thống',
+        description: 'Có lỗi xảy ra khi xử lý yêu cầu mua hàng!'
       });
       await message.reply({ embeds: [errorEmbed] });
     }

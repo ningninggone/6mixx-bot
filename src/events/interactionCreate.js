@@ -4,6 +4,7 @@ import { confessionHandler } from '../commands/confession/index.js';
 import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
 import { coinHandler } from '../commands/coin/index.js';
 import { blackjackHandler } from '../commands/games/blackjack/index.js';
+import { createSuccessEmbed, createErrorEmbed } from '../utils/createEmbed.js';
 import { logger } from '../utils/logger.js';
 import { COIN_CONFIG } from '../commands/coin/utils/config.js';
 
@@ -459,6 +460,240 @@ export default {
             content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
             flags: MessageFlags.Ephemeral
           });
+        }
+        return;
+      }
+
+      // ============================================
+      // BUY BUTTONS
+      // ============================================
+      if (customId.startsWith('buy_')) {
+        try {
+          await interaction.deferUpdate();
+
+          // Parse button data
+          const parts = customId.split('_');
+          const action = parts[1]; // confirm or cancel
+          const userId = parts[2];
+
+          // Only allow the original command user to interact
+          if (interaction.user.id !== userId) {
+            await interaction.followUp({
+              content: '❌ Chỉ người dùng lệnh mới có thể thao tác với giao dịch này!',
+              flags: MessageFlags.Ephemeral
+            });
+            return;
+          }
+
+          if (action === 'cancel') {
+            // Cancel purchase
+            const cancelEmbed = createErrorEmbed({
+              title: 'Đã hủy giao dịch',
+              description: 'Giao dịch mua hàng đã được hủy thành công.'
+            });
+
+            await interaction.editReply({
+              embeds: [cancelEmbed],
+              components: [] // Remove buttons
+            });
+
+            logger.info('Purchase cancelled by user', {
+              module: 'BuyCommand',
+              function: 'handleCancel',
+              user: interaction.user.id
+            });
+
+          } else if (action === 'confirm') {
+            // Process purchase
+            const productCode = parts[3];
+            const quantity = parseInt(parts[4]);
+
+            // Import required models
+            const { ShopProduct, ShopProductVersion, ShopPurchase, ShopPurchaseItem, User } = await import('../database/models/index.js');
+
+            // Get product
+            const product = await ShopProduct.findOne({ code: productCode });
+            if (!product) {
+              const errorEmbed = createErrorEmbed({
+                title: 'Lỗi hệ thống',
+                description: 'Sản phẩm không còn tồn tại!'
+              });
+              await interaction.editReply({
+                embeds: [errorEmbed],
+                components: []
+              });
+              return;
+            }
+
+            // Get product versions
+            const productVersions = await ShopProductVersion.find({ productId: product._id });
+
+            // Calculate total cost
+            const totalCost = product.price * quantity;
+
+            // Get and update user balance
+            const user = await User.findOne({ userId: interaction.user.id });
+            if (!user || user.balance < totalCost) {
+              const errorEmbed = createErrorEmbed({
+                title: 'Lỗi hệ thống',
+                description: 'Không đủ coin hoặc tài khoản không tồn tại!'
+              });
+              await interaction.editReply({
+                embeds: [errorEmbed],
+                components: []
+              });
+              return;
+            }
+
+            // Generate random versions if product has versions
+            let selectedVersions = [];
+            let versionDetails = '';
+
+            if (productVersions && productVersions.length > 0) {
+              // Random select versions for each quantity
+              for (let i = 0; i < quantity; i++) {
+                const randomVersion = productVersions[Math.floor(Math.random() * productVersions.length)];
+                selectedVersions.push(randomVersion);
+              }
+
+              // Group versions for display
+              const versionCounts = {};
+              selectedVersions.forEach(version => {
+                versionCounts[version.name] = (versionCounts[version.name] || 0) + 1;
+              });
+
+              versionDetails = '\n\n🎲 **Phiên bản nhận được:**';
+              Object.entries(versionCounts).forEach(([versionName, count]) => {
+                versionDetails += `\n• ${versionName}${count > 1 ? ` (x${count})` : ''}`;
+              });
+            }
+
+            // Start transaction
+            const session = await ShopPurchase.startSession();
+            session.startTransaction();
+
+            try {
+              // Update user balance
+              user.balance -= totalCost;
+              user.dailyIncome += (product.dailyIncome * quantity);
+              await user.save({ session });
+
+              // Create purchase record
+              const purchase = new ShopPurchase({
+                userId: interaction.user.id,
+                totalAmount: totalCost,
+                totalItems: quantity
+              });
+              await purchase.save({ session });
+
+              // Create purchase items
+              for (let i = 0; i < quantity; i++) {
+                const purchaseItem = new ShopPurchaseItem({
+                  purchaseId: purchase._id,
+                  productId: product._id,
+                  quantity: 1,
+                  price: product.price,
+                  versionId: selectedVersions[i]?._id || null
+                });
+                await purchaseItem.save({ session });
+              }
+
+              await session.commitTransaction();
+
+              // Success embed
+              const successEmbed = createSuccessEmbed({
+                title: '🎉 Mua hàng thành công!',
+                description: `Bạn đã mua thành công **${product.name}**!${versionDetails}`,
+                fields: [
+                  {
+                    name: '🏷️ Sản phẩm',
+                    value: `**${product.name}**\nMã: **${product.code}**`,
+                    inline: false
+                  },
+                  {
+                    name: '📦 Số lượng',
+                    value: `**${quantity}**`,
+                    inline: true
+                  },
+                  {
+                    name: '💰 Chi phí',
+                    value: `**${totalCost.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    inline: true
+                  },
+                  {
+                    name: '💵 Số dư mới',
+                    value: `**${user.balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    inline: true
+                  },
+                  {
+                    name: '📈 Thu nhập hàng ngày',
+                    value: `+**${(product.dailyIncome * quantity).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    inline: true
+                  }
+                ]
+              });
+
+              await interaction.editReply({
+                embeds: [successEmbed],
+                components: []
+              });
+
+              logger.info(`Purchase successful: ${interaction.user.username} bought ${quantity}x ${product.name}`, {
+                module: 'BuyCommand',
+                function: 'handleConfirm',
+                user: interaction.user.id,
+                productCode: productCode,
+                quantity: quantity,
+                totalCost: totalCost
+              });
+
+            } catch (dbError) {
+              await session.abortTransaction();
+
+              const errorEmbed = createErrorEmbed({
+                title: 'Lỗi giao dịch',
+                description: 'Có lỗi xảy ra trong quá trình thanh toán. Vui lòng thử lại!'
+              });
+              await interaction.editReply({
+                embeds: [errorEmbed],
+                components: []
+              });
+
+              logger.error('Purchase transaction failed', dbError, {
+                module: 'BuyCommand',
+                function: 'handleConfirm',
+                user: interaction.user.id,
+                productCode: productCode
+              });
+            } finally {
+              session.endSession();
+            }
+          }
+
+        } catch (error) {
+          logger.error('Buy button interaction error', error, {
+            module: 'BuyCommand',
+            function: 'handleButton',
+            user: interaction.user?.id,
+            customId: customId
+          });
+
+          const errorEmbed = createErrorEmbed({
+            title: 'Lỗi hệ thống',
+            description: 'Có lỗi xảy ra khi xử lý giao dịch!'
+          });
+
+          if (!interaction.replied && !interaction.deferred) {
+            await interaction.reply({
+              embeds: [errorEmbed],
+              flags: MessageFlags.Ephemeral
+            });
+          } else {
+            await interaction.followUp({
+              embeds: [errorEmbed],
+              flags: MessageFlags.Ephemeral
+            });
+          }
         }
         return;
       }
