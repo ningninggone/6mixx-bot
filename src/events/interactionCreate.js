@@ -190,7 +190,7 @@ export default {
             // Only show navigation buttons if there are more than 5 products (multiple pages)
             const components =
               totalPages > 1
-                ? [createNavigationButtons(1, totalPages), newSubcategorySelect]
+                ? [createNavigationButtons(1, totalPages, subcategoryId), newSubcategorySelect]
                 : [newSubcategorySelect];
 
             // Update message
@@ -337,25 +337,21 @@ export default {
             return;
           }
 
-          // Get current subcategory from embed description
-          const embedDescription = interaction.message.embeds[0]?.description || '';
-          const subcategoryNameMatch = embedDescription.match(/Danh mục: (.+)/);
-          if (!subcategoryNameMatch) {
+          // Get subcategory ID from button customId (format: shop_action_subcategoryId)
+          const customIdParts = customId.split('_');
+          if (customIdParts.length < 3) {
             await interaction.reply({
-              content: '❌ Không thể xác định danh mục con!',
+              content: '❌ Lỗi định dạng button!',
               flags: MessageFlags.Ephemeral
             });
             return;
           }
 
-          const subcategoryName = subcategoryNameMatch[1];
+          const subcategoryId = customIdParts[2];
 
-          // Get subcategory ID from name
+          // Get subcategory from ID
           const { ShopSubcategory } = await import('../database/models/ShopSubcategory.js');
-          const subcategory = await ShopSubcategory.findOne({
-            name: subcategoryName,
-            categoryId: category._id
-          });
+          const subcategory = await ShopSubcategory.findById(subcategoryId);
           if (!subcategory) {
             await interaction.reply({
               content: '❌ Không tìm thấy danh mục con!',
@@ -373,13 +369,14 @@ export default {
           }
 
           let newPage = currentPage;
+          const action = customIdParts[1]; // shop_[action]_subcategoryId
 
           // Handle navigation
-          if (customId === 'shop_first') {
+          if (action === 'first') {
             newPage = 1;
-          } else if (customId === 'shop_prev' && currentPage > 1) {
+          } else if (action === 'prev' && currentPage > 1) {
             newPage = currentPage - 1;
-          } else if (customId === 'shop_next') {
+          } else if (action === 'next') {
             // Get total pages for current subcategory
             const shopModule = await import('../commands/coin/commands/shop.js');
             const { getProducts } = shopModule;
@@ -389,14 +386,14 @@ export default {
             } else {
               return; // Already at last page
             }
-          } else if (customId === 'shop_last') {
+          } else if (action === 'last') {
             // Get total pages for current subcategory
             const shopModule = await import('../commands/coin/commands/shop.js');
             const { getProducts } = shopModule;
             const { totalPages } = await getProducts(subcategory._id, 1, 5);
             newPage = totalPages;
           } else {
-            return; // Unknown button
+            return; // Unknown action
           }
 
           // Update embed if page changed
@@ -427,7 +424,10 @@ export default {
             // Only show navigation buttons if there are more than 5 products (multiple pages)
             const components =
               totalPages > 1
-                ? [createNavigationButtons(newPage, totalPages), newSubcategorySelect]
+                ? [
+                    createNavigationButtons(newPage, totalPages, subcategory._id),
+                    newSubcategorySelect
+                  ]
                 : [newSubcategorySelect];
 
             // Update message

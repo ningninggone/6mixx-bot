@@ -98,28 +98,28 @@ function createShopEmbed(products, categoryName, subcategoryName, currentPage, t
 /**
  * Create navigation buttons
  */
-function createNavigationButtons(currentPage, totalPages) {
+function createNavigationButtons(currentPage, totalPages, subcategoryId) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
-      .setCustomId('shop_first')
+      .setCustomId(`shop_first_${subcategoryId}`)
       .setLabel(MESSAGES.BUTTON_LABELS.FIRST)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === 1),
 
     new ButtonBuilder()
-      .setCustomId('shop_prev')
+      .setCustomId(`shop_prev_${subcategoryId}`)
       .setLabel(MESSAGES.BUTTON_LABELS.PREV)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === 1),
 
     new ButtonBuilder()
-      .setCustomId('shop_next')
+      .setCustomId(`shop_next_${subcategoryId}`)
       .setLabel(MESSAGES.BUTTON_LABELS.NEXT)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === totalPages),
 
     new ButtonBuilder()
-      .setCustomId('shop_last')
+      .setCustomId(`shop_last_${subcategoryId}`)
       .setLabel(MESSAGES.BUTTON_LABELS.LAST)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === totalPages)
@@ -267,7 +267,7 @@ async function showShopByCategoryName(message, categoryName) {
     // Only show navigation buttons if there are more than 5 products (multiple pages)
     const components =
       totalPages > 1
-        ? [createNavigationButtons(1, totalPages), subcategorySelect]
+        ? [createNavigationButtons(1, totalPages, defaultSubcategory._id), subcategorySelect]
         : [subcategorySelect];
 
     await message.reply({
