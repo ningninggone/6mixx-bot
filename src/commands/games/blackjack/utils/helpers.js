@@ -28,9 +28,8 @@ export function createDeck() {
  *
  * Luật:
  * - Át + 1 lá → Át = 11
- * - Át + 2 lá số/hình → Át = 10 hoặc 1 (nếu > 21 thì = 1)
+ * - Át + 2 lá trở lên (3 lá trở lên) → Át chỉ có thể = 10 hoặc 1 (không thể = 11)
  * - Từ 3 cây trở lên có 2 Át → Át luôn = 1
- * - Át + 3 lá số → Át = 1
  */
 export function calculateScore(cards) {
   if (!cards || cards.length === 0) {
@@ -70,13 +69,14 @@ export function calculateScore(cards) {
   }
 
   if (totalCards === 3 && aceCount === 1) {
-    // Át + 2 lá → Át = 10 hoặc 1 (nếu > 21 thì = 1)
-    // Thử Át = 11 trước
-    const scoreWith11 = baseScore + BLACKJACK_CONFIG.ACE_HIGH_VALUE;
-    if (scoreWith11 <= BLACKJACK_CONFIG.BLACKJACK_SCORE) {
-      return { score: scoreWith11, isSoft: true };
+    // Át + 2 lá trở lên → Át chỉ có thể = 10 hoặc 1 (không thể = 11)
+    // Thử Át = 10 trước
+    const scoreWith10 = baseScore + 10;
+    if (scoreWith10 <= BLACKJACK_CONFIG.BLACKJACK_SCORE) {
+      return { score: scoreWith10, isSoft: false };
     }
-    // Nếu > 21, Át = 1
+
+    // Nếu > 21 với 10, Át = 1
     return { score: baseScore + BLACKJACK_CONFIG.ACE_LOW_VALUE, isSoft: false };
   }
 
@@ -87,24 +87,84 @@ export function calculateScore(cards) {
   }
 
   if (totalCards >= 4 && aceCount === 1) {
-    // Át + 3 lá số → Át = 1
-    const score = baseScore + BLACKJACK_CONFIG.ACE_LOW_VALUE;
-    return { score, isSoft: false };
+    // Át + 3 lá số trở lên → Át chỉ có thể = 10 hoặc 1 (không thể = 11)
+    // Thử Át = 10 trước
+    const scoreWith10 = baseScore + 10;
+    if (scoreWith10 <= BLACKJACK_CONFIG.BLACKJACK_SCORE) {
+      return { score: scoreWith10, isSoft: false };
+    }
+
+    // Nếu > 21 với 10, Át = 1
+    return { score: baseScore + BLACKJACK_CONFIG.ACE_LOW_VALUE, isSoft: false };
   }
 
   // Trường hợp tổng quát: Cố gắng tối đa điểm mà không quá 21
-  // Bắt đầu với tất cả Át = 11
-  let score = baseScore + aceCount * BLACKJACK_CONFIG.ACE_HIGH_VALUE;
-  let usedAces = aceCount;
+  // Với nhiều Át và tổng số lá >= 3, mỗi Át chỉ có thể là 10 hoặc 1 (không thể = 11)
+  // Logic: Thử từng giá trị từ cao xuống thấp để tìm điểm cao nhất <= 21
 
-  // Nếu quá 21, chuyển Át thành 1 từng cái một
-  while (score > BLACKJACK_CONFIG.BLACKJACK_SCORE && usedAces > 0) {
-    score -= BLACKJACK_CONFIG.ACE_HIGH_VALUE - BLACKJACK_CONFIG.ACE_LOW_VALUE; // Chuyển một Át từ 11 thành 1
-    usedAces--;
+  // Hàm đệ quy để thử tất cả các tổ hợp giá trị Át
+  function findBestScore(remainingAces, currentScore, hasSoftAce, totalCardsSoFar) {
+    if (remainingAces === 0) {
+      // Đã xử lý hết tất cả Át
+      if (currentScore <= BLACKJACK_CONFIG.BLACKJACK_SCORE) {
+        return { score: currentScore, isSoft: hasSoftAce };
+      }
+      return null; // Vượt quá 21
+    }
+
+    // Xác định giá trị Át có thể dùng
+    // Nếu tổng số lá (bao gồm Át còn lại) >= 3, Át chỉ có thể = 10 hoặc 1
+    // Nếu tổng số lá = 2, Át có thể = 11, 10, hoặc 1
+    let aceValues;
+    if (totalCardsSoFar + remainingAces >= 3) {
+      // 3 lá trở lên → Át chỉ có thể = 10 hoặc 1
+      aceValues = [
+        { value: 10, isSoft: false },
+        { value: BLACKJACK_CONFIG.ACE_LOW_VALUE, isSoft: false }
+      ];
+    } else {
+      // 2 lá → Át có thể = 11, 10, hoặc 1
+      aceValues = [
+        { value: BLACKJACK_CONFIG.ACE_HIGH_VALUE, isSoft: true },
+        { value: 10, isSoft: false },
+        { value: BLACKJACK_CONFIG.ACE_LOW_VALUE, isSoft: false }
+      ];
+    }
+
+    let bestResult = null;
+
+    for (const aceValue of aceValues) {
+      const newScore = currentScore + aceValue.value;
+      const newHasSoftAce = hasSoftAce || aceValue.isSoft;
+
+      // Nếu điểm đã vượt quá 21, không cần thử giá trị này
+      if (newScore > BLACKJACK_CONFIG.BLACKJACK_SCORE) {
+        continue;
+      }
+
+      // Thử tiếp với Át còn lại
+      const result = findBestScore(remainingAces - 1, newScore, newHasSoftAce, totalCardsSoFar + 1);
+
+      // Chọn kết quả tốt nhất (điểm cao nhất)
+      if (result && (!bestResult || result.score > bestResult.score)) {
+        bestResult = result;
+      }
+    }
+
+    return bestResult;
   }
 
-  const isSoft = usedAces > 0 && score <= BLACKJACK_CONFIG.BLACKJACK_SCORE;
-  return { score, isSoft };
+  const result = findBestScore(aceCount, baseScore, false, totalCards - aceCount);
+
+  // Nếu không tìm được tổ hợp nào <= 21, dùng giá trị thấp nhất (tất cả Át = 1)
+  if (!result) {
+    return {
+      score: baseScore + aceCount * BLACKJACK_CONFIG.ACE_LOW_VALUE,
+      isSoft: false
+    };
+  }
+
+  return result;
 }
 
 /**

@@ -148,8 +148,12 @@ class BlackjackService {
           return result;
         }
 
-        // Kiểm tra Xì Lát (Át + 10/J/Q/K = 21 với 2 lá) - thắng ngay với tỷ lệ x2
-        if (isXiLat(playerCards)) {
+        // Kiểm tra Xì Lát (Át + 10/J/Q/K = 21 với 2 lá) cho cả người chơi và nhà cái
+        const playerXiLat = isXiLat(playerCards);
+        const dealerXiLat = isXiLat(allDealerCards);
+
+        // Nếu cả hai đều có Xì Lát → HÒA
+        if (playerXiLat && dealerXiLat) {
           const tempGameState = {
             userId,
             betAmount,
@@ -164,15 +168,49 @@ class BlackjackService {
             createdAt: Date.now()
           };
           cacheRepository.setGame(userId, tempGameState);
+          const result = await this.#finishGame(userId, 'PUSH');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
 
-          // Kiểm tra nhà cái cũng có 21 không - nếu có thì hòa
-          if (dealerScoreDataAll.score === BLACKJACK_CONFIG.BLACKJACK_SCORE) {
-            const result = await this.#finishGame(userId, 'PUSH');
-            cacheRepository.deleteGame(userId);
-            return result;
-          }
-
+        // Nếu chỉ người chơi có Xì Lát → THẮNG x2
+        if (playerXiLat) {
+          const tempGameState = {
+            userId,
+            betAmount,
+            deck,
+            playerCards,
+            dealerCards: allDealerCards,
+            playerScore: playerScoreData.score,
+            dealerScore: dealerScoreDataAll.score,
+            state: 'FINISHED',
+            messageId,
+            channelId,
+            createdAt: Date.now()
+          };
+          cacheRepository.setGame(userId, tempGameState);
           const result = await this.#finishGame(userId, 'XI_LAT');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
+
+        // Nếu chỉ nhà cái có Xì Lát → NHÀ CÁI THẮNG
+        if (dealerXiLat) {
+          const tempGameState = {
+            userId,
+            betAmount,
+            deck,
+            playerCards,
+            dealerCards: allDealerCards,
+            playerScore: playerScoreData.score,
+            dealerScore: dealerScoreDataAll.score,
+            state: 'FINISHED',
+            messageId,
+            channelId,
+            createdAt: Date.now()
+          };
+          cacheRepository.setGame(userId, tempGameState);
+          const result = await this.#finishGame(userId, 'PLAYER_LOSE');
           cacheRepository.deleteGame(userId);
           return result;
         }
