@@ -39,17 +39,9 @@ export default {
         }
       }
 
-      logger.info(
-        `Buy command: ${message.author.username}, productCode: "${productCode}", quantity: ${quantity}`,
-        {
-          module: 'BuyCommand',
-          function: 'execute',
-          user: message.author.id
-        }
-      );
-
       // Find product by code
       const product = await ShopProduct.findOne({ code: productCode });
+
       if (!product) {
         const embed = createErrorEmbed({
           title: 'Sản phẩm không tồn tại',
