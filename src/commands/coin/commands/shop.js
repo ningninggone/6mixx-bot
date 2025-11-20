@@ -1,5 +1,4 @@
 import {
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -11,7 +10,8 @@ import { ShopCategory } from '../../../database/models/ShopCategory.js';
 import { ShopSubcategory } from '../../../database/models/ShopSubcategory.js';
 import { ShopProduct } from '../../../database/models/ShopProduct.js';
 import { ShopProductVersion } from '../../../database/models/ShopProductVersion.js';
-import { MESSAGES } from '../../../commands/confession/utils/messages.js';
+import { createInfoEmbed, createErrorEmbed } from '../../../utils/createEmbed.js';
+import { COIN_MESSAGES } from '../utils/messages.js';
 import { logger } from '../../../utils/logger.js';
 import { shopCache } from '../../../utils/shopCache.js';
 import { COIN_CONFIG } from '../utils/config.js';
@@ -26,9 +26,15 @@ async function getCategories() {
   if (!categories) {
     categories = await ShopCategory.find({}).sort({ position: 1, name: 1 });
     shopCache.set(cacheKey, categories);
-    console.log(`[CACHE] Cached ${categories.length} categories`);
+    logger.info(`Cached ${categories.length} categories`, {
+      module: 'ShopCommand',
+      function: 'getCategories'
+    });
   } else {
-    console.log(`[CACHE] Retrieved ${categories.length} categories from cache`);
+    logger.info(`Retrieved ${categories.length} categories from cache`, {
+      module: 'ShopCommand',
+      function: 'getCategories'
+    });
   }
 
   return categories;
@@ -44,9 +50,15 @@ async function getSubcategories(categoryId) {
   if (!subcategories) {
     subcategories = await ShopSubcategory.find({ categoryId }).sort({ position: 1, name: 1 });
     shopCache.set(cacheKey, subcategories);
-    console.log(`[CACHE] Cached ${subcategories.length} subcategories for category ${categoryId}`);
+    logger.info(`Cached ${subcategories.length} subcategories for category ${categoryId}`, {
+      module: 'ShopCommand',
+      function: 'getSubcategories'
+    });
   } else {
-    console.log(`[CACHE] Retrieved ${subcategories.length} subcategories from cache`);
+    logger.info(`Retrieved ${subcategories.length} subcategories from cache`, {
+      module: 'ShopCommand',
+      function: 'getSubcategories'
+    });
   }
 
   return subcategories;
@@ -82,9 +94,15 @@ async function getProducts(subcategoryId, page = 1, limit = COIN_CONFIG.SHOP_PRO
 
     result = { products, totalPages, total };
     shopCache.set(cacheKey, result);
-    console.log(`[CACHE] Cached products page ${page} for subcategory ${subcategoryId}`);
+    logger.info(`Cached products page ${page} for subcategory ${subcategoryId}`, {
+      module: 'ShopCommand',
+      function: 'getProducts'
+    });
   } else {
-    console.log(`[CACHE] Retrieved cached products page ${page} for subcategory ${subcategoryId}`);
+    logger.info(`Retrieved cached products page ${page} for subcategory ${subcategoryId}`, {
+      module: 'ShopCommand',
+      function: 'getProducts'
+    });
   }
 
   return result;
@@ -94,24 +112,15 @@ async function getProducts(subcategoryId, page = 1, limit = COIN_CONFIG.SHOP_PRO
  * Create shop embed
  */
 function createShopEmbed(products, categoryName, subcategoryName, currentPage, totalPages) {
-  const embed = new EmbedBuilder()
-    .setTitle(`Cửa hàng MixxShop - ${categoryName}`)
-    .setColor('#FF6B9D')
-    .setFooter({
-      text: `Trang ${currentPage}/${totalPages}`
-    })
-    .setTimestamp();
-
-  // Add product fields
-  products.forEach((product, index) => {
+  const fields = products.map((product, index) => {
     // Calculate product number based on current page and position
     // Assuming 5 products per page, calculate the sequential number
-    const itemsPerPage = 5; // This matches the limit used in getProducts calls
+    const itemsPerPage = COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE;
     const productNumber = (currentPage - 1) * itemsPerPage + index + 1;
 
     let value = `- Mã sản phẩm: **${product.code || 'N/A'}**\n`;
-    value += `- Giá sản phẩm: **${product.price.toLocaleString()}** <a:mixx_coin:1437095176362397821>\n`;
-    value += `- Tiền nhận hàng ngày: **${product.dailyIncome.toLocaleString()}** <a:mixx_coin:1437095176362397821>`;
+    value += `- Giá sản phẩm: **${product.price.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
+    value += `- Tiền nhận hàng ngày: **${product.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
 
     if (product.hasVersions && product.versions && product.versions.length > 0) {
       value += '\n- Các phiên bản (nhận ngẫu nhiên):';
@@ -120,14 +129,22 @@ function createShopEmbed(products, categoryName, subcategoryName, currentPage, t
       });
     }
 
-    embed.addFields({
+    return {
       name: `${productNumber}. ${product.name}`,
       value: value,
       inline: false
-    });
+    };
   });
 
-  return embed;
+  return createInfoEmbed({
+    title: `Cửa hàng MixxShop - ${categoryName}`,
+    fields: fields,
+    footer: {
+      text: `Trang ${currentPage}/${totalPages}`
+    },
+    hasTimestamp: true,
+    color: '#FF6B9D' // Custom color for shop
+  });
 }
 
 /**
@@ -137,25 +154,25 @@ function createNavigationButtons(currentPage, totalPages, subcategoryId) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`shop_first_${subcategoryId}`)
-      .setLabel(MESSAGES.BUTTON_LABELS.FIRST)
+      .setLabel(COIN_MESSAGES.BUTTON_LABELS.FIRST)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === 1),
 
     new ButtonBuilder()
       .setCustomId(`shop_prev_${subcategoryId}`)
-      .setLabel(MESSAGES.BUTTON_LABELS.PREV)
+      .setLabel(COIN_MESSAGES.BUTTON_LABELS.PREV)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === 1),
 
     new ButtonBuilder()
       .setCustomId(`shop_next_${subcategoryId}`)
-      .setLabel(MESSAGES.BUTTON_LABELS.NEXT)
+      .setLabel(COIN_MESSAGES.BUTTON_LABELS.NEXT)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === totalPages),
 
     new ButtonBuilder()
       .setCustomId(`shop_last_${subcategoryId}`)
-      .setLabel(MESSAGES.BUTTON_LABELS.LAST)
+      .setLabel(COIN_MESSAGES.BUTTON_LABELS.LAST)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === totalPages)
   );
@@ -212,22 +229,15 @@ async function showShopCategories(message) {
     const categories = await getCategories();
 
     if (categories.length === 0) {
-      const embed = new EmbedBuilder()
-        .setColor('#FF0000')
-        .setDescription('❌ Không có danh mục nào trong cửa hàng!');
+      const embed = createErrorEmbed({
+        title: 'Cửa hàng trống',
+        description: '❌ Không có danh mục nào trong cửa hàng!'
+      });
       return message.reply({ embeds: [embed] });
     }
 
-    // Create embed showing all categories and their subcategories
-    const embed = new EmbedBuilder()
-      .setTitle('Cửa hàng MixxShop')
-      .setDescription(
-        'Vui lòng lựa chọn danh mục để xem các sản phẩm hiện có\n\n**Cách sử dụng:**\n`.shop <tên danh mục>`\n\n**Ví dụ:**\n`.shop album`\n`.shop merch`\n`.shop fanlight`'
-      )
-      .setColor('#FF6B9D')
-      .setTimestamp();
-
-    // Add fields for each category with their subcategories
+    // Create fields for each category with their subcategories
+    const fields = [];
     for (const category of categories) {
       const subcategories = await getSubcategories(category._id);
       let subcategoryList = '';
@@ -240,12 +250,21 @@ async function showShopCategories(message) {
         });
       }
 
-      embed.addFields({
+      fields.push({
         name: category.name,
         value: subcategoryList,
         inline: false
       });
     }
+
+    const embed = createInfoEmbed({
+      title: 'Cửa hàng MixxShop',
+      description:
+        'Vui lòng lựa chọn danh mục để xem các sản phẩm hiện có\n\n**Cách sử dụng:**\n`.shop <tên danh mục>`\n\n**Ví dụ:**\n`.shop album`\n`.shop merch`\n`.shop fanlight`',
+      fields: fields,
+      hasTimestamp: true,
+      color: '#FF6B9D' // Custom color for shop
+    });
 
     await message.reply({
       embeds: [embed]
@@ -257,9 +276,10 @@ async function showShopCategories(message) {
       user: message.author?.id
     });
 
-    const embed = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setDescription('❌ Có lỗi xảy ra khi tải cửa hàng!');
+    const embed = createErrorEmbed({
+      title: 'Lỗi tải cửa hàng',
+      description: '❌ Có lỗi xảy ra khi tải cửa hàng!'
+    });
     await message.reply({ embeds: [embed] });
   }
 }
@@ -275,20 +295,20 @@ async function showShopByCategoryName(message, categoryName) {
     const category = categories.find(cat => cat.name.toLowerCase() === categoryName.toLowerCase());
 
     if (!category) {
-      const embed = new EmbedBuilder()
-        .setColor('#FF0000')
-        .setDescription(
-          `❌ Không tìm thấy danh mục "${categoryName}"!\n\n**Danh mục có sẵn:**\n${categories.map(cat => `- ${cat.name}`).join('\n')}`
-        );
+      const embed = createErrorEmbed({
+        title: 'Danh mục không tồn tại',
+        description: `❌ Không tìm thấy danh mục "${categoryName}"!\n\n**Danh mục có sẵn:**\n${categories.map(cat => `- ${cat.name}`).join('\n')}`
+      });
       return message.reply({ embeds: [embed] });
     }
 
     const subcategories = await getSubcategories(category._id);
 
     if (subcategories.length === 0) {
-      const embed = new EmbedBuilder()
-        .setColor('#FF0000')
-        .setDescription('❌ Không có danh mục con nào trong danh mục này!');
+      const embed = createErrorEmbed({
+        title: 'Danh mục trống',
+        description: '❌ Không có danh mục con nào trong danh mục này!'
+      });
       return message.reply({ embeds: [embed] });
     }
 
@@ -316,7 +336,10 @@ async function showShopByCategoryName(message, categoryName) {
 
     // Select menu and button interactions will be handled in interactionCreate.js
 
-    console.log('[SHOP DEBUG] Shop command setup completed successfully');
+    logger.info('Shop command setup completed successfully', {
+      module: 'ShopCommand',
+      function: 'showShopByCategoryName'
+    });
   } catch (error) {
     logger.error('Shop by category name error', error, {
       module: 'ShopCommand',
@@ -324,9 +347,10 @@ async function showShopByCategoryName(message, categoryName) {
       user: message.author?.id
     });
 
-    const embed = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setDescription('❌ Có lỗi xảy ra khi tải cửa hàng!');
+    const embed = createErrorEmbed({
+      title: 'Lỗi tải cửa hàng',
+      description: '❌ Có lỗi xảy ra khi tải cửa hàng!'
+    });
     await message.reply({ embeds: [embed] });
   }
 }
@@ -349,12 +373,18 @@ async function executeShop(message, args) {
 // Cache management functions
 export function invalidateShopCache(pattern = 'shop_') {
   shopCache.invalidate(pattern);
-  console.log(`[CACHE] Invalidated cache with pattern: ${pattern}`);
+  logger.info(`Invalidated cache with pattern: ${pattern}`, {
+    module: 'ShopCommand',
+    function: 'invalidateShopCache'
+  });
 }
 
 export function clearShopCache() {
   shopCache.clear();
-  console.log('[CACHE] Cleared all shop cache');
+  logger.info('Cleared all shop cache', {
+    module: 'ShopCommand',
+    function: 'clearShopCache'
+  });
 }
 
 export function getShopCacheStats() {
@@ -377,6 +407,29 @@ export default {
   description: 'Xem cửa hàng MixxShop với sản phẩm interactive',
 
   async execute(message, args) {
-    await executeShop(message, args);
+    try {
+      logger.info('Shop command executed', {
+        module: 'ShopCommand',
+        function: 'execute',
+        user: message.author?.id,
+        args: args
+      });
+
+      await executeShop(message, args);
+    } catch (error) {
+      logger.error('Shop command error', error, {
+        module: 'ShopCommand',
+        function: 'execute',
+        user: message.author?.id,
+        args: args
+      });
+
+      const embed = createErrorEmbed({
+        title: 'Lỗi lệnh shop',
+        description: '❌ Có lỗi xảy ra khi thực hiện lệnh shop!'
+      });
+
+      await message.reply({ embeds: [embed] });
+    }
   }
 };
