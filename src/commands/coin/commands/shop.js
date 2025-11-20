@@ -70,13 +70,13 @@ function createShopEmbed(products, categoryName, subcategoryName, currentPage, t
   // Add product fields
   products.forEach(product => {
     let value = `- Mã sản phẩm: **${product.code || 'N/A'}**\n`;
-    value += `- Giá sản phẩm: ${product.price.toLocaleString()} coins\n`;
-    value += `- Tiền nhận hàng ngày: ${product.dailyIncome.toLocaleString()} coins`;
+    value += `- Giá sản phẩm: **${product.price.toLocaleString()}** <a:mixx_coin:1437095176362397821>\n`;
+    value += `- Tiền nhận hàng ngày: **${product.dailyIncome.toLocaleString()}** <a:mixx_coin:1437095176362397821>`;
 
     if (product.hasVersions && product.versions && product.versions.length > 0) {
       value += '\n- Các phiên bản (nhận ngẫu nhiên):';
       product.versions.forEach(version => {
-        value += `\n★ ${version}`;
+        value += `\n★ *${version}*`;
       });
     }
 
