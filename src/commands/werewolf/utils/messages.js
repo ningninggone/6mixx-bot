@@ -8,27 +8,27 @@ export const MESSAGES = {
   // Common permission errors - Format: KHÔNG THỂ + [verb]
   PERMISSIONS: {
     ADMINISTRATOR: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN LỆNH',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ THỰC HIỆN LỆNH',
+      description:
         'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ Quản trị viên để được hỗ trợ.'
     },
     NOT_HOST_OR_ADMIN: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+      description:
         'Chỉ chủ phòng hoặc Quản trị viên mới có quyền thực hiện hành động này. Vui lòng kiểm tra lại quyền của bạn.'
     },
     ONLY_HOST: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-      DESCRIPTION: 'Chỉ chủ phòng mới có quyền thực hiện hành động này. Vui lòng liên hệ chủ phòng.'
+      title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+      description: 'Chỉ chủ phòng mới có quyền thực hiện hành động này. Vui lòng liên hệ chủ phòng.'
     },
     INVALID_PHASE: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+      description:
         'Thời điểm không phù hợp để thực hiện hành động này. Vui lòng kiểm tra lại giai đoạn hiện tại của trò chơi.'
     },
     NO_PERMISSION: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+      description:
         'Bạn không có quyền thực hiện hành động này. Vui lòng kiểm tra lại vai trò của bạn trong trò chơi.'
     }
   },
@@ -36,8 +36,8 @@ export const MESSAGES = {
   // System errors - Format: KHÔNG THỂ + [verb]
   SYSTEM: {
     ERROR: {
-      TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+      description:
         'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.'
     }
   },
@@ -53,13 +53,13 @@ export const MESSAGES = {
   // Wwcancel command
   WWCANCEL: {
     NO_ACTIVE_GAME: {
-      TITLE: 'KHÔNG TÌM THẤY VÁN CHƠI ĐANG HOẠT ĐỘNG',
-      DESCRIPTION:
+      title: 'KHÔNG TÌM THẤY VÁN CHƠI ĐANG HOẠT ĐỘNG',
+      description:
         'Hiện tại không có ván chơi Ma Sói nào đang hoạt động trong máy chủ này. Vui lòng kiểm tra lại.'
     },
     SUCCESS: {
-      TITLE: 'ĐÃ HỦY VÁN CHƠI',
-      DESCRIPTION: hostId =>
+      title: 'ĐÃ HỦY VÁN CHƠI',
+      description: hostId =>
         `Trò chơi Ma Sói đã được hủy thành công.\n\n` +
         `**Đã dọn dẹp:**\n` +
         `• Đã lưu trữ các luồng trò chơi\n` +
@@ -74,14 +74,14 @@ export const MESSAGES = {
   // Wwstart command
   WWSTART: {
     GAME_ALREADY_RUNNING: {
-      TITLE: 'KHÔNG THỂ BẮT ĐẦU VÁN CHƠI',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ BẮT ĐẦU VÁN CHƠI',
+      description:
         '**Đã có ván chơi Ma Sói đang chạy!**\n\n' +
         'Bot chỉ hỗ trợ 1 ván chơi cùng lúc. Vui lòng chờ ván chơi hiện tại kết thúc hoặc hủy ván chơi trước đó.'
     },
     LOBBY: {
-      TITLE: 'PHÒNG CHỜ ĐANG ĐƯỢC HIỂN THỊ',
-      DESCRIPTION: (hostId, playerCount) =>
+      title: 'PHÒNG CHỜ ĐANG ĐƯỢC HIỂN THỊ',
+      description: (hostId, playerCount) =>
         `Một đêm đen tối đang chờ đợi... Hãy tập hợp dân làng!\n\n` +
         `Chủ phòng: <@${hostId}>\n` +
         `Chế độ: Cơ bản\n` +
@@ -118,108 +118,108 @@ export const MESSAGES = {
   LOBBY_HANDLERS: {
     JOIN: {
       GAME_NOT_AVAILABLE: {
-        TITLE: 'KHÔNG THỂ THAM GIA',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ THAM GIA',
+        description:
           'Ván chơi không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại trạng thái ván chơi.'
       },
       ALREADY_JOINED: {
-        TITLE: 'ĐÃ THAM GIA',
-        DESCRIPTION: 'Bạn đã có mặt trong danh sách rồi. Hãy đợi ván chơi bắt đầu.'
+        title: 'ĐÃ THAM GIA',
+        description: 'Bạn đã có mặt trong danh sách rồi. Hãy đợi ván chơi bắt đầu.'
       },
       ROOM_FULL: {
-        TITLE: 'PHÒNG ĐÃ ĐẦY',
-        DESCRIPTION: maxPlayers =>
+        title: 'PHÒNG ĐÃ ĐẦY',
+        description: maxPlayers =>
           `Phòng đã đạt tối đa ${maxPlayers} người chơi. Hãy chờ ván sau nhé!`
       },
       DM_REQUIRED: {
-        TITLE: 'KHÔNG THỂ THAM GIA',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ THAM GIA',
+        description:
           'Bạn cần bật DM (tin nhắn riêng tư) để tham gia game Ma Sói. Vui lòng bật DM và thử lại.'
       },
       SUCCESS: {
-        TITLE: 'ĐÃ THAM GIA',
-        DESCRIPTION:
+        title: 'ĐÃ THAM GIA',
+        description:
           '**Chào mừng đến MixxVillage!**\n\nHãy chuẩn bị tinh thần cho một đêm dài lắm mộng...'
       },
       ERROR: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Đã xảy ra lỗi khi tham gia. Vui lòng thử lại sau.'
+        title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+        description: 'Đã xảy ra lỗi khi tham gia. Vui lòng thử lại sau.'
       }
     },
     LEAVE: {
       GAME_NOT_AVAILABLE: {
-        TITLE: 'KHÔNG THỂ RỜI',
-        DESCRIPTION: 'Ván chơi không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại.'
+        title: 'KHÔNG THỂ RỜI',
+        description: 'Ván chơi không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại.'
       },
       NOT_JOINED: {
-        TITLE: 'CHƯA THAM GIA',
-        DESCRIPTION: 'Bạn chưa tham gia phòng này. Vui lòng tham gia trước khi rời.'
+        title: 'CHƯA THAM GIA',
+        description: 'Bạn chưa tham gia phòng này. Vui lòng tham gia trước khi rời.'
       },
       SUCCESS: {
-        TITLE: 'ĐÃ RỜI PHÒNG',
-        DESCRIPTION: 'Bạn đã rời khỏi làng. Hẹn gặp lại trong các trò chơi tiếp theo!'
+        title: 'ĐÃ RỜI PHÒNG',
+        description: 'Bạn đã rời khỏi làng. Hẹn gặp lại trong các trò chơi tiếp theo!'
       },
       ERROR: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Đã xảy ra lỗi khi rời phòng. Vui lòng thử lại sau.'
+        title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+        description: 'Đã xảy ra lỗi khi rời phòng. Vui lòng thử lại sau.'
       }
     },
     START: {
       ONLY_HOST: {
-        TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-        DESCRIPTION: 'Chỉ chủ phòng mới có quyền bắt đầu trò chơi. Vui lòng liên hệ chủ phòng.'
+        title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+        description: 'Chỉ chủ phòng mới có quyền bắt đầu trò chơi. Vui lòng liên hệ chủ phòng.'
       },
       NOT_ENOUGH_PLAYERS: {
-        TITLE: 'CHƯA ĐỦ NGƯỜI CHƠI',
-        DESCRIPTION: (minPlayers, currentCount) =>
+        title: 'CHƯA ĐỦ NGƯỜI CHƠI',
+        description: (minPlayers, currentCount) =>
           `Cần tối thiểu **${minPlayers} người** để bắt đầu.\nHiện tại: **${currentCount} người**\n\nVui lòng chờ thêm người chơi.`,
         TITLE_DESC: `Chưa đủ người chơi để bắt đầu game.`
       },
       TOO_MANY_PLAYERS: {
-        TITLE: 'QUÁ NHIỀU NGƯỜI CHƠI',
-        DESCRIPTION: (maxPlayers, currentCount) =>
+        title: 'QUÁ NHIỀU NGƯỜI CHƠI',
+        description: (maxPlayers, currentCount) =>
           `Tối đa **${maxPlayers} người**.\nHiện tại: **${currentCount} người**\n\nVui lòng yêu cầu một số người chơi rời phòng.`,
         TITLE_DESC: `Số lượng người chơi vượt quá giới hạn.`
       },
       PREPARING: {
-        TITLE: 'HỆ THỐNG ĐANG XỬ LÝ',
-        DESCRIPTION:
+        title: 'HỆ THỐNG ĐANG XỬ LÝ',
+        description:
           '**Đang chuẩn bị trò chơi...**\n\n' +
           '🎭 Đang phân phát vai trò bí mật...\n' +
           '🏠 Đang tạo các luồng trò chơi...\n\n' +
           '_Vui lòng chờ 15 giây..._'
       },
       GAME_STARTED: {
-        TITLE: 'TRÒ CHƠI ĐÃ ĐƯỢC KHỞI ĐỘNG',
-        DESCRIPTION:
+        title: 'TRÒ CHƠI ĐÃ ĐƯỢC KHỞI ĐỘNG',
+        description:
           '**🌙 TRÒ CHƠI MA SÓI BẮT ĐẦU!**\n\n' +
           'Màn đêm buông xuống, làng mạc yên bình. Nhưng trong bóng tối, những bí mật đang được che giấu...\n\n' +
           'Hãy kiểm tra tin nhắn riêng để biết vai trò của mình!'
       },
       ERROR: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Không thể bắt đầu ván chơi. Vui lòng thử lại sau.'
+        title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+        description: 'Không thể bắt đầu ván chơi. Vui lòng thử lại sau.'
       }
     },
     CANCEL: {
       GAME_NOT_AVAILABLE: {
-        TITLE: 'KHÔNG THỂ HỦY',
-        DESCRIPTION: 'Ván chơi không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại.'
+        title: 'KHÔNG THỂ HỦY',
+        description: 'Ván chơi không tồn tại hoặc đã bắt đầu rồi. Vui lòng kiểm tra lại.'
       },
       ONLY_HOST: {
-        TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-        DESCRIPTION: 'Chỉ chủ phòng mới có quyền hủy ván chơi. Vui lòng liên hệ chủ phòng.'
+        title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+        description: 'Chỉ chủ phòng mới có quyền hủy ván chơi. Vui lòng liên hệ chủ phòng.'
       },
       SUCCESS_EMBED_TITLE: 'PHÒNG CHỜ ĐÃ ĐƯỢC HỦY',
       SUCCESS_EMBED_DESC:
         'Chủ phòng đã quyết định hủy trò chơi.\n\n_Hãy tạo phòng mới bằng lệnh `.wwstart`_',
       SUCCESS_REPLY: {
-        TITLE: 'ĐÃ HỦY PHÒNG',
-        DESCRIPTION: 'Đã hủy phòng chơi thành công. Bạn có thể tạo phòng mới bất cứ lúc nào.'
+        title: 'ĐÃ HỦY PHÒNG',
+        description: 'Đã hủy phòng chơi thành công. Bạn có thể tạo phòng mới bất cứ lúc nào.'
       },
       ERROR: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Đã xảy ra lỗi khi hủy phòng. Vui lòng thử lại sau.'
+        title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+        description: 'Đã xảy ra lỗi khi hủy phòng. Vui lòng thử lại sau.'
       }
     }
   },
@@ -228,87 +228,87 @@ export const MESSAGES = {
   DAY_ACTION_HANDLERS: {
     VOTE: {
       INVALID_PHASE: {
-        TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+        description:
           'Thời điểm không phù hợp để bỏ phiếu. Trò chơi không hợp lệ hoặc không phải thời điểm bỏ phiếu. Vui lòng kiểm tra lại.'
       },
       NO_PERMISSION: {
-        TITLE: 'KHÔNG THỂ BỎ PHIẾU',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ BỎ PHIẾU',
+        description:
           'Bạn không có quyền bỏ phiếu. Vui lòng kiểm tra lại trạng thái của bạn trong trò chơi.'
       },
       SUCCESS: {
-        TITLE: 'ĐÃ BỎ PHIẾU',
+        title: 'ĐÃ BỎ PHIẾU',
         DESCRIPTION_SKIP: message => `${message}\n\nBạn đã hoàn thành việc bỏ phiếu.`,
         DESCRIPTION_TARGET: message => `${message}\n\nBạn đã hoàn thành việc bỏ phiếu.`
       },
       ERROR: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Có lỗi xảy ra khi xử lý phiếu bầu. Vui lòng thử lại sau.'
+        title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+        description: 'Có lỗi xảy ra khi xử lý phiếu bầu. Vui lòng thử lại sau.'
       }
     },
     MAYOR_VOTE: {
       INVALID_PHASE: {
-        TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+        description:
           'Thời điểm không phù hợp. Trò chơi không hợp lệ hoặc không phải thời điểm bầu thị trưởng. Vui lòng kiểm tra lại.'
       },
       NO_PERMISSION: {
-        TITLE: 'KHÔNG THỂ BỎ PHIẾU',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ BỎ PHIẾU',
+        description:
           'Bạn không có quyền bỏ phiếu. Vui lòng kiểm tra lại trạng thái của bạn trong trò chơi.'
       },
       SUCCESS: {
-        TITLE: 'ĐÃ BỎ PHIẾU',
-        DESCRIPTION: target =>
+        title: 'ĐÃ BỎ PHIẾU',
+        description: target =>
           `Bạn đã bỏ phiếu **<@${target}>** làm thị trưởng.\n\n_Liệu đây có phải quyết định đúng đắn?_`
       },
       VOTE_ANNOUNCEMENT: {
-        TITLE: 'BẦU THỊ TRƯỞNG',
-        DESCRIPTION: (target, voteCount) =>
+        title: 'BẦU THỊ TRƯỞNG',
+        description: (target, voteCount) =>
           `**<@${target}>** đã nhận được **${voteCount} phiếu** làm thị trưởng.\n\n_Hãy đợi tất cả mọi người bỏ phiếu..._`
       },
       ERROR: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Có lỗi xảy ra khi xử lý phiếu bầu. Vui lòng thử lại sau.'
+        title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+        description: 'Có lỗi xảy ra khi xử lý phiếu bầu. Vui lòng thử lại sau.'
       }
     },
     MAYOR_DECIDE: {
       INVALID_PHASE: {
-        TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+        description:
           'Thời điểm không phù hợp. Trò chơi không hợp lệ hoặc không phải thời điểm quyết định. Vui lòng kiểm tra lại.'
       },
       NO_PERMISSION: {
-        TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+        description:
           'Chỉ Thị Trưởng mới có quyền quyết định. Vui lòng kiểm tra lại vai trò của bạn.'
       },
       DECISION_ANNOUNCEMENT: {
-        TITLE: 'THỊ TRƯỞNG QUYẾT ĐỊNH',
-        DESCRIPTION: decision => `Thị trưởng đã quyết định: **${decision}**\n\n_Hãy chờ kết quả..._`
+        title: 'THỊ TRƯỞNG QUYẾT ĐỊNH',
+        description: decision => `Thị trưởng đã quyết định: **${decision}**\n\n_Hãy chờ kết quả..._`
       },
       SKIP_DECISION: {
-        TITLE: 'ĐÃ QUYẾT ĐỊNH',
-        DESCRIPTION: 'Bạn đã quyết định tha tất cả. Trò chơi sẽ tiếp tục.'
+        title: 'ĐÃ QUYẾT ĐỊNH',
+        description: 'Bạn đã quyết định tha tất cả. Trò chơi sẽ tiếp tục.'
       },
       TARGET_DECISION: {
-        TITLE: 'ĐÃ QUYẾT ĐỊNH',
-        DESCRIPTION: target =>
+        title: 'ĐÃ QUYẾT ĐỊNH',
+        description: target =>
           `Bạn đã quyết định treo cổ **<@${target}>**. Quyết định đã được ghi nhận.`
       },
       PLAYER_NOT_FOUND: {
-        TITLE: 'KHÔNG THỂ TÌM THẤY THÀNH VIÊN',
-        DESCRIPTION: 'Không tìm thấy người chơi. Vui lòng kiểm tra lại và thử lại.'
+        title: 'KHÔNG THỂ TÌM THẤY THÀNH VIÊN',
+        description: 'Không tìm thấy người chơi. Vui lòng kiểm tra lại và thử lại.'
       },
       ANNOUNCEMENT: {
-        TITLE: 'THỊ TRƯỞNG RA LỆNH',
-        DESCRIPTION: decision =>
+        title: 'THỊ TRƯỞNG RA LỆNH',
+        description: decision =>
           `Thị trưởng đã quyết định: **${decision}**\n\n_Quyết định này sẽ ảnh hưởng đến số phận của làng._`
       },
       ERROR: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Có lỗi xảy ra khi xử lý quyết định. Vui lòng thử lại sau.'
+        title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+        description: 'Có lỗi xảy ra khi xử lý quyết định. Vui lòng thử lại sau.'
       }
     }
   },
@@ -316,123 +316,123 @@ export const MESSAGES = {
   // Night action handlers messages
   NIGHT_ACTION_HANDLERS: {
     INVALID_PHASE: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+      description:
         'Thời điểm không phù hợp. Trò chơi không hợp lệ hoặc không phải thời điểm đêm. Vui lòng kiểm tra lại.'
     },
     NO_PERMISSION: {
-      TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+      description:
         'Bạn không có quyền thực hiện hành động này. Vui lòng kiểm tra lại vai trò của bạn trong trò chơi.'
     },
     GUARD: {
       SUCCESS: {
-        TITLE: 'ĐÃ BẢO VỆ',
-        DESCRIPTION: targetName =>
+        title: 'ĐÃ BẢO VỆ',
+        description: targetName =>
           `Bạn đã bảo vệ **${targetName}** đêm nay. Hãy chờ kết quả vào sáng mai.`
       },
       RESULT: {
-        TITLE: 'KẾT QUẢ BẢO VỆ',
-        DESCRIPTION: protectedPlayer =>
+        title: 'KẾT QUẢ BẢO VỆ',
+        description: protectedPlayer =>
           protectedPlayer
             ? `Bạn đã bảo vệ **${protectedPlayer}** thành công đêm nay.`
             : `Bạn đã không bảo vệ ai đêm nay.`
       },
       SKIP: {
-        TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION: '**Không bảo vệ ai đêm nay**\n\nHành động đã được ghi nhận.'
+        title: 'ĐÃ HOÀN THÀNH',
+        description: '**Không bảo vệ ai đêm nay**\n\nHành động đã được ghi nhận.'
       }
     },
     SEER: {
       SUCCESS: {
-        TITLE: 'ĐÃ SOI',
-        DESCRIPTION: targetName => `Bạn đã soi **${targetName}**. Hãy chờ kết quả...`
+        title: 'ĐÃ SOI',
+        description: targetName => `Bạn đã soi **${targetName}**. Hãy chờ kết quả...`
       },
       RESULT: {
-        TITLE: 'KẾT QUẢ SOI',
-        DESCRIPTION: (targetName, isWolf, role) =>
+        title: 'KẾT QUẢ SOI',
+        description: (targetName, isWolf, role) =>
           `**${targetName}** ${isWolf ? '**LÀ SÓI!** 🐺' : '**KHÔNG PHẢI SÓI** ✅'}\n\n` +
           `Vai trò: **${role}**`
       },
       SKIP: {
-        TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION: '**Không soi ai đêm nay**\n\nHành động đã được ghi nhận.'
+        title: 'ĐÃ HOÀN THÀNH',
+        description: '**Không soi ai đêm nay**\n\nHành động đã được ghi nhận.'
       }
     },
     SLEEP_WOLF: {
       SUCCESS: {
-        TITLE: 'ĐÃ GÂY MÊ',
-        DESCRIPTION: targetName => `Bạn đã gây mê **${targetName}** đêm nay. Hãy chờ kết quả...`
+        title: 'ĐÃ GÂY MÊ',
+        description: targetName => `Bạn đã gây mê **${targetName}** đêm nay. Hãy chờ kết quả...`
       },
       RESULT: {
-        TITLE: 'KẾT QUẢ GÂY MÊ',
-        DESCRIPTION: targetName =>
+        title: 'KẾT QUẢ GÂY MÊ',
+        description: targetName =>
           `Bạn đã gây mê **${targetName}** thành công. Người này sẽ không thể thực hiện hành động đêm nay.`
       },
       SKIP: {
-        TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION: '**Không gây mê ai đêm nay**\n\nHành động đã được ghi nhận.'
+        title: 'ĐÃ HOÀN THÀNH',
+        description: '**Không gây mê ai đêm nay**\n\nHành động đã được ghi nhận.'
       }
     },
     WOLVES: {
       SUCCESS: {
-        TITLE: 'ĐÃ CHỌN MỒI',
-        DESCRIPTION: targetName =>
+        title: 'ĐÃ CHỌN MỒI',
+        description: targetName =>
           `Đàn sói đã quyết định tấn công **${targetName}** đêm nay. Hãy chờ kết quả...`
       },
       SKIP: {
-        TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION: '**Không tấn công ai đêm nay**\n\nHành động đã được ghi nhận.'
+        title: 'ĐÃ HOÀN THÀNH',
+        description: '**Không tấn công ai đêm nay**\n\nHành động đã được ghi nhận.'
       }
     },
     CURSE_WOLF: {
       SUCCESS: {
-        TITLE: 'ĐÃ NGUYỀN',
-        DESCRIPTION: targetName => `Bạn đã nguyền rủa **${targetName}** đêm nay. Hãy chờ kết quả...`
+        title: 'ĐÃ NGUYỀN',
+        description: targetName => `Bạn đã nguyền rủa **${targetName}** đêm nay. Hãy chờ kết quả...`
       },
       RESULT: {
-        TITLE: 'KẾT QUẢ NGUYỀN RỦA',
-        DESCRIPTION: targetName =>
+        title: 'KẾT QUẢ NGUYỀN RỦA',
+        description: targetName =>
           `Bạn đã nguyền rủa **${targetName}** thành công. Người này sẽ không thể thực hiện hành động đêm nay.`
       },
       SKIP: {
-        TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION: '**Không nguyền ai đêm nay**\n\nHành động đã được ghi nhận.'
+        title: 'ĐÃ HOÀN THÀNH',
+        description: '**Không nguyền ai đêm nay**\n\nHành động đã được ghi nhận.'
       },
       NO_TARGET: {
-        TITLE: 'KHÔNG CÓ MỤC TIÊU',
-        DESCRIPTION: 'Không có mục tiêu đêm nay. Hành động đã được ghi nhận.'
+        title: 'KHÔNG CÓ MỤC TIÊU',
+        description: 'Không có mục tiêu đêm nay. Hành động đã được ghi nhận.'
       }
     },
     WITCH: {
       SAVE: {
-        TITLE: 'ĐÃ CỨU',
-        DESCRIPTION: targetName =>
+        title: 'ĐÃ CỨU',
+        description: targetName =>
           `Bạn đã dùng bình cứu để cứu **${targetName}**. Họ sẽ sống sót đêm nay.`
       },
       SAVE_SKIP: {
-        TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION: '**Không dùng bình cứu**\n\nHành động đã được ghi nhận.'
+        title: 'ĐÃ HOÀN THÀNH',
+        description: '**Không dùng bình cứu**\n\nHành động đã được ghi nhận.'
       },
       POISON: {
-        TITLE: 'ĐÃ ĐỘC',
-        DESCRIPTION: targetName =>
+        title: 'ĐÃ ĐỘC',
+        description: targetName =>
           `Bạn đã dùng bình độc để tiêu diệt **${targetName}**. Kết quả sẽ được công bố vào sáng mai.`
       },
       POISON_SKIP: {
-        TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION: '**Không dùng bình độc**\n\nHành động đã được ghi nhận.'
+        title: 'ĐÃ HOÀN THÀNH',
+        description: '**Không dùng bình độc**\n\nHành động đã được ghi nhận.'
       }
     },
     HUNTER: {
       SUCCESS: {
-        TITLE: 'ĐÃ BẮN',
-        DESCRIPTION: targetName =>
+        title: 'ĐÃ BẮN',
+        description: targetName =>
           `Bạn đã bắn **${targetName}**. Kết quả sẽ được công bố khi bạn chết.`
       },
       SKIP: {
-        TITLE: 'ĐÃ HOÀN THÀNH',
-        DESCRIPTION: '**Không bắn ai**\n\nHành động đã được ghi nhận.'
+        title: 'ĐÃ HOÀN THÀNH',
+        description: '**Không bắn ai**\n\nHành động đã được ghi nhận.'
       }
     }
   },
@@ -440,8 +440,8 @@ export const MESSAGES = {
   // Game loop messages
   GAME_LOOP: {
     NIGHT_START: {
-      TITLE: dayNumber => `ĐÊM THỨ ${dayNumber} ĐANG ĐƯỢC BẮT ĐẦU`,
-      DESCRIPTION:
+      title: dayNumber => `ĐÊM THỨ ${dayNumber} ĐANG ĐƯỢC BẮT ĐẦU`,
+      description:
         `_"Đêm đã buông xuống làng mạc yên bình..._\n\n` +
         `Những ánh đèn dần tắt lịm. Tiếng gió rít qua khe cửa.\n` +
         `Dân làng đang chìm vào giấc ngủ, không hay biết rằng...\n\n` +
@@ -450,98 +450,98 @@ export const MESSAGES = {
       FOOTER: 'Hãy kiểm tra tin nhắn riêng của bạn'
     },
     GUARD_WAKE: {
-      DESCRIPTION: '_Bảo vệ ơi, hãy tỉnh dậy..._'
+      description: '_Bảo vệ ơi, hãy tỉnh dậy..._'
     },
     GUARD_ACTION: {
-      TITLE: 'BẢO VỆ HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'BẢO VỆ HÀNH ĐỘNG',
+      description:
         'Bạn là **Bảo Vệ**. Nhiệm vụ của bạn là bảo vệ người dân làng khỏi bị sói cắn.\n\n' +
         'Chọn một người chơi để bảo vệ khỏi bị sói cắn.',
       ACTION_COMPLETE: {
-        DESCRIPTION: '_Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._'
+        description: '_Bảo vệ đã hoàn thành nhiệm vụ, mời đi ngủ..._'
       }
     },
     SEER_WAKE: {
-      DESCRIPTION: '_Tiên tri ơi, hãy tỉnh dậy..._'
+      description: '_Tiên tri ơi, hãy tỉnh dậy..._'
     },
     SEER_ACTION: {
-      TITLE: 'TIÊN TRI HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'TIÊN TRI HÀNH ĐỘNG',
+      description:
         'Bạn là **Tiên Tri**. Nhiệm vụ của bạn là soi người dân làng để tìm ra sói.\n\n' +
         'Chọn một người chơi để soi xem người đó có phải là sói hay không.',
       ACTION_COMPLETE: {
-        DESCRIPTION: '_Tiên tri đã nhìn thấu sự thật, mời đi ngủ..._'
+        description: '_Tiên tri đã nhìn thấu sự thật, mời đi ngủ..._'
       }
     },
     SLEEP_WOLF_WAKE: {
-      DESCRIPTION: '_Sói Gây Mê ơi, hãy tỉnh dậy..._'
+      description: '_Sói Gây Mê ơi, hãy tỉnh dậy..._'
     },
     SLEEP_WOLF_ACTION: {
-      TITLE: 'SÓI GÂY MÊ HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'SÓI GÂY MÊ HÀNH ĐỘNG',
+      description:
         'Bạn là **Sói Gây Mê**. Nhiệm vụ của bạn là gây mê một người dân làng để họ không thể thực hiện hành động đêm nay.\n\n' +
         'Bạn hãy chọn người để gây mê vào đêm nay, họ sẽ không thể tiết lộ bí mật vào sáng hôm sau.',
       ACTION_COMPLETE: {
-        DESCRIPTION: '_Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'
+        description: '_Sói gây mê đã rải xong làn khói mê, mời đi ngủ..._'
       }
     },
     WOLVES_WAKE: {
-      DESCRIPTION: '_Đàn sói ơi, hãy tỉnh dậy..._'
+      description: '_Đàn sói ơi, hãy tỉnh dậy..._'
     },
     WOLVES_ACTION: {
-      TITLE: 'ĐÀN SÓI HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'ĐÀN SÓI HÀNH ĐỘNG',
+      description:
         'Bạn là **Sói**. Nhiệm vụ của bạn là tiêu diệt tất cả dân làng.\n\n' +
         'Bạn và các sói khác sẽ cùng chọn một người để cắn trong đêm nay.',
       ACTION_COMPLETE: {
-        DESCRIPTION: '_Đàn sói đã chọn xong con mồi, mời đi ngủ..._'
+        description: '_Đàn sói đã chọn xong con mồi, mời đi ngủ..._'
       }
     },
     CURSE_WOLF_WAKE: {
-      DESCRIPTION: '_Sói Nguyền ơi, hãy tỉnh dậy..._'
+      description: '_Sói Nguyền ơi, hãy tỉnh dậy..._'
     },
     CURSE_WOLF_ACTION: {
-      TITLE: 'SÓI NGUYỀN HÀNH ĐỘNG',
-      DESCRIPTION: targetName =>
+      title: 'SÓI NGUYỀN HÀNH ĐỘNG',
+      description: targetName =>
         `_"Lời nguyền cổ xưa đang chực chờ được thả ra..."_\n\n` +
         `Mục tiêu đêm nay: **${targetName}**\n\n` +
         `Bạn có muốn dùng **lời nguyền độc tố** để biến họ thành Sói?\n` +
         `Nếu đồng ý, họ sẽ **không chết** mà **trở thành đồng loại** của chúng ta.\n\n` +
         `**CHỈ CÓ 1 LẦN DUY NHẤT!** Hãy quyết định thật kỹ.`,
       NO_TARGET: {
-        TITLE: 'KHÔNG CÓ MỤC TIÊU',
-        DESCRIPTION: 'Không có mục tiêu đêm nay. Hành động đã được ghi nhận.'
+        title: 'KHÔNG CÓ MỤC TIÊU',
+        description: 'Không có mục tiêu đêm nay. Hành động đã được ghi nhận.'
       },
       ACTION_COMPLETE: {
-        DESCRIPTION: '_Sói nguyền đã quyết định, mời đi ngủ..._'
+        description: '_Sói nguyền đã quyết định, mời đi ngủ..._'
       }
     },
     WITCH_WAKE: {
-      DESCRIPTION: '_Phù thủy ơi, hãy tỉnh dậy..._'
+      description: '_Phù thủy ơi, hãy tỉnh dậy..._'
     },
     WITCH_SAVE_ACTION: {
-      TITLE: 'PHÙ THỦY - BÌNH CỨU',
-      DESCRIPTION:
+      title: 'PHÙ THỦY - BÌNH CỨU',
+      description:
         'Bạn là **Phù Thủy**. Bạn có 1 bình cứu có thể cứu người bị sói tấn công.\n\n' +
         'Bạn có muốn cứu người bị tấn công đêm nay không?'
     },
     WITCH_POISON_ACTION: {
-      TITLE: 'PHÙ THỦY - BÌNH ĐỘC',
-      DESCRIPTION:
+      title: 'PHÙ THỦY - BÌNH ĐỘC',
+      description:
         'Bạn là **Phù Thủy**. Bạn có 1 bình độc có thể tiêu diệt một người.\n\n' +
         'Chọn người bạn muốn tiêu diệt đêm nay (hoặc bỏ qua).'
     },
     WITCH_ACTION_COMPLETE: {
-      DESCRIPTION: '_Phù thủy đã hoàn thành nghi lễ, mời đi ngủ..._'
+      description: '_Phù thủy đã hoàn thành nghi lễ, mời đi ngủ..._'
     },
     HUNTER_ACTION: {
-      TITLE: 'THỢ SĂN HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'THỢ SĂN HÀNH ĐỘNG',
+      description:
         'Bạn là **Thợ Săn**. Khi bạn chết, bạn có thể bắn một người để cùng chết.\n\n' +
         'Chọn người bạn muốn bắn khi bạn chết (hoặc bỏ qua).'
     },
     DAY_START: {
-      DESCRIPTION:
+      description:
         '**Bình minh lên, ánh sáng trở lại làng mạc...**\n\n' +
         'Nhưng bóng tối đêm qua đã để lại dấu vết.'
     }
@@ -550,8 +550,8 @@ export const MESSAGES = {
   // Role information messages (sent via DM)
   ROLE_INFO: {
     WOLF_DEN: {
-      TITLE: 'HANG SÓI',
-      DESCRIPTION: (wolves, getRoleInfo) => {
+      title: 'HANG SÓI',
+      description: (wolves, getRoleInfo) => {
         const wolvesList = wolves
           .map(p => `<@${p.userId}> - **${getRoleInfo(p.role)?.name || p.role}**`)
           .join('\n');
@@ -567,40 +567,40 @@ export const MESSAGES = {
       FOOTER: 'Hãy săn mồi thông minh!'
     },
     SEER_CHANNEL: {
-      TITLE: 'TIÊN TRI',
-      DESCRIPTION:
+      title: 'TIÊN TRI',
+      description:
         'Bạn là **Tiên Tri**. Nhiệm vụ của bạn là soi người dân làng để tìm ra sói.\n\n' +
         'Mỗi đêm, bạn có thể soi một người để biết họ có phải sói không.'
     },
     GUARD_CHANNEL: {
-      TITLE: 'BẢO VỆ',
-      DESCRIPTION:
+      title: 'BẢO VỆ',
+      description:
         'Bạn là **Bảo Vệ**. Nhiệm vụ của bạn là bảo vệ người dân làng khỏi sói.\n\n' +
         'Mỗi đêm, bạn có thể bảo vệ một người (không thể bảo vệ cùng người 2 đêm liên tiếp).'
     },
     WITCH_CHANNEL: {
-      TITLE: 'PHÙ THỦY',
-      DESCRIPTION:
+      title: 'PHÙ THỦY',
+      description:
         'Bạn là **Phù Thủy**. Bạn có 2 bình:\n' +
         '• **Bình cứu**: Cứu người bị sói tấn công\n' +
         '• **Bình độc**: Tiêu diệt một người\n\n' +
         'Mỗi bình chỉ dùng được 1 lần trong cả game.'
     },
     HUNTER_CHANNEL: {
-      TITLE: 'THỢ SĂN',
-      DESCRIPTION:
+      title: 'THỢ SĂN',
+      description:
         'Bạn là **Thợ Săn**. Khi bạn chết, bạn có thể bắn một người để cùng chết.\n\n' +
         'Chọn người bạn muốn bắn khi bạn chết (hoặc bỏ qua).'
     },
     SLEEP_WOLF_CHANNEL: {
-      TITLE: 'SÓI GÂY MÊ',
-      DESCRIPTION:
+      title: 'SÓI GÂY MÊ',
+      description:
         'Bạn là **Sói Gây Mê**. Nhiệm vụ của bạn là gây mê một người dân làng để họ không thể thực hiện hành động đêm nay.\n\n' +
         'Mỗi đêm, bạn có thể gây mê một người.'
     },
     CURSE_WOLF_CHANNEL: {
-      TITLE: 'SÓI NGUYỀN',
-      DESCRIPTION:
+      title: 'SÓI NGUYỀN',
+      description:
         'Bạn là **Sói Nguyền**. Nhiệm vụ của bạn là nguyền rủa một người dân làng để họ không thể thực hiện hành động đêm nay.\n\n' +
         'Mỗi đêm, bạn có thể nguyền rủa một người.'
     }
@@ -610,56 +610,56 @@ export const MESSAGES = {
   END_GAME_HANDLERS: {
     RESTART: {
       INVALID_GAME: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ ĐỐI TƯỢNG',
-        DESCRIPTION: 'Trò chơi không hợp lệ hoặc chưa kết thúc. Vui lòng kiểm tra lại.'
+        title: 'KHÔNG THỂ XỬ LÝ ĐỐI TƯỢNG',
+        description: 'Trò chơi không hợp lệ hoặc chưa kết thúc. Vui lòng kiểm tra lại.'
       },
       NO_PERMISSION: {
-        TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+        description:
           'Chỉ chủ phòng hoặc Quản trị viên mới có thể bắt đầu lại game. Vui lòng kiểm tra lại quyền của bạn.'
       },
       PREPARING: {
-        TITLE: 'HỆ THỐNG ĐANG XỬ LÝ',
-        DESCRIPTION: '**Đang lưu trữ luồng trò chơi và chuẩn bị game mới...**\n\n_Vui lòng đợi..._'
+        title: 'HỆ THỐNG ĐANG XỬ LÝ',
+        description: '**Đang lưu trữ luồng trò chơi và chuẩn bị game mới...**\n\n_Vui lòng đợi..._'
       },
       SUCCESS: {
-        TITLE: 'ĐÃ HOÀN TẤT DỌN DẸP',
-        DESCRIPTION:
+        title: 'ĐÃ HOÀN TẤT DỌN DẸP',
+        description:
           `Tất cả luồng trò chơi đã được lưu trữ.\n\n` +
           `**Sẵn sàng cho game mới!**\n\n` +
           `Dùng lệnh \`.wwstart\` để tạo phòng chơi mới.`,
         FOOTER: 'Hẹn gặp lại trong trò chơi tiếp theo!'
       },
       ERROR: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Có lỗi xảy ra khi lưu trữ luồng trò chơi. Vui lòng thử lại sau.'
+        title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+        description: 'Có lỗi xảy ra khi lưu trữ luồng trò chơi. Vui lòng thử lại sau.'
       }
     },
     CLEANUP: {
       INVALID_GAME: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ ĐỐI TƯỢNG',
-        DESCRIPTION: 'Trò chơi không hợp lệ hoặc chưa kết thúc. Vui lòng kiểm tra lại.'
+        title: 'KHÔNG THỂ XỬ LÝ ĐỐI TƯỢNG',
+        description: 'Trò chơi không hợp lệ hoặc chưa kết thúc. Vui lòng kiểm tra lại.'
       },
       NO_PERMISSION: {
-        TITLE: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
-        DESCRIPTION:
+        title: 'KHÔNG THỂ THỰC HIỆN HÀNH ĐỘNG',
+        description:
           'Chỉ chủ phòng hoặc Quản trị viên mới có thể lưu trữ luồng trò chơi. Vui lòng kiểm tra lại quyền của bạn.'
       },
       PREPARING: {
-        TITLE: 'HỆ THỐNG ĐANG XỬ LÝ',
-        DESCRIPTION: '**Đang lưu trữ luồng trò chơi...**\n\n_Vui lòng đợi..._'
+        title: 'HỆ THỐNG ĐANG XỬ LÝ',
+        description: '**Đang lưu trữ luồng trò chơi...**\n\n_Vui lòng đợi..._'
       },
       SUCCESS: {
-        TITLE: 'ĐÃ HOÀN TẤT DỌN DẸP',
-        DESCRIPTION:
+        title: 'ĐÃ HOÀN TẤT DỌN DẸP',
+        description:
           `Tất cả luồng trò chơi đã được lưu trữ.\n\n` +
           `Cảm ơn các bạn đã chơi!\n\n` +
           `_Cho đến khi đêm lại buông..._`,
         FOOTER: 'Hẹn gặp lại!'
       },
       ERROR: {
-        TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-        DESCRIPTION: 'Có lỗi xảy ra khi lưu trữ luồng trò chơi. Vui lòng thử lại sau.'
+        title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+        description: 'Có lỗi xảy ra khi lưu trữ luồng trò chơi. Vui lòng thử lại sau.'
       }
     }
   }

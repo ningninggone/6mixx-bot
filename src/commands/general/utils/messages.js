@@ -6,8 +6,8 @@ export const MESSAGES = {
   // System errors - Format: KHÔNG THỂ + [verb]
   SYSTEM: {
     ERROR: {
-      TITLE: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+      description:
         'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.'
     }
   },
@@ -15,15 +15,15 @@ export const MESSAGES = {
   // Avatar command - Format: INFO
   AVATAR: {
     DISPLAYED: {
-      TITLE: 'ẢNH ĐẠI DIỆN ĐANG ĐƯỢC HIỂN THỊ',
-      DESCRIPTION: userId => `Ảnh đại diện của <@${userId}> được hiển thị bên dưới.`
+      title: 'ẢNH ĐẠI DIỆN ĐANG ĐƯỢC HIỂN THỊ',
+      description: userId => `Ảnh đại diện của <@${userId}> được hiển thị bên dưới.`
     }
   },
 
   // Kiss command - Format: SUCCESS
   KISS: {
     SUCCESS: {
-      TITLE: 'ĐÃ GỬI NỤ HÔN',
+      title: 'ĐÃ GỬI NỤ HÔN',
       DESCRIPTION_SELF: authorId => `<@${authorId}> đã tự trao cho chính mình một nụ hôn!`,
       DESCRIPTION_TARGET: (authorId, targetId) =>
         `<@${authorId}> đã trao một nụ hôn nồng cháy cho <@${targetId}>!`
@@ -33,7 +33,7 @@ export const MESSAGES = {
   // Airkiss command - Format: SUCCESS
   AIRKISS: {
     SUCCESS: {
-      TITLE: 'ĐÃ GỬI NỤ HÔN GIÓ',
+      title: 'ĐÃ GỬI NỤ HÔN GIÓ',
       DESCRIPTION_SELF: authorId => `<@${authorId}> đã gửi một nụ hôn gió cho chính mình!`,
       DESCRIPTION_TARGET: (authorId, targetId) =>
         `<@${authorId}> đã gửi một nụ hôn gió nhẹ nhàng tới <@${targetId}>!`
@@ -43,7 +43,7 @@ export const MESSAGES = {
   // Hug command - Format: SUCCESS
   HUG: {
     SUCCESS: {
-      TITLE: 'ĐÃ GỬI CÁI ÔM',
+      title: 'ĐÃ GỬI CÁI ÔM',
       DESCRIPTION_SELF: authorId => `<@${authorId}> đã ôm lấy chính mình!`,
       DESCRIPTION_TARGET: (authorId, targetId) =>
         `<@${authorId}> đã ôm chặt <@${targetId}> trong vòng tay!`
@@ -53,7 +53,7 @@ export const MESSAGES = {
   // Me command - Format: INFO
   ME: {
     DISPLAYED: {
-      TITLE: 'THÔNG TIN NGƯỜI DÙNG',
+      title: 'THÔNG TIN NGƯỜI DÙNG',
       FIELD_USERNAME: 'Tên người dùng',
       FIELD_ID: 'ID',
       FIELD_ACCOUNT_CREATED: 'Tài khoản được tạo',
@@ -66,7 +66,7 @@ export const MESSAGES = {
   // Server command - Format: INFO (Admin only)
   SERVER: {
     DISPLAYED: {
-      TITLE: 'THÔNG TIN MÁY CHỦ',
+      title: 'THÔNG TIN MÁY CHỦ',
       FIELD_NAME: 'Tên máy chủ',
       FIELD_ID: 'ID',
       FIELD_OWNER: 'Chủ sở hữu',
@@ -79,36 +79,36 @@ export const MESSAGES = {
       FIELD_BOOSTS: 'Boost'
     },
     PERMISSION_DENIED: {
-      TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: 'Chỉ Quản trị viên mới có thể sử dụng lệnh này.'
+      title: 'KHÔNG CÓ QUYỀN',
+      description: 'Chỉ Quản trị viên mới có thể sử dụng lệnh này.'
     }
   },
 
   // Luat command - Format: INFO
   LUAT: {
     INVALID_NUMBER: {
-      TITLE: 'SỐ LUẬT KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Vui lòng nhập số luật từ 1 đến 14.\nVí dụ: `.luat 1` hoặc `.luat all`'
+      title: 'SỐ LUẬT KHÔNG HỢP LỆ',
+      description: 'Vui lòng nhập số luật từ 1 đến 14.\nVí dụ: `.luat 1` hoặc `.luat all`'
     },
     NOT_FOUND: {
-      TITLE: 'KHÔNG TÌM THẤY LUẬT',
-      DESCRIPTION: 'Không tìm thấy luật với số đã nhập.'
+      title: 'KHÔNG TÌM THẤY LUẬT',
+      description: 'Không tìm thấy luật với số đã nhập.'
     }
   },
 
   // Help command - Format: INFO/ERROR
   HELP: {
     PERMISSION_DENIED: {
-      TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: 'Chỉ Quản trị viên mới có thể sử dụng `.help all`.'
+      title: 'KHÔNG CÓ QUYỀN',
+      description: 'Chỉ Quản trị viên mới có thể sử dụng `.help all`.'
     },
     NO_COMMANDS: {
-      TITLE: 'KHÔNG CÓ LỆNH',
-      DESCRIPTION: 'Không tìm thấy lệnh help nào.'
+      title: 'KHÔNG CÓ LỆNH',
+      description: 'Không tìm thấy lệnh help nào.'
     },
     DEFAULT: {
-      TITLE: 'HƯỚNG DẪN SỬ DỤNG',
-      DESCRIPTION: 'Chọn một lệnh từ menu bên dưới để xem hướng dẫn chi tiết.'
+      title: 'HƯỚNG DẪN SỬ DỤNG',
+      description: 'Chọn một lệnh từ menu bên dưới để xem hướng dẫn chi tiết.'
     }
   }
 };

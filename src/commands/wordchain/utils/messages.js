@@ -8,8 +8,8 @@ export const WORDCHAIN_MESSAGES = {
   // Permission messages - Format: KHÔNG CÓ QUYỀN
   PERMISSIONS: {
     NO_PERMISSION: {
-      TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: permissionName =>
+      title: 'KHÔNG CÓ QUYỀN',
+      description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
@@ -17,81 +17,81 @@ export const WORDCHAIN_MESSAGES = {
   // Error messages - Format: KHÔNG THỂ + [verb]
   ERRORS: {
     GAME_ALREADY_RUNNING: {
-      TITLE: 'Không Thể Bắt Đầu Ván Chơi',
-      DESCRIPTION:
+      title: 'Không Thể Bắt Đầu Ván Chơi',
+      description:
         'Trò chơi nối từ đang diễn ra ở kênh này và bạn cần dùng kênh khác hoặc tạo lại ván chơi hiện tại.'
     },
 
     CANNOT_RESET: {
-      TITLE: 'Không Thể Tạo Lại Ván Chơi',
-      DESCRIPTION:
+      title: 'Không Thể Tạo Lại Ván Chơi',
+      description:
         'Trò chơi nối từ chưa được thiết lập ở kênh này và bạn cần dùng lệnh `.wcstart` để bắt đầu trước.'
     },
 
     CANNOT_SEARCH: {
-      TITLE: 'Không Thể Tìm Kiếm Từ',
-      DESCRIPTION: 'Lệnh tìm kiếm chỉ hoạt động trong kênh có ván chơi nối từ.'
+      title: 'Không Thể Tìm Kiếm Từ',
+      description: 'Lệnh tìm kiếm chỉ hoạt động trong kênh có ván chơi nối từ.'
     },
 
     NO_GAME_RUNNING: {
-      TITLE: 'Không Thể Tìm Thấy Ván Chơi',
-      DESCRIPTION:
+      title: 'Không Thể Tìm Thấy Ván Chơi',
+      description:
         'Không có ván chơi nào đang diễn ra ở kênh này và bạn cần dùng `.wcstart` để bắt đầu.'
     },
 
     SEARCH_LIMIT_EXCEEDED: {
-      TITLE: 'Không Thể Tìm Kiếm',
-      DESCRIPTION: maxSearches =>
+      title: 'Không Thể Tìm Kiếm',
+      description: maxSearches =>
         `Bạn đã dùng hết ${maxSearches} lượt tìm kiếm trong ván này và cần đợi ván tiếp theo để tiếp tục sử dụng.`
     },
 
     SEARCH_NOT_FOUND: {
-      TITLE: 'Không Thể Tìm Thấy Từ',
-      DESCRIPTION: searchWord =>
+      title: 'Không Thể Tìm Thấy Từ',
+      description: searchWord =>
         `Không có từ nào bắt đầu bằng "${searchWord}" trong từ điển và bạn cần thử với từ khóa khác.`
     },
 
     SEARCH_MISSING_INPUT: {
-      TITLE: 'Không Thể Thực Hiện Tìm Kiếm',
-      DESCRIPTION: 'Bạn cần nhập từ cần tìm và sử dụng cú pháp `.wcsearch <từ>`.'
+      title: 'Không Thể Thực Hiện Tìm Kiếm',
+      description: 'Bạn cần nhập từ cần tìm và sử dụng cú pháp `.wcsearch <từ>`.'
     },
 
     SYSTEM_ERROR: {
-      TITLE: 'Không Thể Xử Lý Yêu Cầu',
-      DESCRIPTION: 'Đã xảy ra lỗi khi xử lý lệnh và bạn cần thử lại hoặc liên hệ Quản Trị Viên.'
+      title: 'Không Thể Xử Lý Yêu Cầu',
+      description: 'Đã xảy ra lỗi khi xử lý lệnh và bạn cần thử lại hoặc liên hệ Quản Trị Viên.'
     },
 
     WORD_MISSING: {
-      TITLE: 'Không Thể Thêm Từ',
-      DESCRIPTION: 'Bạn cần nhập từ muốn thêm và sử dụng cú pháp `.wcadd <từ>`.'
+      title: 'Không Thể Thêm Từ',
+      description: 'Bạn cần nhập từ muốn thêm và sử dụng cú pháp `.wcadd <từ>`.'
     }
   },
 
   // Success messages - Format: ĐÃ + [verb] + [object]
   SUCCESS: {
     GAME_STARTED: {
-      TITLE: 'Đã Bắt Đầu Ván Chơi',
-      DESCRIPTION: 'Trò chơi nối từ đã được khởi động và bạn có thể bắt đầu chơi ngay.',
+      title: 'Đã Bắt Đầu Ván Chơi',
+      description: 'Trò chơi nối từ đã được khởi động và bạn có thể bắt đầu chơi ngay.',
       START_WORD_FIELD: 'Từ bắt đầu'
     },
     GAME_RESET: {
-      TITLE: 'Đã Tạo Lại Ván Chơi',
-      DESCRIPTION: 'Ván chơi đã được làm mới và sẵn sàng để bắt đầu.',
+      title: 'Đã Tạo Lại Ván Chơi',
+      description: 'Ván chơi đã được làm mới và sẵn sàng để bắt đầu.',
       START_WORD_FIELD: 'Từ bắt đầu'
     },
     SEARCH_RESULTS: {
-      TITLE: 'Đã Tìm Thấy Từ',
+      title: 'Đã Tìm Thấy Từ',
       ADDITIONAL_RESULTS: count => `Và ${count} từ khác...`,
       REMAINING_SEARCHES: 'Lượt tìm kiếm còn lại'
     },
     NEW_GAME_AUTO_STARTED: {
-      TITLE: 'Đã Tạo Ván Chơi Mới',
-      DESCRIPTION: 'Bạn có thể tiếp tục chơi ván chơi mới.',
+      title: 'Đã Tạo Ván Chơi Mới',
+      description: 'Bạn có thể tiếp tục chơi ván chơi mới.',
       START_WORD_FIELD: 'Từ bắt đầu'
     },
     WORD_ADDED: {
-      TITLE: 'Đã Gửi Yêu Cầu Thêm Từ',
-      DESCRIPTION: word =>
+      title: 'Đã Gửi Yêu Cầu Thêm Từ',
+      description: word =>
         `Từ "${word}" đã được gửi cho Quản Trị Viên xem xét. Cảm ơn đóng góp của bạn!`
     }
   },
@@ -107,7 +107,7 @@ export const WORDCHAIN_MESSAGES = {
   // Info messages - Format: [noun/event] + [đang/đã được + action]
   INFO: {
     GAME_ENDED: {
-      TITLE: 'Ván Chơi Đã Kết Thúc',
+      title: 'Ván Chơi Đã Kết Thúc',
       WINNER_DESCRIPTION: (winnerUserId, finalWord) =>
         `- Chúc mừng <@${winnerUserId}> đã chiến thắng!\n- Từ cuối cùng là *${finalWord}*.`,
       TOTAL_WORDS_FIELD: 'Tổng số từ',
@@ -120,8 +120,8 @@ export const WORDCHAIN_MESSAGES = {
   // Game transfer messages
   GAME_TRANSFER: {
     CANCELLED: {
-      TITLE: 'Trò Chơi Đã Được Chuyển Kênh',
-      DESCRIPTION: newChannelId =>
+      title: 'Trò Chơi Đã Được Chuyển Kênh',
+      description: newChannelId =>
         `Trò chơi nối từ đã được chuyển sang kênh <#${newChannelId}>, vui lòng di chuyển sang đó để chơi.`
     }
   },

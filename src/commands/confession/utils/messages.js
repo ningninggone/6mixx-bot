@@ -10,8 +10,8 @@ export const MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: permissionName =>
+      title: 'KHÔNG CÓ QUYỀN',
+      description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
@@ -21,188 +21,188 @@ export const MESSAGES = {
   // ============================================
   ERRORS: {
     INSUFFICIENT_PERMISSION: {
-      TITLE: 'KHÔNG ĐỦ QUYỀN',
-      DESCRIPTION:
+      title: 'KHÔNG ĐỦ QUYỀN',
+      description:
         'Chỉ Quản trị viên mới có thể thực hiện hành động này. Vui lòng liên hệ Quản trị viên để được cấp quyền.'
     },
     INSUFFICIENT_PERMISSION_INFO: {
-      TITLE: 'KHÔNG ĐỦ QUYỀN',
-      DESCRIPTION:
+      title: 'KHÔNG ĐỦ QUYỀN',
+      description:
         'Chỉ Quản trị viên mới có thể xem chi tiết confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.'
     },
     INSUFFICIENT_PERMISSION_LIST: {
-      TITLE: 'KHÔNG ĐỦ QUYỀN',
-      DESCRIPTION:
+      title: 'KHÔNG ĐỦ QUYỀN',
+      description:
         'Chỉ Quản trị viên mới có thể xem danh sách confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.'
     },
     INSUFFICIENT_PERMISSION_SETUP: {
-      TITLE: 'KHÔNG ĐỦ QUYỀN',
-      DESCRIPTION:
+      title: 'KHÔNG ĐỦ QUYỀN',
+      description:
         'Chỉ Quản trị viên mới có thể thiết lập hệ thống confession. Vui lòng liên hệ Quản trị viên để được cấp quyền.'
     },
 
     INVALID_ID: {
-      TITLE: 'ID CONFESSION KHÔNG HỢP LỆ',
-      DESCRIPTION:
+      title: 'ID CONFESSION KHÔNG HỢP LỆ',
+      description:
         'Không thể xác định ID confession. Vui lòng thử lại hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     INVALID_PAGE: {
-      TITLE: 'TRANG KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Số trang phải là số nguyên dương. Vui lòng kiểm tra lại và thử lại.'
+      title: 'TRANG KHÔNG HỢP LỆ',
+      description: 'Số trang phải là số nguyên dương. Vui lòng kiểm tra lại và thử lại.'
     },
     INVALID_CONTENT: {
-      TITLE: 'NỘI DUNG KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Nội dung confession không được để trống. Vui lòng nhập nội dung và thử lại.'
+      title: 'NỘI DUNG KHÔNG HỢP LỆ',
+      description: 'Nội dung confession không được để trống. Vui lòng nhập nội dung và thử lại.'
     },
     INVALID_COMMENT_CONTENT: {
-      TITLE: 'NỘI DUNG KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Nội dung bình luận không được để trống. Vui lòng nhập nội dung và thử lại.'
+      title: 'NỘI DUNG KHÔNG HỢP LỆ',
+      description: 'Nội dung bình luận không được để trống. Vui lòng nhập nội dung và thử lại.'
     },
 
     NOT_FOUND: {
-      TITLE: 'KHÔNG TÌM THẤY CONFESSION',
-      DESCRIPTION:
+      title: 'KHÔNG TÌM THẤY CONFESSION',
+      description:
         'Confession này không tồn tại hoặc đã được xử lý. Vui lòng kiểm tra lại ID confession.'
     },
     NOT_FOUND_INFO: {
-      TITLE: 'KHÔNG TÌM THẤY CONFESSION',
-      DESCRIPTION: confessionId =>
+      title: 'KHÔNG TÌM THẤY CONFESSION',
+      description: confessionId =>
         `Confession #${confessionId} không tồn tại trong server này. Vui lòng kiểm tra lại ID hoặc sử dụng lệnh \`.cfslist\` để xem danh sách confession.`
     },
     NOT_FOUND_CHANNEL: {
-      TITLE: 'KHÔNG TÌM THẤY KÊNH',
-      DESCRIPTION: channelId =>
+      title: 'KHÔNG TÌM THẤY KÊNH',
+      description: channelId =>
         `Không tìm thấy kênh <#${channelId}>. Vui lòng kiểm tra lại và đảm bảo Bot có quyền truy cập.`
     },
     NOT_FOUND_THREAD: {
-      TITLE: 'KHÔNG TÌM THẤY BÀI ĐĂNG',
-      DESCRIPTION:
+      title: 'KHÔNG TÌM THẤY BÀI ĐĂNG',
+      description:
         'Không tìm thấy bài đăng của confession này. Vui lòng liên hệ Quản trị viên để kiểm tra.'
     },
     NOT_FOUND_APPROVAL_CHANNEL: {
-      TITLE: 'KHÔNG TÌM THẤY KÊNH DUYỆT',
-      DESCRIPTION:
+      title: 'KHÔNG TÌM THẤY KÊNH DUYỆT',
+      description:
         'Kênh duyệt không tồn tại hoặc Bot không có quyền truy cập. Vui lòng liên hệ Quản trị viên để kiểm tra cấu hình.'
     },
     NOT_FOUND_POST_CHANNEL: {
-      TITLE: 'KHÔNG TÌM THẤY KÊNH ĐĂNG',
-      DESCRIPTION:
+      title: 'KHÔNG TÌM THẤY KÊNH ĐĂNG',
+      description:
         'Không tìm thấy kênh để đăng confession. Vui lòng liên hệ Quản trị viên để kiểm tra cấu hình.'
     },
 
     INVALID_CHANNEL_TYPE_THREAD: {
-      TITLE: 'LOẠI KÊNH KHÔNG HỢP LỆ',
-      DESCRIPTION: 'Kênh bài đăng phải là kênh diễn đàn. Vui lòng chọn đúng loại kênh và thử lại.'
+      title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
+      description: 'Kênh bài đăng phải là kênh diễn đàn. Vui lòng chọn đúng loại kênh và thử lại.'
     },
     INVALID_CHANNEL_TYPE_APPROVAL: {
-      TITLE: 'LOẠI KÊNH KHÔNG HỢP LỆ',
-      DESCRIPTION:
+      title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
+      description:
         'Kênh duyệt phải là kênh văn bản hoặc kênh thông báo. Vui lòng chọn đúng loại kênh và thử lại.'
     },
     INVALID_CHANNEL_TYPE_POST: {
-      TITLE: 'LOẠI KÊNH KHÔNG HỢP LỆ',
-      DESCRIPTION:
+      title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
+      description:
         'Kênh đăng confession phải là kênh diễn đàn. Vui lòng liên hệ Quản trị viên để cấu hình lại.'
     },
 
     MISSING_PERMISSIONS_THREAD: {
-      TITLE: 'THIẾU QUYỀN',
-      DESCRIPTION:
+      title: 'THIẾU QUYỀN',
+      description:
         'Bot cần các quyền: Tạo Bài Đăng Công Khai, Gửi Tin Nhắn Trong Bài Đăng và Xem Kênh trong kênh diễn đàn. Vui lòng cấp quyền cho Bot và thử lại.'
     },
     MISSING_PERMISSIONS_APPROVAL: {
-      TITLE: 'THIẾU QUYỀN',
-      DESCRIPTION:
+      title: 'THIẾU QUYỀN',
+      description:
         'Bot cần các quyền: Gửi Tin Nhắn và Xem Kênh trong kênh duyệt. Vui lòng cấp quyền cho Bot và thử lại.'
     },
 
     MISSING_ARGS_INFO: {
-      TITLE: 'THIẾU THÔNG TIN',
-      DESCRIPTION: 'Cần cung cấp Confession ID để xem chi tiết.'
+      title: 'THIẾU THÔNG TIN',
+      description: 'Cần cung cấp Confession ID để xem chi tiết.'
     },
     MISSING_ARGS_SETUP: {
-      TITLE: 'THIẾU THÔNG TIN',
-      DESCRIPTION:
+      title: 'THIẾU THÔNG TIN',
+      description:
         'Cần cung cấp ID của kênh bài đăng và kênh duyệt để thiết lập hệ thống confession.'
     },
 
     NOT_SETUP: {
-      TITLE: 'HỆ THỐNG CONFESSION CHƯA ĐƯỢC THIẾT LẬP',
-      DESCRIPTION:
+      title: 'HỆ THỐNG CONFESSION CHƯA ĐƯỢC THIẾT LẬP',
+      description:
         'Hệ thống confession chưa được thiết lập. Vui lòng liên hệ Quản trị viên để thiết lập hệ thống trước khi sử dụng.'
     },
     INVALID_CONFIG: {
-      TITLE: 'CẤU HÌNH KHÔNG HỢP LỆ',
-      DESCRIPTION:
+      title: 'CẤU HÌNH KHÔNG HỢP LỆ',
+      description:
         'Không tìm thấy cấu hình kênh đăng confession. Vui lòng liên hệ Quản trị viên để thiết lập lại hệ thống confession.'
     },
 
     NOT_AUTHORIZED_USER: {
-      TITLE: 'KHÔNG PHẢI NGƯỜI GỬI FORM',
-      DESCRIPTION: 'Bạn không phải người gửi form này. Vui lòng tạo form mới để gửi confession.'
+      title: 'KHÔNG PHẢI NGƯỜI GỬI FORM',
+      description: 'Bạn không phải người gửi form này. Vui lòng tạo form mới để gửi confession.'
     },
 
     CANNOT_OPEN_SUBMIT_FORM: {
-      TITLE: 'KHÔNG THỂ MỞ FORM GỬI CONFESSION',
-      DESCRIPTION: 'Đã xảy ra lỗi khi mở form gửi confession. Vui lòng thử lại sau.'
+      title: 'KHÔNG THỂ MỞ FORM GỬI CONFESSION',
+      description: 'Đã xảy ra lỗi khi mở form gửi confession. Vui lòng thử lại sau.'
     },
     CANNOT_OPEN_COMMENT_FORM: {
-      TITLE: 'KHÔNG THỂ MỞ FORM BÌNH LUẬN',
-      DESCRIPTION: 'Đã xảy ra lỗi khi mở form bình luận. Vui lòng thử lại sau.'
+      title: 'KHÔNG THỂ MỞ FORM BÌNH LUẬN',
+      description: 'Đã xảy ra lỗi khi mở form bình luận. Vui lòng thử lại sau.'
     },
     CANNOT_SUBMIT: {
-      TITLE: 'KHÔNG THỂ GỬI CONFESSION',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ GỬI CONFESSION',
+      description:
         'Đã xảy ra lỗi khi gửi confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_APPROVE: {
-      TITLE: 'KHÔNG THỂ DUYỆT CONFESSION',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ DUYỆT CONFESSION',
+      description:
         'Đã xảy ra lỗi khi duyệt confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_REJECT: {
-      TITLE: 'KHÔNG THỂ TỪ CHỐI CONFESSION',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ TỪ CHỐI CONFESSION',
+      description:
         'Đã xảy ra lỗi khi từ chối confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_DELETE: {
-      TITLE: 'KHÔNG THỂ XÓA CONFESSION',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ XÓA CONFESSION',
+      description:
         'Đã xảy ra lỗi khi xóa confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_COMMENT: {
-      TITLE: 'KHÔNG THỂ GỬI BÌNH LUẬN',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ GỬI BÌNH LUẬN',
+      description:
         'Đã xảy ra lỗi khi gửi bình luận. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_LOAD_INFO: {
-      TITLE: 'KHÔNG THỂ TẢI THÔNG TIN CONFESSION',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ TẢI THÔNG TIN CONFESSION',
+      description:
         'Đã xảy ra lỗi khi truy vấn thông tin confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_LOAD_LIST: {
-      TITLE: 'KHÔNG THỂ TẢI DANH SÁCH CONFESSION',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ TẢI DANH SÁCH CONFESSION',
+      description:
         'Đã xảy ra lỗi khi truy vấn danh sách confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_UPDATE_LIST: {
-      TITLE: 'KHÔNG THỂ CẬP NHẬT DANH SÁCH',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ CẬP NHẬT DANH SÁCH',
+      description:
         'Đã xảy ra lỗi khi cập nhật danh sách confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_SETUP: {
-      TITLE: 'KHÔNG THỂ THIẾT LẬP HỆ THỐNG CONFESSION',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ THIẾT LẬP HỆ THỐNG CONFESSION',
+      description:
         'Đã xảy ra lỗi khi thiết lập hệ thống confession. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     CANNOT_HANDLE_ACTION: {
-      TITLE: 'KHÔNG THỂ XỬ LÝ HÀNH ĐỘNG',
-      DESCRIPTION:
+      title: 'KHÔNG THỂ XỬ LÝ HÀNH ĐỘNG',
+      description:
         'Đã xảy ra lỗi khi xử lý hành động. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
     SYSTEM_ERROR: {
-      TITLE: 'LỖI HỆ THỐNG',
-      DESCRIPTION: 'Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.'
+      title: 'LỖI HỆ THỐNG',
+      description: 'Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.'
     }
   },
 
@@ -211,22 +211,22 @@ export const MESSAGES = {
   // ============================================
   WARNINGS: {
     INVALID_PAGE_NUMBER: {
-      TITLE: 'TRANG KHÔNG TỒN TẠI',
-      DESCRIPTION: totalPages =>
+      title: 'TRANG KHÔNG TỒN TẠI',
+      description: totalPages =>
         `Chỉ có ${totalPages} trang. Vui lòng chọn số trang từ 1 đến ${totalPages}.`
     },
     NO_CONFESSIONS: {
-      TITLE: 'KHÔNG CÓ CONFESSION NÀO',
-      DESCRIPTION: 'Chưa có confession nào trong hệ thống. Hãy bắt đầu tạo confession đầu tiên.'
+      title: 'KHÔNG CÓ CONFESSION NÀO',
+      description: 'Chưa có confession nào trong hệ thống. Hãy bắt đầu tạo confession đầu tiên.'
     },
     NO_CONFESSIONS_FILTER: {
-      TITLE: 'KHÔNG CÓ CONFESSION NÀO',
-      DESCRIPTION:
+      title: 'KHÔNG CÓ CONFESSION NÀO',
+      description:
         'Chưa có confession nào với bộ lọc này. Hãy thử bộ lọc khác hoặc chờ confessions mới được tạo.'
     },
     DELETE_CONFIRM: {
-      TITLE: 'XÁC NHẬN XÓA CONFESSION',
-      DESCRIPTION: (confessionId, status) =>
+      title: 'XÁC NHẬN XÓA CONFESSION',
+      description: (confessionId, status) =>
         `Bạn có chắc chắn muốn xóa **Confession #${confessionId}**?\n\n` +
         `**Trạng thái:** ${status}\n\n` +
         `Hành động này sẽ:\n` +
@@ -236,8 +236,8 @@ export const MESSAGES = {
         `• Không thể hoàn tác!`
     },
     REJECTED_DM: {
-      TITLE: 'CONFESSION KHÔNG ĐƯỢC DUYỆT',
-      DESCRIPTION: confessionId =>
+      title: 'CONFESSION KHÔNG ĐƯỢC DUYỆT',
+      description: confessionId =>
         `Confession #${confessionId} của bạn không được duyệt. Bạn có thể tạo confession mới nếu muốn.`
     }
   },
@@ -247,37 +247,37 @@ export const MESSAGES = {
   // ============================================
   SUCCESS: {
     SUBMITTED: {
-      TITLE: 'ĐÃ GỬI CONFESSION THÀNH CÔNG',
-      DESCRIPTION:
+      title: 'ĐÃ GỬI CONFESSION THÀNH CÔNG',
+      description:
         'Confession của bạn đã được gửi và đang chờ duyệt. Bot sẽ gửi tin nhắn riêng (DM) khi confession được duyệt hoặc từ chối.'
     },
     APPROVED: {
-      TITLE: 'ĐÃ DUYỆT CONFESSION',
-      DESCRIPTION: (confessionId, threadId) =>
+      title: 'ĐÃ DUYỆT CONFESSION',
+      description: (confessionId, threadId) =>
         `Confession #${confessionId} đã được duyệt và đăng thành công vào bài đăng <#${threadId}>.`
     },
     APPROVED_DM: {
-      TITLE: 'ĐÃ DUYỆT VÀ ĐĂNG CONFESSION',
-      DESCRIPTION: confessionId =>
+      title: 'ĐÃ DUYỆT VÀ ĐĂNG CONFESSION',
+      description: confessionId =>
         `Confession #${confessionId} của bạn đã được duyệt và đăng thành công. Bạn có thể xem confession tại bài đăng đã được tạo.`
     },
     REJECTED: {
-      TITLE: 'ĐÃ TỪ CHỐI CONFESSION',
-      DESCRIPTION: confessionId =>
+      title: 'ĐÃ TỪ CHỐI CONFESSION',
+      description: confessionId =>
         `Confession #${confessionId} đã được từ chối thành công. Người gửi đã nhận được thông báo qua tin nhắn riêng (DM).`
     },
     DELETED: {
-      TITLE: 'ĐÃ XÓA CONFESSION',
-      DESCRIPTION: confessionId =>
+      title: 'ĐÃ XÓA CONFESSION',
+      description: confessionId =>
         `Confession #${confessionId} đã được xóa thành công.\n\nĐã xóa bài đăng (bài đăng) và tin nhắn trong kênh duyệt (nếu có).`
     },
     COMMENT_SENT: {
-      TITLE: 'ĐÃ GỬI BÌNH LUẬN',
-      DESCRIPTION: 'Bình luận của bạn đã được gửi thành công.'
+      title: 'ĐÃ GỬI BÌNH LUẬN',
+      description: 'Bình luận của bạn đã được gửi thành công.'
     },
     SETUP_COMPLETE: {
-      TITLE: 'ĐÃ THIẾT LẬP HỆ THỐNG CONFESSION',
-      DESCRIPTION:
+      title: 'ĐÃ THIẾT LẬP HỆ THỐNG CONFESSION',
+      description:
         'Đã tạo bài đăng hướng dẫn và cấu hình hệ thống confession thành công. Bạn có thể bắt đầu sử dụng ngay.'
     }
   },
@@ -288,8 +288,8 @@ export const MESSAGES = {
   INFO: {
     LIST_TITLE: 'DANH SÁCH CONFESSION',
     DELETE_CANCELED: {
-      TITLE: 'ĐÃ HỦY YÊU CẦU XÓA',
-      DESCRIPTION: confessionId =>
+      title: 'ĐÃ HỦY YÊU CẦU XÓA',
+      description: confessionId =>
         `Đã hủy yêu cầu xóa Confession #${confessionId}. Confession vẫn được giữ nguyên.`
     }
   },
@@ -395,8 +395,8 @@ export const MESSAGES = {
   // ============================================
   EMBEDS: {
     GUIDE: {
-      TITLE: 'HƯỚNG DẪN GỬI CONFESSION',
-      DESCRIPTION:
+      title: 'HƯỚNG DẪN GỬI CONFESSION',
+      description:
         'Chọn 1 trong 2 nút dưới để gửi confession.\nBot sẽ gửi tin nhắn riêng (DM) để thông báo khi confession của bạn được duyệt.',
       FIELDS: [
         {

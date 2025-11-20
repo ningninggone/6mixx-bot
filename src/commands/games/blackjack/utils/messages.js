@@ -10,75 +10,75 @@ export const BLACKJACK_MESSAGES = {
   // Error messages - Format: KHÔNG THỂ + [verb]
   ERRORS: {
     MISSING_ARGUMENTS: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: `Vui lòng nhập số tiền cược.\nCú pháp: \`.blackjack <số tiền cược>\``
+      title: 'Không Thể Xử Lý Lệnh',
+      description: `Vui lòng nhập số tiền cược.\nCú pháp: \`.blackjack <số tiền cược>\``
     },
     INVALID_BET_AMOUNT: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: 'Số tiền cược phải là số nguyên dương.'
+      title: 'Không Thể Xử Lý Lệnh',
+      description: 'Số tiền cược phải là số nguyên dương.'
     },
     BET_TOO_SMALL: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: minBet =>
+      title: 'Không Thể Xử Lý Lệnh',
+      description: minBet =>
         `Số tiền cược tối thiểu là ${minBet.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     INSUFFICIENT_BALANCE: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: (currentBalance, betAmount) =>
+      title: 'Không Thể Xử Lý Lệnh',
+      description: (currentBalance, betAmount) =>
         `Bạn không đủ coin để đặt cược.\nSố dư hiện tại: ${currentBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}\nSố tiền cược: ${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     ALREADY_PLAYING: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION:
+      title: 'Không Thể Xử Lý Lệnh',
+      description:
         'Bạn đang có một ván game đang diễn ra. Vui lòng hoàn thành ván hiện tại trước khi bắt đầu ván mới.'
     },
     GAME_NOT_FOUND: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: 'Không tìm thấy ván game của bạn. Vui lòng bắt đầu ván mới.'
+      title: 'Không Thể Xử Lý Lệnh',
+      description: 'Không tìm thấy ván game của bạn. Vui lòng bắt đầu ván mới.'
     },
     INVALID_GAME_STATE: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: 'Hành động này không thể thực hiện ở trạng thái hiện tại của game.'
+      title: 'Không Thể Xử Lý Lệnh',
+      description: 'Hành động này không thể thực hiện ở trạng thái hiện tại của game.'
     },
     CANNOT_DOUBLE: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: (currentBalance, betAmount) =>
+      title: 'Không Thể Xử Lý Lệnh',
+      description: (currentBalance, betAmount) =>
         `Bạn không đủ coin để nhân đôi cược.\nSố dư hiện tại: ${currentBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}\nCần thêm: ${betAmount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     GAME_TIMEOUT: {
-      TITLE: 'Hết Thời Gian',
-      DESCRIPTION:
+      title: 'Hết Thời Gian',
+      description:
         'Bạn đã không thực hiện hành động trong thời gian quy định. Ván game đã kết thúc.'
     },
     SYSTEM_ERROR: {
-      TITLE: 'Không Thể Xử Lý Yêu Cầu',
-      DESCRIPTION: 'Đã xảy ra lỗi hệ thống, vui lòng thử lại sau.'
+      title: 'Không Thể Xử Lý Yêu Cầu',
+      description: 'Đã xảy ra lỗi hệ thống, vui lòng thử lại sau.'
     },
     UNAUTHORIZED: {
-      TITLE: 'Không Thể Xử Lý',
-      DESCRIPTION: 'Chỉ người chơi của ván game này mới có thể thực hiện hành động này.'
+      title: 'Không Thể Xử Lý',
+      description: 'Chỉ người chơi của ván game này mới có thể thực hiện hành động này.'
     }
   },
 
   // Success messages - Format: ĐÃ + [verb] + [object]
   SUCCESS: {
     GAME_STARTED: {
-      TITLE: '🎰 Ván Blackjack Đã Bắt Đầu',
-      DESCRIPTION: 'Ván game đã được khởi tạo. Hãy chọn hành động của bạn.'
+      title: '🎰 Ván Blackjack Đã Bắt Đầu',
+      description: 'Ván game đã được khởi tạo. Hãy chọn hành động của bạn.'
     },
     ACTION_SUCCESS: {
-      TITLE: 'Đã Thực Hiện',
-      DESCRIPTION: 'Hành động đã được xử lý thành công.'
+      title: 'Đã Thực Hiện',
+      description: 'Hành động đã được xử lý thành công.'
     },
     CANCELLED: {
-      TITLE: 'Đã Hủy',
-      DESCRIPTION: 'Bạn đã hủy ván game.'
+      title: 'Đã Hủy',
+      description: 'Bạn đã hủy ván game.'
     }
   },
 
   // Confirmation screen messages
   CONFIRMATION: {
-    TITLE: 'Xác Nhận Đặt Cược Xì Dách',
+    title: 'Xác Nhận Đặt Cược Xì Dách',
     FIELDS: {
       BET_AMOUNT: 'Tiền cược',
       BALANCE: 'Số dư hiện tại',
@@ -91,7 +91,7 @@ export const BLACKJACK_MESSAGES = {
 
   // Dealing animation messages
   DEALING: {
-    TITLE: 'Đang chia bài...',
+    title: 'Đang chia bài...',
     FIELDS: {
       DEALER_CARDS: 'Bài nhà cái',
       PLAYER_CARDS: 'Bài của bạn',
@@ -104,13 +104,13 @@ export const BLACKJACK_MESSAGES = {
   // Game state messages
   GAME_STATE: {
     PLAYER_TURN: {
-      TITLE: 'Lượt của bạn'
+      title: 'Lượt của bạn'
     },
     DEALER_TURN: {
-      TITLE: 'Lượt nhà cái'
+      title: 'Lượt nhà cái'
     },
     FINISHED: {
-      TITLE: 'Kết quả ván chơi'
+      title: 'Kết quả ván chơi'
     },
     FIELDS: {
       PLAYER_CARDS: 'Bài của bạn',
@@ -127,7 +127,7 @@ export const BLACKJACK_MESSAGES = {
 
   // Loading messages
   LOADING: {
-    TITLE: 'Đang xử lý...',
+    title: 'Đang xử lý...',
     HIT_DESCRIPTION: 'Đang rút bài cho bạn...',
     STAND_DESCRIPTION: 'Đang chuyển lượt cho nhà cái...',
     DOUBLE_DESCRIPTION: 'Đang rút bài...',
@@ -140,34 +140,34 @@ export const BLACKJACK_MESSAGES = {
   // Result messages
   RESULT: {
     PLAYER_WIN: {
-      TITLE: 'Bạn thắng!'
+      title: 'Bạn thắng!'
     },
     PLAYER_LOSE: {
-      TITLE: 'Bạn thua'
+      title: 'Bạn thua'
     },
     PUSH: {
-      TITLE: 'Hòa'
+      title: 'Hòa'
     },
     PLAYER_BUST: {
-      TITLE: 'Bạn đã quá 21 điểm'
+      title: 'Bạn đã quá 21 điểm'
     },
     DEALER_BUST: {
-      TITLE: 'Nhà cái đã quá 21 điểm - Bạn thắng!'
+      title: 'Nhà cái đã quá 21 điểm - Bạn thắng!'
     },
     BLACKJACK: {
-      TITLE: 'Blackjack!'
+      title: 'Blackjack!'
     },
     TWO_ACES: {
-      TITLE: 'Đôi A - Thắng ngay!'
+      title: 'Đôi A - Thắng ngay!'
     },
     XI_BAN: {
-      TITLE: 'Xì Bàn - Thắng ngay!'
+      title: 'Xì Bàn - Thắng ngay!'
     },
     XI_LAT: {
-      TITLE: 'Xì Lát - Thắng ngay!'
+      title: 'Xì Lát - Thắng ngay!'
     },
     TWENTY_ONE: {
-      TITLE: '21 điểm - Thắng ngay!'
+      title: '21 điểm - Thắng ngay!'
     }
   },
 

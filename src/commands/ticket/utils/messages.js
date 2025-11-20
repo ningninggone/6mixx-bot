@@ -9,8 +9,8 @@ export const MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: permissionName =>
+      title: 'KHÔNG CÓ QUYỀN',
+      description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
@@ -178,15 +178,22 @@ export const MESSAGES = {
     SECTIONS: {
       ADMIN_COMMANDS: {
         NAME: 'Lệnh Quản Trị',
-        VALUE: (commands) =>
-          commands.map(cmd => {
-            if (cmd === 'reportsetup') return '`.reportsetup <channel_id> <category_id>` — Thiết lập kênh báo cáo và danh mục chứa phiếu báo cáo';
-            if (cmd === 'feedbacksetup') return '`.feedbacksetup <channel_id> <category_id>` — Thiết lập kênh góp ý và danh mục chứa phiếu góp ý';
-            if (cmd === 'reportlist') return '`.reportlist [page] [filter]` (`rps`) — Xem danh sách báo cáo (filter: all/open/closed)';
-            if (cmd === 'feedbacklist') return '`.feedbacklist [page] [filter]` (`fbs`) — Xem danh sách góp ý (filter: all/open/closed)';
-            if (cmd === 'closeticket') return '`.closeticket [ghi chú]` (`dongticket`) — Đóng phiếu và xóa kênh (chỉ dùng trong kênh phiếu)';
-            return `\`.${cmd}\``;
-          }).join('\n')
+        VALUE: commands =>
+          commands
+            .map(cmd => {
+              if (cmd === 'reportsetup')
+                return '`.reportsetup <channel_id> <category_id>` — Thiết lập kênh báo cáo và danh mục chứa phiếu báo cáo';
+              if (cmd === 'feedbacksetup')
+                return '`.feedbacksetup <channel_id> <category_id>` — Thiết lập kênh góp ý và danh mục chứa phiếu góp ý';
+              if (cmd === 'reportlist')
+                return '`.reportlist [page] [filter]` (`rps`) — Xem danh sách báo cáo (filter: all/open/closed)';
+              if (cmd === 'feedbacklist')
+                return '`.feedbacklist [page] [filter]` (`fbs`) — Xem danh sách góp ý (filter: all/open/closed)';
+              if (cmd === 'closeticket')
+                return '`.closeticket [ghi chú]` (`dongticket`) — Đóng phiếu và xóa kênh (chỉ dùng trong kênh phiếu)';
+              return `\`.${cmd}\``;
+            })
+            .join('\n')
       }
     }
   },

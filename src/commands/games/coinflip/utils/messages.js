@@ -10,55 +10,55 @@ export const COINFLIP_MESSAGES = {
   // Error messages - Format: KHÔNG THỂ + [verb]
   ERRORS: {
     INVALID_FACE: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: `Mặt cược không hợp lệ. Vui lòng chọn một trong các mặt sau:\n${FACES.matngua.name} ${FACES.matngua.emoji} (\`matngua\`, \`ngua\`)\n${FACES.matsap.name} ${FACES.matsap.emoji} (\`matsap\`, \`sap\`)`
+      title: 'Không Thể Xử Lý Lệnh',
+      description: `Mặt cược không hợp lệ. Vui lòng chọn một trong các mặt sau:\n${FACES.matngua.name} ${FACES.matngua.emoji} (\`matngua\`, \`ngua\`)\n${FACES.matsap.name} ${FACES.matsap.emoji} (\`matsap\`, \`sap\`)`
     },
     MISSING_ARGUMENTS: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION:
+      title: 'Không Thể Xử Lý Lệnh',
+      description:
         'Vui lòng nhập mặt cược và số tiền.\nCú pháp: `.coinflip <matngua|ngua|matsap|sap> <số tiền>`'
     },
     INVALID_BET_AMOUNT: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: 'Số tiền cược phải là số nguyên dương hoặc "all".'
+      title: 'Không Thể Xử Lý Lệnh',
+      description: 'Số tiền cược phải là số nguyên dương hoặc "all".'
     },
     BET_TOO_SMALL: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: minBet =>
+      title: 'Không Thể Xử Lý Lệnh',
+      description: minBet =>
         `Số tiền cược tối thiểu là ${minBet.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     INSUFFICIENT_BALANCE: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: currentBalance =>
+      title: 'Không Thể Xử Lý Lệnh',
+      description: currentBalance =>
         `Bạn không đủ coin để đặt cược. Số dư hiện tại: ${currentBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     ALREADY_PLAYING: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION:
+      title: 'Không Thể Xử Lý Lệnh',
+      description:
         'Bạn đang có một ván cược đang được xử lý. Vui lòng đợi kết quả trước khi đặt cược mới.'
     },
     SYSTEM_ERROR: {
-      TITLE: 'Không Thể Xử Lý Yêu Cầu',
-      DESCRIPTION: 'Đã xảy ra lỗi hệ thống, vui lòng thử lại sau.'
+      title: 'Không Thể Xử Lý Yêu Cầu',
+      description: 'Đã xảy ra lỗi hệ thống, vui lòng thử lại sau.'
     }
   },
 
   // Success messages - Format: ĐÃ + [verb] + [object]
   SUCCESS: {
     CONFIRMATION: {
-      TITLE: 'Xác Nhận Đặt Cược Coinflip',
-      DESCRIPTION: 'Vui lòng xác nhận đặt cược trước khi quay.',
+      title: 'Xác Nhận Đặt Cược Coinflip',
+      description: 'Vui lòng xác nhận đặt cược trước khi quay.',
       BET_FACE_FIELD: 'Mặt đã cược',
       TOTAL_BET_LABEL: 'Tổng cược',
       BALANCE_LABEL: 'Số dư hiện tại',
       BALANCE_AFTER_BET_LABEL: 'Số dư sau cược'
     },
     CANCELLED: {
-      TITLE: 'Đã Hủy',
-      DESCRIPTION: 'Bạn đã hủy đặt cược.'
+      title: 'Đã Hủy',
+      description: 'Bạn đã hủy đặt cược.'
     },
     GAME_FINAL: {
-      TITLE: 'Kết quả ván chơi',
+      title: 'Kết quả ván chơi',
       BET_FACE_FIELD: 'Mặt đã cược',
       RESULT_FIELD: 'Kết quả quay',
       CHANGE_FIELD: 'Thay đổi',
@@ -69,23 +69,23 @@ export const COINFLIP_MESSAGES = {
   // Info messages
   INFO: {
     FLIPPING: {
-      TITLE: 'Đang quay...',
+      title: 'Đang quay...',
       RESULT_PLACEHOLDER: 'Đang quay...',
       BET_FACE_FIELD: 'Mặt đã cược',
       RESULT_FIELD: 'Kết quả'
     },
     TIMEOUT: {
-      TITLE: 'Hết thời gian',
-      DESCRIPTION: 'Bạn đã không xác nhận đặt cược trong thời gian quy định.'
+      title: 'Hết thời gian',
+      description: 'Bạn đã không xác nhận đặt cược trong thời gian quy định.'
     },
     WIN: {
-      TITLE: 'Thắng',
-      DESCRIPTION: amount =>
+      title: 'Thắng',
+      description: amount =>
         `Bạn đã đoán đúng! Bạn nhận được ${amount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     LOSE: {
-      TITLE: 'Thua',
-      DESCRIPTION: amount =>
+      title: 'Thua',
+      description: amount =>
         `Bạn đã đoán sai. Bạn mất ${amount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     }
   },

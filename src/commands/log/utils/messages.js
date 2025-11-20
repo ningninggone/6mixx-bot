@@ -9,8 +9,8 @@ export const LOG_MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: permissionName =>
+      title: 'KHÔNG CÓ QUYỀN',
+      description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
@@ -103,8 +103,8 @@ export const LOG_MESSAGES = {
   // HELP MESSAGES
   // ============================================
   HELP: {
-    TITLE: 'HƯỚNG DẪN HỆ THỐNG LOG',
-    DESCRIPTION:
+    title: 'HƯỚNG DẪN HỆ THỐNG LOG',
+    description:
       'Hệ thống log ghi lại các sự kiện chỉnh sửa/xóa tin nhắn và hành động moderation (timeout, untimeout, kick, ban, unban).',
 
     SECTIONS: {

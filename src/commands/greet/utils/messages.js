@@ -9,8 +9,8 @@ export const GREET_MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      TITLE: 'KHÔNG CÓ QUYỀN',
-      DESCRIPTION: permissionName =>
+      title: 'KHÔNG CÓ QUYỀN',
+      description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
   },
@@ -85,8 +85,8 @@ export const GREET_MESSAGES = {
   // HELP MESSAGES
   // ============================================
   HELP: {
-    TITLE: 'HƯỚNG DẪN HỆ THỐNG GREET',
-    DESCRIPTION: 'Hệ thống greet gửi thông báo khi thành viên tham gia hoặc rời server.',
+    title: 'HƯỚNG DẪN HỆ THỐNG GREET',
+    description: 'Hệ thống greet gửi thông báo khi thành viên tham gia hoặc rời server.',
 
     SECTIONS: {
       ADMIN_COMMANDS: {

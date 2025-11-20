@@ -10,58 +10,58 @@ export const BAUCUA_MESSAGES = {
   // Error messages - Format: KHÔNG THỂ + [verb]
   ERRORS: {
     INVALID_FACE: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: `Mặt cược không hợp lệ. Vui lòng chọn một trong các mặt sau:\n${VALID_FACES.map(face => `- ${FACES[face].name} ${FACES[face].emoji}`).join('\n')}`
+      title: 'Không Thể Xử Lý Lệnh',
+      description: `Mặt cược không hợp lệ. Vui lòng chọn một trong các mặt sau:\n${VALID_FACES.map(face => `- ${FACES[face].name} ${FACES[face].emoji}`).join('\n')}`
     },
     MISSING_ARGUMENTS: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION:
+      title: 'Không Thể Xử Lý Lệnh',
+      description:
         'Vui lòng nhập mặt cược và số tiền.\nCú pháp: `.baucua <mặt1> <số tiền1> [mặt2] [số tiền2] ...`'
     },
     INVALID_FORMAT: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION:
+      title: 'Không Thể Xử Lý Lệnh',
+      description:
         'Định dạng không hợp lệ. Số lượng tham số phải là số chẵn (mặt + số tiền).\nCú pháp: `.baucua <mặt1> <số tiền1> [mặt2] [số tiền2] ...`'
     },
     DUPLICATE_FACE: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: face =>
+      title: 'Không Thể Xử Lý Lệnh',
+      description: face =>
         `Bạn không thể đặt cược cùng một mặt nhiều lần. Mặt "${face}" đã được sử dụng.`
     },
     ALL_SINGLE_FACE_ONLY: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION:
+      title: 'Không Thể Xử Lý Lệnh',
+      description:
         'Khi sử dụng "all", bạn chỉ có thể đặt cược vào một mặt duy nhất.\nCú pháp: `.baucua <mặt> all`'
     },
     INVALID_BET_AMOUNT: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: 'Số tiền cược phải là số nguyên dương hoặc "all".'
+      title: 'Không Thể Xử Lý Lệnh',
+      description: 'Số tiền cược phải là số nguyên dương hoặc "all".'
     },
     BET_TOO_SMALL: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: minBet =>
+      title: 'Không Thể Xử Lý Lệnh',
+      description: minBet =>
         `Số tiền cược tối thiểu là ${minBet.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     INSUFFICIENT_BALANCE: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION: currentBalance =>
+      title: 'Không Thể Xử Lý Lệnh',
+      description: currentBalance =>
         `Bạn không đủ coin để đặt cược. Số dư hiện tại: ${currentBalance.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     ALREADY_PLAYING: {
-      TITLE: 'Không Thể Xử Lý Lệnh',
-      DESCRIPTION:
+      title: 'Không Thể Xử Lý Lệnh',
+      description:
         'Bạn đang có một ván cược đang được xử lý. Vui lòng đợi kết quả trước khi đặt cược mới.'
     },
     SYSTEM_ERROR: {
-      TITLE: 'Không Thể Xử Lý Yêu Cầu',
-      DESCRIPTION: 'Đã xảy ra lỗi hệ thống, vui lòng thử lại sau.'
+      title: 'Không Thể Xử Lý Yêu Cầu',
+      description: 'Đã xảy ra lỗi hệ thống, vui lòng thử lại sau.'
     }
   },
 
   // Success messages - Format: ĐÃ + [verb] + [object]
   SUCCESS: {
     GAME_RESULT: {
-      TITLE: 'Kết Quả Bầu Cua',
+      title: 'Kết Quả Bầu Cua',
       BET_FACE_FIELD: 'Mặt đã cược',
       BET_AMOUNT_FIELD: 'Số tiền cược',
       RESULT_FIELD: 'Kết quả',
@@ -70,8 +70,8 @@ export const BAUCUA_MESSAGES = {
       CURRENT_BALANCE_FIELD: 'Số dư hiện tại'
     },
     CONFIRMATION: {
-      TITLE: 'Xác Nhận Đặt Cược Bầu Cua',
-      DESCRIPTION: 'Vui lòng xác nhận đặt cược trước khi quay.',
+      title: 'Xác Nhận Đặt Cược Bầu Cua',
+      description: 'Vui lòng xác nhận đặt cược trước khi quay.',
       TOTAL_BET_FIELD: 'Tổng số tiền cược',
       BET_DETAILS_FIELD: 'Chi tiết cược',
       BET_FACES_FIELD: 'Các mặt đã cược',
@@ -80,11 +80,11 @@ export const BAUCUA_MESSAGES = {
       BALANCE_AFTER_BET_LABEL: 'Số dư sau cược'
     },
     CANCELLED: {
-      TITLE: 'Đã Hủy',
-      DESCRIPTION: 'Bạn đã hủy đặt cược.'
+      title: 'Đã Hủy',
+      description: 'Bạn đã hủy đặt cược.'
     },
     GAME_FINAL: {
-      TITLE: 'Kết quả ván chơi',
+      title: 'Kết quả ván chơi',
       BET_FACES_FIELD: 'Các mặt đặt cược',
       ROLLING_RESULT_FIELD: 'Kết quả quay',
       DETAILS_FIELD: 'Chi tiết',
@@ -97,23 +97,23 @@ export const BAUCUA_MESSAGES = {
   // Info messages
   INFO: {
     ROLLING: {
-      TITLE: 'Đang quay...',
+      title: 'Đang quay...',
       RESULT_PLACEHOLDER: 'Đang quay...',
       BET_FACES_FIELD: 'Các mặt đặt cược',
       RESULT_FIELD: 'Kết quả'
     },
     TIMEOUT: {
-      TITLE: 'Hết thời gian',
-      DESCRIPTION: 'Bạn đã không xác nhận đặt cược trong thời gian quy định.'
+      title: 'Hết thời gian',
+      description: 'Bạn đã không xác nhận đặt cược trong thời gian quy định.'
     },
     WIN: {
-      TITLE: 'Thắng',
-      DESCRIPTION: (count, amount) =>
+      title: 'Thắng',
+      description: (count, amount) =>
         `Mặt bạn chọn xuất hiện **${count} lần**! Bạn nhận được ${amount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     },
     LOSE: {
-      TITLE: 'Thua',
-      DESCRIPTION: amount =>
+      title: 'Thua',
+      description: amount =>
         `Mặt bạn chọn không xuất hiện. Bạn mất ${amount.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}.`
     }
   },
