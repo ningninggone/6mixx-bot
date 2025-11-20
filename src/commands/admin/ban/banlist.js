@@ -47,7 +47,7 @@ const createBanListEmbed = (banArray, page, guild, author) => {
   }
 
   const embed = createInfoEmbed({
-    title: `${MESSAGES.BANLIST.LIST.TITLE} - ${guild.name}`,
+    title: `${MESSAGES.BANLIST.LIST.title} - ${guild.name}`,
     description: description,
     fields: [
       {
@@ -115,8 +115,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Cấm Thành Viên')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Cấm Thành Viên')
             })
           ]
         });
@@ -127,8 +127,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.description
             })
           ]
         });
@@ -147,7 +147,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.SYSTEM.ERROR.TITLE,
+              title: MESSAGES.SYSTEM.ERROR.title,
               description: 'Không thể tải danh sách ban. Vui lòng thử lại sau.'
             })
           ]
@@ -159,8 +159,8 @@ export default {
         return message.reply({
           embeds: [
             createInfoEmbed({
-              title: MESSAGES.BANLIST.EMPTY.TITLE,
-              description: MESSAGES.BANLIST.EMPTY.DESCRIPTION,
+              title: MESSAGES.BANLIST.EMPTY.title,
+              description: MESSAGES.BANLIST.EMPTY.description,
               fields: [
                 {
                   name: '✅ Máy chủ sạch',
@@ -293,8 +293,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: MESSAGES.SYSTEM.ERROR.TITLE,
-            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.title,
+            description: MESSAGES.SYSTEM.ERROR.description
           })
         ]
       }).catch(() => {});

@@ -244,7 +244,7 @@ class MessageHandler {
     const rewardsText = rewardService.formatRewardsForDisplay(stats.coinRewards);
 
     return createInfoEmbed({
-      title: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.TITLE,
+      title: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.title,
       description: WORDCHAIN_MESSAGES.INFO.GAME_ENDED.WINNER_DESCRIPTION(
         stats.winner.userId,
         stats.finalWord
@@ -283,8 +283,8 @@ class MessageHandler {
    */
   _createNewGameEmbed(startWord) {
     return createSuccessEmbed({
-      title: WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.TITLE,
-      description: WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.DESCRIPTION,
+      title: WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.title,
+      description: WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.description,
       fields: [
         {
           name: WORDCHAIN_MESSAGES.SUCCESS.NEW_GAME_AUTO_STARTED.START_WORD_FIELD,

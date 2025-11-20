@@ -34,18 +34,15 @@ export default {
       const adminCommands = getAdminCommands(allCommands);
 
       // Filter admin commands by permission
-      const allowedAdminCommands = filterCommandsByPermission(
-        message.member,
-        adminCommands
-      );
+      const allowedAdminCommands = filterCommandsByPermission(message.member, adminCommands);
 
       // If user doesn't have permission for any admin command, show error
       if (allowedAdminCommands.length === 0) {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });
@@ -73,8 +70,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-        description: MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+        title: MESSAGES.ERRORS.SYSTEM_ERROR.title,
+        description: MESSAGES.ERRORS.SYSTEM_ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

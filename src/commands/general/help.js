@@ -175,8 +175,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.HELP.PERMISSION_DENIED.TITLE,
-              description: MESSAGES.HELP.PERMISSION_DENIED.DESCRIPTION
+              title: MESSAGES.HELP.PERMISSION_DENIED.title,
+              description: MESSAGES.HELP.PERMISSION_DENIED.description
             })
           ]
         });
@@ -191,8 +191,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.HELP.NO_COMMANDS.TITLE,
-              description: MESSAGES.HELP.NO_COMMANDS.DESCRIPTION
+              title: MESSAGES.HELP.NO_COMMANDS.title,
+              description: MESSAGES.HELP.NO_COMMANDS.description
             })
           ]
         });
@@ -209,8 +209,8 @@ export default {
           helpKey: firstCommand.key
         });
         firstEmbed = createInfoEmbed({
-          title: MESSAGES.HELP.DEFAULT.TITLE,
-          description: MESSAGES.HELP.DEFAULT.DESCRIPTION
+          title: MESSAGES.HELP.DEFAULT.title,
+          description: MESSAGES.HELP.DEFAULT.description
         });
       }
 
@@ -233,8 +233,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.SYSTEM.ERROR.TITLE,
-        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.title,
+        description: MESSAGES.SYSTEM.ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

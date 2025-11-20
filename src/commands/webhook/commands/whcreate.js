@@ -27,8 +27,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Webhook')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Webhook')
             })
           ]
         });
@@ -49,8 +49,8 @@ export default {
       const idValidation = validationService.validateWebhookId(webhookId);
       if (!idValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.INVALID_WEBHOOK_ID.TITLE,
-          description: MESSAGES.ERRORS.INVALID_WEBHOOK_ID.DESCRIPTION
+          title: MESSAGES.ERRORS.INVALID_WEBHOOK_ID.title,
+          description: MESSAGES.ERRORS.INVALID_WEBHOOK_ID.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -59,8 +59,8 @@ export default {
       const urlValidation = validationService.validateAvatarUrl(avatarUrl);
       if (!urlValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.INVALID_AVATAR_URL.TITLE,
-          description: MESSAGES.ERRORS.INVALID_AVATAR_URL.DESCRIPTION
+          title: MESSAGES.ERRORS.INVALID_AVATAR_URL.title,
+          description: MESSAGES.ERRORS.INVALID_AVATAR_URL.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -72,8 +72,8 @@ export default {
       );
       if (!existsCheck.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.TITLE,
-          description: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.DESCRIPTION
+          title: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.title,
+          description: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -93,8 +93,8 @@ export default {
       const permValidation = validationService.validateBotChannelPermissions(channel, botMember);
       if (!permValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.TITLE,
-          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.DESCRIPTION
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.title,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -114,8 +114,8 @@ export default {
         const errorCode = validationService.parseDiscordError({ code: createResult.errorCode });
         const errorMessage = MESSAGES.ERRORS[errorCode] || MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK;
         const embed = createErrorEmbed({
-          title: errorMessage.TITLE,
-          description: errorMessage.DESCRIPTION
+          title: errorMessage.title,
+          description: errorMessage.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -144,8 +144,8 @@ export default {
         await webhookService.deleteDiscordWebhook(webhook.url);
 
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.TITLE,
-          description: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.DESCRIPTION
+          title: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.title,
+          description: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -197,8 +197,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.title,
+        description: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.description
       });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

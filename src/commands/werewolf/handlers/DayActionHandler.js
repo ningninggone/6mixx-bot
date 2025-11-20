@@ -32,8 +32,8 @@ class DayActionHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.TITLE,
-              description: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.DESCRIPTION
+              title: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.title,
+              description: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -72,8 +72,8 @@ class DayActionHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.TITLE,
-              description: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.DESCRIPTION
+              title: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.title,
+              description: MESSAGES.DAY_ACTION_HANDLERS.VOTE.INVALID_PHASE.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -105,14 +105,18 @@ class DayActionHandler {
 
       const targetUserId = target === 'skip' ? null : target;
 
-      const result = await werewolfVoteService.executeMayorDecision(gameId, targetUserId, interaction.channel);
+      const result = await werewolfVoteService.executeMayorDecision(
+        gameId,
+        targetUserId,
+        interaction.channel
+      );
 
       if (!result.success) {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.TITLE,
-              description: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.DESCRIPTION
+              title: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.title,
+              description: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.PLAYER_NOT_FOUND.description
             })
           ],
           flags: [MessageFlags.Ephemeral]

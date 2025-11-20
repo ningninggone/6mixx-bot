@@ -28,8 +28,8 @@ export default {
       // Validation: Check arguments
       if (args.length < 1) {
         const embed = createWarningEmbed({
-          title: MESSAGES.WARNINGS.MISSING_ARGS.TITLE,
-          description: MESSAGES.WARNINGS.MISSING_ARGS.DESCRIPTION
+          title: MESSAGES.WARNINGS.MISSING_ARGS.title,
+          description: MESSAGES.WARNINGS.MISSING_ARGS.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -40,8 +40,8 @@ export default {
       const fetchResult = await channelService.fetchChannel(client, categoryId);
       if (!fetchResult.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.INVALID_CATEGORY.TITLE,
-          description: MESSAGES.ERRORS.INVALID_CATEGORY.DESCRIPTION
+          title: MESSAGES.ERRORS.INVALID_CATEGORY.title,
+          description: MESSAGES.ERRORS.INVALID_CATEGORY.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -50,8 +50,8 @@ export default {
       const categoryValidation = validationService.validateCategory(category);
       if (!categoryValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.INVALID_CATEGORY.TITLE,
-          description: MESSAGES.ERRORS.INVALID_CATEGORY.DESCRIPTION
+          title: MESSAGES.ERRORS.INVALID_CATEGORY.title,
+          description: MESSAGES.ERRORS.INVALID_CATEGORY.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -60,8 +60,8 @@ export default {
       const lobbyResult = await channelService.createLobbyChannel(message.guild, categoryId);
       if (!lobbyResult.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
-          description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+          title: MESSAGES.ERRORS.LOAD_FAILED.title,
+          description: MESSAGES.ERRORS.LOAD_FAILED.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -79,8 +79,8 @@ export default {
         // Try to delete lobby if save failed
         await channelService.deleteChannel(lobby);
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
-          description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+          title: MESSAGES.ERRORS.LOAD_FAILED.title,
+          description: MESSAGES.ERRORS.LOAD_FAILED.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -97,11 +97,14 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      logger.info(`Setup complete: lobby=${lobby.id}, category=${categoryId} in ${message.guild.name}`, {
-        module: 'VoiceSetupCommand',
-        function: 'execute',
-        user: message.author.id
-      });
+      logger.info(
+        `Setup complete: lobby=${lobby.id}, category=${categoryId} in ${message.guild.name}`,
+        {
+          module: 'VoiceSetupCommand',
+          function: 'execute',
+          user: message.author.id
+        }
+      );
     } catch (error) {
       logger.error('[voicesetup] Unexpected error', error, {
         module: 'VoiceSetupCommand',
@@ -109,8 +112,8 @@ export default {
         user: message.author?.id
       });
       const embed = createErrorEmbed({
-        title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
-        description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+        title: MESSAGES.ERRORS.LOAD_FAILED.title,
+        description: MESSAGES.ERRORS.LOAD_FAILED.description
       });
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

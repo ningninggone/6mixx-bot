@@ -236,8 +236,8 @@ class WerewolfActionService {
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.TITLE,
-            description: MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.DESCRIPTION(targetName)
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.title,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.RESULT.description(targetName)
           })
         ]
       });
@@ -264,7 +264,7 @@ class WerewolfActionService {
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SKIP.DESCRIPTION
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.GUARD.SKIP.description
           })
         ]
       });
@@ -294,8 +294,8 @@ class WerewolfActionService {
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.TITLE,
-            description: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.DESCRIPTION(
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.title,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.RESULT.description(
               targetName,
               isWolf,
               role
@@ -326,7 +326,7 @@ class WerewolfActionService {
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.DESCRIPTION
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.SEER.SKIP.description
           })
         ]
       });

@@ -22,8 +22,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Cấm Thành Viên')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Cấm Thành Viên')
             })
           ]
         });
@@ -34,8 +34,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.description
             })
           ]
         });
@@ -47,8 +47,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
-              description: MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_SYNTAX.title,
+              description: MESSAGES.VALIDATION.INVALID_SYNTAX.description(
                 `\`${DEFAULT_PREFIX}ban @user [lý_do]\``,
                 `\`${DEFAULT_PREFIX}ban @user Vi phạm nghiêm trọng\``
               )
@@ -61,9 +61,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              description:
-                MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION('Không thể cấm bot.')
+              title: MESSAGES.VALIDATION.INVALID_TARGET.title,
+              description: MESSAGES.VALIDATION.INVALID_TARGET.description('Không thể cấm bot.')
             })
           ]
         });
@@ -73,8 +72,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              description: MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_TARGET.title,
+              description: MESSAGES.VALIDATION.INVALID_TARGET.description(
                 'Không thể cấm chính mình.'
               )
             })
@@ -86,8 +85,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.INVALID_TARGET.TITLE,
-              description: MESSAGES.VALIDATION.INVALID_TARGET.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_TARGET.title,
+              description: MESSAGES.VALIDATION.INVALID_TARGET.description(
                 'Không thể cấm chủ sở hữu máy chủ.'
               )
             })
@@ -102,8 +101,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed({
-                title: MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
-                description: MESSAGES.VALIDATION.ALREADY_BANNED.DESCRIPTION
+                title: MESSAGES.VALIDATION.ALREADY_BANNED.title,
+                description: MESSAGES.VALIDATION.ALREADY_BANNED.description
               })
             ]
           });
@@ -125,8 +124,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed({
-                title: MESSAGES.VALIDATION.ROLE_HIERARCHY.TITLE,
-                description: MESSAGES.VALIDATION.ROLE_HIERARCHY.DESCRIPTION('cấm')
+                title: MESSAGES.VALIDATION.ROLE_HIERARCHY.title,
+                description: MESSAGES.VALIDATION.ROLE_HIERARCHY.description('cấm')
               })
             ]
           });
@@ -138,8 +137,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed({
-                title: MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.TITLE,
-                description: MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.DESCRIPTION('cấm')
+                title: MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.title,
+                description: MESSAGES.VALIDATION.BOT_ROLE_HIERARCHY.description('cấm')
               })
             ]
           });
@@ -149,8 +148,8 @@ export default {
           return message.reply({
             embeds: [
               createErrorEmbed({
-                title: MESSAGES.VALIDATION.BOT_CANNOT_TARGET.TITLE,
-                description: MESSAGES.VALIDATION.BOT_CANNOT_TARGET.DESCRIPTION('cấm')
+                title: MESSAGES.VALIDATION.BOT_CANNOT_TARGET.title,
+                description: MESSAGES.VALIDATION.BOT_CANNOT_TARGET.description('cấm')
               })
             ]
           });
@@ -180,8 +179,8 @@ export default {
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed({
-            title: MESSAGES.BAN.CONFIRMATION.TITLE,
-            description: MESSAGES.BAN.CONFIRMATION.DESCRIPTION(userMention),
+            title: MESSAGES.BAN.CONFIRMATION.title,
+            description: MESSAGES.BAN.CONFIRMATION.description(userMention),
             fields: [
               {
                 name: MESSAGES.BAN.CONFIRMATION.MEMBER_FIELD,
@@ -249,8 +248,8 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed({
-                title: MESSAGES.BAN.CANCELLED.TITLE,
-                description: MESSAGES.BAN.CANCELLED.DESCRIPTION(userMention)
+                title: MESSAGES.BAN.CANCELLED.title,
+                description: MESSAGES.BAN.CANCELLED.description(userMention)
               })
             ],
             components: []
@@ -265,7 +264,7 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed({
-                  title: MESSAGES.VALIDATION.ALREADY_BANNED.TITLE,
+                  title: MESSAGES.VALIDATION.ALREADY_BANNED.title,
                   description: 'Thành viên này đã bị cấm bởi người khác.'
                 })
               ],
@@ -278,8 +277,8 @@ export default {
             await targetUser.send({
               embeds: [
                 createErrorEmbed({
-                  title: MESSAGES.BAN.DM_MESSAGE.TITLE(message.guild.name),
-                  description: MESSAGES.BAN.DM_MESSAGE.DESCRIPTION(message.guild.name),
+                  title: MESSAGES.BAN.DM_MESSAGE.title(message.guild.name),
+                  description: MESSAGES.BAN.DM_MESSAGE.description(message.guild.name),
                   fields: [
                     {
                       name: MESSAGES.BAN.DM_MESSAGE.GUILD_FIELD,
@@ -319,8 +318,8 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed({
-                title: MESSAGES.BAN.SUCCESS.TITLE,
-                description: MESSAGES.BAN.SUCCESS.DESCRIPTION(userMention),
+                title: MESSAGES.BAN.SUCCESS.title,
+                description: MESSAGES.BAN.SUCCESS.description(userMention),
                 fields: [
                   {
                     name: MESSAGES.BAN.SUCCESS.MEMBER_FIELD,
@@ -363,8 +362,8 @@ export default {
           await interaction.update({
             embeds: [
               createErrorEmbed({
-                title: MESSAGES.BAN.EXECUTION_ERROR.TITLE,
-                description: MESSAGES.BAN.EXECUTION_ERROR.DESCRIPTION(userMention)
+                title: MESSAGES.BAN.EXECUTION_ERROR.title,
+                description: MESSAGES.BAN.EXECUTION_ERROR.description(userMention)
               })
             ],
             components: []
@@ -378,8 +377,8 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed({
-                  title: MESSAGES.BAN.TIMEOUT.TITLE,
-                  description: MESSAGES.BAN.TIMEOUT.DESCRIPTION
+                  title: MESSAGES.BAN.TIMEOUT.title,
+                  description: MESSAGES.BAN.TIMEOUT.description
                 })
               ],
               components: []
@@ -398,8 +397,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: MESSAGES.SYSTEM.ERROR.TITLE,
-            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.title,
+            description: MESSAGES.SYSTEM.ERROR.description
           })
         ]
       }).catch(() => {});

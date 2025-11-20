@@ -40,8 +40,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Cấm Thành Viên')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Cấm Thành Viên')
             })
           ]
         });
@@ -52,8 +52,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.BOT_BAN_PERMISSION.description
             })
           ]
         });
@@ -64,7 +64,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
+              title: MESSAGES.VALIDATION.INVALID_SYNTAX.title,
               description:
                 `**Cách dùng:** \`${DEFAULT_PREFIX}unban <user_id|@user> [lý_do]\`\n\n` +
                 `**Ví dụ:**\n` +
@@ -249,8 +249,8 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed({
-                title: MESSAGES.UNBAN.SUCCESS.TITLE,
-                description: MESSAGES.UNBAN.SUCCESS.DESCRIPTION(userMention),
+                title: MESSAGES.UNBAN.SUCCESS.title,
+                description: MESSAGES.UNBAN.SUCCESS.description(userMention),
                 fields: [
                   {
                     name: MESSAGES.UNBAN.SUCCESS.USER_FIELD,
@@ -331,8 +331,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: MESSAGES.SYSTEM.ERROR.TITLE,
-            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.title,
+            description: MESSAGES.SYSTEM.ERROR.description
           })
         ]
       }).catch(() => {});

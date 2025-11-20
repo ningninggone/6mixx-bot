@@ -26,8 +26,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Webhook')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Webhook')
             })
           ]
         });
@@ -48,8 +48,8 @@ export default {
       const findResult = await webhookRepository.findByIdAndGuild(webhookId, message.guild.id);
       if (!findResult.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.TITLE,
-          description: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.DESCRIPTION
+          title: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.title,
+          description: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -71,8 +71,8 @@ export default {
       );
       if (!permValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REMOVE.TITLE,
-          description: MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REMOVE.DESCRIPTION
+          title: MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REMOVE.title,
+          description: MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REMOVE.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -94,15 +94,15 @@ export default {
         // If Discord deletion succeeded but DB failed
         if (discordDeleteResult.success) {
           const embed = createErrorEmbed({
-            title: MESSAGES.ERRORS.INCOMPLETE_DELETE.TITLE,
-            description: MESSAGES.ERRORS.INCOMPLETE_DELETE.DESCRIPTION
+            title: MESSAGES.ERRORS.INCOMPLETE_DELETE.title,
+            description: MESSAGES.ERRORS.INCOMPLETE_DELETE.description
           });
           return message.reply({ embeds: [embed] });
         }
 
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.TITLE,
-          description: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.DESCRIPTION
+          title: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.title,
+          description: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -145,11 +145,15 @@ export default {
 
       // Warning if Discord deletion failed
       if (!discordDeleteResult.success) {
-        logger.warn('⚠️ [whremove] Webhook was removed from DB but may still exist in Discord', null, {
-          module: 'WhRemoveCommand',
-          function: 'execute',
-          webhookId
-        });
+        logger.warn(
+          '⚠️ [whremove] Webhook was removed from DB but may still exist in Discord',
+          null,
+          {
+            module: 'WhRemoveCommand',
+            function: 'execute',
+            webhookId
+          }
+        );
       }
     } catch (error) {
       logger.error('❌ [whremove] Unexpected error', error, {
@@ -158,8 +162,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.title,
+        description: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.description
       });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

@@ -21,8 +21,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+              title: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản trị viên')
             })
           ]
         });
@@ -39,8 +39,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.DESCRIPTION
+              title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.title,
+              description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_RESET.description
             })
           ]
         });
@@ -54,8 +54,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+              title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+              description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.description
             })
           ]
         });
@@ -65,8 +65,8 @@ export default {
       await message.channel.send({
         embeds: [
           createSuccessEmbed({
-            title: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.TITLE,
-            description: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.DESCRIPTION,
+            title: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.title,
+            description: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.description,
             fields: [
               {
                 name: WORDCHAIN_MESSAGES.SUCCESS.GAME_RESET.START_WORD_FIELD,
@@ -88,8 +88,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

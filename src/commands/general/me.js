@@ -105,7 +105,7 @@ export default {
       });
 
       const embed = createInfoEmbed({
-        title: MESSAGES.ME.DISPLAYED.TITLE,
+        title: MESSAGES.ME.DISPLAYED.title,
         fields,
         thumbnail: avatarURL
       });
@@ -118,8 +118,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.SYSTEM.ERROR.TITLE,
-        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.title,
+        description: MESSAGES.SYSTEM.ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

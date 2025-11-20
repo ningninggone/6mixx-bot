@@ -25,8 +25,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+              title: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: WORDCHAIN_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản trị viên')
             })
           ]
         });
@@ -43,8 +43,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.DESCRIPTION
+              title: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.title,
+              description: WORDCHAIN_MESSAGES.ERRORS.GAME_ALREADY_RUNNING.description
             })
           ]
         });
@@ -64,8 +64,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+              title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+              description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.description
             })
           ]
         });
@@ -82,8 +82,8 @@ export default {
         message.channel.send({
           embeds: [
             createSuccessEmbed({
-              title: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.TITLE,
-              description: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.DESCRIPTION,
+              title: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.title,
+              description: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.description,
               fields: [
                 {
                   name: WORDCHAIN_MESSAGES.SUCCESS.GAME_STARTED.START_WORD_FIELD,
@@ -103,9 +103,9 @@ export default {
             oldChannel.send({
               embeds: [
                 createWarningEmbed({
-                  title: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.TITLE,
+                  title: WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.title,
                   description:
-                    WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.DESCRIPTION(currentChannelId)
+                    WORDCHAIN_MESSAGES.GAME_TRANSFER.CANCELLED.description(currentChannelId)
                 })
               ]
             })
@@ -124,8 +124,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

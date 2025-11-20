@@ -30,8 +30,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });
@@ -55,8 +55,8 @@ export default {
         let errorMsg;
         if (!threadChannel) {
           errorMsg = {
-            title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.TITLE,
-            description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.DESCRIPTION(threadChannelId)
+            title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.title,
+            description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(threadChannelId)
           };
         } else {
           errorMsg = MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_THREAD;
@@ -72,8 +72,8 @@ export default {
         let errorMsg;
         if (!approvalChannel) {
           errorMsg = {
-            title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.TITLE,
-            description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.DESCRIPTION(approvalChannelId)
+            title: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.title,
+            description: MESSAGES.ERRORS.NOT_FOUND_CHANNEL.description(approvalChannelId)
           };
         } else {
           errorMsg = MESSAGES.ERRORS.INVALID_CHANNEL_TYPE_APPROVAL;
@@ -94,8 +94,8 @@ export default {
       );
       if (!threadPermValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD.TITLE,
-          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD.DESCRIPTION
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD.title,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -108,16 +108,16 @@ export default {
       );
       if (!approvalPermValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL.TITLE,
-          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL.DESCRIPTION
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL.title,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL.description
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Create guide embed
       const guideEmbed = createInfoEmbed({
-        title: MESSAGES.EMBEDS.GUIDE.TITLE,
-        description: MESSAGES.EMBEDS.GUIDE.DESCRIPTION,
+        title: MESSAGES.EMBEDS.GUIDE.title,
+        description: MESSAGES.EMBEDS.GUIDE.description,
         fields: MESSAGES.EMBEDS.GUIDE.FIELDS,
         footer: MESSAGES.EMBEDS.GUIDE.FOOTER
       });
@@ -155,8 +155,8 @@ export default {
 
       if (!saveResult.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.CANNOT_SETUP.TITLE,
-          description: MESSAGES.ERRORS.CANNOT_SETUP.DESCRIPTION
+          title: MESSAGES.ERRORS.CANNOT_SETUP.title,
+          description: MESSAGES.ERRORS.CANNOT_SETUP.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -186,8 +186,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_SETUP.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_SETUP.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_SETUP.title,
+        description: MESSAGES.ERRORS.CANNOT_SETUP.description
       });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

@@ -21,8 +21,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: ONLYMEDIA_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: ONLYMEDIA_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+              title: ONLYMEDIA_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: ONLYMEDIA_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản trị viên')
             })
           ]
         });

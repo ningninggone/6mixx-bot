@@ -53,8 +53,8 @@ export async function execute(interaction) {
     // Validation: Check Administrator permission
     if (!hasAdministratorPermission(interaction.member)) {
       const embed = createErrorEmbed({
-        title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-        description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+        title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+        description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản trị viên')
       });
       return interaction.editReply({ embeds: [embed] });
     }
@@ -163,8 +163,8 @@ export async function execute(interaction) {
         webhookId
       });
       const embed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.title,
+        description: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.description
       });
       return interaction.editReply({ embeds: [embed] });
     }
@@ -175,8 +175,8 @@ export async function execute(interaction) {
       user: interaction.user?.id
     });
     const errorEmbed = createErrorEmbed({
-      title: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.TITLE,
-      description: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.DESCRIPTION
+      title: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.title,
+      description: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.description
     });
     await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
   }

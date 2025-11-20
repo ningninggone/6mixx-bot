@@ -95,8 +95,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Thành Viên')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Thành Viên')
             })
           ]
         });
@@ -107,8 +107,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.description
             })
           ]
         });
@@ -120,8 +120,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
-              description: MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_SYNTAX.title,
+              description: MESSAGES.VALIDATION.INVALID_SYNTAX.description(
                 `\`${DEFAULT_PREFIX}timeout @user <thời_gian> [lý_do]\``,
                 `\`${DEFAULT_PREFIX}timeout @user 2h30m Spam tin nhắn\``
               )
@@ -135,7 +135,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.INVALID_DURATION.TITLE,
+              title: MESSAGES.VALIDATION.INVALID_DURATION.title,
               description:
                 `Thời gian **${args[1]}** không hợp lệ.\n\n` +
                 `**Định dạng hợp lệ:** 1d, 12h, 30m, 45s, 1d12h30m, v.v.\n` +
@@ -149,8 +149,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.TITLE,
-              description: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.DESCRIPTION
+              title: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.title,
+              description: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.description
             })
           ]
         });
@@ -160,8 +160,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.TITLE,
-              description: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.DESCRIPTION
+              title: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.title,
+              description: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.description
             })
           ]
         });

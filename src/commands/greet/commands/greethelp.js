@@ -50,8 +50,8 @@ export default {
       });
 
       const embed = createInfoEmbed({
-        title: GREET_MESSAGES.HELP.TITLE,
-        description: GREET_MESSAGES.HELP.DESCRIPTION,
+        title: GREET_MESSAGES.HELP.title,
+        description: GREET_MESSAGES.HELP.description,
         fields
       });
 

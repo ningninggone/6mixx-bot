@@ -151,8 +151,8 @@ class WerewolfDayService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              title: MESSAGES.GAME_LOOP.DAY_START_NO_DEATHS.TITLE,
-              description: MESSAGES.GAME_LOOP.DAY_START_NO_DEATHS.DESCRIPTION
+              title: MESSAGES.GAME_LOOP.DAY_START_NO_DEATHS.title,
+              description: MESSAGES.GAME_LOOP.DAY_START_NO_DEATHS.description
             })
           ]
         });
@@ -161,8 +161,8 @@ class WerewolfDayService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              title: MESSAGES.GAME_LOOP.DAY_START_WITH_DEATHS.TITLE,
-              description: MESSAGES.GAME_LOOP.DAY_START_WITH_DEATHS.DESCRIPTION(deathList),
+              title: MESSAGES.GAME_LOOP.DAY_START_WITH_DEATHS.title,
+              description: MESSAGES.GAME_LOOP.DAY_START_WITH_DEATHS.description(deathList),
               footer: { text: MESSAGES.GAME_LOOP.DAY_START_WITH_DEATHS.FOOTER }
             })
           ]
@@ -179,8 +179,8 @@ class WerewolfDayService {
           await discussionChannel.send({
             embeds: [
               createInfoEmbed({
-                title: MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.TITLE,
-                description: MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.DESCRIPTION(
+                title: MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.title,
+                description: MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.description(
                   `<@${mutedPlayer.userId}>`
                 ),
                 footer: { text: MESSAGES.GAME_LOOP.MUTED_PLAYER_ANNOUNCEMENT.FOOTER }
@@ -254,8 +254,8 @@ class WerewolfDayService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.GAME_LOOP.DISCUSSION_START.TITLE,
-            description: MESSAGES.GAME_LOOP.DISCUSSION_START.DESCRIPTION(discussionTime),
+            title: MESSAGES.GAME_LOOP.DISCUSSION_START.title,
+            description: MESSAGES.GAME_LOOP.DISCUSSION_START.description(discussionTime),
             footer: { text: MESSAGES.GAME_LOOP.DISCUSSION_START.FOOTER }
           })
         ]
@@ -267,7 +267,7 @@ class WerewolfDayService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.DISCUSSION_WARNING_30S.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.DISCUSSION_WARNING_30S.description
           })
         ]
       });
@@ -277,7 +277,7 @@ class WerewolfDayService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.DISCUSSION_WARNING_10S.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.DISCUSSION_WARNING_10S.description
           })
         ]
       });
@@ -286,7 +286,7 @@ class WerewolfDayService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.DISCUSSION_END.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.DISCUSSION_END.description
           })
         ]
       });
@@ -345,8 +345,8 @@ class WerewolfDayService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              title: MESSAGES.GAME_LOOP.HUNTER_ACTIVATED.TITLE,
-              description: MESSAGES.GAME_LOOP.HUNTER_ACTIVATED.DESCRIPTION
+              title: MESSAGES.GAME_LOOP.HUNTER_ACTIVATED.title,
+              description: MESSAGES.GAME_LOOP.HUNTER_ACTIVATED.description
             })
           ]
         });
@@ -381,8 +381,8 @@ class WerewolfDayService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.GAME_LOOP.MAYOR_ELECTION.TITLE,
-            description: MESSAGES.GAME_LOOP.MAYOR_ELECTION.DESCRIPTION,
+            title: MESSAGES.GAME_LOOP.MAYOR_ELECTION.title,
+            description: MESSAGES.GAME_LOOP.MAYOR_ELECTION.description,
             footer: { text: MESSAGES.GAME_LOOP.MAYOR_ELECTION.FOOTER }
           })
         ]
@@ -434,8 +434,8 @@ class WerewolfDayService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              title: MESSAGES.GAME_LOOP.MAYOR_ELECTED.TITLE,
-              description: MESSAGES.GAME_LOOP.MAYOR_ELECTED.DESCRIPTION(`<@${mayorId}>`)
+              title: MESSAGES.GAME_LOOP.MAYOR_ELECTED.title,
+              description: MESSAGES.GAME_LOOP.MAYOR_ELECTED.description(`<@${mayorId}>`)
             })
           ]
         });

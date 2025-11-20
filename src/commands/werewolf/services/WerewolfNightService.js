@@ -55,8 +55,8 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.GAME_LOOP.NIGHT_START.TITLE(gameResult.data.dayNumber),
-            description: MESSAGES.GAME_LOOP.NIGHT_START.DESCRIPTION,
+            title: MESSAGES.GAME_LOOP.NIGHT_START.title(gameResult.data.dayNumber),
+            description: MESSAGES.GAME_LOOP.NIGHT_START.description,
             footer: { text: MESSAGES.GAME_LOOP.NIGHT_START.FOOTER }
           })
         ]
@@ -250,7 +250,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.GUARD_WAKE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.GUARD_WAKE.description
           })
         ]
       });
@@ -269,7 +269,7 @@ class WerewolfNightService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              description: MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE.DESCRIPTION
+              description: MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE.description
             })
           ]
         });
@@ -289,7 +289,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.GUARD_ACTION.ACTION_COMPLETE.description
           })
         ]
       });
@@ -315,7 +315,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.SEER_WAKE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.SEER_WAKE.description
           })
         ]
       });
@@ -334,7 +334,7 @@ class WerewolfNightService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              description: MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.DESCRIPTION
+              description: MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.description
             })
           ]
         });
@@ -354,7 +354,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.SEER_ACTION.ACTION_COMPLETE.description
           })
         ]
       });
@@ -380,7 +380,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.SLEEP_WOLF_WAKE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.SLEEP_WOLF_WAKE.description
           })
         ]
       });
@@ -399,7 +399,7 @@ class WerewolfNightService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              description: MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE.DESCRIPTION
+              description: MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE.description
             })
           ]
         });
@@ -419,7 +419,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.SLEEP_WOLF_ACTION.ACTION_COMPLETE.description
           })
         ]
       });
@@ -445,7 +445,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.WOLVES_WAKE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.WOLVES_WAKE.description
           })
         ]
       });
@@ -469,7 +469,7 @@ class WerewolfNightService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              description: MESSAGES.GAME_LOOP.WOLVES_ACTION.ACTION_COMPLETE.DESCRIPTION
+              description: MESSAGES.GAME_LOOP.WOLVES_ACTION.ACTION_COMPLETE.description
             })
           ]
         });
@@ -490,7 +490,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.WOLVES_ACTION.ACTION_COMPLETE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.WOLVES_ACTION.ACTION_COMPLETE.description
           })
         ]
       });
@@ -516,7 +516,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.CURSE_WOLF_WAKE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.CURSE_WOLF_WAKE.description
           })
         ]
       });
@@ -564,7 +564,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.ACTION_COMPLETE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.CURSE_WOLF_ACTION.ACTION_COMPLETE.description
           })
         ]
       });
@@ -590,7 +590,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.WITCH_WAKE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.WITCH_WAKE.description
           })
         ]
       });
@@ -609,7 +609,7 @@ class WerewolfNightService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              description: MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.DESCRIPTION
+              description: MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.description
             })
           ]
         });
@@ -642,7 +642,7 @@ class WerewolfNightService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.DESCRIPTION
+            description: MESSAGES.GAME_LOOP.WITCH_ACTION_COMPLETE.description
           })
         ]
       });

@@ -19,8 +19,8 @@ export default {
       const voiceValidation = validationService.validateInVoiceChannel(message.member);
       if (!voiceValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_IN_VOICE.TITLE,
-          description: MESSAGES.ERRORS.NOT_IN_VOICE.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_IN_VOICE.title,
+          description: MESSAGES.ERRORS.NOT_IN_VOICE.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -35,8 +35,8 @@ export default {
       );
       if (!ownerValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_OWNER.TITLE,
-          description: MESSAGES.ERRORS.NOT_OWNER.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_OWNER.title,
+          description: MESSAGES.ERRORS.NOT_OWNER.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -52,8 +52,8 @@ export default {
 
       // Success response
       const successEmbed = createSuccessEmbed({
-        title: MESSAGES.SUCCESS.UNLOCKED.TITLE,
-        description: MESSAGES.SUCCESS.UNLOCKED.DESCRIPTION
+        title: MESSAGES.SUCCESS.UNLOCKED.title,
+        description: MESSAGES.SUCCESS.UNLOCKED.description
       });
       await message.reply({ embeds: [successEmbed] });
 
@@ -71,8 +71,8 @@ export default {
         user: message.author?.id
       });
       const embed = createErrorEmbed({
-        title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
-        description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+        title: MESSAGES.ERRORS.LOAD_FAILED.title,
+        description: MESSAGES.ERRORS.LOAD_FAILED.description
       });
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

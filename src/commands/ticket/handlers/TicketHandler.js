@@ -10,7 +10,11 @@
  */
 
 import { MessageFlags } from 'discord.js';
-import { createErrorEmbed, createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createInfoEmbed
+} from '../../../utils/createEmbed.js';
 import { ticketService, validationService } from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
 import { TICKET_TYPE, BUTTON_PREFIXES, FILTERS } from '../utils/constants.js';
@@ -34,22 +38,19 @@ class TicketHandler {
       const configResult = await ticketService.getConfig(guild.id);
       if (!configResult.success) {
         const errorEmbed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_SETUP_REPORT.TITLE,
-          description: MESSAGES.ERRORS.NOT_SETUP_REPORT.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_SETUP_REPORT.title,
+          description: MESSAGES.ERRORS.NOT_SETUP_REPORT.description
         });
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
 
       // Validate config
-      const configValidation = validationService.validateTicketConfig(
-        configResult.data,
-        'report'
-      );
+      const configValidation = validationService.validateTicketConfig(configResult.data, 'report');
       if (!configValidation.success) {
         const errorEmbed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_SETUP_REPORT.TITLE,
-          description: MESSAGES.ERRORS.NOT_SETUP_REPORT.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_SETUP_REPORT.title,
+          description: MESSAGES.ERRORS.NOT_SETUP_REPORT.description
         });
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
@@ -72,8 +73,8 @@ class TicketHandler {
 
       // Send welcome message to channel
       const welcomeEmbed = createInfoEmbed({
-        title: MESSAGES.EMBEDS.REPORT_WELCOME.TITLE,
-        description: MESSAGES.EMBEDS.REPORT_WELCOME.DESCRIPTION,
+        title: MESSAGES.EMBEDS.REPORT_WELCOME.title,
+        description: MESSAGES.EMBEDS.REPORT_WELCOME.description,
         fields: MESSAGES.EMBEDS.REPORT_WELCOME.FIELDS,
         footer: MESSAGES.EMBEDS.REPORT_WELCOME.FOOTER
       });
@@ -82,9 +83,7 @@ class TicketHandler {
       // Reply success to user
       const successEmbed = createSuccessEmbed({
         title: MESSAGES.SUCCESS.TICKET_CREATED.title,
-        description: MESSAGES.SUCCESS.TICKET_CREATED.description(
-          result.data.ticket.ticketId
-        )
+        description: MESSAGES.SUCCESS.TICKET_CREATED.description(result.data.ticket.ticketId)
       });
       await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
@@ -113,8 +112,8 @@ class TicketHandler {
       const configResult = await ticketService.getConfig(guild.id);
       if (!configResult.success) {
         const errorEmbed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.TITLE,
-          description: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.title,
+          description: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.description
         });
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
@@ -127,8 +126,8 @@ class TicketHandler {
       );
       if (!configValidation.success) {
         const errorEmbed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.TITLE,
-          description: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.title,
+          description: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.description
         });
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
@@ -151,8 +150,8 @@ class TicketHandler {
 
       // Send welcome message to channel
       const welcomeEmbed = createInfoEmbed({
-        title: MESSAGES.EMBEDS.FEEDBACK_WELCOME.TITLE,
-        description: MESSAGES.EMBEDS.FEEDBACK_WELCOME.DESCRIPTION,
+        title: MESSAGES.EMBEDS.FEEDBACK_WELCOME.title,
+        description: MESSAGES.EMBEDS.FEEDBACK_WELCOME.description,
         fields: MESSAGES.EMBEDS.FEEDBACK_WELCOME.FIELDS,
         footer: MESSAGES.EMBEDS.FEEDBACK_WELCOME.FOOTER
       });
@@ -161,9 +160,7 @@ class TicketHandler {
       // Reply success to user
       const successEmbed = createSuccessEmbed({
         title: MESSAGES.SUCCESS.TICKET_CREATED.title,
-        description: MESSAGES.SUCCESS.TICKET_CREATED.description(
-          result.data.ticket.ticketId
-        )
+        description: MESSAGES.SUCCESS.TICKET_CREATED.description(result.data.ticket.ticketId)
       });
       await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
@@ -213,8 +210,8 @@ class TicketHandler {
       const authValidation = validationService.validateUserAuthorization(user.id, userId);
       if (!authValidation.success) {
         const errorEmbed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND.TITLE,
-          description: MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND.title,
+          description: MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND.description
         });
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
@@ -283,7 +280,10 @@ class TicketHandler {
    * Show list embed with tickets
    * @private
    */
-  async #showListEmbed(interaction, { type, tickets, currentPage, totalPages, total, filter, userId }) {
+  async #showListEmbed(
+    interaction,
+    { type, tickets, currentPage, totalPages, total, filter, userId }
+  ) {
     const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = await import('discord.js');
 
     // Build embed
@@ -298,7 +298,13 @@ class TicketHandler {
         description: MESSAGES.WARNINGS.NO_TICKETS_FILTER.description
       });
 
-      const filterRow = this.#createFilterButtons(filter, userId, ButtonBuilder, ActionRowBuilder, ButtonStyle);
+      const filterRow = this.#createFilterButtons(
+        filter,
+        userId,
+        ButtonBuilder,
+        ActionRowBuilder,
+        ButtonStyle
+      );
       await interaction.update({ embeds: [embed], components: [filterRow] });
       return;
     }
@@ -324,7 +330,13 @@ class TicketHandler {
       ActionRowBuilder,
       ButtonStyle
     );
-    const filterRow = this.#createFilterButtons(filter, userId, ButtonBuilder, ActionRowBuilder, ButtonStyle);
+    const filterRow = this.#createFilterButtons(
+      filter,
+      userId,
+      ButtonBuilder,
+      ActionRowBuilder,
+      ButtonStyle
+    );
 
     await interaction.update({
       embeds: [embed],
@@ -336,7 +348,15 @@ class TicketHandler {
    * Create navigation buttons
    * @private
    */
-  #createNavigationButtons(filter, userId, currentPage, totalPages, ButtonBuilder, ActionRowBuilder, ButtonStyle) {
+  #createNavigationButtons(
+    filter,
+    userId,
+    currentPage,
+    totalPages,
+    ButtonBuilder,
+    ActionRowBuilder,
+    ButtonStyle
+  ) {
     return new ActionRowBuilder().addComponents(
       new ButtonBuilder({
         customId: `${BUTTON_PREFIXES.LIST_FIRST}${filter}_${userId}`,
@@ -425,4 +445,3 @@ class TicketHandler {
 }
 
 export const ticketHandler = new TicketHandler();
-

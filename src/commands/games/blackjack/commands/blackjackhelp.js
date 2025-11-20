@@ -56,12 +56,11 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });
     }
   }
 };
-

@@ -37,23 +37,23 @@ class LobbyHandler {
         let errorMessage = '';
         switch (result.error) {
           case 'GAME_NOT_WAITING':
-            errorMessage = MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.DESCRIPTION;
+            errorMessage = MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.description;
             break;
           case 'PLAYER_ALREADY_JOINED':
-            errorMessage = MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.DESCRIPTION;
+            errorMessage = MESSAGES.LOBBY_HANDLERS.JOIN.ALREADY_JOINED.description;
             break;
           case 'LOBBY_FULL':
-            errorMessage = MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.DESCRIPTION(20); // WEREWOLF_CONFIG.MAX_PLAYERS
+            errorMessage = MESSAGES.LOBBY_HANDLERS.JOIN.ROOM_FULL.description(20); // WEREWOLF_CONFIG.MAX_PLAYERS
             break;
           default:
-            errorMessage = MESSAGES.SYSTEM.ERROR.DESCRIPTION;
+            errorMessage = MESSAGES.SYSTEM.ERROR.description;
         }
 
         if (!interaction.replied && !interaction.deferred) {
           await interaction.reply({
             embeds: [
               createErrorEmbed({
-                title: MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.TITLE,
+                title: MESSAGES.LOBBY_HANDLERS.JOIN.GAME_NOT_AVAILABLE.title,
                 description: errorMessage
               })
             ],
@@ -70,8 +70,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createSuccessEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.title,
+              description: MESSAGES.LOBBY_HANDLERS.JOIN.SUCCESS.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -91,8 +91,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.title,
+              description: MESSAGES.LOBBY_HANDLERS.JOIN.ERROR.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -118,20 +118,20 @@ class LobbyHandler {
         let errorMessage = '';
         switch (result.error) {
           case 'GAME_NOT_WAITING':
-            errorMessage = MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.DESCRIPTION;
+            errorMessage = MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.description;
             break;
           case 'PLAYER_NOT_IN_LOBBY':
-            errorMessage = MESSAGES.LOBBY_HANDLERS.LEAVE.NOT_JOINED.DESCRIPTION;
+            errorMessage = MESSAGES.LOBBY_HANDLERS.LEAVE.NOT_JOINED.description;
             break;
           default:
-            errorMessage = MESSAGES.SYSTEM.ERROR.DESCRIPTION;
+            errorMessage = MESSAGES.SYSTEM.ERROR.description;
         }
 
         if (!interaction.replied && !interaction.deferred) {
           await interaction.reply({
             embeds: [
               createErrorEmbed({
-                title: MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.TITLE,
+                title: MESSAGES.LOBBY_HANDLERS.LEAVE.GAME_NOT_AVAILABLE.title,
                 description: errorMessage
               })
             ],
@@ -148,8 +148,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createSuccessEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.title,
+              description: MESSAGES.LOBBY_HANDLERS.LEAVE.SUCCESS.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -169,8 +169,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.title,
+              description: MESSAGES.LOBBY_HANDLERS.LEAVE.ERROR.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -197,8 +197,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.INVALID_PHASE.TITLE,
-              description: MESSAGES.PERMISSIONS.INVALID_PHASE.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.INVALID_PHASE.title,
+              description: MESSAGES.PERMISSIONS.INVALID_PHASE.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -210,8 +210,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.title,
+              description: MESSAGES.LOBBY_HANDLERS.START.ONLY_HOST.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -226,8 +226,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createWarningEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.DESCRIPTION(
+              title: MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.title,
+              description: MESSAGES.LOBBY_HANDLERS.START.NOT_ENOUGH_PLAYERS.description(
                 5,
                 playerCount
               )
@@ -243,8 +243,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createWarningEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.DESCRIPTION(
+              title: MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.title,
+              description: MESSAGES.LOBBY_HANDLERS.START.TOO_MANY_PLAYERS.description(
                 20,
                 playerCount
               )
@@ -259,8 +259,8 @@ class LobbyHandler {
       await interaction.reply({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.LOBBY_HANDLERS.START.PREPARING.TITLE,
-            description: MESSAGES.LOBBY_HANDLERS.START.PREPARING.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.START.PREPARING.title,
+            description: MESSAGES.LOBBY_HANDLERS.START.PREPARING.description
           })
         ]
       });
@@ -272,8 +272,8 @@ class LobbyHandler {
         await interaction.editReply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.START.ERROR.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.START.ERROR.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.START.ERROR.title,
+              description: MESSAGES.LOBBY_HANDLERS.START.ERROR.description
             })
           ]
         });
@@ -299,8 +299,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.START.ERROR.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.START.ERROR.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.START.ERROR.title,
+              description: MESSAGES.LOBBY_HANDLERS.START.ERROR.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -327,8 +327,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.title,
+              description: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -340,8 +340,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.title,
+              description: MESSAGES.LOBBY_HANDLERS.CANCEL.ONLY_HOST.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -353,8 +353,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.title,
+              description: MESSAGES.LOBBY_HANDLERS.CANCEL.GAME_NOT_AVAILABLE.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -369,8 +369,8 @@ class LobbyHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.TITLE,
-              description: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.DESCRIPTION
+              title: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.title,
+              description: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -392,8 +392,8 @@ class LobbyHandler {
       await interaction.reply({
         embeds: [
           createSuccessEmbed({
-            title: MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.TITLE,
-            description: MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.title,
+            description: MESSAGES.LOBBY_HANDLERS.CANCEL.SUCCESS_REPLY.description
           })
         ],
         flags: [MessageFlags.Ephemeral]
@@ -411,8 +411,8 @@ class LobbyHandler {
       await interaction.reply({
         embeds: [
           createErrorEmbed({
-            title: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.TITLE,
-            description: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.DESCRIPTION
+            title: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.title,
+            description: MESSAGES.LOBBY_HANDLERS.CANCEL.ERROR.description
           })
         ],
         flags: [MessageFlags.Ephemeral]

@@ -23,7 +23,7 @@ export default {
         });
 
         const baseEmbed = createInfoEmbed({
-          description: MESSAGES.AVATAR.DISPLAYED.DESCRIPTION(user.id)
+          description: MESSAGES.AVATAR.DISPLAYED.description(user.id)
         });
 
         // Add image using EmbedBuilder method since createEmbed doesn't support image
@@ -40,8 +40,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.SYSTEM.ERROR.TITLE,
-        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.title,
+        description: MESSAGES.SYSTEM.ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

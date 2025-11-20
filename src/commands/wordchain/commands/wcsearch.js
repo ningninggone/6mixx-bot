@@ -22,8 +22,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.DESCRIPTION
+              title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.title,
+              description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_MISSING_INPUT.description
             })
           ]
         });
@@ -37,8 +37,8 @@ export default {
       // Kiểm tra: Phải ở kênh game
       if (!playChannelId || playChannelId !== message.channel.id) {
         const embed = createErrorEmbed({
-          title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.DESCRIPTION
+          title: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.title,
+          description: WORDCHAIN_MESSAGES.ERRORS.CANNOT_SEARCH.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -49,8 +49,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.DESCRIPTION
+              title: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.title,
+              description: WORDCHAIN_MESSAGES.ERRORS.NO_GAME_RUNNING.description
             })
           ]
         });
@@ -64,9 +64,9 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.TITLE,
+              title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.title,
               description:
-                WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.DESCRIPTION(MAX_SEARCH_PER_GAME)
+                WORDCHAIN_MESSAGES.ERRORS.SEARCH_LIMIT_EXCEEDED.description(MAX_SEARCH_PER_GAME)
             })
           ]
         });
@@ -79,8 +79,8 @@ export default {
       // Không tìm thấy
       if (!results || results.length === 0) {
         const embed = createErrorEmbed({
-          title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.TITLE,
-          description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.DESCRIPTION(searchWord)
+          title: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.title,
+          description: WORDCHAIN_MESSAGES.ERRORS.SEARCH_NOT_FOUND.description(searchWord)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -147,7 +147,7 @@ export default {
       });
 
       const embed = createSuccessEmbed({
-        title: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.TITLE,
+        title: WORDCHAIN_MESSAGES.SUCCESS.SEARCH_RESULTS.title,
         description: `Tìm thấy các từ bắt đầu bằng "${searchWord}":\n${wordList}`,
         fields: fields
       });
@@ -162,8 +162,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

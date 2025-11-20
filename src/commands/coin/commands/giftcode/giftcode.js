@@ -18,8 +18,8 @@ export default {
       const code = args[0]?.toUpperCase();
       if (!code) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.GIFTCODE.USAGE.TITLE,
-          description: COIN_MESSAGES.GIFTCODE.USAGE.DESCRIPTION
+          title: COIN_MESSAGES.GIFTCODE.USAGE.title,
+          description: COIN_MESSAGES.GIFTCODE.USAGE.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -84,8 +84,8 @@ export default {
       }
 
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.GIFTCODE.SUCCESS.TITLE,
-        description: COIN_MESSAGES.GIFTCODE.SUCCESS.DESCRIPTION(
+        title: COIN_MESSAGES.GIFTCODE.SUCCESS.title,
+        description: COIN_MESSAGES.GIFTCODE.SUCCESS.description(
           message.author.toString(),
           result.data.code,
           result.data.coinAmount,

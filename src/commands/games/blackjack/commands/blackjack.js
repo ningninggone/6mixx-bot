@@ -30,8 +30,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: BLACKJACK_MESSAGES.ERRORS.MISSING_ARGUMENTS.TITLE,
-              description: BLACKJACK_MESSAGES.ERRORS.MISSING_ARGUMENTS.DESCRIPTION
+              title: BLACKJACK_MESSAGES.ERRORS.MISSING_ARGUMENTS.title,
+              description: BLACKJACK_MESSAGES.ERRORS.MISSING_ARGUMENTS.description
             })
           ]
         });
@@ -57,15 +57,15 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: errorMsg.TITLE,
+              title: errorMsg.title,
               description:
-                typeof errorMsg.DESCRIPTION === 'function'
-                  ? errorMsg.DESCRIPTION(
+                typeof errorMsg.description === 'function'
+                  ? errorMsg.description(
                       validation.minBet || BLACKJACK_CONFIG.MIN_BET,
                       userBalance,
                       betAmount
                     )
-                  : errorMsg.DESCRIPTION
+                  : errorMsg.description
             })
           ]
         });
@@ -79,8 +79,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: BLACKJACK_MESSAGES.ERRORS.ALREADY_PLAYING.TITLE,
-              description: BLACKJACK_MESSAGES.ERRORS.ALREADY_PLAYING.DESCRIPTION
+              title: BLACKJACK_MESSAGES.ERRORS.ALREADY_PLAYING.title,
+              description: BLACKJACK_MESSAGES.ERRORS.ALREADY_PLAYING.description
             })
           ]
         });
@@ -120,7 +120,7 @@ export default {
 
       // Tạo embed xác nhận
       const confirmEmbed = createWarningEmbed({
-        title: BLACKJACK_MESSAGES.CONFIRMATION.TITLE,
+        title: BLACKJACK_MESSAGES.CONFIRMATION.title,
         thumbnail: BLACKJACK_CONFIG.THUMBNAILS.CONFIRMATION,
         fields: confirmFields
       });
@@ -157,8 +157,8 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed({
-                title: BLACKJACK_MESSAGES.SUCCESS.CANCELLED.TITLE,
-                description: BLACKJACK_MESSAGES.SUCCESS.CANCELLED.DESCRIPTION
+                title: BLACKJACK_MESSAGES.SUCCESS.CANCELLED.title,
+                description: BLACKJACK_MESSAGES.SUCCESS.CANCELLED.description
               })
             ],
             components: []
@@ -171,7 +171,7 @@ export default {
 
           // Hiển thị loading embed với dealing animation
           const loadingEmbed = createInfoEmbed({
-            title: BLACKJACK_MESSAGES.DEALING.TITLE,
+            title: BLACKJACK_MESSAGES.DEALING.title,
             thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
             fields: [
               {
@@ -205,11 +205,11 @@ export default {
             return interaction.editReply({
               embeds: [
                 createErrorEmbed({
-                  title: errorMsg.TITLE,
+                  title: errorMsg.title,
                   description:
-                    typeof errorMsg.DESCRIPTION === 'function'
-                      ? errorMsg.DESCRIPTION(currentBalance, errorBetAmount || minBet)
-                      : errorMsg.DESCRIPTION
+                    typeof errorMsg.description === 'function'
+                      ? errorMsg.description(currentBalance, errorBetAmount || minBet)
+                      : errorMsg.description
                 })
               ],
               components: []
@@ -230,7 +230,7 @@ export default {
 
               const partialPlayerCards = gameState.playerCards.slice(0, i + 1);
               const dealingEmbed = createInfoEmbed({
-                title: BLACKJACK_MESSAGES.DEALING.TITLE,
+                title: BLACKJACK_MESSAGES.DEALING.title,
                 thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
                 fields: [
                   {
@@ -266,7 +266,7 @@ export default {
               }
 
               const dealingEmbed = createInfoEmbed({
-                title: BLACKJACK_MESSAGES.DEALING.TITLE,
+                title: BLACKJACK_MESSAGES.DEALING.title,
                 thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
                 fields: [
                   {
@@ -316,7 +316,7 @@ export default {
               },
               {
                 name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DETAILS,
-                value: `${resultMsg.TITLE} • ${playerScore} → ${dealerScore}`,
+                value: `${resultMsg.title} • ${playerScore} → ${dealerScore}`,
                 inline: false
               },
               {
@@ -332,7 +332,7 @@ export default {
             ];
 
             const embedConfig = {
-              title: BLACKJACK_MESSAGES.GAME_STATE.FINISHED.TITLE,
+              title: BLACKJACK_MESSAGES.GAME_STATE.FINISHED.title,
               thumbnail,
               fields
             };
@@ -350,7 +350,7 @@ export default {
 
             const partialPlayerCards = gameState.playerCards.slice(0, i + 1);
             const dealingEmbed = createInfoEmbed({
-              title: BLACKJACK_MESSAGES.DEALING.TITLE,
+              title: BLACKJACK_MESSAGES.DEALING.title,
               thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
               fields: [
                 {
@@ -387,7 +387,7 @@ export default {
 
             const isLastCard = i === gameState.dealerCards.length - 1;
             const dealingEmbed = createInfoEmbed({
-              title: BLACKJACK_MESSAGES.DEALING.TITLE,
+              title: BLACKJACK_MESSAGES.DEALING.title,
               thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
               fields: [
                 {
@@ -427,7 +427,7 @@ export default {
           const sentMessage = await interaction.editReply({
             embeds: [
               createInfoEmbed({
-                title: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.TITLE,
+                title: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.title,
                 thumbnail: BLACKJACK_CONFIG.THUMBNAILS.PLAYER_TURN,
                 fields: [
                   {
@@ -480,8 +480,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: BLACKJACK_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

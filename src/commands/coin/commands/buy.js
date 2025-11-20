@@ -19,8 +19,8 @@ export default {
       const albumId = args[0]?.toUpperCase();
       if (!albumId) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.BUY.MISSING_INFO.TITLE,
-          description: COIN_MESSAGES.INFO.BUY.MISSING_INFO.DESCRIPTION
+          title: COIN_MESSAGES.INFO.BUY.MISSING_INFO.title,
+          description: COIN_MESSAGES.INFO.BUY.MISSING_INFO.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -78,8 +78,8 @@ export default {
           case 'ALREADY_OWNED': {
             const album = shopService.getAlbumById(albumId);
             const embed = createWarningEmbed({
-              title: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.TITLE,
-              description: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.DESCRIPTION(album.name)
+              title: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.title,
+              description: COIN_MESSAGES.INFO.BUY.ALREADY_OWNED.description(album.name)
             });
             return message.reply({ embeds: [embed] });
           }
@@ -105,8 +105,8 @@ export default {
               const upgrade = await shopService.getUpgradeById(albumId);
               const shortBy = upgrade.cost - result.currentBalance;
               const embed = createErrorEmbed({
-                title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.TITLE,
-                description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.DESCRIPTION(
+                title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.title,
+                description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.description(
                   upgrade.cost.toLocaleString(),
                   result.currentBalance.toLocaleString(),
                   shortBy.toLocaleString()
@@ -117,8 +117,8 @@ export default {
               const album = shopService.getAlbumById(albumId);
               const shortBy = album.value - result.currentBalance;
               const embed = createErrorEmbed({
-                title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.TITLE,
-                description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.DESCRIPTION(
+                title: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.title,
+                description: COIN_MESSAGES.INFO.BUY.INSUFFICIENT_BALANCE.description(
                   album.value.toLocaleString(),
                   result.currentBalance.toLocaleString(),
                   shortBy.toLocaleString()
@@ -130,8 +130,8 @@ export default {
 
           case 'USER_NOT_FOUND': {
             const embed = createErrorEmbed({
-              title: COIN_MESSAGES.INFO.BUY.USER_NOT_FOUND.TITLE,
-              description: COIN_MESSAGES.INFO.BUY.USER_NOT_FOUND.DESCRIPTION
+              title: COIN_MESSAGES.INFO.BUY.USER_NOT_FOUND.title,
+              description: COIN_MESSAGES.INFO.BUY.USER_NOT_FOUND.description
             });
             return message.reply({ embeds: [embed] });
           }
@@ -205,8 +205,8 @@ export default {
         }
 
         embed = createSuccessEmbed({
-          title: COIN_MESSAGES.INFO.BUY.SUCCESS.TITLE,
-          description: COIN_MESSAGES.INFO.BUY.SUCCESS.DESCRIPTION(
+          title: COIN_MESSAGES.INFO.BUY.SUCCESS.title,
+          description: COIN_MESSAGES.INFO.BUY.SUCCESS.description(
             message.author.toString(),
             album.name
           ),
@@ -222,8 +222,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.INFO.BUY.ERROR.TITLE,
-        description: COIN_MESSAGES.INFO.BUY.ERROR.DESCRIPTION
+        title: COIN_MESSAGES.INFO.BUY.ERROR.title,
+        description: COIN_MESSAGES.INFO.BUY.ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

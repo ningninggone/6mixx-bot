@@ -27,8 +27,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });
@@ -46,8 +46,8 @@ export default {
       const confessionId = parseInt(args[0], 10);
       if (isNaN(confessionId) || confessionId < 1) {
         const embed = createWarningEmbed({
-          title: MESSAGES.ERRORS.INVALID_ID.TITLE,
-          description: MESSAGES.ERRORS.INVALID_ID.DESCRIPTION,
+          title: MESSAGES.ERRORS.INVALID_ID.title,
+          description: MESSAGES.ERRORS.INVALID_ID.description,
           fields: [MESSAGES.FIELDS.EXAMPLE_INFO]
         });
         return message.reply({ embeds: [embed] });
@@ -58,8 +58,8 @@ export default {
 
       if (!result.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_FOUND_INFO.TITLE,
-          description: MESSAGES.ERRORS.NOT_FOUND_INFO.DESCRIPTION(confessionId)
+          title: MESSAGES.ERRORS.NOT_FOUND_INFO.title,
+          description: MESSAGES.ERRORS.NOT_FOUND_INFO.description(confessionId)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -100,8 +100,8 @@ export default {
         user: message.author?.id
       });
       const embed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_LOAD_INFO.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_LOAD_INFO.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_LOAD_INFO.title,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_INFO.description
       });
       await message.reply({ embeds: [embed] }).catch(() => {});
     }

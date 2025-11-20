@@ -15,8 +15,8 @@ export default {
       const isSelf = !targetUser || targetUser.id === author.id;
 
       const description = isSelf
-        ? MESSAGES.AIRKISS.SUCCESS.DESCRIPTION_SELF(author.id)
-        : MESSAGES.AIRKISS.SUCCESS.DESCRIPTION_TARGET(author.id, targetUser.id);
+        ? MESSAGES.AIRKISS.SUCCESS.description_SELF(author.id)
+        : MESSAGES.AIRKISS.SUCCESS.description_TARGET(author.id, targetUser.id);
 
       const imageUrl = 'https://c.tenor.com/0cQXWfpW-lUAAAAd/tenor.gif';
 
@@ -39,8 +39,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.SYSTEM.ERROR.TITLE,
-        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.title,
+        description: MESSAGES.SYSTEM.ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

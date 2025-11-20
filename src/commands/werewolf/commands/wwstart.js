@@ -23,25 +23,30 @@ export default {
 
       // Handle result
       if (!result.success) {
-        let errorMessage = MESSAGES.WWSTART.GAME_ALREADY_RUNNING.DESCRIPTION;
+        let errorMessage = MESSAGES.WWSTART.GAME_ALREADY_RUNNING.description;
         if (result.error === 'GAME_ALREADY_RUNNING') {
-          return message.reply({
-            embeds: [
-              createErrorEmbed({
-                title: MESSAGES.WWSTART.GAME_ALREADY_RUNNING.TITLE,
-                description: errorMessage
-              })
-            ]
-          }).then(reply => {
-            setTimeout(() => reply.delete().catch(() => {}), WEREWOLF_CONFIG.TIMING.LOBBY_MESSAGE_AUTO_DELETE);
-          });
+          return message
+            .reply({
+              embeds: [
+                createErrorEmbed({
+                  title: MESSAGES.WWSTART.GAME_ALREADY_RUNNING.title,
+                  description: errorMessage
+                })
+              ]
+            })
+            .then(reply => {
+              setTimeout(
+                () => reply.delete().catch(() => {}),
+                WEREWOLF_CONFIG.TIMING.LOBBY_MESSAGE_AUTO_DELETE
+              );
+            });
         }
 
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.SYSTEM.ERROR.TITLE,
-              description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+              title: MESSAGES.SYSTEM.ERROR.title,
+              description: MESSAGES.SYSTEM.ERROR.description
             })
           ]
         });
@@ -53,8 +58,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.SYSTEM.ERROR.TITLE,
-              description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+              title: MESSAGES.SYSTEM.ERROR.title,
+              description: MESSAGES.SYSTEM.ERROR.description
             })
           ]
         });
@@ -98,8 +103,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: MESSAGES.SYSTEM.ERROR.TITLE,
-            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.title,
+            description: MESSAGES.SYSTEM.ERROR.description
           })
         ]
       });

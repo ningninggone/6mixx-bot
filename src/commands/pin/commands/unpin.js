@@ -19,8 +19,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Tin Nhắn')
+              title: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Tin Nhắn')
             })
           ]
         });
@@ -38,8 +38,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: errorMsg.TITLE,
-              description: errorMsg.DESCRIPTION
+              title: errorMsg.title,
+              description: errorMsg.description
             })
           ]
         });
@@ -54,8 +54,8 @@ export default {
       const reply = await message.reply({
         embeds: [
           createSuccessEmbed({
-            title: PIN_MESSAGES.SUCCESS.UNPINNED.TITLE,
-            description: PIN_MESSAGES.SUCCESS.UNPINNED.DESCRIPTION
+            title: PIN_MESSAGES.SUCCESS.UNPINNED.title,
+            description: PIN_MESSAGES.SUCCESS.UNPINNED.description
           })
         ]
       });
@@ -74,8 +74,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: PIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: PIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: PIN_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: PIN_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

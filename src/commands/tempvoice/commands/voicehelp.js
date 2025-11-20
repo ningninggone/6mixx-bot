@@ -38,10 +38,7 @@ export default {
       const adminCommands = getAdminCommands(allCommands);
 
       // Filter admin commands by permission
-      const allowedAdminCommands = filterCommandsByPermission(
-        message.member,
-        adminCommands
-      );
+      const allowedAdminCommands = filterCommandsByPermission(message.member, adminCommands);
 
       // Build fields
       const fields = [];
@@ -89,8 +86,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
-        description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+        title: MESSAGES.ERRORS.LOAD_FAILED.title,
+        description: MESSAGES.ERRORS.LOAD_FAILED.description
       });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

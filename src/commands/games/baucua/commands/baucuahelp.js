@@ -42,8 +42,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

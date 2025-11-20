@@ -71,7 +71,7 @@ const createTimeoutListEmbed = (timeoutArray, page, guild, author) => {
   }
 
   const embed = createInfoEmbed({
-    title: `${MESSAGES.TIMEOUTLIST.LIST.TITLE} - ${guild.name}`,
+    title: `${MESSAGES.TIMEOUTLIST.LIST.title} - ${guild.name}`,
     description: description,
     fields: [
       {
@@ -139,8 +139,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Thành Viên')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Thành Viên')
             })
           ]
         });
@@ -151,8 +151,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.BOT_KICK_PERMISSION.description
             })
           ]
         });
@@ -171,7 +171,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.SYSTEM.ERROR.TITLE,
+              title: MESSAGES.SYSTEM.ERROR.title,
               description: 'Không thể tải danh sách thành viên. Vui lòng thử lại sau.'
             })
           ]
@@ -191,8 +191,8 @@ export default {
         return message.reply({
           embeds: [
             createInfoEmbed({
-              title: MESSAGES.TIMEOUTLIST.EMPTY.TITLE,
-              description: MESSAGES.TIMEOUTLIST.EMPTY.DESCRIPTION,
+              title: MESSAGES.TIMEOUTLIST.EMPTY.title,
+              description: MESSAGES.TIMEOUTLIST.EMPTY.description,
               fields: [
                 {
                   name: 'Không có hạn chế',
@@ -328,8 +328,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: MESSAGES.SYSTEM.ERROR.TITLE,
-            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.title,
+            description: MESSAGES.SYSTEM.ERROR.description
           })
         ]
       }).catch(() => {});

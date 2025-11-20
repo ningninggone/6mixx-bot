@@ -155,8 +155,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LUAT.INVALID_NUMBER.TITLE,
-              description: MESSAGES.LUAT.INVALID_NUMBER.DESCRIPTION
+              title: MESSAGES.LUAT.INVALID_NUMBER.title,
+              description: MESSAGES.LUAT.INVALID_NUMBER.description
             })
           ]
         });
@@ -168,8 +168,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.LUAT.NOT_FOUND.TITLE,
-              description: MESSAGES.LUAT.NOT_FOUND.DESCRIPTION
+              title: MESSAGES.LUAT.NOT_FOUND.title,
+              description: MESSAGES.LUAT.NOT_FOUND.description
             })
           ]
         });
@@ -193,11 +193,10 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.SYSTEM.ERROR.TITLE,
-        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.title,
+        description: MESSAGES.SYSTEM.ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }
   }
 };
-

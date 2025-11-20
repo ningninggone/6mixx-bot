@@ -157,8 +157,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createInfoEmbed({
-        title: COIN_MESSAGES.INFO.SHOP.ERROR.TITLE,
-        description: COIN_MESSAGES.INFO.SHOP.ERROR.DESCRIPTION
+        title: COIN_MESSAGES.INFO.SHOP.ERROR.title,
+        description: COIN_MESSAGES.INFO.SHOP.ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

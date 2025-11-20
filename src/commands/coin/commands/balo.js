@@ -39,7 +39,10 @@ export default {
         const balance = await coinService.getUserBalance(userId);
         const embed = createInfoEmbed({
           title: COIN_MESSAGES.INFO.BALO.EMPTY_TITLE,
-          description: COIN_MESSAGES.INFO.BALO.EMPTY_DESCRIPTION_WITH_ACCOUNT(balance, COIN_CONFIG.EMOJI_MIXX_COIN),
+          description: COIN_MESSAGES.INFO.BALO.EMPTY_DESCRIPTION_WITH_ACCOUNT(
+            balance,
+            COIN_CONFIG.EMOJI_MIXX_COIN
+          ),
           fields: [
             {
               name: COIN_MESSAGES.INFO.BALO.BUY_GUIDE.NAME,
@@ -84,19 +87,25 @@ export default {
       const balance = await coinService.getUserBalance(userId);
 
       const embed = createInfoEmbed({
-        title: COIN_MESSAGES.INFO.BALO.TITLE(message.author.username),
+        title: COIN_MESSAGES.INFO.BALO.title(message.author.username),
         description: albumList,
         fields: [
           {
             name: COIN_MESSAGES.INFO.BALO.STATS_FIELD_NAME,
-            value: COIN_MESSAGES.INFO.BALO.STATS_FIELD_VALUE(albumDetails.length, totalValue, COIN_CONFIG.EMOJI_MIXX_COIN, balance),
+            value: COIN_MESSAGES.INFO.BALO.STATS_FIELD_VALUE(
+              albumDetails.length,
+              totalValue,
+              COIN_CONFIG.EMOJI_MIXX_COIN,
+              balance
+            ),
             inline: false
           }
         ],
         footer: {
-          text: albumDetails.length < 8
-            ? COIN_MESSAGES.INFO.BALO.FOOTER_INCOMPLETE
-            : COIN_MESSAGES.INFO.BALO.FOOTER_COMPLETED
+          text:
+            albumDetails.length < 8
+              ? COIN_MESSAGES.INFO.BALO.FOOTER_INCOMPLETE
+              : COIN_MESSAGES.INFO.BALO.FOOTER_COMPLETED
         }
       });
 

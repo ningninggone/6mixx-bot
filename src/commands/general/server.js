@@ -15,8 +15,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.SERVER.PERMISSION_DENIED.TITLE,
-              description: MESSAGES.SERVER.PERMISSION_DENIED.DESCRIPTION
+              title: MESSAGES.SERVER.PERMISSION_DENIED.title,
+              description: MESSAGES.SERVER.PERMISSION_DENIED.description
             })
           ]
         });
@@ -27,7 +27,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.SYSTEM.ERROR.TITLE,
+              title: MESSAGES.SYSTEM.ERROR.title,
               description: 'Không thể lấy thông tin máy chủ.'
             })
           ]
@@ -125,7 +125,7 @@ export default {
       });
 
       const embed = createInfoEmbed({
-        title: MESSAGES.SERVER.DISPLAYED.TITLE,
+        title: MESSAGES.SERVER.DISPLAYED.title,
         fields,
         thumbnail: iconURL || null
       });
@@ -139,8 +139,8 @@ export default {
         guild: message.guild?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.SYSTEM.ERROR.TITLE,
-        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.title,
+        description: MESSAGES.SYSTEM.ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

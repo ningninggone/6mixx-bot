@@ -20,8 +20,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Tin Nhắn')
+              title: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: PIN_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Tin Nhắn')
             })
           ]
         });
@@ -38,8 +38,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: errorMsg.TITLE,
-              description: errorMsg.DESCRIPTION
+              title: errorMsg.title,
+              description: errorMsg.description
             })
           ]
         });
@@ -87,8 +87,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: PIN_MESSAGES.ERRORS.LOAD_FAILED.TITLE,
-            description: PIN_MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+            title: PIN_MESSAGES.ERRORS.LOAD_FAILED.title,
+            description: PIN_MESSAGES.ERRORS.LOAD_FAILED.description
           })
         ]
       });

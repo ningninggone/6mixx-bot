@@ -19,8 +19,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: LOG_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: LOG_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: LOG_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: LOG_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });

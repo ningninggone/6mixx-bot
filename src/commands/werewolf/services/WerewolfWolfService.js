@@ -498,8 +498,8 @@ class WerewolfWolfService {
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.TITLE,
-            description: MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.DESCRIPTION(targetName)
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.title,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.RESULT.description(targetName)
           })
         ]
       });
@@ -526,7 +526,7 @@ class WerewolfWolfService {
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
-            description: MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SKIP.DESCRIPTION
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.SLEEP_WOLF.SKIP.description
           })
         ]
       });
@@ -554,8 +554,8 @@ class WerewolfWolfService {
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.TITLE,
-            description: MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.DESCRIPTION(targetName)
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.title,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.CURSE_WOLF.RESULT.description(targetName)
           })
         ]
       });
@@ -583,8 +583,8 @@ class WerewolfWolfService {
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.TITLE,
-            description: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.DESCRIPTION(targetName)
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.title,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.SAVE.description(targetName)
           })
         ]
       });
@@ -612,8 +612,8 @@ class WerewolfWolfService {
       await dmChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.TITLE,
-            description: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.DESCRIPTION(targetName)
+            title: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.title,
+            description: MESSAGES.NIGHT_ACTION_HANDLERS.WITCH.POISON.description(targetName)
           })
         ]
       });

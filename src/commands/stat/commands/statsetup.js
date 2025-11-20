@@ -26,8 +26,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: STAT_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: STAT_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+              title: STAT_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: STAT_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản trị viên')
             })
           ]
         });

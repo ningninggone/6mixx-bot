@@ -18,8 +18,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.WORD_MISSING.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.WORD_MISSING.DESCRIPTION
+              title: WORDCHAIN_MESSAGES.ERRORS.WORD_MISSING.title,
+              description: WORDCHAIN_MESSAGES.ERRORS.WORD_MISSING.description
             })
           ]
         });
@@ -41,8 +41,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-              description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+              title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+              description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.description
             })
           ]
         });
@@ -69,8 +69,8 @@ export default {
       await message.reply({
         embeds: [
           createSuccessEmbed({
-            title: WORDCHAIN_MESSAGES.SUCCESS.WORD_ADDED.TITLE,
-            description: WORDCHAIN_MESSAGES.SUCCESS.WORD_ADDED.DESCRIPTION(wordToAdd)
+            title: WORDCHAIN_MESSAGES.SUCCESS.WORD_ADDED.title,
+            description: WORDCHAIN_MESSAGES.SUCCESS.WORD_ADDED.description(wordToAdd)
           })
         ]
       });
@@ -83,8 +83,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

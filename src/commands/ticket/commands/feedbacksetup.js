@@ -30,8 +30,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });
@@ -78,8 +78,8 @@ export default {
       );
       if (!channelPermValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.TITLE,
-          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.DESCRIPTION
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.title,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -92,16 +92,16 @@ export default {
       );
       if (!categoryPermValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY.TITLE,
-          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY.DESCRIPTION
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY.title,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY.description
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Create guide embed
       const guideEmbed = createInfoEmbed({
-        title: MESSAGES.EMBEDS.FEEDBACK_SETUP.TITLE,
-        description: MESSAGES.EMBEDS.FEEDBACK_SETUP.DESCRIPTION,
+        title: MESSAGES.EMBEDS.FEEDBACK_SETUP.title,
+        description: MESSAGES.EMBEDS.FEEDBACK_SETUP.description,
         fields: MESSAGES.EMBEDS.FEEDBACK_SETUP.FIELDS,
         footer: MESSAGES.EMBEDS.FEEDBACK_SETUP.FOOTER
       });
@@ -130,8 +130,8 @@ export default {
 
       if (!result.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.CANNOT_SETUP.TITLE,
-          description: MESSAGES.ERRORS.CANNOT_SETUP.DESCRIPTION
+          title: MESSAGES.ERRORS.CANNOT_SETUP.title,
+          description: MESSAGES.ERRORS.CANNOT_SETUP.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -161,8 +161,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_SETUP.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_SETUP.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_SETUP.title,
+        description: MESSAGES.ERRORS.CANNOT_SETUP.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

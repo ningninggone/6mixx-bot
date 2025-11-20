@@ -25,14 +25,19 @@ class WitchHandler {
       const userId = interaction.user.id;
       const useSave = action === 'yes';
 
-      const result = await werewolfWolfService.executeWitchSaveAction(gameId, userId, useSave, interaction.client);
+      const result = await werewolfWolfService.executeWitchSaveAction(
+        gameId,
+        userId,
+        useSave,
+        interaction.client
+      );
 
       if (!result.success) {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.title,
+              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -65,14 +70,19 @@ class WitchHandler {
       const userId = interaction.user.id;
       const targetUserId = target === 'none' ? null : target;
 
-      const result = await werewolfWolfService.executeWitchPoisonAction(gameId, userId, targetUserId, interaction.client);
+      const result = await werewolfWolfService.executeWitchPoisonAction(
+        gameId,
+        userId,
+        targetUserId,
+        interaction.client
+      );
 
       if (!result.success) {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.title,
+              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.description
             })
           ],
           flags: [MessageFlags.Ephemeral]

@@ -35,8 +35,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });
@@ -52,8 +52,8 @@ export default {
       if (!result.success) {
         if (result.error === 'INVALID_PAGE' && result.details?.totalPages) {
           const embed = createWarningEmbed({
-            title: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.TITLE,
-            description: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.DESCRIPTION(
+            title: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.title,
+            description: MESSAGES.WARNINGS.INVALID_PAGE_NUMBER.description(
               result.details.totalPages
             )
           });
@@ -61,8 +61,8 @@ export default {
         }
 
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
-          description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+          title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.title,
+          description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -72,8 +72,8 @@ export default {
       // Check if empty
       if (total === 0) {
         const embed = createWarningEmbed({
-          title: MESSAGES.WARNINGS.NO_CONFESSIONS.TITLE,
-          description: MESSAGES.WARNINGS.NO_CONFESSIONS.DESCRIPTION
+          title: MESSAGES.WARNINGS.NO_CONFESSIONS.title,
+          description: MESSAGES.WARNINGS.NO_CONFESSIONS.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -109,8 +109,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.title,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.description
       });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

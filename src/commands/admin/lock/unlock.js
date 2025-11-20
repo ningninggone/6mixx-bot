@@ -15,8 +15,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Kênh')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Kênh')
             })
           ]
         });
@@ -40,8 +40,8 @@ export default {
 
       // Tạo embed thông báo
       const successEmbed = createSuccessEmbed({
-        title: MESSAGES.UNLOCK.SUCCESS.TITLE,
-        description: MESSAGES.UNLOCK.SUCCESS.DESCRIPTION(`<#${targetChannel.id}>`),
+        title: MESSAGES.UNLOCK.SUCCESS.title,
+        description: MESSAGES.UNLOCK.SUCCESS.description(`<#${targetChannel.id}>`),
         fields: [
           {
             name: MESSAGES.UNLOCK.SUCCESS.REASON_FIELD,
@@ -67,8 +67,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.UNLOCK.EXECUTION_ERROR.TITLE,
-        description: MESSAGES.UNLOCK.EXECUTION_ERROR.DESCRIPTION
+        title: MESSAGES.UNLOCK.EXECUTION_ERROR.title,
+        description: MESSAGES.UNLOCK.EXECUTION_ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

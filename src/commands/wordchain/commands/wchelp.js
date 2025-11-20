@@ -24,10 +24,7 @@ export default {
       const adminCommands = getAdminCommands(allCommands);
 
       // Filter admin commands by permission
-      const allowedAdminCommands = filterCommandsByPermission(
-        message.member,
-        adminCommands
-      );
+      const allowedAdminCommands = filterCommandsByPermission(message.member, adminCommands);
 
       // Build fields
       const fields = [];
@@ -72,8 +69,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: WORDCHAIN_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

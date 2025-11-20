@@ -28,18 +28,15 @@ export default {
       const adminCommands = getAdminCommands(allCommands);
 
       // Filter admin commands by permission
-      const allowedAdminCommands = filterCommandsByPermission(
-        message.member,
-        adminCommands
-      );
+      const allowedAdminCommands = filterCommandsByPermission(message.member, adminCommands);
 
       // If user doesn't have permission for any admin command, show error
       if (allowedAdminCommands.length === 0) {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Webhook')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Webhook')
             })
           ]
         });
@@ -79,8 +76,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.title,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.description
       });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

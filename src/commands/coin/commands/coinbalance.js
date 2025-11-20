@@ -24,8 +24,8 @@ export default {
       // Nếu không phải admin mà lại mention người khác -> chỉ cho xem coin của chính mình
       if (targetUser && targetUser.id !== message.author.id && !isAdmin) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.COINBALANCE.PERMISSION_DENIED.TITLE,
-          description: COIN_MESSAGES.INFO.COINBALANCE.PERMISSION_DENIED.DESCRIPTION
+          title: COIN_MESSAGES.INFO.COINBALANCE.PERMISSION_DENIED.title,
+          description: COIN_MESSAGES.INFO.COINBALANCE.PERMISSION_DENIED.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -52,7 +52,7 @@ export default {
 
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.INFO.COINBALANCE.TITLE,
+        title: COIN_MESSAGES.INFO.COINBALANCE.title,
         fields: [
           {
             name: COIN_MESSAGES.INFO.COINBALANCE.USERNAME_FIELD,

@@ -3,7 +3,11 @@
  * Removes users/roles from trusted list
  */
 
-import { createErrorEmbed, createSuccessEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createWarningEmbed
+} from '../../../utils/createEmbed.js';
 import { TV_MESSAGES as MESSAGES } from '../utils/messages.js';
 import { extractMentionedIds } from '../utils/helpers.js';
 import { tempVoiceRepository } from '../repositories/index.js';
@@ -20,8 +24,8 @@ export default {
       const voiceValidation = validationService.validateInVoiceChannel(message.member);
       if (!voiceValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_IN_VOICE.TITLE,
-          description: MESSAGES.ERRORS.NOT_IN_VOICE.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_IN_VOICE.title,
+          description: MESSAGES.ERRORS.NOT_IN_VOICE.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -36,8 +40,8 @@ export default {
       );
       if (!ownerValidation.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_OWNER.TITLE,
-          description: MESSAGES.ERRORS.NOT_OWNER.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_OWNER.title,
+          description: MESSAGES.ERRORS.NOT_OWNER.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -50,8 +54,8 @@ export default {
       // Validation: Check if any mentions provided
       if (roleIds.length === 0 && userIds.length === 0) {
         const embed = createWarningEmbed({
-          title: MESSAGES.WARNINGS.MISSING_ARGS.TITLE,
-          description: MESSAGES.WARNINGS.MISSING_ARGS.DESCRIPTION
+          title: MESSAGES.WARNINGS.MISSING_ARGS.title,
+          description: MESSAGES.WARNINGS.MISSING_ARGS.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -85,12 +89,15 @@ export default {
       await message.reply({ embeds: [successEmbed] });
 
       // Log
-      logger.info(`Removed trusted: ${mentionList.length} entities for ${channel.id} by ${message.author.tag}`, {
-        module: 'VoiceUntrustCommand',
-        function: 'execute',
-        user: message.author.id,
-        channel: channel.id
-      });
+      logger.info(
+        `Removed trusted: ${mentionList.length} entities for ${channel.id} by ${message.author.tag}`,
+        {
+          module: 'VoiceUntrustCommand',
+          function: 'execute',
+          user: message.author.id,
+          channel: channel.id
+        }
+      );
     } catch (error) {
       logger.error('[voiceuntrust] Unexpected error', error, {
         module: 'VoiceUntrustCommand',
@@ -98,11 +105,10 @@ export default {
         user: message.author?.id
       });
       const embed = createErrorEmbed({
-        title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
-        description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+        title: MESSAGES.ERRORS.LOAD_FAILED.title,
+        description: MESSAGES.ERRORS.LOAD_FAILED.description
       });
       await message.reply({ embeds: [embed] }).catch(() => {});
     }
   }
 };
-

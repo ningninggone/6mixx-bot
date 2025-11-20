@@ -28,8 +28,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: COINFLIP_MESSAGES.ERRORS.MISSING_ARGUMENTS.TITLE,
-              description: COINFLIP_MESSAGES.ERRORS.MISSING_ARGUMENTS.DESCRIPTION
+              title: COINFLIP_MESSAGES.ERRORS.MISSING_ARGUMENTS.title,
+              description: COINFLIP_MESSAGES.ERRORS.MISSING_ARGUMENTS.description
             })
           ]
         });
@@ -41,8 +41,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: COINFLIP_MESSAGES.ERRORS.INVALID_FACE.TITLE,
-              description: COINFLIP_MESSAGES.ERRORS.INVALID_FACE.DESCRIPTION
+              title: COINFLIP_MESSAGES.ERRORS.INVALID_FACE.title,
+              description: COINFLIP_MESSAGES.ERRORS.INVALID_FACE.description
             })
           ]
         });
@@ -62,22 +62,22 @@ export default {
         // Map error codes to message handlers
         const errorHandlers = {
           MISSING_BET: () => ({
-            title: errorMessages.INVALID_BET_AMOUNT.TITLE,
-            description: errorMessages.INVALID_BET_AMOUNT.DESCRIPTION
+            title: errorMessages.INVALID_BET_AMOUNT.title,
+            description: errorMessages.INVALID_BET_AMOUNT.description
           }),
           INVALID_AMOUNT: () => ({
-            title: errorMessages.INVALID_BET_AMOUNT.TITLE,
-            description: errorMessages.INVALID_BET_AMOUNT.DESCRIPTION
+            title: errorMessages.INVALID_BET_AMOUNT.title,
+            description: errorMessages.INVALID_BET_AMOUNT.description
           }),
           BET_TOO_SMALL: () => ({
-            title: errorMessages.BET_TOO_SMALL.TITLE,
-            description: errorMessages.BET_TOO_SMALL.DESCRIPTION(
+            title: errorMessages.BET_TOO_SMALL.title,
+            description: errorMessages.BET_TOO_SMALL.description(
               betValidation.minBet || COINFLIP_CONFIG.MIN_BET
             )
           }),
           INSUFFICIENT_BALANCE: () => ({
-            title: errorMessages.INSUFFICIENT_BALANCE.TITLE,
-            description: errorMessages.INSUFFICIENT_BALANCE.DESCRIPTION(
+            title: errorMessages.INSUFFICIENT_BALANCE.title,
+            description: errorMessages.INSUFFICIENT_BALANCE.description(
               betValidation.userBalance || userBalance
             )
           })
@@ -101,7 +101,7 @@ export default {
 
       // Tạo embed xác nhận
       const confirmEmbed = createWarningEmbed({
-        title: COINFLIP_MESSAGES.SUCCESS.CONFIRMATION.TITLE,
+        title: COINFLIP_MESSAGES.SUCCESS.CONFIRMATION.title,
         thumbnail: COINFLIP_CONFIG.THUMBNAILS.CONFIRMATION,
         fields: [
           {
@@ -162,8 +162,8 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed({
-                title: COINFLIP_MESSAGES.SUCCESS.CANCELLED.TITLE,
-                description: COINFLIP_MESSAGES.SUCCESS.CANCELLED.DESCRIPTION
+                title: COINFLIP_MESSAGES.SUCCESS.CANCELLED.title,
+                description: COINFLIP_MESSAGES.SUCCESS.CANCELLED.description
               })
             ],
             components: []
@@ -189,8 +189,8 @@ export default {
               return interaction.editReply({
                 embeds: [
                   createErrorEmbed({
-                    title: COINFLIP_MESSAGES.ERRORS.ALREADY_PLAYING.TITLE,
-                    description: COINFLIP_MESSAGES.ERRORS.ALREADY_PLAYING.DESCRIPTION
+                    title: COINFLIP_MESSAGES.ERRORS.ALREADY_PLAYING.title,
+                    description: COINFLIP_MESSAGES.ERRORS.ALREADY_PLAYING.description
                   })
                 ],
                 components: []
@@ -202,8 +202,8 @@ export default {
               return interaction.editReply({
                 embeds: [
                   createErrorEmbed({
-                    title: COINFLIP_MESSAGES.ERRORS.INSUFFICIENT_BALANCE.TITLE,
-                    description: COINFLIP_MESSAGES.ERRORS.INSUFFICIENT_BALANCE.DESCRIPTION(
+                    title: COINFLIP_MESSAGES.ERRORS.INSUFFICIENT_BALANCE.title,
+                    description: COINFLIP_MESSAGES.ERRORS.INSUFFICIENT_BALANCE.description(
                       gameResult.currentBalance || userBalance
                     )
                   })
@@ -216,8 +216,8 @@ export default {
             return interaction.editReply({
               embeds: [
                 createErrorEmbed({
-                  title: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-                  description: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+                  title: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+                  description: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.description
                 })
               ],
               components: []
@@ -229,7 +229,7 @@ export default {
 
           // Hiển thị loading embed trước khi bắt đầu flip effect
           const loadingEmbed = createInfoEmbed({
-            title: COINFLIP_MESSAGES.INFO.FLIPPING.TITLE,
+            title: COINFLIP_MESSAGES.INFO.FLIPPING.title,
             thumbnail: COINFLIP_CONFIG.THUMBNAILS.FLIPPING,
             fields: [
               {
@@ -263,7 +263,7 @@ export default {
             : COINFLIP_CONFIG.THUMBNAILS.LOSE;
 
           const finalEmbed = resultEmbed({
-            title: COINFLIP_MESSAGES.SUCCESS.GAME_FINAL.TITLE,
+            title: COINFLIP_MESSAGES.SUCCESS.GAME_FINAL.title,
             thumbnail: thumbnailUrl,
             fields: [
               {
@@ -306,8 +306,8 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed({
-                  title: COINFLIP_MESSAGES.INFO.TIMEOUT.TITLE,
-                  description: COINFLIP_MESSAGES.INFO.TIMEOUT.DESCRIPTION
+                  title: COINFLIP_MESSAGES.INFO.TIMEOUT.title,
+                  description: COINFLIP_MESSAGES.INFO.TIMEOUT.description
                 })
               ],
               components: []
@@ -324,8 +324,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

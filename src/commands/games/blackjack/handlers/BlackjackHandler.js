@@ -49,8 +49,8 @@ class BlackjackHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: BLACKJACK_MESSAGES.ERRORS.UNAUTHORIZED.TITLE,
-              description: BLACKJACK_MESSAGES.ERRORS.UNAUTHORIZED.DESCRIPTION
+              title: BLACKJACK_MESSAGES.ERRORS.UNAUTHORIZED.title,
+              description: BLACKJACK_MESSAGES.ERRORS.UNAUTHORIZED.description
             })
           ],
           flags: MessageFlags.Ephemeral
@@ -96,7 +96,7 @@ class BlackjackHandler {
 
     // Hiển thị hit animation: "Đang rút bài..."
     const hitAnimationEmbed = createInfoEmbed({
-      title: BLACKJACK_MESSAGES.LOADING.TITLE,
+      title: BLACKJACK_MESSAGES.LOADING.title,
       thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
       fields: [
         {
@@ -183,7 +183,7 @@ class BlackjackHandler {
 
     // Hiển thị double animation: "Đang rút bài..." (giống hit)
     const doubleAnimationEmbed = createInfoEmbed({
-      title: BLACKJACK_MESSAGES.LOADING.TITLE,
+      title: BLACKJACK_MESSAGES.LOADING.title,
       thumbnail: BLACKJACK_CONFIG.THUMBNAILS.DEALING,
       fields: [
         {
@@ -241,11 +241,11 @@ class BlackjackHandler {
     await interaction.editReply({
       embeds: [
         createErrorEmbed({
-          title: errorMsg.TITLE,
+          title: errorMsg.title,
           description:
-            typeof errorMsg.DESCRIPTION === 'function'
-              ? errorMsg.DESCRIPTION(currentBalance, betAmount || minBet)
-              : errorMsg.DESCRIPTION
+            typeof errorMsg.description === 'function'
+              ? errorMsg.description(currentBalance, betAmount || minBet)
+              : errorMsg.description
         })
       ],
       components: []
@@ -270,7 +270,7 @@ class BlackjackHandler {
     };
 
     return createInfoEmbed({
-      title: BLACKJACK_MESSAGES.LOADING.TITLE,
+      title: BLACKJACK_MESSAGES.LOADING.title,
       description: descriptions[action] || descriptions.hit,
       fields: [
         {
@@ -295,7 +295,7 @@ class BlackjackHandler {
 
     // Layout giống bàn chơi thật: Nhà cái ở trên, người chơi ở dưới
     const embed = createInfoEmbed({
-      title: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.TITLE,
+      title: BLACKJACK_MESSAGES.GAME_STATE.PLAYER_TURN.title,
       thumbnail: BLACKJACK_CONFIG.THUMBNAILS.PLAYER_TURN,
       fields: [
         {
@@ -381,8 +381,8 @@ class BlackjackHandler {
                 .edit({
                   embeds: [
                     createErrorEmbed({
-                      title: BLACKJACK_MESSAGES.ERRORS.GAME_TIMEOUT.TITLE,
-                      description: BLACKJACK_MESSAGES.ERRORS.GAME_TIMEOUT.DESCRIPTION
+                      title: BLACKJACK_MESSAGES.ERRORS.GAME_TIMEOUT.title,
+                      description: BLACKJACK_MESSAGES.ERRORS.GAME_TIMEOUT.description
                     })
                   ],
                   components: []
@@ -448,7 +448,7 @@ class BlackjackHandler {
       },
       {
         name: BLACKJACK_MESSAGES.GAME_STATE.FIELDS.DETAILS,
-        value: `${resultMsg.TITLE} • ${playerScore} → ${dealerScore}`,
+        value: `${resultMsg.title} • ${playerScore} → ${dealerScore}`,
         inline: false
       },
       {
@@ -464,7 +464,7 @@ class BlackjackHandler {
     ];
 
     const embedConfig = {
-      title: BLACKJACK_MESSAGES.GAME_STATE.FINISHED.TITLE,
+      title: BLACKJACK_MESSAGES.GAME_STATE.FINISHED.title,
       thumbnail,
       fields
     };

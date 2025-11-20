@@ -37,8 +37,8 @@ class WerewolfVoteService {
       await discussionChannel.send({
         embeds: [
           createWarningEmbed({
-            title: MESSAGES.GAME_LOOP.VOTING_START.TITLE,
-            description: MESSAGES.GAME_LOOP.VOTING_START.DESCRIPTION(game.settings.votingTime),
+            title: MESSAGES.GAME_LOOP.VOTING_START.title,
+            description: MESSAGES.GAME_LOOP.VOTING_START.description(game.settings.votingTime),
             footer: { text: MESSAGES.GAME_LOOP.VOTING_START.FOOTER }
           })
         ]
@@ -179,8 +179,8 @@ class WerewolfVoteService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.GAME_LOOP.VOTING_NO_RESULT.TITLE,
-            description: MESSAGES.GAME_LOOP.VOTING_NO_RESULT.DESCRIPTION
+            title: MESSAGES.GAME_LOOP.VOTING_NO_RESULT.title,
+            description: MESSAGES.GAME_LOOP.VOTING_NO_RESULT.description
           })
         ]
       });
@@ -219,8 +219,8 @@ class WerewolfVoteService {
       await discussionChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.GAME_LOOP.HANGING_EXECUTED.TITLE,
-            description: MESSAGES.GAME_LOOP.HANGING_EXECUTED.DESCRIPTION(`<@${targetId}>`),
+            title: MESSAGES.GAME_LOOP.HANGING_EXECUTED.title,
+            description: MESSAGES.GAME_LOOP.HANGING_EXECUTED.description(`<@${targetId}>`),
             footer: { text: MESSAGES.GAME_LOOP.HANGING_EXECUTED.FOOTER }
           })
         ]
@@ -229,20 +229,33 @@ class WerewolfVoteService {
       // Move to graveyard
       const { werewolfChannelService } = await import('./index.js');
       await werewolfChannelService.addPlayerToThread(
-        game.guildId, gameId, targetId, 'graveyardThread', discussionChannel.client
+        game.guildId,
+        gameId,
+        targetId,
+        'graveyardThread',
+        discussionChannel.client
       );
 
       // Remove from wolf den if wolf
       if (this.isWolfRole(target.role)) {
         await werewolfChannelService.removePlayerFromThread(
-          game.guildId, gameId, targetId, 'wolvesThread', discussionChannel.client
+          game.guildId,
+          gameId,
+          targetId,
+          'wolvesThread',
+          discussionChannel.client
         );
       }
 
       // Handle hunter death
       if (target.role === WEREWOLF_CONFIG.ROLES.HUNTER) {
         const { hunterHandler } = await import('../handlers/HunterHandler.js');
-        await hunterHandler.handleHunterDeath(targetId, gameId, discussionChannel.client, discussionChannel);
+        await hunterHandler.handleHunterDeath(
+          targetId,
+          gameId,
+          discussionChannel.client,
+          discussionChannel
+        );
       }
 
       // Check win condition
@@ -284,8 +297,8 @@ class WerewolfVoteService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              title: MESSAGES.GAME_LOOP.TIE_VOTE_NO_MAYOR.TITLE,
-              description: MESSAGES.GAME_LOOP.TIE_VOTE_NO_MAYOR.DESCRIPTION(candidates.length)
+              title: MESSAGES.GAME_LOOP.TIE_VOTE_NO_MAYOR.title,
+              description: MESSAGES.GAME_LOOP.TIE_VOTE_NO_MAYOR.description(candidates.length)
             })
           ]
         });
@@ -299,8 +312,8 @@ class WerewolfVoteService {
       await discussionChannel.send({
         embeds: [
           createWarningEmbed({
-            title: MESSAGES.GAME_LOOP.TIE_VOTE_MAYOR_DECIDE.TITLE,
-            description: MESSAGES.GAME_LOOP.TIE_VOTE_MAYOR_DECIDE.DESCRIPTION(
+            title: MESSAGES.GAME_LOOP.TIE_VOTE_MAYOR_DECIDE.title,
+            description: MESSAGES.GAME_LOOP.TIE_VOTE_MAYOR_DECIDE.description(
               candidates.length,
               candidateNames,
               `<@${mayor.userId}>`
@@ -355,7 +368,7 @@ class WerewolfVoteService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              description: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.DESCRIPTION
+              description: MESSAGES.DAY_ACTION_HANDLERS.MAYOR_DECIDE.SKIP_DECISION.description
             })
           ]
         });
@@ -456,8 +469,8 @@ class WerewolfVoteService {
         await discussionChannel.send({
           embeds: [
             createInfoEmbed({
-              title: MESSAGES.GAME_LOOP.HUNTER_SHOT_ANNOUNCEMENT.TITLE,
-              description: MESSAGES.GAME_LOOP.HUNTER_SHOT_ANNOUNCEMENT.DESCRIPTION(`<@${targetId}>`)
+              title: MESSAGES.GAME_LOOP.HUNTER_SHOT_ANNOUNCEMENT.title,
+              description: MESSAGES.GAME_LOOP.HUNTER_SHOT_ANNOUNCEMENT.description(`<@${targetId}>`)
             })
           ]
         });
@@ -465,7 +478,11 @@ class WerewolfVoteService {
         // Move to graveyard
         const { werewolfChannelService } = await import('./index.js');
         await werewolfChannelService.addPlayerToThread(
-          game.guildId, gameId, targetId, 'graveyardThread', client
+          game.guildId,
+          gameId,
+          targetId,
+          'graveyardThread',
+          client
         );
 
         // Handle recursive hunter death

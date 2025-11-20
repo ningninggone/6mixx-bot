@@ -1,9 +1,17 @@
 // External dependencies
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { createErrorEmbed, createWarningEmbed, createSuccessEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createWarningEmbed,
+  createSuccessEmbed
+} from '../../../utils/createEmbed.js';
 
 // Feature imports
-import { werewolfGameService, werewolfChannelService, werewolfGameRepository } from '../services/index.js';
+import {
+  werewolfGameService,
+  werewolfChannelService,
+  werewolfGameRepository
+} from '../services/index.js';
 import { MESSAGES } from '../utils/messages.js';
 import { WEREWOLF_CONFIG } from '../utils/config.js';
 import { logger } from '../../../utils/logger.js';
@@ -20,8 +28,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản trị viên')
             })
           ]
         });
@@ -32,16 +40,21 @@ export default {
       // Check if there's an active game
       const gameResult = await werewolfGameRepository.findActiveByGuild(guildId);
       if (!gameResult.success) {
-        return message.reply({
-          embeds: [
-            createWarningEmbed({
-              title: MESSAGES.WWCANCEL.NO_ACTIVE_GAME.TITLE,
-              description: MESSAGES.WWCANCEL.NO_ACTIVE_GAME.DESCRIPTION
-            })
-          ]
-        }).then(reply => {
-          setTimeout(() => reply.delete().catch(() => {}), WEREWOLF_CONFIG.TIMING.LOBBY_MESSAGE_AUTO_DELETE);
-        });
+        return message
+          .reply({
+            embeds: [
+              createWarningEmbed({
+                title: MESSAGES.WWCANCEL.NO_ACTIVE_GAME.title,
+                description: MESSAGES.WWCANCEL.NO_ACTIVE_GAME.description
+              })
+            ]
+          })
+          .then(reply => {
+            setTimeout(
+              () => reply.delete().catch(() => {}),
+              WEREWOLF_CONFIG.TIMING.LOBBY_MESSAGE_AUTO_DELETE
+            );
+          });
       }
 
       const game = gameResult.data;
@@ -76,8 +89,8 @@ export default {
 
       // Send success message
       const successEmbed = createSuccessEmbed({
-        title: MESSAGES.WWCANCEL.SUCCESS.TITLE,
-        description: MESSAGES.WWCANCEL.SUCCESS.DESCRIPTION(game.hostId),
+        title: MESSAGES.WWCANCEL.SUCCESS.title,
+        description: MESSAGES.WWCANCEL.SUCCESS.description(game.hostId),
         fields: [
           {
             name: MESSAGES.WWCANCEL.SUCCESS.NEXT_STEP_FIELD.NAME,
@@ -100,8 +113,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: MESSAGES.SYSTEM.ERROR.TITLE,
-            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.title,
+            description: MESSAGES.SYSTEM.ERROR.description
           })
         ]
       });

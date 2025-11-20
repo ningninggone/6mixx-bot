@@ -18,8 +18,8 @@ export default {
       // Check admin permission
       if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-          description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+          title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+          description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản trị viên')
         });
         return message.reply({ embeds: [embed] });
       }
@@ -27,8 +27,8 @@ export default {
       const code = args[0]?.toUpperCase();
       if (!code) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.GIFTCODE.PAUSE.USAGE.TITLE,
-          description: COIN_MESSAGES.GIFTCODE.PAUSE.USAGE.DESCRIPTION
+          title: COIN_MESSAGES.GIFTCODE.PAUSE.USAGE.title,
+          description: COIN_MESSAGES.GIFTCODE.PAUSE.USAGE.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -63,8 +63,8 @@ export default {
 
       // Success - create success embed
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.GIFTCODE.PAUSE.SUCCESS.TITLE,
-        description: COIN_MESSAGES.GIFTCODE.PAUSE.SUCCESS.DESCRIPTION(code)
+        title: COIN_MESSAGES.GIFTCODE.PAUSE.SUCCESS.title,
+        description: COIN_MESSAGES.GIFTCODE.PAUSE.SUCCESS.description(code)
       });
 
       await message.reply({ embeds: [embed] });

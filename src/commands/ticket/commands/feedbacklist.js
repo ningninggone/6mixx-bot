@@ -95,8 +95,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });
@@ -134,8 +134,8 @@ export default {
       // Handle no tickets
       if (total === 0) {
         const embed = createWarningEmbed({
-          title: MESSAGES.WARNINGS.NO_TICKETS.TITLE,
-          description: MESSAGES.WARNINGS.NO_TICKETS.DESCRIPTION
+          title: MESSAGES.WARNINGS.NO_TICKETS.title,
+          description: MESSAGES.WARNINGS.NO_TICKETS.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -167,8 +167,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.title,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }

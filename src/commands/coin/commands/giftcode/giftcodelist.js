@@ -196,8 +196,8 @@ export default {
       // Check admin permission
       if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-          description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản trị viên')
+          title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+          description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản trị viên')
         });
         return message.reply({ embeds: [embed] });
       }
@@ -222,10 +222,10 @@ export default {
 
       if (result.total === 0) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.GIFTCODE.LIST.NO_GIFTCODES.TITLE,
+          title: COIN_MESSAGES.GIFTCODE.LIST.NO_GIFTCODES.title,
           description: hasAdministratorPermission(message.member)
-            ? COIN_MESSAGES.GIFTCODE.LIST.NO_GIFTCODES.DESCRIPTION_ADMIN
-            : COIN_MESSAGES.GIFTCODE.LIST.NO_GIFTCODES.DESCRIPTION_USER
+            ? COIN_MESSAGES.GIFTCODE.LIST.NO_GIFTCODES.description_ADMIN
+            : COIN_MESSAGES.GIFTCODE.LIST.NO_GIFTCODES.description_USER
         });
         return message.reply({ embeds: [embed] });
       }
@@ -233,8 +233,8 @@ export default {
       // Validate page
       if (page > result.totalPages) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.GIFTCODE.LIST.PAGE_NOT_FOUND.TITLE,
-          description: COIN_MESSAGES.GIFTCODE.LIST.PAGE_NOT_FOUND.DESCRIPTION(result.totalPages)
+          title: COIN_MESSAGES.GIFTCODE.LIST.PAGE_NOT_FOUND.title,
+          description: COIN_MESSAGES.GIFTCODE.LIST.PAGE_NOT_FOUND.description(result.totalPages)
         });
         return message.reply({ embeds: [embed] });
       }

@@ -1,6 +1,10 @@
 import { werewolfGameService, werewolfChannelService } from '../services/index.js';
 import { MessageFlags } from 'discord.js';
-import { createErrorEmbed, createSuccessEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
+import {
+  createErrorEmbed,
+  createSuccessEmbed,
+  createInfoEmbed
+} from '../../../utils/createEmbed.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { MESSAGES } from '../utils/messages.js';
 import { logger } from '../../../utils/logger.js';
@@ -30,8 +34,8 @@ class EndGameHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.TITLE,
-              description: MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.DESCRIPTION
+              title: MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.title,
+              description: MESSAGES.END_GAME_HANDLERS.RESTART.INVALID_GAME.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -49,8 +53,8 @@ class EndGameHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.TITLE,
-              description: MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.DESCRIPTION
+              title: MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.title,
+              description: MESSAGES.END_GAME_HANDLERS.RESTART.NO_PERMISSION.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -62,8 +66,8 @@ class EndGameHandler {
       await interaction.reply({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.TITLE,
-            description: MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.DESCRIPTION
+            title: MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.title,
+            description: MESSAGES.END_GAME_HANDLERS.RESTART.PREPARING.description
           })
         ]
       });
@@ -90,8 +94,8 @@ class EndGameHandler {
       await interaction.editReply({
         embeds: [
           createSuccessEmbed({
-            title: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.TITLE,
-            description: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.DESCRIPTION,
+            title: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.title,
+            description: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.description,
             footer: { text: MESSAGES.END_GAME_HANDLERS.RESTART.SUCCESS.FOOTER }
           })
         ]
@@ -109,8 +113,8 @@ class EndGameHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.TITLE,
-              description: MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.DESCRIPTION
+              title: MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.title,
+              description: MESSAGES.END_GAME_HANDLERS.RESTART.ERROR.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -137,8 +141,8 @@ class EndGameHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.TITLE,
-              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.DESCRIPTION
+              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.title,
+              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.INVALID_GAME.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -156,8 +160,8 @@ class EndGameHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.TITLE,
-              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.DESCRIPTION
+              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.title,
+              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.NO_PERMISSION.description
             })
           ],
           flags: [MessageFlags.Ephemeral]
@@ -169,8 +173,8 @@ class EndGameHandler {
       await interaction.reply({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.TITLE,
-            description: MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.DESCRIPTION
+            title: MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.title,
+            description: MESSAGES.END_GAME_HANDLERS.CLEANUP.PREPARING.description
           })
         ]
       });
@@ -195,8 +199,8 @@ class EndGameHandler {
       await interaction.editReply({
         embeds: [
           createSuccessEmbed({
-            title: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.TITLE,
-            description: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.DESCRIPTION,
+            title: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.title,
+            description: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.description,
             footer: { text: MESSAGES.END_GAME_HANDLERS.CLEANUP.SUCCESS.FOOTER }
           })
         ]
@@ -214,8 +218,8 @@ class EndGameHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.TITLE,
-              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.DESCRIPTION
+              title: MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.title,
+              description: MESSAGES.END_GAME_HANDLERS.CLEANUP.ERROR.description
             })
           ],
           flags: [MessageFlags.Ephemeral]

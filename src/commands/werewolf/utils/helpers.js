@@ -82,8 +82,8 @@ export async function createGameChannels(guild, game, discussionChannelId) {
     await wolvesThread.send({
       embeds: [
         createInfoEmbed({
-          title: MESSAGES.ROLE_INFO.WOLF_DEN.TITLE,
-          description: MESSAGES.ROLE_INFO.WOLF_DEN.DESCRIPTION(wolves, getRoleInfo),
+          title: MESSAGES.ROLE_INFO.WOLF_DEN.title,
+          description: MESSAGES.ROLE_INFO.WOLF_DEN.description(wolves, getRoleInfo),
           footer: { text: MESSAGES.ROLE_INFO.WOLF_DEN.FOOTER }
         })
       ]

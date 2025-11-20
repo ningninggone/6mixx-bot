@@ -42,12 +42,11 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: COINFLIP_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });
     }
   }
 };
-

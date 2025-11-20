@@ -50,8 +50,8 @@ export default {
       });
 
       const embed = createInfoEmbed({
-        title: LOG_MESSAGES.HELP.TITLE,
-        description: LOG_MESSAGES.HELP.DESCRIPTION,
+        title: LOG_MESSAGES.HELP.title,
+        description: LOG_MESSAGES.HELP.description,
         fields
       });
 

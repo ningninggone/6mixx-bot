@@ -48,8 +48,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Thành Viên')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Thành Viên')
             })
           ]
         });
@@ -60,8 +60,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.DESCRIPTION
+              title: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.BOT_MODERATE_PERMISSION.description
             })
           ]
         });
@@ -73,8 +73,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.INVALID_SYNTAX.TITLE,
-              description: MESSAGES.VALIDATION.INVALID_SYNTAX.DESCRIPTION(
+              title: MESSAGES.VALIDATION.INVALID_SYNTAX.title,
+              description: MESSAGES.VALIDATION.INVALID_SYNTAX.description(
                 `\`${DEFAULT_PREFIX}untimeout @user [lý_do]\``,
                 `\`${DEFAULT_PREFIX}untimeout @user Đã nhận lỗi\``
               )
@@ -87,8 +87,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.TITLE,
-              description: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.DESCRIPTION
+              title: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.title,
+              description: MESSAGES.VALIDATION.CANNOT_TARGET_BOT.description
             })
           ]
         });
@@ -98,8 +98,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.TITLE,
-              description: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.DESCRIPTION
+              title: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.title,
+              description: MESSAGES.VALIDATION.CANNOT_TARGET_SELF.description
             })
           ]
         });
@@ -110,8 +110,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.NOT_FOUND.TITLE,
-              description: MESSAGES.VALIDATION.NOT_FOUND.DESCRIPTION
+              title: MESSAGES.VALIDATION.NOT_FOUND.title,
+              description: MESSAGES.VALIDATION.NOT_FOUND.description
             })
           ]
         });
@@ -125,8 +125,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.VALIDATION.NOT_TIMED_OUT.TITLE,
-              description: MESSAGES.VALIDATION.NOT_TIMED_OUT.DESCRIPTION
+              title: MESSAGES.VALIDATION.NOT_TIMED_OUT.title,
+              description: MESSAGES.VALIDATION.NOT_TIMED_OUT.description
             })
           ]
         });
@@ -135,19 +135,23 @@ export default {
       // Role hierarchy validation
       if (targetMember.roles.highest.position >= message.member.roles.highest.position) {
         return message.reply({
-          embeds: [createErrorEmbed({
-            title: MESSAGES.VALIDATION.ROLE_HIERARCHY('gỡ hạn chế').TITLE,
-            description: MESSAGES.VALIDATION.ROLE_HIERARCHY('gỡ hạn chế').DESCRIPTION
-          })]
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.VALIDATION.ROLE_HIERARCHY('gỡ hạn chế').title,
+              description: MESSAGES.VALIDATION.ROLE_HIERARCHY('gỡ hạn chế').description
+            })
+          ]
         });
       }
 
       if (!targetMember.moderatable) {
         return message.reply({
-          embeds: [createErrorEmbed({
-            title: MESSAGES.VALIDATION.BOT_CANNOT_TARGET('gỡ hạn chế').TITLE,
-            description: MESSAGES.VALIDATION.BOT_CANNOT_TARGET('gỡ hạn chế').DESCRIPTION
-          })]
+          embeds: [
+            createErrorEmbed({
+              title: MESSAGES.VALIDATION.BOT_CANNOT_TARGET('gỡ hạn chế').title,
+              description: MESSAGES.VALIDATION.BOT_CANNOT_TARGET('gỡ hạn chế').description
+            })
+          ]
         });
       }
 
@@ -160,8 +164,8 @@ export default {
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed({
-            title: MESSAGES.UNTIMEOUT.CONFIRMATION.TITLE,
-            description: MESSAGES.UNTIMEOUT.CONFIRMATION.DESCRIPTION(userMention),
+            title: MESSAGES.UNTIMEOUT.CONFIRMATION.title,
+            description: MESSAGES.UNTIMEOUT.CONFIRMATION.description(userMention),
             fields: [
               {
                 name: MESSAGES.UNTIMEOUT.CONFIRMATION.MEMBER_FIELD,
@@ -209,8 +213,8 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed({
-                title: MESSAGES.UNTIMEOUT.CANCELLED.TITLE,
-                description: MESSAGES.UNTIMEOUT.CANCELLED.DESCRIPTION(userMention)
+                title: MESSAGES.UNTIMEOUT.CANCELLED.title,
+                description: MESSAGES.UNTIMEOUT.CANCELLED.description(userMention)
               })
             ],
             components: []
@@ -254,8 +258,8 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed({
-                title: MESSAGES.UNTIMEOUT.SUCCESS.TITLE,
-                description: MESSAGES.UNTIMEOUT.SUCCESS.DESCRIPTION(userMention),
+                title: MESSAGES.UNTIMEOUT.SUCCESS.title,
+                description: MESSAGES.UNTIMEOUT.SUCCESS.description(userMention),
                 fields: [
                   {
                     name: MESSAGES.UNTIMEOUT.SUCCESS.MEMBER_FIELD,
@@ -289,8 +293,8 @@ export default {
           await interaction.update({
             embeds: [
               createErrorEmbed({
-                title: MESSAGES.UNTIMEOUT.EXECUTION_ERROR.TITLE,
-                description: MESSAGES.UNTIMEOUT.EXECUTION_ERROR.DESCRIPTION(
+                title: MESSAGES.UNTIMEOUT.EXECUTION_ERROR.title,
+                description: MESSAGES.UNTIMEOUT.EXECUTION_ERROR.description(
                   userMention,
                   err.message
                 )
@@ -307,8 +311,8 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed({
-                  title: MESSAGES.UNTIMEOUT.TIMEOUT.TITLE,
-                  description: MESSAGES.UNTIMEOUT.TIMEOUT.DESCRIPTION
+                  title: MESSAGES.UNTIMEOUT.TIMEOUT.title,
+                  description: MESSAGES.UNTIMEOUT.TIMEOUT.description
                 })
               ],
               components: []
@@ -327,8 +331,8 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: MESSAGES.SYSTEM.ERROR.TITLE,
-            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.title,
+            description: MESSAGES.SYSTEM.ERROR.description
           })
         ]
       }).catch(() => {});

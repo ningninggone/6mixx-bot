@@ -24,8 +24,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });
@@ -46,8 +46,8 @@ export default {
       const configResult = await ticketService.getConfig(message.guild.id);
       if (!configResult.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.NOT_SETUP.TITLE,
-          description: MESSAGES.ERRORS.NOT_SETUP.DESCRIPTION
+          title: MESSAGES.ERRORS.NOT_SETUP.title,
+          description: MESSAGES.ERRORS.NOT_SETUP.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -95,8 +95,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_CLOSE_TICKET.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_CLOSE_TICKET.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_CLOSE_TICKET.title,
+        description: MESSAGES.ERRORS.CANNOT_CLOSE_TICKET.description
       });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

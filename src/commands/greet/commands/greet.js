@@ -18,8 +18,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: GREET_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: GREET_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: GREET_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: GREET_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });

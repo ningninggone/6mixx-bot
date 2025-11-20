@@ -20,8 +20,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Tin Nhắn')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Tin Nhắn')
             })
           ]
         });
@@ -31,8 +31,8 @@ export default {
       const amount = parseInt(args[0]);
       if (isNaN(amount) || amount < 1 || amount > 300) {
         const warningEmbed = createWarningEmbed({
-          title: MESSAGES.VALIDATION.INVALID_AMOUNT.TITLE,
-          description: MESSAGES.VALIDATION.INVALID_AMOUNT.DESCRIPTION
+          title: MESSAGES.VALIDATION.INVALID_AMOUNT.title,
+          description: MESSAGES.VALIDATION.INVALID_AMOUNT.description
         });
         return message.reply({ embeds: [warningEmbed] });
       }
@@ -96,7 +96,7 @@ export default {
       }
 
       // Tạo embed kết quả
-      const baseDescription = MESSAGES.CLEAR.SUCCESS.DESCRIPTION(deletedCount);
+      const baseDescription = MESSAGES.CLEAR.SUCCESS.description(deletedCount);
       const fields = [];
 
       if (hasUserFilter) {
@@ -111,7 +111,7 @@ export default {
       }
 
       const resultEmbed = createSuccessEmbed({
-        title: MESSAGES.CLEAR.SUCCESS.TITLE,
+        title: MESSAGES.CLEAR.SUCCESS.title,
         description: baseDescription,
         fields: fields
       });
@@ -127,8 +127,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: MESSAGES.SYSTEM.ERROR.TITLE,
-            description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+            title: MESSAGES.SYSTEM.ERROR.title,
+            description: MESSAGES.SYSTEM.ERROR.description
           })
         ]
       });

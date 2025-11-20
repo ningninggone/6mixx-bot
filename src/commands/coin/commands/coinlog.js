@@ -205,8 +205,8 @@ export default {
 
       if (page < 1) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.COINLOG.INVALID_PAGE.TITLE,
-          description: COIN_MESSAGES.INFO.COINLOG.INVALID_PAGE.DESCRIPTION
+          title: COIN_MESSAGES.INFO.COINLOG.INVALID_PAGE.title,
+          description: COIN_MESSAGES.INFO.COINLOG.INVALID_PAGE.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -223,8 +223,8 @@ export default {
       if (!result.success || result.data.totalTransactions === 0) {
         const isSelf = targetUserId === message.author.id;
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.COINLOG.NO_TRANSACTIONS.TITLE,
-          description: COIN_MESSAGES.INFO.COINLOG.NO_TRANSACTIONS.DESCRIPTION(isSelf, targetUserId)
+          title: COIN_MESSAGES.INFO.COINLOG.NO_TRANSACTIONS.title,
+          description: COIN_MESSAGES.INFO.COINLOG.NO_TRANSACTIONS.description(isSelf, targetUserId)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -232,8 +232,8 @@ export default {
       // Validate page
       if (page > result.data.totalPages) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.COINLOG.PAGE_NOT_FOUND.TITLE,
-          description: COIN_MESSAGES.INFO.COINLOG.PAGE_NOT_FOUND.DESCRIPTION(result.data.totalPages)
+          title: COIN_MESSAGES.INFO.COINLOG.PAGE_NOT_FOUND.title,
+          description: COIN_MESSAGES.INFO.COINLOG.PAGE_NOT_FOUND.description(result.data.totalPages)
         });
         return message.reply({ embeds: [embed] });
       }
@@ -242,7 +242,7 @@ export default {
       const filterText = COIN_MESSAGES.INFO.COINLOG.FILTER_TEXT(filter);
 
       const embed = createInfoEmbed({
-        title: COIN_MESSAGES.INFO.COINLOG.TITLE(targetUser.username),
+        title: COIN_MESSAGES.INFO.COINLOG.title(targetUser.username),
         fields: [],
         footer: {
           text: `Trang ${result.data.currentPage}/${result.data.totalPages} | Bộ lọc: ${filterText} | Tổng: ${result.data.totalTransactions} giao dịch`

@@ -32,8 +32,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: BAUCUA_MESSAGES.ERRORS.MISSING_ARGUMENTS.TITLE,
-              description: BAUCUA_MESSAGES.ERRORS.MISSING_ARGUMENTS.DESCRIPTION
+              title: BAUCUA_MESSAGES.ERRORS.MISSING_ARGUMENTS.title,
+              description: BAUCUA_MESSAGES.ERRORS.MISSING_ARGUMENTS.description
             })
           ]
         });
@@ -52,42 +52,42 @@ export default {
         // Map error codes to message handlers
         const errorHandlers = {
           INVALID_FORMAT: () => ({
-            title: errorMessages.INVALID_FORMAT.TITLE,
-            description: errorMessages.INVALID_FORMAT.DESCRIPTION
+            title: errorMessages.INVALID_FORMAT.title,
+            description: errorMessages.INVALID_FORMAT.description
           }),
           MISSING_ARGUMENTS: () => ({
-            title: errorMessages.MISSING_ARGUMENTS.TITLE,
-            description: errorMessages.MISSING_ARGUMENTS.DESCRIPTION
+            title: errorMessages.MISSING_ARGUMENTS.title,
+            description: errorMessages.MISSING_ARGUMENTS.description
           }),
           INVALID_FACE: () => ({
-            title: errorMessages.INVALID_FACE.TITLE,
-            description: errorMessages.INVALID_FACE.DESCRIPTION
+            title: errorMessages.INVALID_FACE.title,
+            description: errorMessages.INVALID_FACE.description
           }),
           DUPLICATE_FACE: () => ({
-            title: errorMessages.DUPLICATE_FACE.TITLE,
-            description: errorMessages.DUPLICATE_FACE.DESCRIPTION(parseResult.duplicateFace)
+            title: errorMessages.DUPLICATE_FACE.title,
+            description: errorMessages.DUPLICATE_FACE.description(parseResult.duplicateFace)
           }),
           ALL_SINGLE_FACE_ONLY: () => ({
-            title: errorMessages.ALL_SINGLE_FACE_ONLY.TITLE,
-            description: errorMessages.ALL_SINGLE_FACE_ONLY.DESCRIPTION
+            title: errorMessages.ALL_SINGLE_FACE_ONLY.title,
+            description: errorMessages.ALL_SINGLE_FACE_ONLY.description
           }),
           MISSING_BET: () => ({
-            title: errorMessages.INVALID_BET_AMOUNT.TITLE,
-            description: errorMessages.INVALID_BET_AMOUNT.DESCRIPTION
+            title: errorMessages.INVALID_BET_AMOUNT.title,
+            description: errorMessages.INVALID_BET_AMOUNT.description
           }),
           INVALID_AMOUNT: () => ({
-            title: errorMessages.INVALID_BET_AMOUNT.TITLE,
-            description: errorMessages.INVALID_BET_AMOUNT.DESCRIPTION
+            title: errorMessages.INVALID_BET_AMOUNT.title,
+            description: errorMessages.INVALID_BET_AMOUNT.description
           }),
           BET_TOO_SMALL: () => ({
-            title: errorMessages.BET_TOO_SMALL.TITLE,
-            description: errorMessages.BET_TOO_SMALL.DESCRIPTION(
+            title: errorMessages.BET_TOO_SMALL.title,
+            description: errorMessages.BET_TOO_SMALL.description(
               parseResult.minBet || BAUCUA_CONFIG.MIN_BET
             )
           }),
           INSUFFICIENT_BALANCE: () => ({
-            title: errorMessages.INSUFFICIENT_BALANCE.TITLE,
-            description: errorMessages.INSUFFICIENT_BALANCE.DESCRIPTION(
+            title: errorMessages.INSUFFICIENT_BALANCE.title,
+            description: errorMessages.INSUFFICIENT_BALANCE.description(
               parseResult.userBalance || userBalance
             )
           })
@@ -111,7 +111,7 @@ export default {
 
       // Tạo embed xác nhận
       const confirmEmbed = createWarningEmbed({
-        title: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.TITLE,
+        title: BAUCUA_MESSAGES.SUCCESS.CONFIRMATION.title,
         thumbnail: BAUCUA_CONFIG.THUMBNAILS.CONFIRMATION,
         fields: [
           {
@@ -172,8 +172,8 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed({
-                title: BAUCUA_MESSAGES.SUCCESS.CANCELLED.TITLE,
-                description: BAUCUA_MESSAGES.SUCCESS.CANCELLED.DESCRIPTION
+                title: BAUCUA_MESSAGES.SUCCESS.CANCELLED.title,
+                description: BAUCUA_MESSAGES.SUCCESS.CANCELLED.description
               })
             ],
             components: []
@@ -195,8 +195,8 @@ export default {
               return interaction.editReply({
                 embeds: [
                   createErrorEmbed({
-                    title: BAUCUA_MESSAGES.ERRORS.ALREADY_PLAYING.TITLE,
-                    description: BAUCUA_MESSAGES.ERRORS.ALREADY_PLAYING.DESCRIPTION
+                    title: BAUCUA_MESSAGES.ERRORS.ALREADY_PLAYING.title,
+                    description: BAUCUA_MESSAGES.ERRORS.ALREADY_PLAYING.description
                   })
                 ],
                 components: []
@@ -207,8 +207,8 @@ export default {
             return interaction.editReply({
               embeds: [
                 createErrorEmbed({
-                  title: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-                  description: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+                  title: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+                  description: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.description
                 })
               ],
               components: []
@@ -220,7 +220,7 @@ export default {
 
           // Hiển thị loading embed trước khi bắt đầu rolling effect
           const loadingEmbed = createInfoEmbed({
-            title: BAUCUA_MESSAGES.INFO.ROLLING.TITLE,
+            title: BAUCUA_MESSAGES.INFO.ROLLING.title,
             thumbnail: BAUCUA_CONFIG.THUMBNAILS.ROLLING,
             fields: [
               {
@@ -246,7 +246,7 @@ export default {
             const rollingResult = formatRollingResult(partialFaces, i < 2);
 
             const rollingEmbed = createInfoEmbed({
-              title: BAUCUA_MESSAGES.INFO.ROLLING.TITLE,
+              title: BAUCUA_MESSAGES.INFO.ROLLING.title,
               thumbnail: BAUCUA_CONFIG.THUMBNAILS.ROLLING,
               fields: [
                 {
@@ -277,7 +277,7 @@ export default {
           const thumbnailUrl = isWin ? BAUCUA_CONFIG.THUMBNAILS.WIN : BAUCUA_CONFIG.THUMBNAILS.LOSE;
 
           const finalEmbed = resultEmbed({
-            title: BAUCUA_MESSAGES.SUCCESS.GAME_FINAL.TITLE,
+            title: BAUCUA_MESSAGES.SUCCESS.GAME_FINAL.title,
             thumbnail: thumbnailUrl,
             fields: [
               {
@@ -325,8 +325,8 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed({
-                  title: BAUCUA_MESSAGES.INFO.TIMEOUT.TITLE,
-                  description: BAUCUA_MESSAGES.INFO.TIMEOUT.DESCRIPTION
+                  title: BAUCUA_MESSAGES.INFO.TIMEOUT.title,
+                  description: BAUCUA_MESSAGES.INFO.TIMEOUT.description
                 })
               ],
               components: []
@@ -343,8 +343,8 @@ export default {
       await message.reply({
         embeds: [
           createErrorEmbed({
-            title: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.TITLE,
-            description: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.DESCRIPTION
+            title: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+            description: BAUCUA_MESSAGES.ERRORS.SYSTEM_ERROR.description
           })
         ]
       });

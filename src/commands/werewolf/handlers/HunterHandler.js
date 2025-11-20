@@ -35,8 +35,8 @@ class HunterHandler {
         await interaction.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.TITLE,
-              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.DESCRIPTION
+              title: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.title,
+              description: MESSAGES.NIGHT_ACTION_HANDLERS.INVALID_PHASE.description
             })
           ],
           flags: [MessageFlags.Ephemeral]

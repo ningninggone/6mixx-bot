@@ -279,8 +279,8 @@ class WerewolfLobbyService {
       await mainChannel.send({
         embeds: [
           createInfoEmbed({
-            title: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.TITLE,
-            description: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.DESCRIPTION,
+            title: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.title,
+            description: MESSAGES.LOBBY_HANDLERS.START.GAME_STARTED.description,
             footer: { text: 'Hãy kiểm tra tin nhắn riêng để biết vai trò của mình!' }
           })
         ]
@@ -335,8 +335,8 @@ class WerewolfLobbyService {
       }
 
       const embedData = {
-        title: MESSAGES.WWSTART.LOBBY.TITLE,
-        description: MESSAGES.WWSTART.LOBBY.DESCRIPTION(game.hostId, playerCount),
+        title: MESSAGES.WWSTART.LOBBY.title,
+        description: MESSAGES.WWSTART.LOBBY.description(game.hostId, playerCount),
         fields: [
           {
             name: MESSAGES.WWSTART.LOBBY.PLAYER_LIST_FIELD.NAME,

@@ -18,8 +18,8 @@ export default {
       // Check admin permission
       if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-          description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+          title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+          description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
         });
         return message.reply({ embeds: [embed] });
       }
@@ -31,8 +31,8 @@ export default {
 
       if (!code || isNaN(maxUses) || isNaN(coinAmount)) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.GIFTCODE.ADMIN.USAGE.TITLE,
-          description: COIN_MESSAGES.GIFTCODE.ADMIN.USAGE.DESCRIPTION
+          title: COIN_MESSAGES.GIFTCODE.ADMIN.USAGE.title,
+          description: COIN_MESSAGES.GIFTCODE.ADMIN.USAGE.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -91,8 +91,8 @@ export default {
 
       // Success - create success embed
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.GIFTCODE.ADMIN.CREATE.SUCCESS.TITLE,
-        description: COIN_MESSAGES.GIFTCODE.ADMIN.CREATE.SUCCESS.DESCRIPTION(
+        title: COIN_MESSAGES.GIFTCODE.ADMIN.CREATE.SUCCESS.title,
+        description: COIN_MESSAGES.GIFTCODE.ADMIN.CREATE.SUCCESS.description(
           result.giftcode.code,
           result.giftcode.maxUses,
           result.giftcode.coinAmount

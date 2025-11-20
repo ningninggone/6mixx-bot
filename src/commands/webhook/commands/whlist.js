@@ -27,8 +27,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Lý Webhook')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Lý Webhook')
             })
           ]
         });
@@ -41,8 +41,8 @@ export default {
 
       if (!result.success) {
         const embed = createErrorEmbed({
-          title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
-          description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+          title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.title,
+          description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -52,8 +52,8 @@ export default {
       // Check if there are any webhooks
       if (webhooks.length === 0) {
         const embed = createWarningEmbed({
-          title: MESSAGES.WARNINGS.NO_WEBHOOKS.TITLE,
-          description: MESSAGES.WARNINGS.NO_WEBHOOKS.DESCRIPTION
+          title: MESSAGES.WARNINGS.NO_WEBHOOKS.title,
+          description: MESSAGES.WARNINGS.NO_WEBHOOKS.description
         });
         return message.reply({ embeds: [embed] });
       }
@@ -121,8 +121,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
-        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.title,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.description
       });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }

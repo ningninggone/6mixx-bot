@@ -18,8 +18,8 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: MESSAGES.PERMISSIONS.NO_PERMISSION.TITLE,
-              description: MESSAGES.PERMISSIONS.NO_PERMISSION.DESCRIPTION('Quản Trị')
+              title: MESSAGES.PERMISSIONS.NO_PERMISSION.title,
+              description: MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản Trị')
             })
           ]
         });
@@ -27,8 +27,8 @@ export default {
 
       // Tạo embed ban đầu để hiển thị đang kiểm tra
       const checkingEmbed = createWarningEmbed({
-        title: MESSAGES.PING.CHECKING.TITLE,
-        description: MESSAGES.PING.CHECKING.DESCRIPTION
+        title: MESSAGES.PING.CHECKING.title,
+        description: MESSAGES.PING.CHECKING.description
       });
 
       // Gửi tin nhắn để tính latency
@@ -40,8 +40,8 @@ export default {
 
       // Tạo embed kết quả với createSuccessEmbed
       const resultEmbed = createSuccessEmbed({
-        title: MESSAGES.PING.RESULT.TITLE,
-        description: MESSAGES.PING.RESULT.DESCRIPTION,
+        title: MESSAGES.PING.RESULT.title,
+        description: MESSAGES.PING.RESULT.description,
         fields: [
           {
             name: MESSAGES.PING.RESULT.MESSAGE_LATENCY,
@@ -65,8 +65,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: MESSAGES.SYSTEM.ERROR.TITLE,
-        description: MESSAGES.SYSTEM.ERROR.DESCRIPTION
+        title: MESSAGES.SYSTEM.ERROR.title,
+        description: MESSAGES.SYSTEM.ERROR.description
       });
       await message.reply({ embeds: [errorEmbed] });
     }
