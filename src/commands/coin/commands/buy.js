@@ -66,7 +66,7 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      const currentBalance = user.balance || 0;
+      const currentBalance = user.coins || 0;
       const newBalance = currentBalance - totalCost;
 
       // Check if user has enough balance

@@ -533,7 +533,7 @@ export default {
 
             // Get and update user balance
             const user = await User.findOne({ userId: interaction.user.id });
-            if (!user || user.balance < totalCost) {
+            if (!user || user.coins < totalCost) {
               const errorEmbed = createErrorEmbed({
                 title: 'Lỗi hệ thống',
                 description: 'Không đủ coin hoặc tài khoản không tồn tại!'
@@ -574,7 +574,7 @@ export default {
 
             try {
               // Update user balance
-              user.balance -= totalCost;
+              user.coins -= totalCost;
               user.dailyIncome += (product.dailyIncome * quantity);
               await user.save({ session });
 
@@ -622,7 +622,7 @@ export default {
                   },
                   {
                     name: '💵 Số dư mới',
-                    value: `**${user.balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    value: `**${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                     inline: true
                   },
                   {
