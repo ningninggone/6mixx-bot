@@ -81,8 +81,33 @@ class BlackjackService {
         const allDealerCards = dealerCards.map(c => ({ ...c, hidden: false }));
         const dealerScoreDataAll = calculateScore(allDealerCards);
 
-        // Kiểm tra Xì Bàn (2 Át) - thắng ngay với tỷ lệ x2
-        if (isXiBan(playerCards)) {
+        // Kiểm tra Xì Bàn (2 Át) cho cả người chơi và nhà cái
+        const playerXiBan = isXiBan(playerCards);
+        const dealerXiBan = isXiBan(allDealerCards);
+
+        // Nếu cả hai đều có Xì Bàn → HÒA
+        if (playerXiBan && dealerXiBan) {
+          const tempGameState = {
+            userId,
+            betAmount,
+            deck,
+            playerCards,
+            dealerCards: allDealerCards,
+            playerScore: playerScoreData.score,
+            dealerScore: dealerScoreDataAll.score,
+            state: 'FINISHED',
+            messageId,
+            channelId,
+            createdAt: Date.now()
+          };
+          cacheRepository.setGame(userId, tempGameState);
+          const result = await this.#finishGame(userId, 'PUSH');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
+
+        // Nếu chỉ người chơi có Xì Bàn → THẮNG x2
+        if (playerXiBan) {
           const tempGameState = {
             userId,
             betAmount,
@@ -98,6 +123,27 @@ class BlackjackService {
           };
           cacheRepository.setGame(userId, tempGameState);
           const result = await this.#finishGame(userId, 'XI_BAN');
+          cacheRepository.deleteGame(userId);
+          return result;
+        }
+
+        // Nếu chỉ nhà cái có Xì Bàn → NHÀ CÁI THẮNG
+        if (dealerXiBan) {
+          const tempGameState = {
+            userId,
+            betAmount,
+            deck,
+            playerCards,
+            dealerCards: allDealerCards,
+            playerScore: playerScoreData.score,
+            dealerScore: dealerScoreDataAll.score,
+            state: 'FINISHED',
+            messageId,
+            channelId,
+            createdAt: Date.now()
+          };
+          cacheRepository.setGame(userId, tempGameState);
+          const result = await this.#finishGame(userId, 'PLAYER_LOSE');
           cacheRepository.deleteGame(userId);
           return result;
         }
