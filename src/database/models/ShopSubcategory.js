@@ -11,6 +11,11 @@ const shopSubcategorySchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'ShopCategory',
       required: true
+    },
+    position: {
+      type: Number,
+      default: 0,
+      min: 0
     }
   },
   { timestamps: true }

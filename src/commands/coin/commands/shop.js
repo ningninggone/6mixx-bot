@@ -18,14 +18,14 @@ import { logger } from '../../../utils/logger.js';
  * Get all categories
  */
 async function getCategories() {
-  return await ShopCategory.find({}).sort({ name: 1 });
+  return await ShopCategory.find({}).sort({ position: 1, name: 1 });
 }
 
 /**
  * Get subcategories by category ID
  */
 async function getSubcategories(categoryId) {
-  return await ShopSubcategory.find({ categoryId }).sort({ name: 1 });
+  return await ShopSubcategory.find({ categoryId }).sort({ position: 1, name: 1 });
 }
 
 /**

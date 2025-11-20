@@ -7,6 +7,11 @@ const shopCategorySchema = new mongoose.Schema(
       required: true,
       unique: true,
       trim: true
+    },
+    position: {
+      type: Number,
+      default: 0,
+      min: 0
     }
   },
   { timestamps: true }
