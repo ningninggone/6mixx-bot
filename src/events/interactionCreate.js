@@ -106,6 +106,60 @@ export default {
           return;
         }
 
+        // Handle shop subcategory select menu
+        if (customId === 'shop_subcategory_select') {
+          try {
+            const subcategoryId = interaction.values[0];
+
+            // Import shop functions
+            const shopModule = await import('../commands/coin/commands/shop.js');
+            const { getSubcategories, getProducts, createShopEmbed, createNavigationButtons, createSubcategorySelect } = shopModule;
+
+            // Parse category from embed title (format: "Cửa hàng MixxShop - [Category]")
+            const embedTitle = interaction.message.embeds[0]?.title || '';
+            const categoryNameMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
+            if (!categoryNameMatch) {
+              await interaction.reply({ content: '❌ Không thể xác định danh mục!', flags: MessageFlags.Ephemeral });
+              return;
+            }
+
+            const categoryName = categoryNameMatch[1];
+
+            // Get category ID from name
+            const { ShopCategory } = await import('../database/models/ShopCategory.js');
+            const category = await ShopCategory.findOne({ name: { $regex: new RegExp(`^${categoryName}$`, 'i') } });
+            if (!category) {
+              await interaction.reply({ content: '❌ Không tìm thấy danh mục!', flags: MessageFlags.Ephemeral });
+              return;
+            }
+
+            // Get all subcategories for this category
+            const subcategories = await getSubcategories(category._id);
+
+            // Get products for selected subcategory
+            const { products, totalPages } = await getProducts(subcategoryId, 1, 5);
+
+            // Find subcategory name
+            const subcategory = subcategories.find(sub => sub._id.toString() === subcategoryId);
+            const subcategoryName = subcategory ? subcategory.name : 'Unknown';
+
+            // Create new embed and components
+            const newEmbed = createShopEmbed(products, category.name, subcategoryName, 1, totalPages);
+            const newNavButtons = createNavigationButtons(1, totalPages);
+            const newSubcategorySelect = createSubcategorySelect(subcategories);
+
+            // Update message
+            await interaction.update({
+              embeds: [newEmbed],
+              components: [newNavButtons, newSubcategorySelect]
+            });
+          } catch (error) {
+            console.error('Shop select menu error:', error);
+            await interaction.reply({ content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!', flags: MessageFlags.Ephemeral });
+          }
+          return;
+        }
+
         // Handle help select menu
         if (customId === 'help_select') {
           const { executeHelpCommand } = await import('../commands/general/help.js');
@@ -202,6 +256,112 @@ export default {
       if (customId.startsWith('coinlog_')) {
         const handled = await coinHandler.handleLogButton(interaction);
         if (handled) return;
+      }
+
+      // ============================================
+      // SHOP BUTTONS
+      // ============================================
+      if (customId.startsWith('shop_')) {
+        try {
+          // Parse category from embed title
+          const embedTitle = interaction.message.embeds[0]?.title || '';
+          const categoryNameMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
+          if (!categoryNameMatch) {
+            await interaction.reply({ content: '❌ Không thể xác định danh mục!', flags: MessageFlags.Ephemeral });
+            return;
+          }
+
+          const categoryName = categoryNameMatch[1];
+
+          // Get category ID from name
+          const { ShopCategory } = await import('../database/models/ShopCategory.js');
+          const category = await ShopCategory.findOne({ name: { $regex: new RegExp(`^${categoryName}$`, 'i') } });
+          if (!category) {
+            await interaction.reply({ content: '❌ Không tìm thấy danh mục!', flags: MessageFlags.Ephemeral });
+            return;
+          }
+
+          // Get current subcategory from embed description
+          const embedDescription = interaction.message.embeds[0]?.description || '';
+          const subcategoryNameMatch = embedDescription.match(/Danh mục: (.+)/);
+          if (!subcategoryNameMatch) {
+            await interaction.reply({ content: '❌ Không thể xác định danh mục con!', flags: MessageFlags.Ephemeral });
+            return;
+          }
+
+          const subcategoryName = subcategoryNameMatch[1];
+
+          // Get subcategory ID from name
+          const { ShopSubcategory } = await import('../database/models/ShopSubcategory.js');
+          const subcategory = await ShopSubcategory.findOne({
+            name: subcategoryName,
+            categoryId: category._id
+          });
+          if (!subcategory) {
+            await interaction.reply({ content: '❌ Không tìm thấy danh mục con!', flags: MessageFlags.Ephemeral });
+            return;
+          }
+
+          // Parse current page from footer
+          const footerText = interaction.message.embeds[0]?.footer?.text || '';
+          const pageMatch = footerText.match(/Trang (\d+)/);
+          let currentPage = 1;
+          if (pageMatch) {
+            currentPage = parseInt(pageMatch[1], 10);
+          }
+
+          let newPage = currentPage;
+
+          // Handle navigation
+          if (customId === 'shop_first') {
+            newPage = 1;
+          } else if (customId === 'shop_prev' && currentPage > 1) {
+            newPage = currentPage - 1;
+          } else if (customId === 'shop_next') {
+            // Get total pages for current subcategory
+            const shopModule = await import('../commands/coin/commands/shop.js');
+            const { getProducts } = shopModule;
+            const { totalPages } = await getProducts(subcategory._id, 1, 5);
+            if (currentPage < totalPages) {
+              newPage = currentPage + 1;
+            } else {
+              return; // Already at last page
+            }
+          } else if (customId === 'shop_last') {
+            // Get total pages for current subcategory
+            const shopModule = await import('../commands/coin/commands/shop.js');
+            const { getProducts } = shopModule;
+            const { totalPages } = await getProducts(subcategory._id, 1, 5);
+            newPage = totalPages;
+          } else {
+            return; // Unknown button
+          }
+
+          // Update embed if page changed
+          if (newPage !== currentPage) {
+            const shopModule = await import('../commands/coin/commands/shop.js');
+            const { getSubcategories, getProducts, createShopEmbed, createNavigationButtons, createSubcategorySelect } = shopModule;
+
+            // Get updated data
+            const subcategories = await getSubcategories(category._id);
+            const { products, totalPages } = await getProducts(subcategory._id, newPage, 5);
+
+            // Create new embed and components
+            const newEmbed = createShopEmbed(products, category.name, subcategory.name, newPage, totalPages);
+            const newNavButtons = createNavigationButtons(newPage, totalPages);
+            const newSubcategorySelect = createSubcategorySelect(subcategories);
+
+            // Update message
+            await interaction.update({
+              embeds: [newEmbed],
+              components: [newNavButtons, newSubcategorySelect]
+            });
+          }
+        } catch (error) {
+          console.error('Shop button error:', error);
+          await interaction.reply({ content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!', flags: MessageFlags.Ephemeral });
+        }
+        return;
       }
 
       // ============================================

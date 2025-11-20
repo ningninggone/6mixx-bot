@@ -2,9 +2,9 @@ import {
   EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
-  StringSelectMenuBuilder,
   ButtonStyle,
-  ComponentType
+  StringSelectMenuBuilder,
+  StringSelectMenuOptionBuilder
 } from 'discord.js';
 
 import { ShopCategory } from '../../../database/models/ShopCategory.js';
@@ -58,9 +58,10 @@ async function getProducts(subcategoryId, page = 1, limit = 5) {
 /**
  * Create shop embed
  */
-function createShopEmbed(products, categoryName, currentPage, totalPages) {
+function createShopEmbed(products, categoryName, subcategoryName, currentPage, totalPages) {
   const embed = new EmbedBuilder()
     .setTitle(`Cửa hàng MixxShop - ${categoryName}`)
+    .setDescription(`Danh mục: ${subcategoryName}`)
     .setColor('#FF6B9D')
     .setFooter({
       text: `Trang ${currentPage}/${totalPages}`,
@@ -122,40 +123,40 @@ function createNavigationButtons(currentPage, totalPages) {
   );
 }
 
-/**
- * Create category select menu
- */
-function createCategorySelect(categories, selectedCategoryId) {
-  const options = categories.map(cat => ({
-    label: cat.name,
-    value: cat._id.toString(),
-    default: cat._id.toString() === selectedCategoryId
-  }));
+// Category select removed - now using command args instead
+// function createCategorySelect(categories, selectedCategoryId) {
+//   const options = categories.map(cat => ({
+//     label: cat.name,
+//     value: cat._id.toString(),
+//     default: cat._id.toString() === selectedCategoryId
+//   }));
 
-  return new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder()
-      .setCustomId('shop_category_select')
-      .setPlaceholder('Chọn danh mục')
-      .addOptions(options)
-  );
-}
+//   return new ActionRowBuilder().addComponents(
+//     new StringSelectMenuBuilder()
+//       .setCustomId('shop_category_select')
+//       .setPlaceholder('Chọn danh mục')
+//       .addOptions(options)
+//   );
+// }
 
 /**
  * Create subcategory select menu
  */
-function createSubcategorySelect(subcategories, selectedSubcategoryId) {
-  const options = subcategories.map(sub => ({
-    label: sub.name,
-    value: sub._id.toString(),
-    default: sub._id.toString() === selectedSubcategoryId
-  }));
+function createSubcategorySelect(subcategories) {
+  const options = subcategories.map(sub => {
+    // Truncate name if too long for select option (max 100 chars)
+    const label = sub.name.length > 100 ? sub.name.substring(0, 97) + '...' : sub.name;
+    const value = sub._id.toString();
 
-  return new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder()
-      .setCustomId('shop_subcategory_select')
-      .setPlaceholder('Chọn danh mục con')
-      .addOptions(options)
-  );
+    return new StringSelectMenuOptionBuilder().setLabel(label).setValue(value);
+  });
+
+  const select = new StringSelectMenuBuilder()
+    .setCustomId('shop_subcategory_select')
+    .setPlaceholder('Chọn danh mục con')
+    .addOptions(options);
+
+  return new ActionRowBuilder().addComponents(select);
 }
 
 /**
@@ -175,7 +176,9 @@ async function showShopCategories(message) {
     // Create embed showing all categories and their subcategories
     const embed = new EmbedBuilder()
       .setTitle('Cửa hàng MixxShop')
-      .setDescription('Vui lòng lựa chọn danh mục để xem các sản phẩm hiện có')
+      .setDescription(
+        'Vui lòng lựa chọn danh mục để xem các sản phẩm hiện có\n\n**Cách sử dụng:**\n`.shop <tên danh mục>`\n\n**Ví dụ:**\n`.shop album`\n`.shop merch`\n`.shop fanlight`'
+      )
       .setColor('#FF6B9D')
       .setTimestamp();
 
@@ -199,52 +202,8 @@ async function showShopCategories(message) {
       });
     }
 
-    // Create category select menu
-    const categoryOptions = categories.map(cat => ({
-      label: cat.name,
-      value: cat._id.toString(),
-      description: `Xem sản phẩm trong danh mục ${cat.name}`
-    }));
-
-    const categorySelect = new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId('shop_overview_select')
-        .setPlaceholder('Chọn danh mục để xem chi tiết')
-        .addOptions(categoryOptions)
-    );
-
-    const response = await message.reply({
-      embeds: [embed],
-      components: [categorySelect]
-    });
-
-    // Create collector for category selection
-    const collector = response.createMessageComponentCollector({
-      componentType: ComponentType.StringSelect,
-      time: 300000 // 5 minutes
-    });
-
-    collector.on('collect', async i => {
-      if (i.customId === 'shop_overview_select') {
-        await i.deferUpdate();
-        const selectedCategoryId = i.values[0];
-
-        // Show detailed view for selected category
-        await showShopByCategory(message, selectedCategoryId, response);
-
-        // Stop this collector
-        collector.stop();
-      }
-    });
-
-    collector.on('end', () => {
-      // Disable components when collector expires
-      message
-        .edit({
-          embeds: [embed],
-          components: [] // Remove all components
-        })
-        .catch(() => {});
+    await message.reply({
+      embeds: [embed]
     });
   } catch (error) {
     logger.error('Shop categories error', error, {
@@ -261,21 +220,25 @@ async function showShopCategories(message) {
 }
 
 /**
- * Show shop by specific category
+ * Show shop by category name
  */
-async function showShopByCategory(message, categoryId, originalResponse) {
+async function showShopByCategoryName(message, categoryName) {
   try {
     const categories = await getCategories();
-    const selectedCategory = categories.find(c => c._id.toString() === categoryId);
 
-    if (!selectedCategory) {
+    // Find category by name (case insensitive)
+    const category = categories.find(cat => cat.name.toLowerCase() === categoryName.toLowerCase());
+
+    if (!category) {
       const embed = new EmbedBuilder()
         .setColor('#FF0000')
-        .setDescription('❌ Danh mục không tồn tại!');
+        .setDescription(
+          `❌ Không tìm thấy danh mục "${categoryName}"!\n\n**Danh mục có sẵn:**\n${categories.map(cat => `- ${cat.name}`).join('\n')}`
+        );
       return message.reply({ embeds: [embed] });
     }
 
-    const subcategories = await getSubcategories(selectedCategory._id);
+    const subcategories = await getSubcategories(category._id);
 
     if (subcategories.length === 0) {
       const embed = new EmbedBuilder()
@@ -288,136 +251,22 @@ async function showShopByCategory(message, categoryId, originalResponse) {
     const { products, totalPages } = await getProducts(defaultSubcategory._id, 1, 5);
 
     // Create embed and components
-    const embed = createShopEmbed(products, selectedCategory.name, 1, totalPages);
+    const embed = createShopEmbed(products, category.name, defaultSubcategory.name, 1, totalPages);
     const navButtons = createNavigationButtons(1, totalPages);
-    const categorySelect = createCategorySelect(categories, selectedCategory._id);
-    const subcategorySelect = createSubcategorySelect(subcategories, defaultSubcategory._id);
+    const subcategorySelect = createSubcategorySelect(subcategories);
 
-    // Edit the original response or reply with new message
-    const response = originalResponse
-      ? await originalResponse.edit({
-          embeds: [embed],
-          components: [navButtons, categorySelect, subcategorySelect]
-        })
-      : await message.reply({
-          embeds: [embed],
-          components: [navButtons, categorySelect, subcategorySelect]
-        });
-
-    // Create collector for interactions
-    const collector = response.createMessageComponentCollector({
-      componentType: [ComponentType.Button, ComponentType.StringSelect],
-      time: 300000 // 5 minutes
+    await message.reply({
+      embeds: [embed],
+      components: [navButtons, subcategorySelect]
     });
 
-    // State management
-    let currentCategoryId = selectedCategory._id;
-    let currentSubcategoryId = defaultSubcategory._id;
-    let currentPage = 1;
+    // Select menu and button interactions will be handled in interactionCreate.js
 
-    collector.on('collect', async i => {
-      try {
-        await i.deferUpdate();
-
-        let updated = false;
-
-        // Handle navigation buttons
-        if (i.customId === 'shop_first') {
-          currentPage = 1;
-          updated = true;
-        } else if (i.customId === 'shop_prev' && currentPage > 1) {
-          currentPage--;
-          updated = true;
-        } else if (i.customId === 'shop_next') {
-          const { totalPages: newTotalPages } = await getProducts(currentSubcategoryId, 1, 5);
-          if (currentPage < newTotalPages) {
-            currentPage++;
-            updated = true;
-          }
-        } else if (i.customId === 'shop_last') {
-          const { totalPages: newTotalPages } = await getProducts(currentSubcategoryId, 1, 5);
-          currentPage = newTotalPages;
-          updated = true;
-        }
-
-        // Handle category selection
-        else if (i.customId === 'shop_category_select') {
-          const newCategoryId = i.values[0];
-          if (newCategoryId !== currentCategoryId) {
-            currentCategoryId = newCategoryId;
-            const newSubcategories = await getSubcategories(newCategoryId);
-
-            if (newSubcategories.length > 0) {
-              currentSubcategoryId = newSubcategories[0]._id;
-              currentPage = 1;
-              updated = true;
-            }
-          }
-        }
-
-        // Handle subcategory selection
-        else if (i.customId === 'shop_subcategory_select') {
-          const newSubcategoryId = i.values[0];
-          if (newSubcategoryId !== currentSubcategoryId) {
-            currentSubcategoryId = newSubcategoryId;
-            currentPage = 1;
-            updated = true;
-          }
-        }
-
-        // Update embed if needed
-        if (updated) {
-          const currentCategory =
-            categories.find(c => c._id.toString() === currentCategoryId) ||
-            (await ShopCategory.findById(currentCategoryId));
-          const currentSubcategories = await getSubcategories(currentCategoryId);
-          const { products, totalPages } = await getProducts(currentSubcategoryId, currentPage, 5);
-
-          const newEmbed = createShopEmbed(products, currentCategory.name, currentPage, totalPages);
-          const newNavButtons = createNavigationButtons(currentPage, totalPages);
-          const newCategorySelect = createCategorySelect(categories, currentCategoryId);
-          const newSubcategorySelect = createSubcategorySelect(
-            currentSubcategories,
-            currentSubcategoryId
-          );
-
-          await i.editReply({
-            embeds: [newEmbed],
-            components: [newNavButtons, newCategorySelect, newSubcategorySelect]
-          });
-        }
-      } catch (error) {
-        console.error('Shop interaction error:', error);
-        await i.editReply({
-          content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
-          embeds: [],
-          components: []
-        });
-      }
-    });
-
-    collector.on('end', () => {
-      // Disable components when collector expires
-      if (originalResponse) {
-        originalResponse
-          .edit({
-            embeds: [embed],
-            components: [] // Remove all components
-          })
-          .catch(() => {});
-      } else {
-        message
-          .edit({
-            embeds: [embed],
-            components: [] // Remove all components
-          })
-          .catch(() => {});
-      }
-    });
+    console.log('[SHOP DEBUG] Shop command setup completed successfully');
   } catch (error) {
-    logger.error('Shop by category error', error, {
+    logger.error('Shop by category name error', error, {
       module: 'ShopCommand',
-      function: 'showShopByCategory',
+      function: 'showShopByCategoryName',
       user: message.author?.id
     });
 
@@ -431,16 +280,34 @@ async function showShopByCategory(message, categoryId, originalResponse) {
 /**
  * Main shop command execution
  */
-async function executeShop(message) {
-  await showShopCategories(message);
+async function executeShop(message, args) {
+  const categoryName = args[0]?.toLowerCase();
+
+  if (!categoryName) {
+    // Show overview without select menu
+    await showShopCategories(message);
+  } else {
+    // Show specific category by name
+    await showShopByCategoryName(message, categoryName);
+  }
 }
+
+// Export các hàm cần thiết cho interaction handlers
+export {
+  getCategories,
+  getSubcategories,
+  getProducts,
+  createShopEmbed,
+  createNavigationButtons,
+  createSubcategorySelect
+};
 
 export default {
   name: 'shop',
   aliases: ['cuahang'],
   description: 'Xem cửa hàng MixxShop với sản phẩm interactive',
 
-  async execute(message) {
-    await executeShop(message);
+  async execute(message, args) {
+    await executeShop(message, args);
   }
 };
