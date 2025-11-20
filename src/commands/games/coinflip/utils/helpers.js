@@ -56,7 +56,7 @@ export function formatCoinAmount(amount, emoji) {
  */
 export function formatFlipResult(face, showPlaceholder = false) {
   if (showPlaceholder) {
-    return '🪙 Đang quay...';
+    return '🪙 Đang tung đồng xu...';
   }
 
   if (!face) {
@@ -66,4 +66,3 @@ export function formatFlipResult(face, showPlaceholder = false) {
   const faceData = FACES[face];
   return `${faceData.emoji} **${faceData.name}**`;
 }
-

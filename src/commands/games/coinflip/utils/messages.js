@@ -46,7 +46,7 @@ export const COINFLIP_MESSAGES = {
   // Success messages - Format: ĐÃ + [verb] + [object]
   SUCCESS: {
     CONFIRMATION: {
-      title: 'Xác Nhận Đặt Cược Coinflip',
+      title: 'Xác Nhận Đặt Cược Tung Đồng Xu',
       description: 'Vui lòng xác nhận đặt cược trước khi quay.',
       BET_FACE_FIELD: 'Mặt đã cược',
       TOTAL_BET_LABEL: 'Tổng cược',
@@ -69,8 +69,8 @@ export const COINFLIP_MESSAGES = {
   // Info messages
   INFO: {
     FLIPPING: {
-      title: 'Đang quay...',
-      RESULT_PLACEHOLDER: 'Đang quay...',
+      title: 'Đang tung đồng xu...',
+      RESULT_PLACEHOLDER: 'Đang tung đồng xu...',
       BET_FACE_FIELD: 'Mặt đã cược',
       RESULT_FIELD: 'Kết quả'
     },

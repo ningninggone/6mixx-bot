@@ -48,21 +48,29 @@ class CoinflipService {
         // - Đúng mặt: nhận 2x tiền cược (bao gồm tiền cược gốc + tiền thắng)
         // - Sai mặt: mất tiền cược
         const isWin = face.toLowerCase() === resultFace.toLowerCase();
-        const winnings = isWin ? amount * 2 : 0;
 
-        // coinChange: thay đổi coin
-        // Công thức giống baucua: (tiền thắng + tiền cược của cược thắng) - tổng tiền cược
-        // - Thắng: (2*amount + amount) - amount = 2*amount (net profit = +amount)
-        // - Thua: (0 + 0) - amount = -amount
-        const winningBetAmount = isWin ? amount : 0;
-        const coinChange = winnings + winningBetAmount - amount;
+        // coinChange: thay đổi coin để cập nhật database
+        // Yêu cầu:
+        // - Số dư ban đầu: 212.426, cược 10k
+        // - Thắng: số dư mới = 222.426 (net profit +10k)
+        // - Thua: số dư mới = 202.426 (mất -10k)
+        //
+        // Logic: Tiền cược chưa được trừ trong database, nên:
+        // - Thắng: coinChange = +amount (net profit) → số dư = 212.426 + 10k = 222.426 ✓
+        // - Thua: coinChange = -amount → số dư = 212.426 - 10k = 202.426 ✓
+        const coinChange = isWin ? amount : -amount;
+
+        // netProfit: lợi nhuận ròng để hiển thị (giống coinChange)
+        const netProfit = coinChange;
 
         // Cập nhật coin atomic (1 query thay vì remove + add)
-        // requiredBalance: chỉ check khi trừ coin (coinChange < 0)
+        // requiredBalance: chỉ check khi trừ coin (coinChange < 0 hoặc khi thắng cần đảm bảo có đủ tiền để trừ trước)
+        // Khi thắng: coinChange = +amount, nhưng cần trừ amount trước rồi mới cộng 2*amount
+        // Vậy cần đảm bảo số dư >= amount trước khi update
         const updateResult = await userRepository.updateCoinsAtomic(
           userId,
           coinChange,
-          coinChange < 0 ? amount : 0
+          amount // Luôn cần đảm bảo có đủ tiền để trừ tiền cược
         );
 
         // Xử lý lỗi từ database
@@ -77,50 +85,47 @@ class CoinflipService {
 
         const newBalance = updateResult.newBalance;
 
-        // Format mô tả giao dịch để log
+        // Format mô tả giao dịch để log (dùng netProfit để hiển thị đúng)
         const resultDescription = this.#formatTransactionDescription(
           face,
           resultFace,
           isWin,
-          coinChange
+          netProfit
         );
 
-        // Log transaction chỉ khi có thay đổi coin
+        // Log transaction (luôn log vì luôn có thay đổi coin)
         // Sử dụng fire-and-forget để không block response
-        if (coinChange !== 0) {
-          const logPromise =
-            coinChange > 0
-              ? transactionService.logTransaction({
-                  // Thắng: log như nhận coin
-                  toUserId: userId,
-                  amount: coinChange,
-                  type: 'coinflip',
-                  description: resultDescription,
-                  channelId: null,
-                  messageId: null
-                })
-              : transactionService.logTransaction({
-                  // Thua: log như mất coin
-                  fromUserId: userId,
-                  amount: Math.abs(coinChange), // Dùng giá trị tuyệt đối
-                  type: 'coinflip',
-                  description: resultDescription,
-                  channelId: null,
-                  messageId: null
-                });
-
-          // Catch error nhưng không throw để không ảnh hưởng đến game
-          logPromise.catch(error => {
-            logger.error('[CoinflipService] Error logging transaction', error, {
-              module: 'CoinflipService',
-              function: 'playGame',
-              userId
+        const logPromise = isWin
+          ? transactionService.logTransaction({
+              // Thắng: log net profit (+amount) để hiển thị đúng trong coinlog
+              toUserId: userId,
+              amount: amount, // Log net profit, không phải 2*amount
+              type: 'coinflip',
+              description: resultDescription,
+              channelId: null,
+              messageId: null
+            })
+          : transactionService.logTransaction({
+              // Thua: log như mất coin (amount)
+              fromUserId: userId,
+              amount: amount,
+              type: 'coinflip',
+              description: resultDescription,
+              channelId: null,
+              messageId: null
             });
+
+        // Catch error nhưng không throw để không ảnh hưởng đến game
+        logPromise.catch(error => {
+          logger.error('[CoinflipService] Error logging transaction', error, {
+            module: 'CoinflipService',
+            function: 'playGame',
+            userId
           });
-        }
+        });
 
         logger.info(
-          `Coinflip game: ${userId} cược ${amount} coin vào ${face}, kết quả: ${resultFace}, coinChange: ${coinChange}`,
+          `Coinflip game: ${userId} cược ${amount} coin vào ${face}, kết quả: ${resultFace}, coinChange: ${coinChange}, netProfit: ${netProfit}`,
           {
             module: 'CoinflipService',
             function: 'playGame',
@@ -129,6 +134,7 @@ class CoinflipService {
             face,
             resultFace,
             coinChange,
+            netProfit,
             isWin
           }
         );
@@ -140,8 +146,7 @@ class CoinflipService {
             amount,
             resultFace,
             isWin,
-            winnings,
-            coinChange,
+            coinChange: netProfit, // Trả về netProfit để hiển thị đúng
             newBalance
           }
         };
@@ -158,12 +163,16 @@ class CoinflipService {
 
   /**
    * Định dạng mô tả giao dịch
+   * @param {string} face - Mặt đã cược
+   * @param {string} resultFace - Mặt kết quả
+   * @param {boolean} isWin - Thắng hay thua
+   * @param {number} netProfit - Lợi nhuận ròng (để hiển thị)
    */
-  #formatTransactionDescription(face, resultFace, isWin, coinChange) {
+  #formatTransactionDescription(face, resultFace, isWin, netProfit) {
     const faceStr = getFaceName(face);
     const resultStr = getFaceName(resultFace);
     const status = isWin ? 'Thắng' : 'Thua';
-    const changeStr = coinChange >= 0 ? `+${coinChange}` : `${coinChange}`;
+    const changeStr = netProfit >= 0 ? `+${netProfit}` : `${netProfit}`;
 
     return `Coinflip: Cược ${faceStr} | Kết quả: ${resultStr} | ${status} ${changeStr} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
