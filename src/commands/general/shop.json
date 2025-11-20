@@ -1,0 +1,1005 @@
+[
+  {
+    "category_parent": "Fanlight",
+    "category_child": "CHEERING",
+    "products": [
+      {
+        "name": "OFFICIAL LIGHT STICK",
+        "price": 34.4
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "Blue Valentine: inside the heart",
+    "products": [
+      {
+        "name": "MINI CHAIN STRAP - Blue Valentine",
+        "price": 22.4,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "MAGSAFE CARD WALLET - Blue Valentine",
+        "price": 16.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "ACRYLIC CARABINER - Blue Valentine",
+        "price": 12.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "HEART CUSHION CHARM - Blue Valentine",
+        "price": 14.4,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "ZIPPER POUCH KEYRING - Blue Valentine",
+        "price": 12.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "SWEATSHIRT&DIY PATCH SET - Blue Valentine",
+        "price": 55.2
+      },
+      {
+        "name": "PIN BROOCH - Blue Valentine",
+        "price": 14.4,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "BALL CAP - Blue Valentine",
+        "price": 31.2,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "ACRYLIC PUZZLE - Blue Valentine",
+        "price": 19.2
+      },
+      {
+        "name": "STRING BAG - Blue Valentine",
+        "price": 24.0
+      },
+      {
+        "name": "POSTCARD SET - Blue Valentine",
+        "price": 12.8
+      },
+      {
+        "name": "BOOK MARK - Blue Valentine",
+        "price": 9.6
+      },
+      {
+        "name": "FRAME FILM PHOTO - Blue Valentine",
+        "price": 7.2,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "NSWER VACATION",
+    "products": [
+      {
+        "name": "KARABINER KEYRING - NSWER VACATION",
+        "price": 9.6
+      },
+      {
+        "name": "MINI IMAGE PICKET COVER - NSWER VACATION",
+        "price": 12.8,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "T-SHIRT - NSWER VACATION",
+        "price": 38.4
+      },
+      {
+        "name": "BEADS STRAP - NSWER VACATION",
+        "price": 16.0
+      },
+      {
+        "name": "SLIDES - NSWER VACATION",
+        "price": 22.4
+      },
+      {
+        "name": "ACRYLIC KIT - NSWER VACATION",
+        "price": 18.4,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "ROOM SPRAY - NSWER VACATION",
+        "price": 20.0
+      },
+      {
+        "name": "BEACH TOWEL - NSWER VACATION",
+        "price": 31.2
+      },
+      {
+        "name": "MINI IMAGE PICKET - NSWER VACATION",
+        "price": 8.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "LUGGAGE TAG - NSWER VACATION",
+        "price": 16.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "WATERPROOF CAMERA SET - NSWER VACATION",
+        "price": 38.4
+      },
+      {
+        "name": "PLUSH 10CM Ver. - NSWER VACATION",
+        "price": 17.6,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "PLUSH COLLECT BOOK - NSWER VACATION",
+        "price": 24.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "BALL CAP - NSWER VACATION",
+        "price": 30.4,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "SECRET MICRO CAN BADGE - NSWER VACATION",
+        "price": 2.4,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "SPECIAL TICKET - NSWER VACATION",
+        "price": 8.8,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "PLUSH KEYRING MICRO Ver. - NSWER VACATION",
+        "price": 14.4,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "The Chronicles of NMIXX",
+    "products": [
+      {
+        "name": "STRING POUCH - The Chronicles of NMIXX: How to Catch Aurora",
+        "price": 16.8
+      },
+      {
+        "name": "HARDCOVER NOTE - The Chronicles of NMIXX : How to Catch Aurora",
+        "price": 22.4
+      },
+      {
+        "name": "FABRIC BOOK COVER SET - The Chronicles of NMIXX : How to Catch Aurora",
+        "price": 28.0
+      },
+      {
+        "name": "The Chronicles of NMIXX: How to Catch Aurora PHOTOBOOK",
+        "price": 36.0
+      },
+      {
+        "name": "MOUSE PAD - The Chronicles of NMIXX: How to Catch Aurora",
+        "price": 12.0
+      },
+      {
+        "name": "TICKET KEYRING - The Chronicles of NMIXX: How to Catch Aurora",
+        "price": 9.6
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "Fe3O4: FORWARD",
+    "products": [
+      {
+        "name": "SHAKER WATER KEYRING - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 20.0
+      },
+      {
+        "name": "METAL MAGNET - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 12.8
+      },
+      {
+        "name": "ACRYLIC SMART TOK - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 12.8
+      },
+      {
+        "name": "MIRROR KEYRING - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 18.4
+      },
+      {
+        "name": "GRAPHIC T-SHIRT - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 30.4
+      },
+      {
+        "name": "COLLECT BOOK - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 20.0
+      },
+      {
+        "name": "PHOTO FRAME KEY HOLDER - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 14.4
+      },
+      {
+        "name": "CONCEPT BEADS RING - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 8.0
+      },
+      {
+        "name": "MINI JEWELRY CASE - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 12.0
+      },
+      {
+        "name": "SHAKER WATER PEN - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 14.4
+      },
+      {
+        "name": "GRAPHIC SHOPPER BAG - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 38.4
+      },
+      {
+        "name": "GLITTER DIARY - Fe3O4: FORWARD' POP-UP STORE",
+        "price": 22.4
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "Magazie",
+    "products": [
+      {
+        "name": "Y Magazine VOL.11 2023 (C ver.)",
+        "price": 12.0
+      },
+      {
+        "name": "Y Magazine VOL.11 2023 (B ver.)",
+        "price": 12.0
+      },
+      {
+        "name": "Y Magazine VOL.11 2023 (A ver.)",
+        "price": 12.0
+      },
+      {
+        "name": "Singles Magazine February 2024 (C ver.)",
+        "price": 6.4
+      },
+      {
+        "name": "Singles Magazine February 2024 (B ver.)",
+        "price": 6.4
+      },
+      {
+        "name": "Singles Magazine February 2024 (A ver.)",
+        "price": 6.4
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "VER.2",
+    "products": [
+      {
+        "name": "HIDDEN HELPER KEY RING ACCESSORY SET - VER.2",
+        "price": 12.0
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "VER.1",
+    "products": [
+      {
+        "name": "HIDDEN HELPER KEY RING ACCESSORY SET - VER.1",
+        "price": 12.0
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "MIXXPEDIA: PICK MACAU & HONGKONG",
+    "products": [
+      {
+        "name": "MIXXPEDIA: PICK MACAU&HONGKONG PHOTO BOOK",
+        "price": 36.0
+      },
+      {
+        "name": "FILM KEYRING - MIXXPEDIA: PICK MACAU & HONGKONG",
+        "price": 18.4
+      },
+      {
+        "name": "SLEEP EYE MASK - MIXXPEDIA: PICK MACAU & HONGKONG",
+        "price": 19.2
+      },
+      {
+        "name": "POLAROID STICKER PACK - MIXXPEDIA: PICK MACAU & HONGKONG",
+        "price": 9.6
+      },
+      {
+        "name": "LUGGAGE TAG - MIXXPEDIA: PICK MACAU & HONGKONG",
+        "price": 16.0
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "SEASON'S GREETINGS",
+    "products": [
+      {
+        "name": "2026 SEASON'S GREETINGS [MIXX DREAM]",
+        "price": 36.0
+      },
+      {
+        "name": "2024 SEASON'S GREETINGS - MIXX VILLAGE",
+        "price": 34.4
+      },
+      {
+        "name": "2025 Season's Greetings [Fairy Girls]",
+        "price": 36.0
+      },
+      {
+        "name": "2023 SEASON'S GREETINGS_Girls Over Flowers",
+        "price": 33.6
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "NMIXX CHANGE UP : MIXX LAB",
+    "products": [
+      {
+        "name": "WIRELESS CHARGING MOUSE PAD - NMIXX CHANGE UP : MIXX LAB",
+        "price": 36.0
+      },
+      {
+        "name": "SPECIAL TICKET SET - NMIXX CHANGE UP : MIXX LAB",
+        "price": 8.8,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "PHONE TAB - NMIXX CHANGE UP : MIXX LAB",
+        "price": 9.6
+      },
+      {
+        "name": "LAPTOP POUCH - NMIXX CHANGE UP : MIXX LAB",
+        "price": 36.0
+      },
+      {
+        "name": "ACRYLIC GEL PEN - NMIXX CHANGE UP : MIXX LAB",
+        "price": 9.6,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "WINDBREAKER - NMIXX CHANGE UP : MIXX LAB",
+        "price": 75.2
+      },
+      {
+        "name": "T-SHIRT - NMIXX CHANGE UP : MIXX LAB",
+        "price": 36.0
+      },
+      {
+        "name": "STATIONERY SET - NMIXX CHANGE UP : MIXX LAB",
+        "price": 17.6
+      },
+      {
+        "name": "SECRET DANGLE KEYRING - NMIXX CHANGE UP : MIXX LAB",
+        "price": 6.32,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "SECRET ACRYLIC STAND - NMIXX CHANGE UP : MIXX LAB",
+        "price": 10.4
+      },
+      {
+        "name": "PROFILE POSTER SET - NMIXX CHANGE UP : MIXX LAB",
+        "price": 17.6,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "POSTCARD BOOK - NMIXX CHANGE UP : MIXX LAB",
+        "price": 16.0
+      },
+      {
+        "name": "PHOTO DECO SET - NMIXX CHANGE UP : MIXX LAB",
+        "price": 14.4
+      },
+      {
+        "name": "MINI IMAGE PICKET - NMIXX CHANGE UP : MIXX LAB",
+        "price": 8.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "ID PHOTO HOLDER KEYRING - NMIXX CHANGE UP : MIXX LAB",
+        "price": 19.2
+      },
+      {
+        "name": "CROSSBAG - NMIXX CHANGE UP : MIXX LAB",
+        "price": 47.2
+      },
+      {
+        "name": "CHARACTER PHOTOCARD HOLDER - NMIXX CHANGE UP : MIXX LAB",
+        "price": 19.2,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "Fe3O4: STICK OUT POP-UP",
+    "products": [
+      {
+        "name": "SPECIAL DECO SET - Fe3O4: STICK OUT POP-UP",
+        "price": 14.4
+      },
+      {
+        "name": "TINCASE PHOTOCARD SET - Fe3O4: STICK OUT POP-UP",
+        "price": 12.8
+      },
+      {
+        "name": "POWER BANK - Fe3O4: STICK OUT POP-UP",
+        "price": 21.6
+      },
+      {
+        "name": "PASSPORT WALLET - Fe3O4: STICK OUT POP-UP",
+        "price": 25.6
+      },
+      {
+        "name": "METAL KEYRING - Fe3O4: STICK OUT POP-UP",
+        "price": 23.2
+      },
+      {
+        "name": "DRAWSTRING BACKPACK - Fe3O4: STICK OUT POP-UP",
+        "price": 50.4
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "MIXX UNIVERSITY",
+    "products": [
+      {
+        "name": "LIGHT STICK MINI KEYRING - MIXX UNIVERSITY",
+        "price": 17.6
+      },
+      {
+        "name": "LIGHT STICK CUSTOM TAIL - MIXX UNIVERSITY",
+        "price": 12.0
+      },
+      {
+        "name": "WHALE PLUSH 10CM Ver. - MIXX UNIVERSITY",
+        "price": 14.4
+      },
+      {
+        "name": "VARSITY JACKET - MIXX UNIVERSITY",
+        "price": 87.2
+      },
+      {
+        "name": "TINCASE PHOTOCARD SET - MIXX UNIVERSITY",
+        "price": 12.0
+      },
+      {
+        "name": "STICKER PACK - MIXX UNIVERSITY",
+        "price": 8.0
+      },
+      {
+        "name": "SOCKS SET - MIXX UNIVERSITY",
+        "price": 12.0
+      },
+      {
+        "name": "POSTCARD SET - MIXX UNIVERSITY",
+        "price": 8.0
+      },
+      {
+        "name": "PHOTO SLOGAN - MIXX UNIVERSITY",
+        "price": 14.4
+      },
+      {
+        "name": "PHOTO KEYRING - MIXX UNIVERSITY",
+        "price": 9.6
+      },
+      {
+        "name": "MULTI POUCH - MIXX UNIVERSITY",
+        "price": 28.0
+      },
+      {
+        "name": "MIXX UNIV KIT - MIXX UNIVERSITY",
+        "price": 16.0
+      },
+      {
+        "name": "MINI IMAGE PICKET - MIXX UNIVERSITY",
+        "price": 8.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "LIGHT STICK DECO STICKER - MIXX UNIVERSITY",
+        "price": 6.4,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "LANYARD SET - MIXX UNIVERSITY",
+        "price": 16.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "L HOLDER SET - MIXX UNIVERSITY",
+        "price": 12.0,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "GYM SACK - MIXX UNIVERSITY",
+        "price": 30.4
+      },
+      {
+        "name": "FABRIC POSTER - MIXX UNIVERSITY",
+        "price": 23.2
+      },
+      {
+        "name": "COLLECT BOOK - MIXX UNIVERSITY",
+        "price": 17.6
+      },
+      {
+        "name": "BASEBALL UNIFORM - MIXX UNIVERSITY",
+        "price": 60.0
+      },
+      {
+        "name": "ACRYLIC STAND - MIXX UNIVERSITY",
+        "price": 18.4,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      },
+      {
+        "name": "4CUT PHOTO HOLDER SET - MIXX UNIVERSITY",
+        "price": 10.4
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "MIXXPEDIA: PICK PARIS",
+    "products": [
+      {
+        "name": "MIXXPEDIA: PICK PARIS",
+        "price": 36.0
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "movvat",
+    "products": [
+      {
+        "name": "MIXXPEDIA: PICK PARIS",
+        "price": 36.0
+      },
+      {
+        "name": "movvat: Tshirt black",
+        "price": 36.0
+      },
+      {
+        "name": "hidenseek movvat: hoodie grey",
+        "price": 57.6
+      },
+      {
+        "name": "hidenseek movvat: hoodie black",
+        "price": 57.6
+      },
+      {
+        "name": "flying movvat: Tshirt white",
+        "price": 36.0
+      },
+      {
+        "name": "flying movvat: sweatshirt cream",
+        "price": 55.2
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "MIXXPEDIA: PICK LA",
+    "products": [
+      {
+        "name": "MIXXPEDIA: PICK LA",
+        "price": 36.0
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "1st Official Merch",
+    "products": [
+      {
+        "name": "Bracelet- 1st Official Merch",
+        "price": 14.4
+      },
+      {
+        "name": "Multiuse Strap- 1st Official Merch",
+        "price": 14.4
+      },
+      {
+        "name": "ID Picture Keyring- 1st Official Merch",
+        "price": 16.0
+      },
+      {
+        "name": "Bag- 1st Official Merch",
+        "price": 33.6
+      }
+    ]
+  },
+  {
+    "category_parent": "Merch",
+    "category_child": "GREEN PROJECT",
+    "products": [
+      {
+        "name": "GREEN PROJECT",
+        "price": 20.0,
+        "versions": ["A ver.", "B ver."]
+      },
+      {
+        "name": "CHARM BRACELET - GREEN PROJECT 2023",
+        "price": 18.4
+      }
+    ]
+  },
+  {
+    "category_parent": "Album",
+    "category_child": "AD MARE",
+    "products": [
+      {
+        "name": "1st Single AD MARE (Light Ver.)",
+        "price": 8.37
+      },
+      {
+        "name": "1st Single AD MARE",
+        "price": 16.17
+      }
+    ]
+  },
+  {
+    "category_parent": "Album",
+    "category_child": "ENTWURF",
+    "products": [
+      {
+        "name": "2nd Single ENTWURF (Jewel Case Ver.)",
+        "price": 7.16
+      },
+      {
+        "name": "2nd Single ENTWURF",
+        "price": 10.78
+      },
+      {
+        "name": "2nd Single ENTWURF (Limited Ver.)",
+        "price": 16.17
+      }
+    ]
+  },
+  {
+    "category_parent": "Album",
+    "category_child": "expérgo",
+    "products": [
+      {
+        "name": "1st EP expérgo (Digipack Ver.)",
+        "price": 8.37
+      },
+      {
+        "name": "1st EP expérgo",
+        "price": 11.99
+      },
+      {
+        "name": "1st EP expérgo (Limited Ver.)",
+        "price": 16.1
+      }
+    ]
+  },
+  {
+    "category_parent": "Album",
+    "category_child": "A Midsummer",
+    "products": [
+      {
+        "name": "A Midsummer NMIXX's Dream (NSWER ver.)",
+        "price": 8.37
+      },
+      {
+        "name": "A Midsummer NMIXX’s Dream (Digipack Ver.)",
+        "price": 8.37
+      },
+      {
+        "name": "A Midsummer NMIXX’s Dream",
+        "price": 11.99
+      }
+    ]
+  },
+  {
+    "category_parent": "Album",
+    "category_child": "Fe3O4: BREAK",
+    "products": [
+      {
+        "name": "Fe3O4: BREAK (Poster Ver.)",
+        "price": 9.58
+      },
+      {
+        "name": "Fe3O4: BREAK (Platform_Nemo ver.)",
+        "price": 8.37
+      },
+      {
+        "name": "Fe3O4: BREAK",
+        "price": 11.99
+      },
+      {
+        "name": "Fe3O4: BREAK (Limited Ver.)",
+        "price": 19.15
+      }
+    ]
+  },
+  {
+    "category_parent": "Album",
+    "category_child": "Fe3O4: STICK OUT",
+    "products": [
+      {
+        "name": "Fe3O4: STICK OUT (Platform Nemo ver.)",
+        "price": 8.93
+      },
+      {
+        "name": "Fe3O4: STICK OUT (Limited Ver.)",
+        "price": 19.71
+      },
+      {
+        "name": "Fe3O4: STICK OUT",
+        "price": 13.12
+      }
+    ]
+  },
+  {
+    "category_parent": "Album",
+    "category_child": "Fe3O4: FORWARD",
+    "products": [
+      {
+        "name": "4th EP Fe3O4: FORWARD (Platform Album POCAALBUM Ver.)",
+        "price": 10.78,
+        "versions": ["Ready Ver.", "Go Ver."]
+      },
+      {
+        "name": "4th EP Fe3O4: FORWARD (Limited Ver.)",
+        "price": 15.53,
+        "versions": ["Ready Ver.", "Go Ver."]
+      },
+      {
+        "name": "4th EP Fe3O4: FORWARD",
+        "price": 14.4,
+        "versions": ["Ready Ver.", "Go Ver."]
+      },
+      {
+        "name": "4th EP Fe3O4: FORWARD (Shell Ver.)",
+        "price": 56.2,
+        "versions": [
+          "Lily Ver.",
+          "Haewon Ver.",
+          "Sullyoon Ver.",
+          "Bae Ver.",
+          "Jiwoo Ver.",
+          "Kyujin Ver."
+        ]
+      }
+    ]
+  },
+  {
+    "category_parent": "Album",
+    "category_child": "BLUE VALENTINE",
+    "products": [
+      {
+        "name": "1st Full Album Blue Valentine (Platform Album POCAALBUM Ver.)",
+        "price": 10.15,
+        "versions": ["Blue Ver.", "Valentine Ver.", "Chaos Ver."]
+      },
+      {
+        "name": "1st Full Album Blue Valentine (Love Token Ver.)",
+        "price": 32.09,
+        "versions": ["Ring Ver.", "Bracelet Ver."]
+      },
+      {
+        "name": "1st Full Album Blue Valentine (Blue Ver. / Valentine Ver. / Chaos Ver.)",
+        "price": 15.55,
+        "versions": ["Blue Ver.", "Valentine Ver.", "Chaos Ver."]
+      }
+    ]
+  }
+]
