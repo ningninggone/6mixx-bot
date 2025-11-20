@@ -5,6 +5,7 @@ import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
 import { coinHandler } from '../commands/coin/index.js';
 import { blackjackHandler } from '../commands/games/blackjack/index.js';
 import { logger } from '../utils/logger.js';
+import { COIN_CONFIG } from '../commands/coin/utils/config.js';
 
 /**
  * Event: interactionCreate
@@ -171,7 +172,11 @@ export default {
             const subcategories = await getSubcategories(category._id);
 
             // Get products for selected subcategory
-            const { products, totalPages } = await getProducts(subcategoryId, 1, 5);
+            const { products, totalPages } = await getProducts(
+              subcategoryId,
+              1,
+              COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+            );
 
             // Find subcategory name
             const subcategory = subcategories.find(sub => sub._id.toString() === subcategoryId);
@@ -380,7 +385,11 @@ export default {
             // Get total pages for current subcategory
             const shopModule = await import('../commands/coin/commands/shop.js');
             const { getProducts } = shopModule;
-            const { totalPages } = await getProducts(subcategory._id, 1, 5);
+            const { totalPages } = await getProducts(
+              subcategory._id,
+              1,
+              COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+            );
             if (currentPage < totalPages) {
               newPage = currentPage + 1;
             } else {
@@ -390,7 +399,11 @@ export default {
             // Get total pages for current subcategory
             const shopModule = await import('../commands/coin/commands/shop.js');
             const { getProducts } = shopModule;
-            const { totalPages } = await getProducts(subcategory._id, 1, 5);
+            const { totalPages } = await getProducts(
+              subcategory._id,
+              1,
+              COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+            );
             newPage = totalPages;
           } else {
             return; // Unknown action
@@ -409,7 +422,11 @@ export default {
 
             // Get updated data
             const subcategories = await getSubcategories(category._id);
-            const { products, totalPages } = await getProducts(subcategory._id, newPage, 5);
+            const { products, totalPages } = await getProducts(
+              subcategory._id,
+              newPage,
+              COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+            );
 
             // Create new embed and components
             const newEmbed = createShopEmbed(

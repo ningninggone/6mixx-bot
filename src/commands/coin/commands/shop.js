@@ -14,6 +14,7 @@ import { ShopProductVersion } from '../../../database/models/ShopProductVersion.
 import { MESSAGES } from '../../../commands/confession/utils/messages.js';
 import { logger } from '../../../utils/logger.js';
 import { shopCache } from '../../../utils/shopCache.js';
+import { COIN_CONFIG } from '../utils/config.js';
 
 /**
  * Get all categories
@@ -54,7 +55,7 @@ async function getSubcategories(categoryId) {
 /**
  * Get products by subcategory ID with pagination
  */
-async function getProducts(subcategoryId, page = 1, limit = 5) {
+async function getProducts(subcategoryId, page = 1, limit = COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE) {
   const cacheKey = `shop_products_${subcategoryId}_${page}_${limit}`;
   let result = shopCache.get(cacheKey);
 
@@ -292,7 +293,11 @@ async function showShopByCategoryName(message, categoryName) {
     }
 
     const defaultSubcategory = subcategories[0];
-    const { products, totalPages } = await getProducts(defaultSubcategory._id, 1, 5);
+    const { products, totalPages } = await getProducts(
+      defaultSubcategory._id,
+      1,
+      COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+    );
 
     // Create embed and components
     const embed = createShopEmbed(products, category.name, defaultSubcategory.name, 1, totalPages);

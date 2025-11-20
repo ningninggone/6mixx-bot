@@ -3,10 +3,12 @@
  * Caches shop data to improve performance and reduce database queries
  */
 
+import { COIN_CONFIG } from '../commands/coin/utils/config.js';
+
 class ShopCache {
   constructor() {
     this.cache = new Map();
-    this.ttl = 10 * 60 * 1000; // 10 minutes TTL
+    this.ttl = COIN_CONFIG.SHOP_CACHE_TTL_MINUTES * 60 * 1000; // Convert to milliseconds
   }
 
   /**
@@ -115,10 +117,10 @@ class ShopCache {
 // Export singleton instance
 export const shopCache = new ShopCache();
 
-// Auto cleanup every 5 minutes
+// Auto cleanup based on config
 setInterval(
   () => {
     shopCache.cleanup();
   },
-  5 * 60 * 1000
+  COIN_CONFIG.SHOP_CACHE_CLEANUP_INTERVAL_MINUTES * 60 * 1000
 );
