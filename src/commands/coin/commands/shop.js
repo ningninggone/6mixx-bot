@@ -61,11 +61,9 @@ async function getProducts(subcategoryId, page = 1, limit = 5) {
 function createShopEmbed(products, categoryName, subcategoryName, currentPage, totalPages) {
   const embed = new EmbedBuilder()
     .setTitle(`Cửa hàng MixxShop - ${categoryName}`)
-    .setDescription(`Danh mục: ${subcategoryName}`)
     .setColor('#FF6B9D')
     .setFooter({
-      text: `Trang ${currentPage}/${totalPages}`,
-      iconURL: 'https://i.imgur.com/placeholder.png'
+      text: `Trang ${currentPage}/${totalPages}`
     })
     .setTimestamp();
 
