@@ -84,7 +84,7 @@ export default {
 
         // Handle luat select menu
         if (customId === 'luat_select') {
-          const { LUAT_DATA } = await import('../commands/general/luat.js');
+          const { LUAT_DATA } = await import('../commands/general/rule.js');
           const lawNumber = parseInt(interaction.values[0], 10);
           const lawData = LUAT_DATA[lawNumber];
 

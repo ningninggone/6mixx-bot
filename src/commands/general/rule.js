@@ -111,20 +111,8 @@ export default {
 
   async execute(message, args) {
     try {
-      // Kiểm tra số luật
-      if (!args || args.length === 0) {
-        return message.reply({
-          embeds: [
-            createErrorEmbed({
-              title: MESSAGES.LUAT.INVALID_NUMBER.TITLE,
-              description: MESSAGES.LUAT.INVALID_NUMBER.DESCRIPTION
-            })
-          ]
-        });
-      }
-
-      // Xử lý lệnh .luat all
-      if (args[0].toLowerCase() === 'all') {
+      // Xử lý lệnh .luat all hoặc .luat/.rule không có tham số
+      if (!args || args.length === 0 || args[0].toLowerCase() === 'all') {
         // Hiển thị luật đầu tiên
         const firstLawData = LUAT_DATA[1];
         const embedColor = firstLawData.category.includes('NGHIÊM TRỌNG') ? 0xff0000 : 0xffaa00;
@@ -212,3 +200,4 @@ export default {
     }
   }
 };
+
