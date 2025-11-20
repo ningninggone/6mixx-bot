@@ -103,11 +103,11 @@ class LogService {
       const { targetMention, moderatorMention, reason, duration } = payload || {};
 
       const titleMap = {
-        TIMEOUT: 'ĐÃ TIMEOUT',
-        UNTIMEOUT: 'ĐÃ GỠ TIMEOUT',
-        KICK: 'ĐÃ KICK',
-        BAN: 'ĐÃ BAN',
-        UNBAN: 'ĐÃ UNBAN'
+        TIMEOUT: 'Đã timeout',
+        UNTIMEOUT: 'Đã gỡ timeout',
+        KICK: 'Đã kick',
+        BAN: 'Đã ban',
+        UNBAN: 'Đã unban'
       };
 
       const fields = [
@@ -131,7 +131,7 @@ class LogService {
       }
 
       const embed = createInfoEmbed({
-        title: `${titleMap[action] || 'HÀNH ĐỘNG MODERATION'}`,
+        title: `${titleMap[action] || 'Hành động moderation'}`,
         fields,
         hasTimestamp: true
       });

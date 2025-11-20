@@ -158,7 +158,7 @@ export default {
         ...MESSAGES.SUCCESS.WEBHOOK_CREATED,
         fields: [
           {
-            name: 'ID Webhook',
+            name: 'ID webhook',
             value: `\`${webhookId}\``,
             inline: true
           },

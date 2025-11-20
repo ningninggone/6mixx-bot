@@ -228,7 +228,7 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed({
-                  title: 'KHÔNG TÌM THẤY',
+                  title: 'Không tìm thấy',
                   description: 'Thành viên không tồn tại trong máy chủ.'
                 })
               ],
@@ -244,7 +244,7 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed({
-                  title: 'KHÔNG HỢP LỆ',
+                  title: 'Không hợp lệ',
                   description: 'Thành viên này không còn bị hạn chế.'
                 })
               ],

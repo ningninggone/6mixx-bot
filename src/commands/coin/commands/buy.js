@@ -41,7 +41,7 @@ export default {
         const upgrade = await shopService.getUpgradeById(albumId);
         if (!upgrade) {
           const embed = createWarningEmbed({
-            title: 'GÓI NÂNG CẤP KHÔNG TỒN TẠI',
+            title: 'Gói nâng cấp không tồn tại',
             description: `Gói nâng cấp **${albumId}** không tồn tại.`
           });
           return message.reply({ embeds: [embed] });
@@ -66,7 +66,7 @@ export default {
       } else {
         // Invalid album ID format
         const embed = createWarningEmbed({
-          title: 'ID KHÔNG HỢP LỆ',
+          title: 'ID không hợp lệ',
           description: `ID **${albumId}** không hợp lệ. Sử dụng ID từ cửa hàng (.shop album hoặc .shop booster)`
         });
         return message.reply({ embeds: [embed] });
@@ -86,7 +86,7 @@ export default {
 
           case 'ALREADY_HAS_HIGHER_MULTIPLIER': {
             const embed = createWarningEmbed({
-              title: 'ĐÃ CÓ GÓI CAO HƠN',
+              title: 'Đã có gói cao hơn',
               description: 'Bạn đã có gói nâng cấp cao hơn hoặc bằng gói này rồi.'
             });
             return message.reply({ embeds: [embed] });
@@ -94,7 +94,7 @@ export default {
 
           case 'UPGRADE_NOT_FOUND': {
             const embed = createWarningEmbed({
-              title: 'GÓI NÂNG CẤP KHÔNG TỒN TẠI',
+              title: 'Gói nâng cấp không tồn tại',
               description: `Gói nâng cấp **${albumId}** không tồn tại.`
             });
             return message.reply({ embeds: [embed] });

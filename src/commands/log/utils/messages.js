@@ -9,7 +9,7 @@ export const LOG_MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      title: 'KHÔNG CÓ QUYỀN',
+      title: 'Không có quyền',
       description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
@@ -20,30 +20,30 @@ export const LOG_MESSAGES = {
   // ============================================
   ERRORS: {
     INSUFFICIENT_PERMISSION: {
-      title: 'KHÔNG THỂ THỰC HIỆN LỆNH',
+      title: 'Không thể thực hiện lệnh',
       description:
         'Bạn không có quyền thực hiện lệnh này. Vui lòng liên hệ Quản trị viên để được hỗ trợ.'
     },
     INVALID_CHANNEL_TYPE: {
-      title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
+      title: 'Loại kênh không hợp lệ',
       description:
         'Kênh phải là kênh văn bản hoặc kênh thông báo. Vui lòng chọn đúng kênh và thử lại.'
     },
     NOT_FOUND_CHANNEL: channelId => ({
-      title: 'KHÔNG TÌM THẤY KÊNH',
+      title: 'Không tìm thấy kênh',
       description: `Không tìm thấy kênh ${channelId}. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`
     }),
     NOT_CONFIGURED: {
-      title: 'HỆ THỐNG CHƯA ĐƯỢC THIẾT LẬP',
+      title: 'Hệ thống chưa được thiết lập',
       description:
         'Kênh log tin nhắn chưa được cấu hình. Vui lòng dùng lệnh `.log message <#kênh>` để thiết lập.'
     },
     SYSTEM_ERROR: {
-      title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+      title: 'Không thể xử lý yêu cầu',
       description: 'Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau hoặc liên hệ Quản trị viên.'
     },
     INVALID_SYNTAX: {
-      title: 'KHÔNG THỂ XỬ LÝ LỆNH',
+      title: 'Không thể xử lý lệnh',
       description: prefix =>
         `Cú pháp không đúng. Hãy dùng: \`${prefix}log message <#kênh>\` hoặc \`${prefix}log moderation <#kênh>\``
     }
@@ -54,11 +54,11 @@ export const LOG_MESSAGES = {
   // ============================================
   SUCCESS: {
     MESSAGE_LOG_CONFIGURED: channelMention => ({
-      title: 'ĐÃ THIẾT LẬP KÊNH LOG',
+      title: 'Đã thiết lập kênh log',
       description: `Đã thiết lập kênh log tin nhắn: ${channelMention}. Hệ thống sẽ ghi lại các tin nhắn bị chỉnh sửa và xóa (trừ bot).`
     }),
     MODERATION_LOG_CONFIGURED: channelMention => ({
-      title: 'ĐÃ THIẾT LẬP KÊNH LOG',
+      title: 'Đã thiết lập kênh log',
       description: `Đã thiết lập kênh log moderation: ${channelMention}. Hệ thống sẽ ghi lại timeout, untimeout, kick, ban, unban.`
     })
   },
@@ -67,9 +67,9 @@ export const LOG_MESSAGES = {
   // INFO MESSAGES
   // ============================================
   INFO: {
-    LIST_TITLE: 'CẤU HÌNH HỆ THỐNG LOG',
-    DELETE_TITLE: 'TIN NHẮN ĐÃ BỊ XÓA',
-    EDIT_TITLE: 'TIN NHẮN ĐÃ ĐƯỢC CHỈNH SỬA',
+    LIST_TITLE: 'Cấu hình hệ thống log',
+    DELETE_TITLE: 'Tin nhắn đã bị xóa',
+    EDIT_TITLE: 'Tin nhắn đã được chỉnh sửa',
     NO_CONFIG: 'Chưa có cấu hình nào',
 
     FIELDS: {
@@ -94,7 +94,7 @@ export const LOG_MESSAGES = {
   // ============================================
   WARNINGS: {
     NO_CONFIGURATION: {
-      title: 'CHƯA CÓ CẤU HÌNH',
+      title: 'Chưa có cấu hình',
       description: 'Chưa có kênh log nào được thiết lập. Sử dụng lệnh `.log` để cấu hình.'
     }
   },
@@ -103,7 +103,7 @@ export const LOG_MESSAGES = {
   // HELP MESSAGES
   // ============================================
   HELP: {
-    title: 'HƯỚNG DẪN HỆ THỐNG LOG',
+    title: 'Hướng dẫn hệ thống log',
     description:
       'Hệ thống log ghi lại các sự kiện chỉnh sửa/xóa tin nhắn và hành động moderation (timeout, untimeout, kick, ban, unban).',
 

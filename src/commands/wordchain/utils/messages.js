@@ -8,7 +8,7 @@ export const WORDCHAIN_MESSAGES = {
   // Permission messages - Format: KHÔNG CÓ QUYỀN
   PERMISSIONS: {
     NO_PERMISSION: {
-      title: 'KHÔNG CÓ QUYỀN',
+      title: 'Không có quyền',
       description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }

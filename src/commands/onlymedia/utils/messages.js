@@ -9,7 +9,7 @@ export const ONLYMEDIA_MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      title: 'KHÔNG CÓ QUYỀN',
+      title: 'Không có quyền',
       description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
@@ -20,37 +20,37 @@ export const ONLYMEDIA_MESSAGES = {
   // ============================================
   ERRORS: {
     INSUFFICIENT_PERMISSION: {
-      title: 'KHÔNG ĐỦ QUYỀN',
+      title: 'Không đủ quyền',
       description:
         'Chỉ Quản trị viên mới có thể thiết lập hệ thống chỉ được nhắn kèm ảnh/video. Vui lòng liên hệ Quản trị viên để được cấp quyền.'
     },
 
     NOT_FOUND_CHANNEL: {
-      title: 'KHÔNG TÌM THẤY KÊNH',
+      title: 'Không tìm thấy kênh',
       description: channelId =>
         `Không tìm thấy kênh <#${channelId}>. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`
     },
 
     INVALID_CHANNEL_TYPE: {
-      title: 'LOẠI KÊNH KHÔNG HỢP LỆ',
+      title: 'Loại kênh không hợp lệ',
       description:
         'Kênh phải là kênh văn bản hoặc kênh thông báo. Vui lòng chọn đúng loại kênh và thử lại.'
     },
 
     MISSING_PERMISSIONS: {
-      title: 'THIẾU QUYỀN',
+      title: 'Thiếu quyền',
       description:
         'Bot cần các quyền: Quản Lý Tin Nhắn, Gửi Tin Nhắn và Xem Kênh. Vui lòng cấp quyền cho bot và thử lại.'
     },
 
     CANNOT_SETUP: {
-      title: 'KHÔNG THỂ THIẾT LẬP HỆ THỐNG',
+      title: 'Không thể thiết lập hệ thống',
       description:
         'Đã xảy ra lỗi khi thiết lập hệ thống chỉ được nhắn kèm ảnh/video. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     },
 
     CANNOT_LOAD_LIST: {
-      title: 'KHÔNG THỂ TẢI DANH SÁCH',
+      title: 'Không thể tải danh sách',
       description:
         'Đã xảy ra lỗi khi truy vấn danh sách kênh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên nếu lỗi vẫn tiếp tục.'
     }
@@ -61,31 +61,31 @@ export const ONLYMEDIA_MESSAGES = {
   // ============================================
   WARNINGS: {
     MISSING_MEDIA: {
-      title: 'CHỈ ĐƯỢC NHẮN KÈM MEDIA',
+      title: 'Chỉ được nhắn kèm media',
       description:
         'Kênh này chỉ cho phép gửi tin nhắn kèm ảnh hoặc video. Tin nhắn của bạn đã bị xóa.'
     },
 
     INVALID_SUBCOMMAND: {
-      title: 'LỆNH PHỤ KHÔNG HỢP LỆ',
+      title: 'Lệnh phụ không hợp lệ',
       description:
         'Chỉ hỗ trợ các lệnh phụ: `add` hoặc `remove`. Vui lòng kiểm tra lại cú pháp lệnh.'
     },
 
     MISSING_ARGS: {
-      title: 'THIẾU THÔNG TIN',
+      title: 'Thiếu thông tin',
       description:
         'Cần cung cấp các kênh để thêm hoặc xóa khỏi danh sách kênh chỉ được nhắn kèm ảnh/video.'
     },
 
     NO_CHANNELS: {
-      title: 'CHƯA CÓ KÊNH NÀO',
+      title: 'Chưa có kênh nào',
       description:
         'Chưa có kênh nào được thiết lập cho hệ thống chỉ được nhắn kèm ảnh/video. Hãy bắt đầu thêm kênh đầu tiên.'
     },
 
     CHANNEL_NOT_IN_LIST: {
-      title: 'KÊNH KHÔNG TRONG DANH SÁCH',
+      title: 'Kênh không trong danh sách',
       description:
         'Kênh này chưa được thêm vào danh sách kênh chỉ được nhắn kèm ảnh/video. Vui lòng kiểm tra lại.'
     }
@@ -96,13 +96,13 @@ export const ONLYMEDIA_MESSAGES = {
   // ============================================
   SUCCESS: {
     ADDED_CHANNELS: {
-      title: 'ĐÃ THÊM KÊNH THÀNH CÔNG',
+      title: 'Đã thêm kênh thành công',
       description:
         'Đã thêm các kênh vào danh sách kênh chỉ được nhắn kèm ảnh/video. Các tin nhắn không kèm ảnh/video sẽ tự động bị xóa.'
     },
 
     REMOVED_CHANNELS: {
-      title: 'ĐÃ XÓA KÊNH THÀNH CÔNG',
+      title: 'Đã xóa kênh thành công',
       description:
         'Đã xóa các kênh khỏi danh sách kênh chỉ được nhắn kèm ảnh/video. Kênh này giờ cho phép gửi tin nhắn text thông thường.'
     }
@@ -112,7 +112,7 @@ export const ONLYMEDIA_MESSAGES = {
   // INFO MESSAGES
   // ============================================
   INFO: {
-    LIST_TITLE: 'DANH SÁCH KÊNH CHỈ ĐƯỢC NHẮN KÈM ẢNH/VIDEO'
+    LIST_TITLE: 'Danh sách kênh chỉ được nhắn kèm ảnh/video'
   },
 
   // ============================================

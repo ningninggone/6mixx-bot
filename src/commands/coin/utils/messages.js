@@ -11,7 +11,7 @@ export const COIN_MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      title: 'KHÔNG CÓ QUYỀN',
+      title: 'Không có quyền',
       description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
@@ -22,15 +22,15 @@ export const COIN_MESSAGES = {
   // ============================================
   ERRORS: {
     PERMISSION_DENIED: {
-      title: 'KHÔNG ĐỦ QUYỀN',
+      title: 'Không đủ quyền',
       description: 'Chỉ Quản trị viên mới có thể sử dụng lệnh này.'
     },
     DATABASE_ERROR: {
-      title: 'LỖI CƠ SỞ DỮ LIỆU',
+      title: 'Lỗi cơ sở dữ liệu',
       description: 'Có lỗi khi xử lý dữ liệu. Vui lòng thử lại sau.'
     },
     UNKNOWN_ERROR: {
-      title: 'LỖI KHÔNG XÁC ĐỊNH',
+      title: 'Lỗi không xác định',
       description: 'Có lỗi không xác định xảy ra. Vui lòng liên hệ Quản trị viên.'
     }
   },
@@ -40,29 +40,29 @@ export const COIN_MESSAGES = {
   // ============================================
   WARNINGS: {
     INSUFFICIENT_BALANCE: {
-      title: 'KHÔNG ĐỦ COIN',
+      title: 'Không đủ coin',
       description: (balance, required) =>
         `Bạn chỉ có **${balance}** ${COIN_CONFIG.EMOJI_MIXX_COIN} nhưng cần ít nhất **${required}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     },
     MINIMUM_AMOUNT: {
-      title: 'SỐ LƯỢNG QUÁ ÍT',
+      title: 'Số lượng quá ít',
       description: minAmount =>
         `Số coin chuyển tối thiểu là **${minAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     },
     INVALID_AMOUNT: {
-      title: 'SỐ LƯỢNG KHÔNG HỢP LỆ',
+      title: 'Số lượng không hợp lệ',
       description: 'Số coin phải là số dương.'
     },
     SAME_USER: {
-      title: 'KHÔNG THỂ TỰ CHUYỂN CHO MÌNH',
+      title: 'Không thể tự chuyển cho mình',
       description: 'Bạn không thể chuyển coin cho chính mình.'
     },
     USER_NOT_FOUND: {
-      title: 'NGƯỜI NHẬN KHÔNG TỒN TẠI',
+      title: 'Người nhận không tồn tại',
       description: 'Người dùng này chưa có tài khoản coin.'
     },
     INSUFFICIENT_BALANCE_REMOVE: {
-      title: 'KHÔNG ĐỦ COIN ĐỂ TRỪ',
+      title: 'Không đủ coin để trừ',
       description: (target, balance, amount) =>
         `${target} chỉ có **${balance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}, không thể trừ **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     }
@@ -73,7 +73,7 @@ export const COIN_MESSAGES = {
   // ============================================
   SUCCESS: {
     BALANCE: {
-      title: 'SỐ DƯ COIN',
+      title: 'Số dư coin',
       description: (user, balance, rank) => {
         let msg = `${user} có **${balance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
         if (rank) {
@@ -83,24 +83,24 @@ export const COIN_MESSAGES = {
       }
     },
     TRANSFER: {
-      title: 'CHUYỂN COIN THÀNH CÔNG',
+      title: 'Chuyển coin thành công',
       description: (sender, receiver, amount) =>
         `✅ ${sender} đã chuyển **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${receiver}`
     },
     ADMIN_ADD: {
-      title: 'THÊM COIN THÀNH CÔNG',
+      title: 'Thêm coin thành công',
       description: (target, amount, newBalance) =>
         `✅ Đã thêm **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${target}\n` +
         `💰 Số dư mới: **${newBalance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     },
     ADMIN_REMOVE: {
-      title: 'TRỪ COIN THÀNH CÔNG',
+      title: 'Trừ coin thành công',
       description: (target, amount, newBalance) =>
         `✅ Đã trừ **${amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN} của ${target}\n` +
         `💰 Số dư mới: **${newBalance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
     },
     ADMIN_SETUP: {
-      title: 'CẤU HÌNH COIN THÀNH CÔNG',
+      title: 'Cấu hình coin thành công',
       description: 'Đã cập nhật cấu hình coin cho server.'
     }
   },
@@ -109,21 +109,21 @@ export const COIN_MESSAGES = {
   // INFO MESSAGES
   // ============================================
   INFO: {
-    LEADERBOARD_TITLE: 'TOP NGƯỜI DÙNG CÓ NHIỀU COIN NHẤT',
+    LEADERBOARD_TITLE: 'Top người dùng có nhiều coin nhất',
     LEADERBOARD_NO_USERS: 'Chưa có ai có coin cả 💸',
     LEADERBOARD_PAGE: (page, totalPages) => `Trang **${page}**/${totalPages}`,
     LEADERBOARD_EMPTY_PAGE: 'Không có dữ liệu cho trang này.',
 
     // 🎒 BALO - Chỉ chứa messages cho lệnh .balo
     BALO: {
-      EMPTY_TITLE: '🎒 BALO TRỐNG',
+      EMPTY_TITLE: '🎒 Balo trống',
       EMPTY_DESCRIPTION_NO_ACCOUNT:
         'Bạn chưa có tài khoản coin. Hãy chat để nhận coin và bắt đầu mua album!',
       EMPTY_DESCRIPTION_WITH_ACCOUNT: (balance, emoji) =>
         `Bạn chưa mua album nào!\n\n` +
         `**Số dư hiện tại:** ${balance.toLocaleString()} ${emoji}\n\n` +
         `💡 Dùng lệnh \`.shop\` để xem danh sách album có thể mua!`,
-      title: username => `🎒 BALO CỦA ${username}`,
+      title: username => `🎒 Balo của ${username}`,
       STATS_FIELD_NAME: '📊 Thống kê',
       STATS_FIELD_VALUE: (totalAlbums, totalValue, emoji, balance) =>
         `**Tổng số album:** ${totalAlbums}/8\n` +
@@ -140,7 +140,7 @@ export const COIN_MESSAGES = {
 
     // 🛒 SHOP - Messages cho lệnh .shop
     SHOP: {
-      title: 'CỬA HÀNG ALBUM',
+      title: 'Cửa hàng album',
       NOTES_FIELD: {
         NAME: 'Lưu ý',
         VALUE:
@@ -149,7 +149,7 @@ export const COIN_MESSAGES = {
           '- Vai trò sẽ tự động cập nhật khi bạn mua thêm album'
       },
       ERROR: {
-        title: 'LỖI',
+        title: 'Lỗi',
         description: 'Không thể tải cửa hàng. Vui lòng thử lại sau.'
       }
     },
@@ -157,10 +157,10 @@ export const COIN_MESSAGES = {
     // 💰 COINBALANCE - Messages cho lệnh .coinbalance/.tk
     COINBALANCE: {
       PERMISSION_DENIED: {
-        title: '❌ KHÔNG ĐỦ QUYỀN',
+        title: '❌ Không đủ quyền',
         description: 'Chỉ Quản trị viên mới có thể xem coin của người khác.'
       },
-      title: 'THÔNG TIN TÀI KHOẢN',
+      title: 'Thông tin tài khoản',
       USERNAME_FIELD: 'Họ và tên:',
       BALANCE_FIELD: 'Số dư hiện tại:',
       RANK_FIELD: 'Xếp hạng'
@@ -191,35 +191,35 @@ export const COIN_MESSAGES = {
     // 🛍️ BUY - Messages cho lệnh .buy
     BUY: {
       MISSING_INFO: {
-        title: 'THIẾU THÔNG TIN',
+        title: 'Thiếu thông tin',
         description:
           '**Cách dùng:** `.buy <ID_ALBUM>`\n\n' +
           '**Ví dụ:** `.buy NMXX_ADM_22`\n\n' +
           '💡 Dùng lệnh `.shop` để xem danh sách album và ID!'
       },
       ALBUM_NOT_FOUND: {
-        title: 'ALBUM KHÔNG TỒN TẠI',
+        title: 'Album không tồn tại',
         description: albumId =>
           `Không tìm thấy album với ID **${albumId}**\n\n` +
           '💡 Dùng lệnh `.shop` để xem danh sách album có sẵn!'
       },
       ALREADY_OWNED: {
-        title: 'ĐÃ SỞ HỮU ALBUM',
+        title: 'Đã sở hữu album',
         description: albumName => `Bạn đã sở hữu album **${albumName}** rồi!`
       },
       INSUFFICIENT_BALANCE: {
-        title: 'KHÔNG ĐỦ COIN',
+        title: 'Không đủ coin',
         description: (required, currentBalance, shortBy) =>
           `Bạn cần **${required}** ${COIN_CONFIG.EMOJI_MIXX_COIN} để mua album này\n` +
           `Số dư hiện tại: **${currentBalance}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
           `Còn thiếu: **${shortBy}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
       },
       USER_NOT_FOUND: {
-        title: 'TÀI KHOẢN KHÔNG TỒN TẠI',
+        title: 'Tài khoản không tồn tại',
         description: 'Bạn chưa có tài khoản coin. Hãy chat để nhận coin!'
       },
       SUCCESS: {
-        title: '✅ MUA ALBUM THÀNH CÔNG',
+        title: '✅ Mua album thành công',
         description: (user, albumName) =>
           `Chúc mừng ${user}! Bạn đã mua thành công album **${albumName}**!`,
         ALBUM_FIELD: 'Album đã mua',
@@ -228,7 +228,7 @@ export const COIN_MESSAGES = {
         ROLE_FIELD: 'Vai trò nhận được'
       },
       ERROR: {
-        title: 'LỖI',
+        title: 'Lỗi',
         description: 'Có lỗi không xác định xảy ra. Vui lòng thử lại sau.'
       }
     }
@@ -305,13 +305,13 @@ export const COIN_MESSAGES = {
   // ============================================
   VALIDATION: {
     TRANSFER_SYNTAX: {
-      title: 'CÚ PHÁP SAI',
+      title: 'Cú pháp sai',
       description:
         '**Cách dùng:** `.cointransfer` (aliases: `ck`, `chuyenkhoan`, `gui`) `@user <số_coin>`\n\n' +
         '**Ví dụ:** `.cointransfer @user 100` hoặc `.gui @user 100`'
     },
     ADMIN_ADD_SYNTAX: {
-      title: 'CÚ PHÁP SAI',
+      title: 'Cú pháp sai',
       description:
         '**Cách dùng:** `.coinadd` (aliases: `themcoin`) `[@user] <số_coin>`\n\n' +
         '**Ví dụ:**\n' +
@@ -319,7 +319,7 @@ export const COIN_MESSAGES = {
         '• `.coinadd 500` - Thêm coin cho chính mình'
     },
     ADMIN_REMOVE_SYNTAX: {
-      title: 'CÚ PHÁP SAI',
+      title: 'Cú pháp sai',
       description:
         '**Cách dùng:** `.coinremove` (aliases: `trucoin`) `[@user] <số_coin>`\n\n' +
         '**Ví dụ:**\n' +
@@ -342,9 +342,9 @@ export const COIN_MESSAGES = {
   // TRANSACTION LOG FILTERS
   // ============================================
   LOG_FILTERS: {
-    ALL: 'TẤT CẢ',
-    INCOMING: 'NHẬN VÀO',
-    OUTGOING: 'CHUYỂN ĐI'
+    ALL: 'Tất cả',
+    INCOMING: 'Nhận vào',
+    OUTGOING: 'Chuyển đi'
   },
 
   // ============================================
@@ -353,14 +353,14 @@ export const COIN_MESSAGES = {
   GIFTCODE: {
     // Command usage
     USAGE: {
-      title: 'SỬ DỤNG GIFTCODE',
+      title: 'Sử dụng giftcode',
       description:
         '**Cách dùng:** `.giftcode <mã_giftcode>`\n\n' + '**Ví dụ:** `.giftcode WELCOME2024`'
     },
 
     // Success messages
     SUCCESS: {
-      title: 'NHẬN GIFTCODE THÀNH CÔNG!',
+      title: 'Nhận giftcode thành công!',
       description: (user, code, amount, balance) =>
         `${user} đã nhận **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} từ giftcode **${code}**!\n\n` +
         `💰 **Số dư hiện tại:** ${balance.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
@@ -371,23 +371,23 @@ export const COIN_MESSAGES = {
     // Error messages
     ERRORS: {
       INVALID_CODE: {
-        title: 'MÃ GIFTCODE KHÔNG HỢP LỆ',
+        title: 'Mã giftcode không hợp lệ',
         description: 'Mã giftcode phải là chuỗi ký tự hợp lệ. Vui lòng kiểm tra lại.'
       },
       NOT_FOUND: {
-        title: 'GIFTCODE KHÔNG TỒN TẠI',
+        title: 'Giftcode không tồn tại',
         description: 'Mã giftcode này không tồn tại hoặc đã bị vô hiệu hóa.'
       },
       EXHAUSTED: {
-        title: 'GIFTCODE ĐÃ HẾT LƯỢT SỬ DỤNG',
+        title: 'Giftcode đã hết lượt sử dụng',
         description: 'Giftcode này đã được sử dụng hết số lượt cho phép.'
       },
       ALREADY_USED: {
-        title: 'ĐÃ SỬ DỤNG GIFTCODE NÀY',
+        title: 'Đã sử dụng giftcode này',
         description: 'Bạn đã sử dụng giftcode này trước đó. Mỗi giftcode chỉ được sử dụng một lần.'
       },
       DATABASE_ERROR: {
-        title: 'LỖI HỆ THỐNG',
+        title: 'Lỗi hệ thống',
         description: 'Có lỗi khi xử lý giftcode. Vui lòng thử lại sau.'
       }
     },
@@ -396,7 +396,7 @@ export const COIN_MESSAGES = {
     ADMIN: {
       CREATE: {
         SUCCESS: {
-          title: 'TẠO GIFTCODE THÀNH CÔNG',
+          title: 'Tạo giftcode thành công',
           description: (code, maxUses, coinAmount) =>
             `Giftcode **${code}** đã được tạo thành công!\n\n` +
             `🔢 **Số lượt sử dụng tối đa:** ${maxUses}\n` +
@@ -404,13 +404,13 @@ export const COIN_MESSAGES = {
           USAGE_INFO: 'Người dùng có thể nhập `.giftcode <mã>` để nhận coin.'
         },
         CODE_EXISTS: {
-          title: 'MÃ GIFTCODE ĐÃ TỒN TẠI',
+          title: 'Mã giftcode đã tồn tại',
           description: 'Mã giftcode này đã tồn tại. Vui lòng chọn mã khác.'
         }
       },
 
       USAGE: {
-        title: 'TẠO GIFTCODE',
+        title: 'Tạo giftcode',
         description:
           '**Cách dùng:** `.giftcodeadd <mã> <số_lượt> <số_coin>`\n\n' +
           '**Ví dụ:** `.giftcodeadd WELCOME 50 1000`\n\n' +
@@ -422,15 +422,15 @@ export const COIN_MESSAGES = {
 
       VALIDATION: {
         INVALID_MAX_USES: {
-          title: 'SỐ LƯỢT KHÔNG HỢP LỆ',
+          title: 'Số lượt không hợp lệ',
           description: 'Số lượt sử dụng phải từ 1 đến 10,000.'
         },
         INVALID_COIN_AMOUNT: {
-          title: 'SỐ COIN KHÔNG HỢP LỆ',
+          title: 'Số coin không hợp lệ',
           description: 'Số coin phải từ 1 đến 1,000,000.'
         },
         INVALID_CODE_LENGTH: {
-          title: 'MÃ GIFTCODE QUÁ DÀI',
+          title: 'Mã giftcode quá dài',
           description: 'Mã giftcode không được vượt quá 20 ký tự.'
         }
       },
@@ -438,14 +438,14 @@ export const COIN_MESSAGES = {
       // Pause command messages
       PAUSE: {
         SUCCESS: {
-          title: 'DỪNG GIFTCODE THÀNH CÔNG',
+          title: 'Dừng giftcode thành công',
           description: code =>
             `Giftcode **${code}** đã được dừng thành công!\n\n` +
             `🔒 Người dùng sẽ không thể nhận coin từ giftcode này nữa.`
         },
 
         USAGE: {
-          title: 'DỪNG GIFTCODE',
+          title: 'Dừng giftcode',
           description:
             '**Cách dùng:** `.giftcodepause <mã_giftcode>`\n\n' +
             '**Ví dụ:** `.giftcodepause WELCOME2024`\n\n' +
@@ -454,7 +454,7 @@ export const COIN_MESSAGES = {
 
         ERRORS: {
           NOT_AUTHORIZED: {
-            title: 'KHÔNG CÓ QUYỀN',
+            title: 'Không có quyền',
             description: 'Chỉ người tạo giftcode hoặc Quản trị viên mới có thể dừng giftcode này.'
           }
         }
@@ -463,7 +463,7 @@ export const COIN_MESSAGES = {
       // List command messages
       LIST: {
         USAGE: {
-          title: 'DANH SÁCH GIFTCODE',
+          title: 'Danh sách giftcode',
           description:
             '**Cách dùng:** `.giftcodelist [bộ_lọc_trạng_thái] [bộ_lọc_lượt_dùng] [trang]`\n\n' +
             '**Ví dụ:**\n' +
@@ -481,18 +481,18 @@ export const COIN_MESSAGES = {
         },
 
         NO_GIFTCODES: {
-          title: 'KHÔNG CÓ GIFTCODE',
+          title: 'Không có giftcode',
           DESCRIPTION_ADMIN: 'Không có giftcode nào trong hệ thống.',
           DESCRIPTION_USER: 'Bạn chưa tạo giftcode nào.'
         },
 
         INVALID_PAGE: {
-          title: 'TRANG KHÔNG HỢP LỆ',
+          title: 'Trang không hợp lệ',
           description: 'Số trang phải lớn hơn 0.'
         },
 
         PAGE_NOT_FOUND: {
-          title: 'TRANG KHÔNG TỒN TẠI',
+          title: 'Trang không tồn tại',
           description: totalPages =>
             `Chỉ có ${totalPages} trang. Vui lòng chọn trang từ 1 đến ${totalPages}.`
         }

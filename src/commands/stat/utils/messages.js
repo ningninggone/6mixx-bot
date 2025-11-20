@@ -9,7 +9,7 @@ export const STAT_MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      title: 'KHÔNG CÓ QUYỀN',
+      title: 'Không có quyền',
       description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
@@ -20,22 +20,22 @@ export const STAT_MESSAGES = {
   // ============================================
   ERRORS: {
     NOT_FOUND_CATEGORY: {
-      title: 'KHÔNG TÌM THẤY DANH MỤC',
+      title: 'Không tìm thấy danh mục',
       description: categoryId =>
         `Không tìm thấy danh mục với ID: \`${categoryId}\`. Vui lòng kiểm tra lại ID danh mục và đảm bảo bot có quyền truy cập.`
     },
     NOT_FOUND_ROLE: {
-      title: 'KHÔNG TÌM THẤY VAI TRÒ',
+      title: 'Không tìm thấy vai trò',
       description: roleId =>
         `Không tìm thấy vai trò <@&${roleId}>. Vui lòng kiểm tra lại và đảm bảo bot có quyền truy cập.`
     },
     MISSING_PERMISSIONS_CHANNEL: {
-      title: 'THIẾU QUYỀN',
+      title: 'Thiếu quyền',
       description:
         'Bot cần quyền Quản Lý Kênh trong danh mục này để tạo/cập nhật kênh thoại thống kê. Vui lòng cấp quyền cho bot và thử lại.'
     },
     SYSTEM_ERROR: {
-      title: 'KHÔNG THỂ XỬ LÝ YÊU CẦU',
+      title: 'Không thể xử lý yêu cầu',
       description:
         'Đã xảy ra lỗi không mong muốn khi xử lý lệnh. Vui lòng thử lại sau hoặc liên hệ Quản trị viên để được hỗ trợ.'
     }
@@ -46,20 +46,20 @@ export const STAT_MESSAGES = {
   // ============================================
   WARNINGS: {
     MISSING_ARGS_SETUP: {
-      title: 'THIẾU THÔNG TIN',
+      title: 'Thiếu thông tin',
       description: 'Cần cung cấp ID của danh mục để thiết lập hệ thống thống kê.'
     },
     NOT_SETUP: {
-      title: 'HỆ THỐNG THỐNG KÊ CHƯA ĐƯỢC THIẾT LẬP',
+      title: 'Hệ thống thống kê chưa được thiết lập',
       description:
         'Hệ thống thống kê chưa được thiết lập. Vui lòng dùng lệnh `.statsetup <category_id>` để thiết lập danh mục chứa các kênh thoại thống kê trước.'
     },
     MISSING_ARGS_ROLE: {
-      title: 'THIẾU THÔNG TIN',
+      title: 'Thiếu thông tin',
       description: 'Cần cung cấp ID hoặc mention của vai trò để tạo kênh thoại thống kê.'
     },
     INVALID_SUBCOMMAND: {
-      title: 'LỆNH KHÔNG HỢP LỆ',
+      title: 'Lệnh không hợp lệ',
       description: 'Lệnh phụ không hợp lệ. Sử dụng `.stathelp` để xem danh sách lệnh.'
     }
   },
@@ -69,17 +69,17 @@ export const STAT_MESSAGES = {
   // ============================================
   SUCCESS: {
     SETUP_COMPLETE: {
-      title: 'ĐÃ THIẾT LẬP HỆ THỐNG THỐNG KÊ',
+      title: 'Đã thiết lập hệ thống thống kê',
       description:
         'Đã thiết lập danh mục chứa các kênh thoại thống kê thành công. Bạn có thể bắt đầu sử dụng ngay.'
     },
     CHANNEL_CREATED: {
-      title: 'ĐÃ TẠO KÊNH THOẠI THỐNG KÊ',
+      title: 'Đã tạo kênh thoại thống kê',
       description:
         'Kênh thoại đã được tạo thành công. Bot sẽ tự động cập nhật số lượng khi có thay đổi.'
     },
     CHANNEL_UPDATED: {
-      title: 'ĐÃ CẬP NHẬT KÊNH THOẠI',
+      title: 'Đã cập nhật kênh thoại',
       description: 'Tên kênh thoại đã được cập nhật với số lượng mới nhất.'
     }
   },

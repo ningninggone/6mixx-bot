@@ -9,7 +9,7 @@ export const MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      title: 'KHÔNG CÓ QUYỀN',
+      title: 'Không có quyền',
       description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
@@ -165,8 +165,8 @@ export const MESSAGES = {
   // INFO MESSAGES
   // ============================================
   INFO: {
-    LIST_TITLE_REPORT: 'Danh Sách Báo Cáo',
-    LIST_TITLE_FEEDBACK: 'Danh Sách Góp Ý'
+    LIST_TITLE_REPORT: 'Danh sách báo cáo',
+    LIST_TITLE_FEEDBACK: 'Danh sách góp ý'
   },
 
   // ============================================

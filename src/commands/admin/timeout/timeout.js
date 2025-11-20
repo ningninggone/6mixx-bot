@@ -172,7 +172,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'KHÔNG TÌM THẤY',
+              title: 'Không tìm thấy',
               description: 'Thành viên không tồn tại trong máy chủ.'
             })
           ]
@@ -184,7 +184,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'THIẾU QUYỀN',
+              title: 'Thiếu quyền',
               description: 'Không thể hạn chế thành viên có vai trò cao hơn hoặc bằng bạn.'
             })
           ]
@@ -195,7 +195,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'THIẾU QUYỀN',
+              title: 'Thiếu quyền',
               description: 'Bot không thể hạn chế thành viên này.'
             })
           ]
@@ -206,7 +206,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'KHÔNG HỢP LỆ',
+              title: 'Không hợp lệ',
               description: 'Thành viên đã bị hạn chế. Vui lòng gỡ hạn chế trước.'
             })
           ]
@@ -222,7 +222,7 @@ export default {
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed({
-            title: 'XÁC NHẬN HẠN CHẾ',
+            title: 'Xác nhận hạn chế',
             description: `${userMention} sẽ không thể gửi tin nhắn, phản ứng hoặc tham gia kênh thoại trong **${durationText}**.`,
             fields: [
               { name: 'Thành viên', value: userMention, inline: true },
@@ -263,7 +263,7 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed({
-                title: 'ĐÃ HỦY',
+                title: 'Đã hủy',
                 description: `Đã hủy lệnh hạn chế **${userMention}**.`
               })
             ],
@@ -278,7 +278,7 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed({
-                  title: 'KHÔNG TÌM THẤY',
+                  title: 'Không tìm thấy',
                   description: 'Thành viên không tồn tại trong máy chủ.'
                 })
               ],
@@ -290,7 +290,7 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed({
-                  title: 'KHÔNG HỢP LỆ',
+                  title: 'Không hợp lệ',
                   description: 'Thành viên đã bị hạn chế bởi người khác.'
                 })
               ],
@@ -305,7 +305,7 @@ export default {
           await interaction.update({
             embeds: [
               createSuccessEmbed({
-                title: 'ĐÃ HẠN CHẾ',
+                title: 'Đã hạn chế',
                 description: `${userMention} đã bị hạn chế đến <t:${expiresAt}:f>`,
                 fields: [
                   { name: 'Thành viên', value: userMention, inline: true },
@@ -337,7 +337,7 @@ export default {
           await interaction.update({
             embeds: [
               createErrorEmbed({
-                title: 'LỖI',
+                title: 'Lỗi',
                 description: `Không thể hạn chế **${userMention}**. Vui lòng thử lại sau.`
               })
             ],
@@ -352,7 +352,7 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed({
-                  title: 'HẾT THỜI GIAN',
+                  title: 'Hết thời gian',
                   description: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.'
                 })
               ],
@@ -372,7 +372,7 @@ export default {
       await message[replyMethod]({
         embeds: [
           createErrorEmbed({
-            title: 'LỖI HỆ THỐNG',
+            title: 'Lỗi hệ thống',
             description:
               'Đã xảy ra lỗi không mong muốn khi xử lý lệnh.\n\nVui lòng thử lại hoặc liên hệ **Quản trị viên** để được hỗ trợ.'
           })

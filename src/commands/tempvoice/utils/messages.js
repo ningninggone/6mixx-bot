@@ -9,7 +9,7 @@ export const TV_MESSAGES = {
   // ============================================
   PERMISSIONS: {
     NO_PERMISSION: {
-      title: 'KHÔNG CÓ QUYỀN',
+      title: 'Không có quyền',
       description: permissionName =>
         `Bạn không có quyền ${permissionName} để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.`
     }
@@ -20,23 +20,23 @@ export const TV_MESSAGES = {
   // ============================================
   ERRORS: {
     INVALID_CHANNEL: {
-      title: 'KÊNH KHÔNG HỢP LỆ',
+      title: 'Kênh không hợp lệ',
       description: 'Vui lòng cung cấp kênh hợp lệ.'
     },
     INVALID_CATEGORY: {
-      title: 'DANH MỤC KHÔNG HỢP LỆ',
+      title: 'Danh mục không hợp lệ',
       description: 'Vui lòng cung cấp danh mục hợp lệ.'
     },
     NOT_OWNER: {
-      title: 'KHÔNG PHẢI CHỦ PHÒNG',
+      title: 'Không phải chủ phòng',
       description: 'Chỉ chủ phòng mới có thể cài đặt temp voice của mình.'
     },
     NOT_IN_VOICE: {
-      title: 'CHƯA Ở TRONG KÊNH THOẠI',
+      title: 'Chưa ở trong kênh thoại',
       description: 'Bạn cần đang ở trong kênh thoại của mình để dùng lệnh này.'
     },
     LOAD_FAILED: {
-      title: 'KHÔNG THỂ TẢI',
+      title: 'Không thể tải',
       description: 'Đã xảy ra lỗi. Vui lòng thử lại sau.'
     }
   },
@@ -46,15 +46,15 @@ export const TV_MESSAGES = {
   // ============================================
   WARNINGS: {
     MISSING_ARGS: {
-      title: 'THIẾU THÔNG TIN',
+      title: 'Thiếu thông tin',
       description: 'Vui lòng cung cấp đủ tham số cho lệnh.'
     },
     INVALID_LIMIT: {
-      title: 'GIỚI HẠN KHÔNG HỢP LỆ',
+      title: 'Giới hạn không hợp lệ',
       description: 'Giới hạn người tham gia phải nằm trong khoảng 0..99.'
     },
     NOTHING_TO_UPDATE: {
-      title: 'KHÔNG CÓ GÌ THAY ĐỔI',
+      title: 'Không có gì thay đổi',
       description: 'Cấu hình hiện tại đã giống như yêu cầu.'
     }
   },
@@ -64,35 +64,35 @@ export const TV_MESSAGES = {
   // ============================================
   SUCCESS: {
     SETUP_DONE: {
-      title: 'THIẾT LẬP THÀNH CÔNG',
+      title: 'Thiết lập thành công',
       description: 'Đã lưu kênh tạo phòng và danh mục chứa phòng tạm thời cho máy chủ.'
     },
     RENAMED: {
-      title: 'ĐÃ ĐỔI TÊN PHÒNG',
+      title: 'Đã đổi tên phòng',
       description: 'Tên phòng đã được cập nhật.'
     },
     LIMIT_SET: {
-      title: 'ĐÃ CẬP NHẬT GIỚI HẠN',
+      title: 'Đã cập nhật giới hạn',
       description: 'Giới hạn người tham gia đã được cập nhật.'
     },
     LOCKED: {
-      title: 'ĐÃ KHÓA PHÒNG',
+      title: 'Đã khóa phòng',
       description: 'Phòng đã được khóa. Chỉ chủ phòng và danh sách được phép vào có thể tham gia.'
     },
     UNLOCKED: {
-      title: 'ĐÃ MỞ KHÓA PHÒNG',
+      title: 'Đã mở khóa phòng',
       description: 'Phòng đã được mở khóa (công khai).'
     },
     TRUST_ADDED: {
-      title: 'ĐÃ THÊM ĐƯỢC PHÉP VÀO',
+      title: 'Đã thêm được phép vào',
       description: 'Đã cho phép đối tượng được tham gia phòng khi khóa.'
     },
     TRUST_REMOVED: {
-      title: 'ĐÃ GỠ ĐƯỢC PHÉP VÀO',
+      title: 'Đã gỡ được phép vào',
       description: 'Đã gỡ quyền tham gia của đối tượng.'
     },
     RESET_DONE: {
-      title: 'ĐÃ RESET PHÒNG',
+      title: 'Đã reset phòng',
       description: 'Phòng đã được đưa về mặc định (công khai, xóa được phép vào, tên mới).'
     }
   },
@@ -101,7 +101,7 @@ export const TV_MESSAGES = {
   // INFO MESSAGES
   // ============================================
   INFO: {
-    HELP_TITLE: 'HỆ THỐNG KÊNH THOẠI TẠM THỜI'
+    HELP_TITLE: 'Hệ thống kênh thoại tạm thời'
   },
 
   // ============================================

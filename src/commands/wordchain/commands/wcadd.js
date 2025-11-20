@@ -51,7 +51,7 @@ export default {
       // Create suggestion embed
       const suggestionEmbed = {
         color: 0x00ff99,
-        title: 'YÊU CẦU THÊM TỪ VÀO TỪ ĐIỂN',
+        title: 'Yêu cầu thêm từ vào từ điển',
         description: `Từ được đề xuất: **"${wordToAdd}"**`,
         fields: [
           {

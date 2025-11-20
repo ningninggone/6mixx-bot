@@ -82,7 +82,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'KHÔNG HỢP LỆ',
+              title: 'Không hợp lệ',
               description:
                 `Không thể xác định ID từ **${args[0]}**.\n\n` +
                 `**Định dạng hợp lệ:**\n` +
@@ -106,7 +106,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'LỖI',
+              title: 'Lỗi',
               description: 'Không thể tải danh sách thành viên bị cấm. Vui lòng thử lại sau.'
             })
           ]
@@ -119,7 +119,7 @@ export default {
         return message.reply({
           embeds: [
             createErrorEmbed({
-              title: 'KHÔNG HỢP LỆ',
+              title: 'Không hợp lệ',
               description:
                 `ID **${targetUserId}** không có trong danh sách thành viên bị cấm.\n\n` +
                 `Sử dụng \`${DEFAULT_PREFIX}banlist\` để xem danh sách thành viên bị cấm.`
@@ -139,7 +139,7 @@ export default {
       const confirmMsg = await message.reply({
         embeds: [
           createWarningEmbed({
-            title: 'XÁC NHẬN GỠ BAN',
+            title: 'Xác nhận gỡ ban',
             description: `**${userMention}** sẽ được gỡ ban và có thể tham gia lại máy chủ bằng link mời.`,
             fields: [
               { name: 'Thành viên', value: userMention, inline: true },
@@ -185,7 +185,7 @@ export default {
           return interaction.update({
             embeds: [
               createWarningEmbed({
-                title: 'ĐÃ HỦY',
+                title: 'Đã hủy',
                 description: `Đã hủy lệnh gỡ ban **${userMention}**.`
               })
             ],
@@ -201,7 +201,7 @@ export default {
             return interaction.update({
               embeds: [
                 createErrorEmbed({
-                  title: 'KHÔNG HỢP LỆ',
+                  title: 'Không hợp lệ',
                   description: 'User này đã được gỡ ban bởi người khác.'
                 })
               ],
@@ -217,7 +217,7 @@ export default {
             await bannedUser.send({
               embeds: [
                 createSuccessEmbed({
-                  title: `BẠN ĐÃ ĐƯỢC GỠ BAN KHỎI ${message.guild.name.toUpperCase()}`,
+                  title: `Bạn đã được gỡ ban khỏi ${message.guild.name}`,
                   description: `Bạn đã được gỡ ban khỏi **${message.guild.name}**.`,
                   fields: [
                     {
@@ -294,7 +294,7 @@ export default {
           await interaction.update({
             embeds: [
               createErrorEmbed({
-                title: 'LỖI',
+                title: 'Lỗi',
                 description:
                   `Không thể gỡ ban **${userMention}**. Vui lòng thử lại sau.\n\n` +
                   `**Chi tiết lỗi:** ${err.message}`
@@ -311,7 +311,7 @@ export default {
             .edit({
               embeds: [
                 createWarningEmbed({
-                  title: 'HẾT THỜI GIAN',
+                  title: 'Hết thời gian',
                   description: 'Bạn đã không phản hồi trong 30 giây. Lệnh đã bị hủy.'
                 })
               ],
