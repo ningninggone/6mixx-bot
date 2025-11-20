@@ -7,6 +7,13 @@ const shopProductSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+    code: {
+      type: String,
+      required: true,
+      unique: true,
+      uppercase: true,
+      trim: true
+    },
     subcategoryId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'ShopSubcategory',
@@ -21,6 +28,12 @@ const shopProductSchema = new mongoose.Schema(
     hasVersions: {
       type: Boolean,
       default: false
+    },
+    // Coin sinh mỗi ngày từ sản phẩm này
+    dailyIncome: {
+      type: Number,
+      default: 0,
+      min: 0
     }
   },
   { timestamps: true }

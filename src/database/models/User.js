@@ -36,6 +36,17 @@ const userSchema = new mongoose.Schema(
         }
       ],
       default: []
+    },
+    // Tổng daily income từ tất cả sản phẩm sở hữu
+    dailyIncome: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
+    // Thời gian claim daily cuối cùng (theo giờ Việt Nam)
+    lastDailyClaimAt: {
+      type: Date,
+      default: null
     }
   },
   {
