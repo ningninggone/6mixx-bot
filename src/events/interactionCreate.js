@@ -128,6 +128,15 @@ export default {
 
         // Handle shop subcategory select menu
         if (customId === 'shop_subcategory_select') {
+          // Only allow the original command user to interact with shop components
+          if (interaction.user.id !== interaction.message.author.id) {
+            await interaction.reply({
+              content: '❌ Chỉ người dùng lệnh mới có thể thao tác với cửa hàng!',
+              flags: MessageFlags.Ephemeral
+            });
+            return;
+          }
+
           try {
             const subcategoryId = interaction.values[0];
 
@@ -310,6 +319,15 @@ export default {
       // SHOP BUTTONS
       // ============================================
       if (customId.startsWith('shop_')) {
+        // Only allow the original command user to interact with shop components
+        if (interaction.user.id !== interaction.message.author.id) {
+          await interaction.reply({
+            content: '❌ Chỉ người dùng lệnh mới có thể thao tác với cửa hàng!',
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
+
         try {
           // Parse category from embed title
           const embedTitle = interaction.message.embeds[0]?.title || '';
