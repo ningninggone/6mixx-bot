@@ -78,7 +78,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

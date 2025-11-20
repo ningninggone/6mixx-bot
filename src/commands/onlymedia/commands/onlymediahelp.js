@@ -59,7 +59,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(ONLYMEDIA_MESSAGES.ERRORS.CANNOT_LOAD_LIST);
+      const errorEmbed = createErrorEmbed({
+        title: ONLYMEDIA_MESSAGES.ERRORS.CANNOT_LOAD_LIST.title,
+        description: ONLYMEDIA_MESSAGES.ERRORS.CANNOT_LOAD_LIST.description
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   }

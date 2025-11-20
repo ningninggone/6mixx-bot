@@ -134,7 +134,10 @@ export default {
 
       // Handle no tickets
       if (total === 0) {
-        const embed = createWarningEmbed(MESSAGES.WARNINGS.NO_TICKETS);
+        const embed = createWarningEmbed({
+          title: MESSAGES.WARNINGS.NO_TICKETS.TITLE,
+          description: MESSAGES.WARNINGS.NO_TICKETS.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -164,7 +167,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   }

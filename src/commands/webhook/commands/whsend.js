@@ -162,7 +162,10 @@ export async function execute(interaction) {
         user: interaction.user?.id,
         webhookId
       });
-      const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
+      const embed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.DESCRIPTION
+      });
       return interaction.editReply({ embeds: [embed] });
     }
   } catch (error) {
@@ -171,7 +174,10 @@ export async function execute(interaction) {
       function: 'execute',
       user: interaction.user?.id
     });
-    const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK);
+    const errorEmbed = createErrorEmbed({
+      title: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.TITLE,
+      description: MESSAGES.ERRORS.CANNOT_SEND_WEBHOOK.DESCRIPTION
+    });
     await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
   }
 }

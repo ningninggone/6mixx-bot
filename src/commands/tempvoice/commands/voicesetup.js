@@ -27,7 +27,10 @@ export default {
 
       // Validation: Check arguments
       if (args.length < 1) {
-        const embed = createWarningEmbed(MESSAGES.WARNINGS.MISSING_ARGS);
+        const embed = createWarningEmbed({
+          title: MESSAGES.WARNINGS.MISSING_ARGS.TITLE,
+          description: MESSAGES.WARNINGS.MISSING_ARGS.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -36,21 +39,30 @@ export default {
       // Validation: Fetch and validate category
       const fetchResult = await channelService.fetchChannel(client, categoryId);
       if (!fetchResult.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CATEGORY);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.INVALID_CATEGORY.TITLE,
+          description: MESSAGES.ERRORS.INVALID_CATEGORY.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
       const category = fetchResult.data;
       const categoryValidation = validationService.validateCategory(category);
       if (!categoryValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.INVALID_CATEGORY);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.INVALID_CATEGORY.TITLE,
+          description: MESSAGES.ERRORS.INVALID_CATEGORY.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
       // Create lobby voice channel inside category
       const lobbyResult = await channelService.createLobbyChannel(message.guild, categoryId);
       if (!lobbyResult.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
+          description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -66,7 +78,10 @@ export default {
       if (!saveResult.success) {
         // Try to delete lobby if save failed
         await channelService.deleteChannel(lobby);
-        const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
+          description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -93,7 +108,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
+      const embed = createErrorEmbed({
+        title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
+        description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+      });
       await message.reply({ embeds: [embed] }).catch(() => {});
     }
   }

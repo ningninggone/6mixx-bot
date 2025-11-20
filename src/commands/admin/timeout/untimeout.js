@@ -135,13 +135,19 @@ export default {
       // Role hierarchy validation
       if (targetMember.roles.highest.position >= message.member.roles.highest.position) {
         return message.reply({
-          embeds: [createErrorEmbed(MESSAGES.VALIDATION.ROLE_HIERARCHY('gỡ hạn chế'))]
+          embeds: [createErrorEmbed({
+            title: MESSAGES.VALIDATION.ROLE_HIERARCHY('gỡ hạn chế').TITLE,
+            description: MESSAGES.VALIDATION.ROLE_HIERARCHY('gỡ hạn chế').DESCRIPTION
+          })]
         });
       }
 
       if (!targetMember.moderatable) {
         return message.reply({
-          embeds: [createErrorEmbed(MESSAGES.VALIDATION.BOT_CANNOT_TARGET('gỡ hạn chế'))]
+          embeds: [createErrorEmbed({
+            title: MESSAGES.VALIDATION.BOT_CANNOT_TARGET('gỡ hạn chế').TITLE,
+            description: MESSAGES.VALIDATION.BOT_CANNOT_TARGET('gỡ hạn chế').DESCRIPTION
+          })]
         });
       }
 

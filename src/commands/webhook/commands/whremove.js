@@ -47,7 +47,10 @@ export default {
       // Validation 3: Query webhook from DB
       const findResult = await webhookRepository.findByIdAndGuild(webhookId, message.guild.id);
       if (!findResult.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.TITLE,
+          description: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -67,7 +70,10 @@ export default {
         message.member
       );
       if (!permValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REMOVE);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REMOVE.TITLE,
+          description: MESSAGES.ERRORS.INSUFFICIENT_PERMISSION_REMOVE.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -87,11 +93,17 @@ export default {
 
         // If Discord deletion succeeded but DB failed
         if (discordDeleteResult.success) {
-          const embed = createErrorEmbed(MESSAGES.ERRORS.INCOMPLETE_DELETE);
+          const embed = createErrorEmbed({
+            title: MESSAGES.ERRORS.INCOMPLETE_DELETE.TITLE,
+            description: MESSAGES.ERRORS.INCOMPLETE_DELETE.DESCRIPTION
+          });
           return message.reply({ embeds: [embed] });
         }
 
-        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.TITLE,
+          description: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -145,7 +157,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_DELETE_WEBHOOK.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

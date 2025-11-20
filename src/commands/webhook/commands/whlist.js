@@ -40,7 +40,10 @@ export default {
       });
 
       if (!result.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
+          description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -48,7 +51,10 @@ export default {
 
       // Check if there are any webhooks
       if (webhooks.length === 0) {
-        const embed = createWarningEmbed(MESSAGES.WARNINGS.NO_WEBHOOKS);
+        const embed = createWarningEmbed({
+          title: MESSAGES.WARNINGS.NO_WEBHOOKS.TITLE,
+          description: MESSAGES.WARNINGS.NO_WEBHOOKS.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -114,7 +120,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

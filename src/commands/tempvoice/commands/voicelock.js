@@ -18,7 +18,10 @@ export default {
       // Validation: Check if member is in voice channel
       const voiceValidation = validationService.validateInVoiceChannel(message.member);
       if (!voiceValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_IN_VOICE);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_IN_VOICE.TITLE,
+          description: MESSAGES.ERRORS.NOT_IN_VOICE.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -31,7 +34,10 @@ export default {
         channel.id
       );
       if (!ownerValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_OWNER);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_OWNER.TITLE,
+          description: MESSAGES.ERRORS.NOT_OWNER.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -50,7 +56,10 @@ export default {
       );
 
       // Success response
-      const successEmbed = createSuccessEmbed(MESSAGES.SUCCESS.LOCKED);
+      const successEmbed = createSuccessEmbed({
+        title: MESSAGES.SUCCESS.LOCKED.TITLE,
+        description: MESSAGES.SUCCESS.LOCKED.DESCRIPTION
+      });
       await message.reply({ embeds: [successEmbed] });
 
       // Log
@@ -66,7 +75,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const embed = createErrorEmbed(MESSAGES.ERRORS.LOAD_FAILED);
+      const embed = createErrorEmbed({
+        title: MESSAGES.ERRORS.LOAD_FAILED.TITLE,
+        description: MESSAGES.ERRORS.LOAD_FAILED.DESCRIPTION
+      });
       await message.reply({ embeds: [embed] }).catch(() => {});
     }
   }

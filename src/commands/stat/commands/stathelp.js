@@ -64,7 +64,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(STAT_MESSAGES.ERRORS.SYSTEM_ERROR);
+      const errorEmbed = createErrorEmbed({
+        title: STAT_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+        description: STAT_MESSAGES.ERRORS.SYSTEM_ERROR.description
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   }

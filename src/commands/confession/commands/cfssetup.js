@@ -93,7 +93,10 @@ export default {
         ]
       );
       if (!threadPermValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD.TITLE,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_THREAD.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -104,12 +107,20 @@ export default {
         [PermissionFlagsBits.SendMessages, PermissionFlagsBits.ViewChannel]
       );
       if (!approvalPermValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL.TITLE,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_APPROVAL.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
       // Create guide embed
-      const guideEmbed = createInfoEmbed(MESSAGES.EMBEDS.GUIDE);
+      const guideEmbed = createInfoEmbed({
+        title: MESSAGES.EMBEDS.GUIDE.TITLE,
+        description: MESSAGES.EMBEDS.GUIDE.DESCRIPTION,
+        fields: MESSAGES.EMBEDS.GUIDE.FIELDS,
+        footer: MESSAGES.EMBEDS.GUIDE.FOOTER
+      });
 
       // Create submit buttons
       const buttonsRow = new ActionRowBuilder().addComponents(
@@ -143,7 +154,10 @@ export default {
       const saveResult = await confessionService.saveConfessionConfig(message.guild.id, config);
 
       if (!saveResult.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.CANNOT_SETUP.TITLE,
+          description: MESSAGES.ERRORS.CANNOT_SETUP.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -171,7 +185,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_SETUP.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_SETUP.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

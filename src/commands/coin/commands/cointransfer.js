@@ -17,7 +17,10 @@ export default {
 
       // Validation: phải mention user và có số lượng
       if (!targetUser || !amountStr) {
-        const embed = createErrorEmbed(COIN_MESSAGES.VALIDATION.TRANSFER_SYNTAX);
+        const embed = createErrorEmbed({
+          title: COIN_MESSAGES.VALIDATION.TRANSFER_SYNTAX.title,
+          description: COIN_MESSAGES.VALIDATION.TRANSFER_SYNTAX.description
+        });
         return message.reply({ embeds: [embed] });
       }
 

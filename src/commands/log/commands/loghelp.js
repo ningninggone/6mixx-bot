@@ -62,7 +62,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(LOG_MESSAGES.ERRORS.SYSTEM_ERROR);
+      const errorEmbed = createErrorEmbed({
+        title: LOG_MESSAGES.ERRORS.SYSTEM_ERROR.title,
+        description: LOG_MESSAGES.ERRORS.SYSTEM_ERROR.description
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   }

@@ -99,7 +99,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_INFO);
+      const embed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_LOAD_INFO.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_INFO.DESCRIPTION
+      });
       await message.reply({ embeds: [embed] }).catch(() => {});
     }
   }

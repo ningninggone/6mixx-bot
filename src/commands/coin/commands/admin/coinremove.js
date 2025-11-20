@@ -24,7 +24,10 @@ export default {
 
       // Validation
       if (!amountStr) {
-        const embed = createErrorEmbed(COIN_MESSAGES.VALIDATION.ADMIN_REMOVE_SYNTAX);
+        const embed = createErrorEmbed({
+          title: COIN_MESSAGES.VALIDATION.ADMIN_REMOVE_SYNTAX.title,
+          description: COIN_MESSAGES.VALIDATION.ADMIN_REMOVE_SYNTAX.description
+        });
         return message.reply({ embeds: [embed] });
       }
 

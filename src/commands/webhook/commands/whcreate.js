@@ -48,14 +48,20 @@ export default {
       // Validation 3: Validate webhook ID
       const idValidation = validationService.validateWebhookId(webhookId);
       if (!idValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.INVALID_WEBHOOK_ID);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.INVALID_WEBHOOK_ID.TITLE,
+          description: MESSAGES.ERRORS.INVALID_WEBHOOK_ID.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
       // Validation 4: Validate avatar URL
       const urlValidation = validationService.validateAvatarUrl(avatarUrl);
       if (!urlValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.INVALID_AVATAR_URL);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.INVALID_AVATAR_URL.TITLE,
+          description: MESSAGES.ERRORS.INVALID_AVATAR_URL.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -65,7 +71,10 @@ export default {
         message.guild.id
       );
       if (!existsCheck.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.TITLE,
+          description: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -83,7 +92,10 @@ export default {
 
       const permValidation = validationService.validateBotChannelPermissions(channel, botMember);
       if (!permValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.TITLE,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -101,7 +113,10 @@ export default {
       if (!createResult.success) {
         const errorCode = validationService.parseDiscordError({ code: createResult.errorCode });
         const errorMessage = MESSAGES.ERRORS[errorCode] || MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK;
-        const embed = createErrorEmbed(errorMessage);
+        const embed = createErrorEmbed({
+          title: errorMessage.TITLE,
+          description: errorMessage.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -128,7 +143,10 @@ export default {
         // Try to delete the Discord webhook we just created
         await webhookService.deleteDiscordWebhook(webhook.url);
 
-        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.TITLE,
+          description: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -178,7 +196,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_CREATE_WEBHOOK.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

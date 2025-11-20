@@ -77,7 +77,10 @@ export default {
         client.user
       );
       if (!channelPermValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.TITLE,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_CHANNEL.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -88,12 +91,20 @@ export default {
         botMember
       );
       if (!categoryPermValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY.TITLE,
+          description: MESSAGES.ERRORS.MISSING_PERMISSIONS_CATEGORY.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
       // Create guide embed
-      const guideEmbed = createInfoEmbed(MESSAGES.EMBEDS.FEEDBACK_SETUP);
+      const guideEmbed = createInfoEmbed({
+        title: MESSAGES.EMBEDS.FEEDBACK_SETUP.TITLE,
+        description: MESSAGES.EMBEDS.FEEDBACK_SETUP.DESCRIPTION,
+        fields: MESSAGES.EMBEDS.FEEDBACK_SETUP.FIELDS,
+        footer: MESSAGES.EMBEDS.FEEDBACK_SETUP.FOOTER
+      });
 
       // Create button
       const buttonsRow = new ActionRowBuilder().addComponents(
@@ -118,7 +129,10 @@ export default {
       );
 
       if (!result.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.CANNOT_SETUP.TITLE,
+          description: MESSAGES.ERRORS.CANNOT_SETUP.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -146,7 +160,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_SETUP);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_SETUP.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_SETUP.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   }

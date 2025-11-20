@@ -33,7 +33,10 @@ class TicketHandler {
       // Get config
       const configResult = await ticketService.getConfig(guild.id);
       if (!configResult.success) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP_REPORT);
+        const errorEmbed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_SETUP_REPORT.TITLE,
+          description: MESSAGES.ERRORS.NOT_SETUP_REPORT.DESCRIPTION
+        });
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -44,7 +47,10 @@ class TicketHandler {
         'report'
       );
       if (!configValidation.success) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP_REPORT);
+        const errorEmbed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_SETUP_REPORT.TITLE,
+          description: MESSAGES.ERRORS.NOT_SETUP_REPORT.DESCRIPTION
+        });
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -65,7 +71,12 @@ class TicketHandler {
       }
 
       // Send welcome message to channel
-      const welcomeEmbed = createInfoEmbed(MESSAGES.EMBEDS.REPORT_WELCOME);
+      const welcomeEmbed = createInfoEmbed({
+        title: MESSAGES.EMBEDS.REPORT_WELCOME.TITLE,
+        description: MESSAGES.EMBEDS.REPORT_WELCOME.DESCRIPTION,
+        fields: MESSAGES.EMBEDS.REPORT_WELCOME.FIELDS,
+        footer: MESSAGES.EMBEDS.REPORT_WELCOME.FOOTER
+      });
       await result.data.channel.send({ embeds: [welcomeEmbed] });
 
       // Reply success to user
@@ -101,7 +112,10 @@ class TicketHandler {
       // Get config
       const configResult = await ticketService.getConfig(guild.id);
       if (!configResult.success) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP_FEEDBACK);
+        const errorEmbed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.TITLE,
+          description: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.DESCRIPTION
+        });
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -112,7 +126,10 @@ class TicketHandler {
         'feedback'
       );
       if (!configValidation.success) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP_FEEDBACK);
+        const errorEmbed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.TITLE,
+          description: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.DESCRIPTION
+        });
         await interaction.editReply({ embeds: [errorEmbed] });
         return;
       }
@@ -133,7 +150,12 @@ class TicketHandler {
       }
 
       // Send welcome message to channel
-      const welcomeEmbed = createInfoEmbed(MESSAGES.EMBEDS.FEEDBACK_WELCOME);
+      const welcomeEmbed = createInfoEmbed({
+        title: MESSAGES.EMBEDS.FEEDBACK_WELCOME.TITLE,
+        description: MESSAGES.EMBEDS.FEEDBACK_WELCOME.DESCRIPTION,
+        fields: MESSAGES.EMBEDS.FEEDBACK_WELCOME.FIELDS,
+        footer: MESSAGES.EMBEDS.FEEDBACK_WELCOME.FOOTER
+      });
       await result.data.channel.send({ embeds: [welcomeEmbed] });
 
       // Reply success to user
@@ -190,7 +212,10 @@ class TicketHandler {
       // Validate user authorization
       const authValidation = validationService.validateUserAuthorization(user.id, userId);
       if (!authValidation.success) {
-        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND);
+        const errorEmbed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND.TITLE,
+          description: MESSAGES.ERRORS.NOT_AUTHORIZED_COMMAND.DESCRIPTION
+        });
         await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         return;
       }

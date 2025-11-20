@@ -60,7 +60,10 @@ export default {
           return message.reply({ embeds: [embed] });
         }
 
-        const embed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
+          description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -68,7 +71,10 @@ export default {
 
       // Check if empty
       if (total === 0) {
-        const embed = createWarningEmbed(MESSAGES.WARNINGS.NO_CONFESSIONS);
+        const embed = createWarningEmbed({
+          title: MESSAGES.WARNINGS.NO_CONFESSIONS.TITLE,
+          description: MESSAGES.WARNINGS.NO_CONFESSIONS.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -102,7 +108,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_LOAD_LIST);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_LOAD_LIST.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_LOAD_LIST.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

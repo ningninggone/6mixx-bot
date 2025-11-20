@@ -35,21 +35,30 @@ export default {
       // Validation: Check channel type
       const channelValidation = validationService.validateChannel(channel);
       if (!channelValidation.success || channel.type === ChannelType.DM) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL.title,
+          description: MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL.description
+        });
         return message.reply({ embeds: [embed] });
       }
 
       // Validation: Get ticket config
       const configResult = await ticketService.getConfig(message.guild.id);
       if (!configResult.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_SETUP);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_SETUP.TITLE,
+          description: MESSAGES.ERRORS.NOT_SETUP.DESCRIPTION
+        });
         return message.reply({ embeds: [embed] });
       }
 
       // Validation: Check channel is in ticket category
       const locationValidation = ticketService.validateTicketChannel(channel, configResult.data);
       if (!locationValidation.success) {
-        const embed = createErrorEmbed(MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL);
+        const embed = createErrorEmbed({
+          title: MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL.title,
+          description: MESSAGES.ERRORS.NOT_FOUND_TICKET_CHANNEL.description
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -85,7 +94,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CLOSE_TICKET);
+      const errorEmbed = createErrorEmbed({
+        title: MESSAGES.ERRORS.CANNOT_CLOSE_TICKET.TITLE,
+        description: MESSAGES.ERRORS.CANNOT_CLOSE_TICKET.DESCRIPTION
+      });
       await message.reply({ embeds: [errorEmbed] }).catch(() => {});
     }
   }

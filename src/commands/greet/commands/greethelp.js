@@ -62,7 +62,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(GREET_MESSAGES.ERRORS.SYSTEM);
+      const errorEmbed = createErrorEmbed({
+        title: GREET_MESSAGES.ERRORS.SYSTEM.title,
+        description: GREET_MESSAGES.ERRORS.SYSTEM.description
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   }
