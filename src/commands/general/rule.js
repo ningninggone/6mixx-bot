@@ -123,7 +123,7 @@ export default {
           color: embedColor
         });
 
-        // Tạo select menu với 14 options
+        // Tạo select menu với 14 options (Luật 1 được chọn mặc định)
         const selectMenu = new StringSelectMenuBuilder()
           .setCustomId('luat_select')
           .setPlaceholder('Chọn luật để xem...')
@@ -134,7 +134,8 @@ export default {
               return {
                 label: `Luật ${lawNum}`,
                 description: lawData.title.replace(/🔸\d+\.\s*/, '').substring(0, 100),
-                value: lawNum.toString()
+                value: lawNum.toString(),
+                default: lawNum === 1 // Luật 1 được chọn mặc định
               };
             })
           );

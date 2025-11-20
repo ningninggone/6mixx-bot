@@ -97,10 +97,30 @@ export default {
               color: embedColor
             });
 
-            // Update message với embed mới và giữ nguyên select menu
+            // Tạo select menu mới với option được chọn
+            const { StringSelectMenuBuilder, ActionRowBuilder } = await import('discord.js');
+            const selectMenu = new StringSelectMenuBuilder()
+              .setCustomId('luat_select')
+              .setPlaceholder('Chọn luật để xem...')
+              .addOptions(
+                Array.from({ length: 14 }, (_, i) => {
+                  const num = i + 1;
+                  const data = LUAT_DATA[num];
+                  return {
+                    label: `Luật ${num}`,
+                    description: data.title.replace(/🔸\d+\.\s*/, '').substring(0, 100),
+                    value: num.toString(),
+                    default: num === lawNumber // Option được chọn sẽ có default: true
+                  };
+                })
+              );
+
+            const row = new ActionRowBuilder().addComponents(selectMenu);
+
+            // Update message với embed mới và select menu updated
             await interaction.update({
               embeds: [embed],
-              components: interaction.message.components
+              components: [row]
             });
           }
           return;
