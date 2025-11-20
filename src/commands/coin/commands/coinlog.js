@@ -104,6 +104,15 @@ function createTransactionField(transaction, userId) {
       // Thắng: nhận tiền
       description = `➕ Thưởng trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
+  } else if (transaction.type === 'coinflip') {
+    // Xác định thắng hay thua dựa vào fromUserId/toUserId
+    if (transaction.fromUserId === userId) {
+      // Thua: mất tiền
+      description = `➖ Phạt trò chơi **Tung Đồng Xu**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    } else {
+      // Thắng: nhận tiền
+      description = `➕ Thưởng trò chơi **Tung Đồng Xu**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    }
   }
 
   return {
