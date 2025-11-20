@@ -133,13 +133,22 @@ export default {
 
             // Import shop functions
             const shopModule = await import('../commands/coin/commands/shop.js');
-            const { getSubcategories, getProducts, createShopEmbed, createNavigationButtons, createSubcategorySelect } = shopModule;
+            const {
+              getSubcategories,
+              getProducts,
+              createShopEmbed,
+              createNavigationButtons,
+              createSubcategorySelect
+            } = shopModule;
 
             // Parse category from embed title (format: "Cửa hàng MixxShop - [Category]")
             const embedTitle = interaction.message.embeds[0]?.title || '';
             const categoryNameMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
             if (!categoryNameMatch) {
-              await interaction.reply({ content: '❌ Không thể xác định danh mục!', flags: MessageFlags.Ephemeral });
+              await interaction.reply({
+                content: '❌ Không thể xác định danh mục!',
+                flags: MessageFlags.Ephemeral
+              });
               return;
             }
 
@@ -147,9 +156,14 @@ export default {
 
             // Get category ID from name
             const { ShopCategory } = await import('../database/models/ShopCategory.js');
-            const category = await ShopCategory.findOne({ name: { $regex: new RegExp(`^${categoryName}$`, 'i') } });
+            const category = await ShopCategory.findOne({
+              name: { $regex: new RegExp(`^${categoryName}$`, 'i') }
+            });
             if (!category) {
-              await interaction.reply({ content: '❌ Không tìm thấy danh mục!', flags: MessageFlags.Ephemeral });
+              await interaction.reply({
+                content: '❌ Không tìm thấy danh mục!',
+                flags: MessageFlags.Ephemeral
+              });
               return;
             }
 
@@ -164,18 +178,32 @@ export default {
             const subcategoryName = subcategory ? subcategory.name : 'Unknown';
 
             // Create new embed and components
-            const newEmbed = createShopEmbed(products, category.name, subcategoryName, 1, totalPages);
-            const newNavButtons = createNavigationButtons(1, totalPages);
+            const newEmbed = createShopEmbed(
+              products,
+              category.name,
+              subcategoryName,
+              1,
+              totalPages
+            );
             const newSubcategorySelect = createSubcategorySelect(subcategories, subcategoryId);
+
+            // Only show navigation buttons if there are more than 5 products (multiple pages)
+            const components =
+              totalPages > 1
+                ? [createNavigationButtons(1, totalPages), newSubcategorySelect]
+                : [newSubcategorySelect];
 
             // Update message
             await interaction.update({
               embeds: [newEmbed],
-              components: [newNavButtons, newSubcategorySelect]
+              components: components
             });
           } catch (error) {
             console.error('Shop select menu error:', error);
-            await interaction.reply({ content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!', flags: MessageFlags.Ephemeral });
+            await interaction.reply({
+              content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
+              flags: MessageFlags.Ephemeral
+            });
           }
           return;
         }
@@ -287,7 +315,10 @@ export default {
           const embedTitle = interaction.message.embeds[0]?.title || '';
           const categoryNameMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
           if (!categoryNameMatch) {
-            await interaction.reply({ content: '❌ Không thể xác định danh mục!', flags: MessageFlags.Ephemeral });
+            await interaction.reply({
+              content: '❌ Không thể xác định danh mục!',
+              flags: MessageFlags.Ephemeral
+            });
             return;
           }
 
@@ -295,9 +326,14 @@ export default {
 
           // Get category ID from name
           const { ShopCategory } = await import('../database/models/ShopCategory.js');
-          const category = await ShopCategory.findOne({ name: { $regex: new RegExp(`^${categoryName}$`, 'i') } });
+          const category = await ShopCategory.findOne({
+            name: { $regex: new RegExp(`^${categoryName}$`, 'i') }
+          });
           if (!category) {
-            await interaction.reply({ content: '❌ Không tìm thấy danh mục!', flags: MessageFlags.Ephemeral });
+            await interaction.reply({
+              content: '❌ Không tìm thấy danh mục!',
+              flags: MessageFlags.Ephemeral
+            });
             return;
           }
 
@@ -305,7 +341,10 @@ export default {
           const embedDescription = interaction.message.embeds[0]?.description || '';
           const subcategoryNameMatch = embedDescription.match(/Danh mục: (.+)/);
           if (!subcategoryNameMatch) {
-            await interaction.reply({ content: '❌ Không thể xác định danh mục con!', flags: MessageFlags.Ephemeral });
+            await interaction.reply({
+              content: '❌ Không thể xác định danh mục con!',
+              flags: MessageFlags.Ephemeral
+            });
             return;
           }
 
@@ -318,7 +357,10 @@ export default {
             categoryId: category._id
           });
           if (!subcategory) {
-            await interaction.reply({ content: '❌ Không tìm thấy danh mục con!', flags: MessageFlags.Ephemeral });
+            await interaction.reply({
+              content: '❌ Không tìm thấy danh mục con!',
+              flags: MessageFlags.Ephemeral
+            });
             return;
           }
 
@@ -360,26 +402,46 @@ export default {
           // Update embed if page changed
           if (newPage !== currentPage) {
             const shopModule = await import('../commands/coin/commands/shop.js');
-            const { getSubcategories, getProducts, createShopEmbed, createNavigationButtons, createSubcategorySelect } = shopModule;
+            const {
+              getSubcategories,
+              getProducts,
+              createShopEmbed,
+              createNavigationButtons,
+              createSubcategorySelect
+            } = shopModule;
 
             // Get updated data
             const subcategories = await getSubcategories(category._id);
             const { products, totalPages } = await getProducts(subcategory._id, newPage, 5);
 
             // Create new embed and components
-            const newEmbed = createShopEmbed(products, category.name, subcategory.name, newPage, totalPages);
-            const newNavButtons = createNavigationButtons(newPage, totalPages);
+            const newEmbed = createShopEmbed(
+              products,
+              category.name,
+              subcategory.name,
+              newPage,
+              totalPages
+            );
             const newSubcategorySelect = createSubcategorySelect(subcategories, subcategory._id);
+
+            // Only show navigation buttons if there are more than 5 products (multiple pages)
+            const components =
+              totalPages > 1
+                ? [createNavigationButtons(newPage, totalPages), newSubcategorySelect]
+                : [newSubcategorySelect];
 
             // Update message
             await interaction.update({
               embeds: [newEmbed],
-              components: [newNavButtons, newSubcategorySelect]
+              components: components
             });
           }
         } catch (error) {
           console.error('Shop button error:', error);
-          await interaction.reply({ content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!', flags: MessageFlags.Ephemeral });
+          await interaction.reply({
+            content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
+            flags: MessageFlags.Ephemeral
+          });
         }
         return;
       }

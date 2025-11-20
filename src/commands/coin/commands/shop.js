@@ -68,7 +68,12 @@ function createShopEmbed(products, categoryName, subcategoryName, currentPage, t
     .setTimestamp();
 
   // Add product fields
-  products.forEach(product => {
+  products.forEach((product, index) => {
+    // Calculate product number based on current page and position
+    // Assuming 5 products per page, calculate the sequential number
+    const itemsPerPage = 5; // This matches the limit used in getProducts calls
+    const productNumber = (currentPage - 1) * itemsPerPage + index + 1;
+
     let value = `- Mã sản phẩm: **${product.code || 'N/A'}**\n`;
     value += `- Giá sản phẩm: **${product.price.toLocaleString()}** <a:mixx_coin:1437095176362397821>\n`;
     value += `- Tiền nhận hàng ngày: **${product.dailyIncome.toLocaleString()}** <a:mixx_coin:1437095176362397821>`;
@@ -81,7 +86,7 @@ function createShopEmbed(products, categoryName, subcategoryName, currentPage, t
     }
 
     embed.addFields({
-      name: product.name,
+      name: `${productNumber}. ${product.name}`,
       value: value,
       inline: false
     });
@@ -257,12 +262,17 @@ async function showShopByCategoryName(message, categoryName) {
 
     // Create embed and components
     const embed = createShopEmbed(products, category.name, defaultSubcategory.name, 1, totalPages);
-    const navButtons = createNavigationButtons(1, totalPages);
     const subcategorySelect = createSubcategorySelect(subcategories, defaultSubcategory._id);
+
+    // Only show navigation buttons if there are more than 5 products (multiple pages)
+    const components =
+      totalPages > 1
+        ? [createNavigationButtons(1, totalPages), subcategorySelect]
+        : [subcategorySelect];
 
     await message.reply({
       embeds: [embed],
-      components: [navButtons, subcategorySelect]
+      components: components
     });
 
     // Select menu and button interactions will be handled in interactionCreate.js
