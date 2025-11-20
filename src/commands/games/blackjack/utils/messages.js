@@ -186,50 +186,43 @@ export const BLACKJACK_MESSAGES = {
       RULES: {
         NAME: 'Quy Tắc Chơi',
         VALUE:
-          '• Mỗi ván bắt đầu với 2 lá bài cho người chơi và nhà cái\n' +
-          '• Nhà cái có 1 lá ngửa và 1 lá úp\n' +
-          '• Người chơi có thể:\n' +
-          '  • **Rút bài (HIT)**: Rút thêm 1 lá bài\n' +
-          '  • **Giữ bài (STAND)**: Dừng lại, chuyển lượt cho nhà cái\n' +
-          '  • **Nhân đôi cược (DOUBLE)**: Nhân đôi tiền cược, rút 1 lá và tự động dừng (nhà cái sẽ chơi tiếp)\n' +
-          '• Nhà cái rút bài đến khi điểm ≥ 17\n' +
-          '• Nếu điểm > 21 thì quá 21 (THUA)\n' +
-          '• **Xì Bàn** (2 Át) → Thắng ngay x2 cược (chỉ xảy ra khi chia bài ban đầu)\n' +
-          '• **Xì Lát** (Át + 10/J/Q/K = 21 với 2 lá) → Thắng ngay x2 cược (chỉ xảy ra khi chia bài ban đầu)\n' +
-          '• **21 điểm** (bất kỳ số lá) → Thắng ngay x1 cược (có thể xảy ra sau khi rút bài)'
+          '• Bắt đầu: Mỗi người 2 lá bài (nhà cái có 1 lá úp)\n' +
+          '• Hành động:\n' +
+          '  • **Rút bài**: Rút thêm 1 lá\n' +
+          '  • **Giữ bài**: Dừng lại, nhà cái chơi\n' +
+          '  • **Nhân đôi**: Nhân đôi cược, rút 1 lá rồi dừng\n' +
+          '• Nhà cái rút đến khi ≥ 17 điểm\n' +
+          '• > 21 điểm = THUA\n' +
+          '• **Xì Bàn** (2 Át) hoặc **Xì Lát** (Át + 10/J/Q/K): Cả hai có → HÒA, chỉ bạn có → Thắng x2, chỉ nhà cái có → Thua'
       },
       SCORING: {
         NAME: 'Cách Tính Điểm',
         VALUE:
           '• Số (2-10): Giá trị số\n' +
           '• J, Q, K: 10 điểm\n' +
-          '• **Át (A)**: Tính theo luật Xì Dách:\n' +
-          '  • Át + 1 lá → Át = 11\n' +
-          '  • Át + 2 lá → Át = 10 hoặc 1 (nếu > 21 thì = 1)\n' +
-          '  • Từ 3 cây trở lên có 2 Át → Át luôn = 1\n' +
-          '  • Át + 3 lá số → Át = 1'
+          '• **Át (A)**:\n' +
+          '  • 2 lá: Át = 11\n' +
+          '  • 3+ lá: Át = 10 hoặc 1 (tự động chọn để không quá 21)\n' +
+          '  • Có 2+ Át từ 3 lá trở lên: Át = 1'
       },
       RESULT_RULES: {
         NAME: 'Xét Kết Quả',
         VALUE:
-          '• Cả người chơi và nhà cái đều > 21 → **HÒA**\n' +
-          '• Người chơi và nhà cái bằng điểm → **HÒA**\n' +
-          '• Người chơi > nhà cái và ≤ 21 → **THẮNG**\n' +
-          '• Nhà cái > người chơi và ≤ 21 → **THUA**\n' +
-          '• Nhà cái > 21 và người chơi ≤ 21 (bất kỳ điểm nào) → **THẮNG**\n' +
-          '• Người chơi > 21 → **THUA** (nhưng nhà cái vẫn phải chơi đến ≥ 17 điểm)'
+          '• Bằng điểm hoặc cả hai > 21 → **HÒA**\n' +
+          '• Bạn > nhà cái và ≤ 21 → **THẮNG**\n' +
+          '• Nhà cái > bạn và ≤ 21 → **THUA**\n' +
+          '• Nhà cái > 21 và bạn ≤ 21 → **THẮNG**\n' +
+          '• Bạn > 21 → **THUA**'
       },
       PAYOUTS: {
         NAME: 'Tỷ Lệ Trả Thưởng',
         VALUE:
-          `• **Xì Bàn** (2 Át): Thắng x2 cược (nhận 3× cược) - Không kiểm tra nhà cái\n` +
-          `• **Xì Lát** (Át + 10/J/Q/K): Thắng x2 cược (nhận 3× cược) - Nếu nhà cái cũng 21 thì hòa\n` +
-          `• **21 điểm**: Thắng x1 cược (nhận 2× cược) - Nếu nhà cái cũng 21 thì hòa\n` +
-          `• **Thắng thường**: Thắng x1 cược (nhận 2× cược)\n` +
-          `• **Nhà cái quá 21**: Thắng x1 cược (nhận 2× cược)\n` +
+          `• **Xì Bàn/Xì Lát**: Thắng x2 (nhận 3× cược) - Nếu nhà cái cũng có thì hòa\n` +
+          `• **21 điểm**: Thắng x1 (nhận 2× cược) - Nếu nhà cái cũng có thì hòa\n` +
+          `• **Thắng thường/Nhà cái quá 21**: Thắng x1 (nhận 2× cược)\n` +
           `• **Thua**: Mất toàn bộ tiền cược\n` +
-          `• **Hòa (Push)**: Hoàn lại tiền cược\n` +
-          `• **Tối thiểu cược**: ${BLACKJACK_CONFIG.MIN_BET.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+          `• **Hòa**: Hoàn lại tiền cược\n` +
+          `• **Tối thiểu**: ${BLACKJACK_CONFIG.MIN_BET.toLocaleString('vi-VN')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
       }
     }
   }
