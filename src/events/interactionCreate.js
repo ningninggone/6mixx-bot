@@ -559,7 +559,7 @@ export default {
               // Group versions for display
               const versionCounts = {};
               selectedVersions.forEach(version => {
-                versionCounts[version.name] = (versionCounts[version.name] || 0) + 1;
+                versionCounts[version.versionName] = (versionCounts[version.versionName] || 0) + 1;
               });
 
               versionDetails = '\n\n🎲 **Phiên bản nhận được:**';
