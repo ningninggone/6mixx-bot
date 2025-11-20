@@ -13,46 +13,80 @@ import { ShopProduct } from '../../../database/models/ShopProduct.js';
 import { ShopProductVersion } from '../../../database/models/ShopProductVersion.js';
 import { MESSAGES } from '../../../commands/confession/utils/messages.js';
 import { logger } from '../../../utils/logger.js';
+import { shopCache } from '../../../utils/shopCache.js';
 
 /**
  * Get all categories
  */
 async function getCategories() {
-  return await ShopCategory.find({}).sort({ position: 1, name: 1 });
+  const cacheKey = 'shop_categories';
+  let categories = shopCache.get(cacheKey);
+
+  if (!categories) {
+    categories = await ShopCategory.find({}).sort({ position: 1, name: 1 });
+    shopCache.set(cacheKey, categories);
+    console.log(`[CACHE] Cached ${categories.length} categories`);
+  } else {
+    console.log(`[CACHE] Retrieved ${categories.length} categories from cache`);
+  }
+
+  return categories;
 }
 
 /**
  * Get subcategories by category ID
  */
 async function getSubcategories(categoryId) {
-  return await ShopSubcategory.find({ categoryId }).sort({ position: 1, name: 1 });
+  const cacheKey = `shop_subcategories_${categoryId}`;
+  let subcategories = shopCache.get(cacheKey);
+
+  if (!subcategories) {
+    subcategories = await ShopSubcategory.find({ categoryId }).sort({ position: 1, name: 1 });
+    shopCache.set(cacheKey, subcategories);
+    console.log(`[CACHE] Cached ${subcategories.length} subcategories for category ${categoryId}`);
+  } else {
+    console.log(`[CACHE] Retrieved ${subcategories.length} subcategories from cache`);
+  }
+
+  return subcategories;
 }
 
 /**
  * Get products by subcategory ID with pagination
  */
 async function getProducts(subcategoryId, page = 1, limit = 5) {
-  const skip = (page - 1) * limit;
-  const products = await ShopProduct.find({ subcategoryId })
-    .sort({ name: 1 })
-    .skip(skip)
-    .limit(limit)
-    .populate('subcategoryId', 'name');
+  const cacheKey = `shop_products_${subcategoryId}_${page}_${limit}`;
+  let result = shopCache.get(cacheKey);
 
-  // Populate versions for each product that has versions
-  for (const product of products) {
-    if (product.hasVersions) {
-      const versions = await ShopProductVersion.find({ productId: product._id }).sort({
-        versionName: 1
-      });
-      product.versions = versions.map(v => v.versionName);
+  if (!result) {
+    const skip = (page - 1) * limit;
+    const products = await ShopProduct.find({ subcategoryId })
+      .sort({ name: 1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('subcategoryId', 'name');
+
+    // Populate versions for each product that has versions
+    for (const product of products) {
+      if (product.hasVersions) {
+        const versions = await ShopProductVersion.find({ productId: product._id }).sort({
+          versionName: 1
+        });
+        product.versions = versions.map(v => v.versionName);
+      }
     }
+
+    const total = await ShopProduct.countDocuments({ subcategoryId });
+    const totalPages = Math.ceil(total / limit);
+
+    result = { products, totalPages, total };
+    shopCache.set(cacheKey, result);
+    console.log(`[CACHE] Cached products page ${page} for subcategory ${subcategoryId}`);
+  } else {
+    console.log(`[CACHE] Retrieved cached products page ${page} for subcategory ${subcategoryId}`);
   }
 
-  const total = await ShopProduct.countDocuments({ subcategoryId });
-  const totalPages = Math.ceil(total / limit);
-
-  return { products, totalPages, total };
+  return result;
 }
 
 /**
@@ -305,6 +339,21 @@ async function executeShop(message, args) {
     // Show specific category by name
     await showShopByCategoryName(message, categoryName);
   }
+}
+
+// Cache management functions
+export function invalidateShopCache(pattern = 'shop_') {
+  shopCache.invalidate(pattern);
+  console.log(`[CACHE] Invalidated cache with pattern: ${pattern}`);
+}
+
+export function clearShopCache() {
+  shopCache.clear();
+  console.log('[CACHE] Cleared all shop cache');
+}
+
+export function getShopCacheStats() {
+  return shopCache.getStats();
 }
 
 // Export các hàm cần thiết cho interaction handlers
