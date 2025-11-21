@@ -126,6 +126,9 @@ export function formatTransactionDescription(transaction, userId, isAdminDisplay
         return `🔼 Thưởng trò chơi **Tung Đồng Xu**\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       }
 
+    case 'vip_upgrade':
+      return `🔽 Nâng cấp lên VIP ${transaction.description}\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+
     default:
       return `❓ Giao dịch không xác định\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }

@@ -5,6 +5,7 @@ import {
   createSuccessEmbed
 } from '../../../utils/createEmbed.js';
 import { User } from '../../../database/models/User.js';
+import { CoinTransaction } from '../../../database/models/CoinTransaction.js';
 import { getVipLevelsForDisplay } from '../../../database/data/vip.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { logger } from '../../../utils/logger.js';
@@ -218,6 +219,16 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
     userData.coins -= targetVip.costUpgrade;
     userData.vipLevel = targetVip.level;
     await userData.save();
+
+    // Log VIP upgrade transaction
+    const transaction = new CoinTransaction({
+      userId: userId,
+      type: 'vip_upgrade',
+      amount: -targetVip.costUpgrade, // Negative amount for spending
+      description: targetVip.level.toString(),
+      timestamp: new Date()
+    });
+    await transaction.save();
 
     // Update user roles (remove old, add new)
     await updateVipRoles(interaction.guild, userId, currentVipLevel, targetVip.level);

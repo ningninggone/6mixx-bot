@@ -32,7 +32,8 @@ const coinTransactionSchema = new mongoose.Schema(
         'giftcode',
         'baucua',
         'blackjack',
-        'coinflip'
+        'coinflip',
+        'vip_upgrade'
       ],
       index: true
     },
