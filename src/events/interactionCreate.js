@@ -973,36 +973,10 @@ export default {
               await transactionService.logTransaction({
                 fromUserId: null, // System transaction
                 toUserId: interaction.user.id,
-                type: 'shop_purchase_album',
-                amount: -totalCost,
-                description: product.name
+                type: 'admin_remove', // Use admin_remove for purchases (amount must be positive)
+                amount: totalCost, // Positive amount for deduction
+                description: `Mua ${product.name} (${quantity}x)`
               });
-
-              // Create purchase record
-              const purchase = new ShopPurchase({
-                userId: interaction.user.id,
-                totalAmount: totalCost,
-                totalItems: quantity
-              });
-              await purchase.save({ session });
-
-              // Create purchase items
-              for (let i = 0; i < quantity; i++) {
-                const version = selectedVersions[i];
-                console.log(`[DEBUG] Creating purchase item ${i + 1}/${quantity}`, {
-                  versionId: version?._id,
-                  versionName: version?.versionName
-                });
-
-                const purchaseItem = new ShopPurchaseItem({
-                  purchaseId: purchase._id,
-                  productId: product._id,
-                  quantity: 1,
-                  price: product.price,
-                  productVersionId: version?._id || null
-                });
-                await purchaseItem.save({ session });
-              }
 
               await session.commitTransaction();
 
