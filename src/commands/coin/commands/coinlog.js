@@ -7,7 +7,7 @@ import {
 import { transactionService } from '../services/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
-import { formatDate } from '../utils/helpers.js';
+import { formatDate, formatTransactionDescription } from '../utils/helpers.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { logger } from '../../../utils/logger.js';
 
@@ -48,102 +48,7 @@ function createTransactionField(transaction, userId) {
   const timestamp = formatDate(transaction.createdAt);
   const absAmount = Math.abs(transaction.amount).toLocaleString();
 
-  let description = '';
-
-  // Check if this is a shop purchase transaction (any type with 'Mua ' prefix)
-  if (transaction.description && transaction.description.startsWith('Mua ')) {
-    description = `➖ ${transaction.description}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-  } else {
-    switch (transaction.type) {
-      case 'transfer':
-        if (transaction.fromUserId === userId) {
-          const toUserDisplay = transaction.toUserDisplay || `<@${transaction.toUserId}>`;
-          description = `➖ Chuyển tiền tới ${toUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        } else {
-          const fromUserDisplay = transaction.fromUserDisplay || `<@${transaction.fromUserId}>`;
-          description = `➕ Nhận tiền từ ${fromUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        }
-        break;
-
-      case 'admin_add': {
-        const adminAddDisplay =
-          transaction.description && transaction.description !== 'Admin'
-            ? `<@${transaction.description}>`
-            : 'Admin';
-        description = `➕ Cộng tiền bởi ${adminAddDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        break;
-      }
-
-      case 'admin_remove': {
-        const adminRemoveDisplay =
-          transaction.description && transaction.description !== 'Admin'
-            ? `<@${transaction.description}>`
-            : 'Admin';
-        description = `➖ Trừ tiền bởi ${adminRemoveDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        break;
-      }
-
-      case 'confession_approve': {
-        let desc = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        if (transaction.description) {
-          desc += `\n${transaction.description}`;
-        }
-        description = desc;
-        break;
-      }
-
-      case 'wordchain':
-        description = `➕ Thưởng trò chơi **Nối Từ**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        break;
-
-      case 'shop_purchase': {
-        const productInfo = transaction.description || 'Sản phẩm';
-        description = `➖ ${productInfo}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        break;
-      }
-
-      case 'giftcode':
-        description = `➕ Nhận từ Giftcode\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        break;
-
-      case 'baucua':
-        // Xác định thắng hay thua dựa vào fromUserId/toUserId
-        if (transaction.fromUserId === userId) {
-          // Thua: mất tiền
-          description = `➖ Phạt trò chơi Bầu Cua\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        } else {
-          // Thắng: nhận tiền
-          description = `➕ Thưởng trò chơi **Bầu Cua**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        }
-        break;
-
-      case 'blackjack':
-        // Xác định thắng hay thua dựa vào fromUserId/toUserId
-        if (transaction.fromUserId === userId) {
-          // Thua: mất tiền
-          description = `➖ Phạt trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        } else {
-          // Thắng: nhận tiền
-          description = `➕ Thưởng trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        }
-        break;
-
-      case 'coinflip':
-        // Xác định thắng hay thua dựa vào fromUserId/toUserId
-        if (transaction.fromUserId === userId) {
-          // Thua: mất tiền
-          description = `➖ Phạt trò chơi **Tung Đồng Xu**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        } else {
-          // Thắng: nhận tiền
-          description = `➕ Thưởng trò chơi **Tung Đồng Xu**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        }
-        break;
-
-      default:
-        description = `❓ Giao dịch không xác định\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-        break;
-    }
-  }
+  const description = formatTransactionDescription(transaction, userId, false);
 
   return {
     name: timestamp,

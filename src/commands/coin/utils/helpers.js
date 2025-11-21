@@ -42,6 +42,102 @@ export function formatDuration(ms) {
 }
 
 /**
+ * Format transaction description based on type and details
+ * @param {Object} transaction - Transaction object
+ * @param {string} userId - Current user ID for context
+ * @param {boolean} isAdminDisplay - Whether to use admin display format (true for CoinHandler, false for coinlog)
+ * @returns {string}
+ */
+export function formatTransactionDescription(transaction, userId, isAdminDisplay = false) {
+  // Check if this is a shop purchase transaction (any type with 'Mua ' prefix)
+  if (transaction.description && transaction.description.startsWith('Mua ')) {
+    return `➖ ${transaction.description}\nSố tiền: ${Math.abs(transaction.amount)}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+  }
+
+  const absAmount = Math.abs(transaction.amount);
+  const adminText = isAdminDisplay ? 'Quản trị viên' : 'Admin';
+
+  switch (transaction.type) {
+    case 'transfer':
+      if (transaction.fromUserId === userId) {
+        const toUserDisplay = transaction.toUserDisplay || `<@${transaction.toUserId}>`;
+        return `➖ Chuyển tiền tới ${toUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      } else {
+        const fromUserDisplay = transaction.fromUserDisplay || `<@${transaction.fromUserId}>`;
+        return `➕ Nhận tiền từ ${fromUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      }
+
+    case 'admin_add': {
+      const adminDisplay =
+        transaction.description && transaction.description !== adminText
+          ? `<@${transaction.description}>`
+          : adminText;
+      return `➕ Cộng tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    }
+
+    case 'admin_remove': {
+      const adminDisplay =
+        transaction.description && transaction.description !== adminText
+          ? `<@${transaction.description}>`
+          : adminText;
+      return `➖ Trừ tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    }
+
+    case 'wordchain':
+      return `➕ Thưởng trò chơi **Nối Từ**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+
+    case 'confession_approve': {
+      let desc = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      if (transaction.description) {
+        desc += `\n${transaction.description}`;
+      }
+      return desc;
+    }
+
+    case 'shop_purchase': {
+      const productInfo = transaction.description || 'Sản phẩm';
+      return `➖ ${productInfo}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    }
+
+    case 'giftcode':
+      return `➕ Nhận từ Giftcode\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+
+    case 'baucua':
+      // Xác định thắng hay thua dựa vào fromUserId/toUserId
+      if (transaction.fromUserId === userId) {
+        // Thua: mất tiền
+        return `➖ Phạt trò chơi Bầu Cua\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      } else {
+        // Thắng: nhận tiền
+        return `➕ Thưởng trò chơi **Bầu Cua**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      }
+
+    case 'blackjack':
+      // Xác định thắng hay thua dựa vào fromUserId/toUserId
+      if (transaction.fromUserId === userId) {
+        // Thua: mất tiền
+        return `➖ Phạt trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      } else {
+        // Thắng: nhận tiền
+        return `➕ Thưởng trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      }
+
+    case 'coinflip':
+      // Xác định thắng hay thua dựa vào fromUserId/toUserId
+      if (transaction.fromUserId === userId) {
+        // Thua: mất tiền
+        return `➖ Phạt trò chơi **Tung Đồng Xu**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      } else {
+        // Thắng: nhận tiền
+        return `➕ Thưởng trò chơi **Tung Đồng Xu**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      }
+
+    default:
+      return `❓ Giao dịch không xác định\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+  }
+}
+
+/**
  * Format transaction type for display
  * @param {string} type - Transaction type
  * @returns {string}
