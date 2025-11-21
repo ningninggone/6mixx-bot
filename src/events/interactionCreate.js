@@ -547,8 +547,9 @@ export default {
 
             // Generate random versions if product has versions
             let selectedVersions = [];
+            const hasVersions = productVersions && productVersions.length > 0;
 
-            if (productVersions && productVersions.length > 0) {
+            if (hasVersions) {
               // Random select versions for each quantity
               for (let i = 0; i < quantity; i++) {
                 const randomVersion =
@@ -591,7 +592,7 @@ export default {
                   },
                   {
                     name: 'Số dư mới',
-                    value: `**${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    value: `**${(user.coins - totalCost).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                     inline: false
                   },
                   {
@@ -668,44 +669,6 @@ export default {
                   components: []
                 });
               }
-            } else {
-              // No versions - show success embed immediately
-              const successEmbed = createSuccessEmbed({
-                title: 'Mua hàng thành công!',
-                description: `Bạn đã mua thành công **${product.name}**!`,
-                fields: [
-                  {
-                    name: 'Số lượng',
-                    value: `**${quantity}**`,
-                    inline: false
-                  },
-                  {
-                    name: 'Thành tiền',
-                    value: `**${totalCost.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                    inline: false
-                  },
-                  {
-                    name: 'Số dư mới',
-                    value: `**${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                    inline: false
-                  },
-                  {
-                    name: 'Thu nhập hàng ngày',
-                    value: `+**${(product.dailyIncome * quantity).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                    inline: false
-                  },
-                  {
-                    name: 'Thu nhập hiện tại',
-                    value: `**${user.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                    inline: false
-                  }
-                ]
-              });
-
-              await interaction.editReply({
-                embeds: [successEmbed],
-                components: []
-              });
             }
 
             // Start transaction
@@ -751,6 +714,46 @@ export default {
                   totalCost: totalCost
                 }
               );
+
+              // Show success embed (only for products without versions, products with versions already showed during reveal)
+              if (!hasVersions) {
+                const successEmbed = createSuccessEmbed({
+                  title: 'Mua hàng thành công!',
+                  description: `Bạn đã mua thành công **${product.name}**!`,
+                  fields: [
+                    {
+                      name: 'Số lượng',
+                      value: `**${quantity}**`,
+                      inline: false
+                    },
+                    {
+                      name: 'Thành tiền',
+                      value: `**${totalCost.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                      inline: false
+                    },
+                    {
+                      name: 'Số dư mới',
+                      value: `**${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                      inline: false
+                    },
+                    {
+                      name: 'Thu nhập hàng ngày',
+                      value: `+**${(product.dailyIncome * quantity).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                      inline: false
+                    },
+                    {
+                      name: 'Thu nhập hiện tại',
+                      value: `**${user.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                      inline: false
+                    }
+                  ]
+                });
+
+                await interaction.editReply({
+                  embeds: [successEmbed],
+                  components: []
+                });
+              }
             } catch (dbError) {
               await session.abortTransaction();
 
