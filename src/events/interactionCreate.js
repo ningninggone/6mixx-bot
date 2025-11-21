@@ -668,6 +668,44 @@ export default {
                   components: []
                 });
               }
+            } else {
+              // No versions - show success embed immediately
+              const successEmbed = createSuccessEmbed({
+                title: 'Mua hàng thành công!',
+                description: `Bạn đã mua thành công **${product.name}**!`,
+                fields: [
+                  {
+                    name: 'Số lượng',
+                    value: `**${quantity}**`,
+                    inline: false
+                  },
+                  {
+                    name: 'Thành tiền',
+                    value: `**${totalCost.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    inline: false
+                  },
+                  {
+                    name: 'Số dư mới',
+                    value: `**${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    inline: false
+                  },
+                  {
+                    name: 'Thu nhập hàng ngày',
+                    value: `+**${(product.dailyIncome * quantity).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    inline: false
+                  },
+                  {
+                    name: 'Thu nhập hiện tại',
+                    value: `**${user.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    inline: false
+                  }
+                ]
+              });
+
+              await interaction.editReply({
+                embeds: [successEmbed],
+                components: []
+              });
             }
 
             // Start transaction

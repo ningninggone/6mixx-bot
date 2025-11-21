@@ -106,7 +106,7 @@ export default {
           }
         ],
         footer: {
-          text: 'Nhấn "Thanh toán" để xác nhận hoặc "Hủy" để hủy giao dịch'
+          text: 'Nhấn "Thanh toán" để xác nhận mua hoặc "Hủy" để hủy giao dịch'
         }
       });
 
@@ -114,11 +114,11 @@ export default {
       const buttons = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`buy_confirm_${message.author.id}_${productCode}_${quantity}`)
-          .setLabel('💳 Thanh toán')
+          .setLabel('Thanh toán')
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId(`buy_cancel_${message.author.id}`)
-          .setLabel('❌ Hủy')
+          .setLabel('Hủy')
           .setStyle(ButtonStyle.Danger)
       );
 
