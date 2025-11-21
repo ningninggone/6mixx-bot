@@ -73,6 +73,16 @@ export default {
             name: 'Thu nhập hàng ngày',
             value: `**${totalDailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: false
+          },
+          {
+            name: 'Hạn mức chuyển khoản',
+            value: `**${vipData?.dailyTransferLimit.toLocaleString() || 0}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: false
+          },
+          {
+            name: 'Phí chuyển khoản',
+            value: `**${((vipData?.transferFee || 0) * 100).toFixed(1)}%**`,
+            inline: false
           }
         ]
       });
