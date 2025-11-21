@@ -1,7 +1,8 @@
+import mongoose from 'mongoose';
 import { userRepository, cacheRepository } from '../repositories/index.js';
 import { transactionService } from './TransactionService.js';
 import { SHOP_DATA, ROLE_MAPPING } from '../../../database/data/shop.js';
-import { ShopPurchaseItem } from '../../../database/models/index.js';
+import { ShopPurchaseItem, ShopPurchase, ShopProduct } from '../../../database/models/index.js';
 import { logger } from '../../../utils/logger.js';
 
 /**
@@ -355,6 +356,123 @@ class ShopService {
       });
       return null;
     }
+  }
+
+  /**
+   * Create a purchase with proper item aggregation
+   * @param {string} userId - Discord user ID
+   * @param {Array} cartItems - Array of { productId, productVersionId?, quantity }
+   * @returns {Promise<{success: boolean, purchase?: Object, error?: string}>}
+   */
+  async createPurchase(userId, cartItems) {
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+      // Calculate total amount
+      let totalAmount = 0;
+      for (const item of cartItems) {
+        const product = await ShopProduct.findById(item.productId);
+        if (!product) {
+          throw new Error(`Product ${item.productId} not found`);
+        }
+        totalAmount += product.price * item.quantity;
+      }
+
+      // Create ShopPurchase record
+      const purchase = await ShopPurchase.create(
+        [
+          {
+            userId,
+            totalAmount
+          }
+        ],
+        { session }
+      );
+
+      // Group items by productId + productVersionId to aggregate quantities
+      const groupedItems = this.groupPurchaseItems(cartItems);
+
+      // Create ShopPurchaseItem records
+      const purchaseItems = [];
+      for (const item of groupedItems) {
+        const purchaseItem = await ShopPurchaseItem.create(
+          [
+            {
+              purchaseId: purchase[0]._id,
+              productId: item.productId,
+              productVersionId: item.productVersionId || null,
+              quantity: item.quantity
+            }
+          ],
+          { session }
+        );
+
+        purchaseItems.push(purchaseItem[0]);
+      }
+
+      await session.commitTransaction();
+
+      logger.info(`Purchase created successfully`, {
+        module: 'ShopService',
+        function: 'createPurchase',
+        userId,
+        purchaseId: purchase[0]._id,
+        totalAmount,
+        itemCount: purchaseItems.length
+      });
+
+      return {
+        success: true,
+        purchase: {
+          ...purchase[0].toObject(),
+          items: purchaseItems
+        }
+      };
+    } catch (error) {
+      await session.abortTransaction();
+
+      logger.error('Error creating purchase', error, {
+        module: 'ShopService',
+        function: 'createPurchase',
+        userId
+      });
+
+      return {
+        success: false,
+        error: error.message
+      };
+    } finally {
+      session.endSession();
+    }
+  }
+
+  /**
+   * Group cart items by productId + productVersionId for quantity aggregation
+   * @param {Array} cartItems - Array of { productId, productVersionId?, quantity }
+   * @returns {Array} Grouped items with aggregated quantities
+   */
+  groupPurchaseItems(cartItems) {
+    const grouped = new Map();
+
+    for (const item of cartItems) {
+      // Key includes both productId and versionId to separate different versions
+      const key = `${item.productId}_${item.productVersionId || 'no_version'}`;
+
+      if (grouped.has(key)) {
+        // Aggregate quantity for same product + version
+        grouped.get(key).quantity += item.quantity;
+      } else {
+        // Create new grouped item
+        grouped.set(key, {
+          productId: item.productId,
+          productVersionId: item.productVersionId || null,
+          quantity: item.quantity
+        });
+      }
+    }
+
+    return Array.from(grouped.values());
   }
 
   /**
