@@ -502,14 +502,14 @@ export default {
               function: 'handleCancel',
               user: interaction.user.id
             });
-
           } else if (action === 'confirm') {
             // Process purchase
             const productCode = parts[3];
             const quantity = parseInt(parts[4]);
 
             // Import required models
-            const { ShopProduct, ShopProductVersion, ShopPurchase, ShopPurchaseItem, User } = await import('../database/models/index.js');
+            const { ShopProduct, ShopProductVersion, ShopPurchase, ShopPurchaseItem, User } =
+              await import('../database/models/index.js');
 
             // Get product
             const product = await ShopProduct.findOne({ code: productCode });
@@ -552,7 +552,8 @@ export default {
             if (productVersions && productVersions.length > 0) {
               // Random select versions for each quantity
               for (let i = 0; i < quantity; i++) {
-                const randomVersion = productVersions[Math.floor(Math.random() * productVersions.length)];
+                const randomVersion =
+                  productVersions[Math.floor(Math.random() * productVersions.length)];
                 selectedVersions.push(randomVersion);
               }
 
@@ -562,9 +563,9 @@ export default {
                 versionCounts[version.versionName] = (versionCounts[version.versionName] || 0) + 1;
               });
 
-              versionDetails = '\n\n🎲 **Phiên bản nhận được:**';
+              versionDetails = '\n\n**Phiên bản nhận được:**';
               Object.entries(versionCounts).forEach(([versionName, count]) => {
-                versionDetails += `\n• ${versionName}${count > 1 ? ` (x${count})` : ''}`;
+                versionDetails += `\n★ ${versionName}${count > 1 ? ` (x${count})` : ''}`;
               });
             }
 
@@ -575,7 +576,7 @@ export default {
             try {
               // Update user balance
               user.coins -= totalCost;
-              user.dailyIncome += (product.dailyIncome * quantity);
+              user.dailyIncome += product.dailyIncome * quantity;
               await user.save({ session });
 
               // Create purchase record
@@ -602,33 +603,33 @@ export default {
 
               // Success embed
               const successEmbed = createSuccessEmbed({
-                title: '🎉 Mua hàng thành công!',
+                title: 'Mua hàng thành công!',
                 description: `Bạn đã mua thành công **${product.name}**!${versionDetails}`,
                 fields: [
                   {
-                    name: '🏷️ Sản phẩm',
-                    value: `**${product.name}**\nMã: **${product.code}**`,
+                    name: 'Số lượng',
+                    value: `**${quantity}**`,
                     inline: false
                   },
                   {
-                    name: '📦 Số lượng',
-                    value: `**${quantity}**`,
-                    inline: true
-                  },
-                  {
-                    name: '💰 Chi phí',
+                    name: 'Thành tiền',
                     value: `**${totalCost.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                    inline: true
+                    inline: false
                   },
                   {
-                    name: '💵 Số dư mới',
+                    name: 'Số dư mới',
                     value: `**${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                    inline: true
+                    inline: false
                   },
                   {
-                    name: '📈 Thu nhập hàng ngày',
+                    name: 'Thu nhập hàng ngày',
                     value: `+**${(product.dailyIncome * quantity).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                    inline: true
+                    inline: false
+                  },
+                  {
+                    name: 'Thu nhập hiện tại',
+                    value: `**${user.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    inline: false
                   }
                 ]
               });
@@ -638,15 +639,17 @@ export default {
                 components: []
               });
 
-              logger.info(`Purchase successful: ${interaction.user.username} bought ${quantity}x ${product.name}`, {
-                module: 'BuyCommand',
-                function: 'handleConfirm',
-                user: interaction.user.id,
-                productCode: productCode,
-                quantity: quantity,
-                totalCost: totalCost
-              });
-
+              logger.info(
+                `Purchase successful: ${interaction.user.username} bought ${quantity}x ${product.name}`,
+                {
+                  module: 'BuyCommand',
+                  function: 'handleConfirm',
+                  user: interaction.user.id,
+                  productCode: productCode,
+                  quantity: quantity,
+                  totalCost: totalCost
+                }
+              );
             } catch (dbError) {
               await session.abortTransaction();
 
@@ -669,7 +672,6 @@ export default {
               session.endSession();
             }
           }
-
         } catch (error) {
           logger.error('Buy button interaction error', error, {
             module: 'BuyCommand',

@@ -85,29 +85,24 @@ export default {
         description: `Bạn có đồng ý mua **${product.name}** không?`,
         fields: [
           {
-            name: '🏷️ Sản phẩm',
-            value: `**${product.name}**\nMã: **${product.code}**`,
+            name: '📦 Số lượng',
+            value: `**${quantity}**`,
             inline: false
           },
           {
-            name: '📦 Số lượng',
-            value: `**${quantity}**`,
-            inline: true
-          },
-          {
-            name: '💰 Thành tiền',
+            name: 'Thành tiền',
             value: `**${totalCost.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
+            inline: false
           },
           {
-            name: '💵 Số dư hiện tại',
+            name: 'Số dư hiện tại',
             value: `**${currentBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
+            inline: false
           },
           {
-            name: '💵 Số dư sau thanh toán',
+            name: 'Số dư sau thanh toán',
             value: `**${newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
+            inline: false
           }
         ],
         footer: {
