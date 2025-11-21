@@ -115,21 +115,21 @@ async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userI
 
     // Create confirmation embed
     const confirmEmbed = createInfoEmbed({
-      title: '✅ Xác nhận nâng cấp VIP',
+      title: 'Xác nhận nâng cấp VIP',
       description: `Bạn có muốn dùng **${targetVip.costUpgrade.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} để nâng cấp lên **VIP ${targetVip.level}** không?`,
       fields: [
         {
-          name: '💰 Số dư hiện tại',
+          name: 'Số dư hiện tại',
           value: `**${currentCoins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-          inline: true
+          inline: false
         },
         {
-          name: '💰 Số dư sau nâng cấp',
+          name: 'Số dư sau nâng cấp',
           value: `**${(currentCoins - targetVip.costUpgrade).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-          inline: true
+          inline: false
         },
         {
-          name: '⭐ Quyền lợi VIP mới',
+          name: 'Quyền lợi VIP mới',
           value:
             `• Khả năng nhận ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${targetVip.multiplier}x**\n` +
             `• Hạn mức chuyển tiền: **${targetVip.dailyTransferLimit.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
