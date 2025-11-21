@@ -12,6 +12,17 @@ const __dirname = dirname(__filename);
  */
 export async function registerSlashCommands(client) {
   try {
+    // Skip slash command registration in dev environment
+    const isDev = process.env.NODE_ENV === 'dev';
+
+    if (isDev) {
+      logger.info('Skipping slash command registration in dev environment', {
+        module: 'SlashCommandCreate',
+        function: 'registerSlashCommands'
+      });
+      return;
+    }
+
     logger.info('Đang đăng ký slash commands...', {
       module: 'SlashCommandCreate',
       function: 'registerSlashCommands'
