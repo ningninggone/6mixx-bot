@@ -49,7 +49,7 @@ export function formatDuration(ms) {
  * @returns {string}
  */
 export function formatTransactionDescription(transaction, userId) {
-  const absAmount = Math.abs(transaction.amount);
+  const absAmount = Math.abs(transaction.amount).toLocaleString('vi-VN');
   const adminText = 'Quản trị viên';
 
   switch (transaction.type) {
