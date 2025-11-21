@@ -970,13 +970,13 @@ export default {
               await user.save({ session });
 
               // Create transaction record
-              await transactionService.createTransaction(
-                interaction.user.id,
-                'shop_purchase_album', // Type for album purchases
-                -totalCost,
-                product.name,
-                interaction.guild
-              );
+              await transactionService.logTransaction({
+                fromUserId: null, // System transaction
+                toUserId: interaction.user.id,
+                type: 'shop_purchase_album',
+                amount: -totalCost,
+                description: product.name
+              });
 
               // Create purchase record
               const purchase = new ShopPurchase({
