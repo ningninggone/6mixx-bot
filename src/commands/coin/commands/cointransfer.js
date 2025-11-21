@@ -58,7 +58,9 @@ export default {
       }
 
       // Lấy thông tin user và VIP
-      const senderUser = await User.findOne({ userId: message.author.id }).select('vipLevel dailyTransferAmount lastTransferDate').lean();
+      const senderUser = await User.findOne({ userId: message.author.id })
+        .select('vipLevel dailyTransferAmount lastTransferDate')
+        .lean();
       const vipLevel = senderUser?.vipLevel || 0;
       const vipData = getVipLevelByUserLevel(vipLevel);
 
@@ -72,7 +74,7 @@ export default {
 
       // Reset daily transfer amount nếu là ngày mới (Vietnam timezone)
       const now = new Date();
-      const vietnamTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+      const vietnamTime = new Date(now.getTime() + 7 * 60 * 60 * 1000);
       const today = vietnamTime.toISOString().split('T')[0];
       let currentDailyTransfer = senderUser?.dailyTransferAmount || 0;
 
@@ -121,7 +123,11 @@ export default {
       }
 
       // Thực hiện transfer amount
-      const transferResult = await coinService.transferCoins(message.author.id, targetUser.id, amount);
+      const transferResult = await coinService.transferCoins(
+        message.author.id,
+        targetUser.id,
+        amount
+      );
 
       if (!transferResult.success) {
         const embed = createErrorEmbed({
@@ -163,18 +169,21 @@ export default {
           targetUser.toString(),
           amount.toLocaleString()
         ),
-        fields: transferFee > 0 ? [
-          {
-            name: '💰 Phí chuyển tiền',
-            value: `**${transferFee.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (${(vipData.transferFee * 100).toFixed(1)}%)`,
-            inline: true
-          },
-          {
-            name: '📊 Tổng đã trừ',
-            value: `**${totalAmount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
-          }
-        ] : []
+        fields:
+          transferFee > 0
+            ? [
+                {
+                  name: '💰 Phí chuyển tiền',
+                  value: `**${transferFee.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (${(vipData.transferFee * 100).toFixed(1)}%)`,
+                  inline: true
+                },
+                {
+                  name: '📊 Tổng đã trừ',
+                  value: `**${totalAmount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                  inline: true
+                }
+              ]
+            : []
       });
 
       await message.reply({ embeds: [embed] });

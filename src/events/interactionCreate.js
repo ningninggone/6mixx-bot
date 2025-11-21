@@ -936,7 +936,7 @@ export default {
                   },
                   {
                     name: 'Thu nhập hiện tại',
-                    value: `**${user.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                    value: `**${(user.dailyIncome + product.dailyIncome * quantity).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                     inline: false
                   }
                 ]
@@ -992,7 +992,7 @@ export default {
                     },
                     {
                       name: 'Thu nhập hiện tại',
-                      value: `**${user.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                      value: `**${(user.dailyIncome + product.dailyIncome * quantity).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                       inline: false
                     }
                   ]
@@ -1109,7 +1109,7 @@ export default {
                     },
                     {
                       name: 'Thu nhập hiện tại',
-                      value: `**${user.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+                      value: `**${(user.dailyIncome + product.dailyIncome * quantity).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                       inline: false
                     }
                   ]
