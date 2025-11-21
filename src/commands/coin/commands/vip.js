@@ -1,9 +1,7 @@
 import {
   ActionRowBuilder,
   ButtonBuilder,
-  ButtonStyle,
-  StringSelectMenuBuilder,
-  StringSelectMenuOptionBuilder
+  ButtonStyle
 } from 'discord.js';
 import {
   createInfoEmbed,
@@ -57,23 +55,14 @@ async function executeVip(message) {
       color: '#FFD700'
     });
 
-    // Create select menu for VIP upgrades
-    const options = availableUpgrades.slice(0, 25).map(
-      (
-        vip // Discord limit is 25 options
-      ) =>
-        new StringSelectMenuOptionBuilder()
-          .setLabel(`VIP ${vip.level}`)
-          .setDescription(`${vip.multiplier}x coin, ${vip.dailyReward.toLocaleString()} daily`)
-          .setValue(`vip_upgrade_${vip.level}`)
-    );
+    // Create upgrade button
+    const upgradeButton = new ButtonBuilder()
+      .setCustomId(`vip_upgrade_${userId}`)
+      .setLabel('Nâng cấp')
+      .setStyle(ButtonStyle.Primary)
+      .setEmoji('⬆️');
 
-    const selectMenu = new StringSelectMenuBuilder()
-      .setCustomId('vip_upgrade_select')
-      .setPlaceholder('Chọn cấp VIP muốn nâng cấp')
-      .addOptions(options);
-
-    const row = new ActionRowBuilder().addComponents(selectMenu);
+    const row = new ActionRowBuilder().addComponents(upgradeButton);
 
     await message.reply({
       embeds: [embed],

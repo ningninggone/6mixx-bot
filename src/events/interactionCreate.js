@@ -9,6 +9,7 @@ import { createSuccessEmbed, createErrorEmbed } from '../utils/createEmbed.js';
 import { logger } from '../utils/logger.js';
 import { COIN_CONFIG } from '../commands/coin/utils/config.js';
 import { shopCache } from '../utils/shopCache.js';
+import { User } from '../database/models/User.js';
 
 /**
  * Event: interactionCreate
@@ -216,20 +217,35 @@ export default {
           return;
         }
 
-        // Handle VIP upgrade select menu
-        if (customId === 'vip_upgrade_select') {
+        // Handle VIP upgrade button
+        if (customId.startsWith('vip_upgrade_')) {
           try {
-            const selectedValue = interaction.values[0]; // vip_upgrade_{level}
-            const level = parseInt(selectedValue.split('_')[2]);
+            const parts = customId.split('_');
+            const userId = parts[2];
+
+            // Verify user
+            if (interaction.user.id !== userId) {
+              await interaction.reply({
+                content: '❌ Bạn không thể thực hiện hành động này!',
+                flags: MessageFlags.Ephemeral
+              });
+              return;
+            }
+
+            // Get user's next VIP level
+            const userDoc = await User.findOne({ userId }).select('vipLevel').lean();
+            const currentVipLevel = userDoc?.vipLevel || 0;
+            const nextVipLevel = currentVipLevel + 1;
 
             const { handleVipUpgradeConfirmation } = await import(
               '../commands/coin/commands/vip.js'
             );
-            await handleVipUpgradeConfirmation(interaction, level.toString(), interaction.user.id);
+            await handleVipUpgradeConfirmation(interaction, nextVipLevel.toString(), userId);
+
           } catch (error) {
-            logger.error('VIP select menu error', error, {
+            logger.error('VIP upgrade button error', error, {
               module: 'VipInteraction',
-              function: 'handleSelectMenu',
+              function: 'handleButton',
               user: interaction.user?.id,
               customId: customId
             });
