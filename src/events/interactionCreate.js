@@ -130,10 +130,10 @@ export default {
           return;
         }
 
-        // Handle shop subcategory select menu
-        if (customId === 'shop_subcategory_select') {
+        // Handle shop category buttons
+        if (customId.startsWith('shop_category_')) {
           try {
-            const subcategoryId = interaction.values[0];
+            const categoryId = customId.replace('shop_category_', '');
 
             // Import shop functions
             const shopModule = await import('../commands/coin/commands/shop.js');
@@ -142,6 +142,92 @@ export default {
               getProducts,
               createShopEmbed,
               createNavigationButtons,
+              createCategoryButtons,
+              createSubcategorySelect
+            } = shopModule;
+
+            // Get category details
+            const { ShopCategory } = await import('../database/models/ShopCategory.js');
+            const category = await ShopCategory.findById(categoryId);
+            if (!category) {
+              await interaction.reply({
+                content: '❌ Không tìm thấy danh mục!',
+                flags: MessageFlags.Ephemeral
+              });
+              return;
+            }
+
+            const subcategories = await getSubcategories(category._id);
+
+            if (subcategories.length === 0) {
+              await interaction.reply({
+                content: '❌ Danh mục này không có sản phẩm!',
+                flags: MessageFlags.Ephemeral
+              });
+              return;
+            }
+
+            const defaultSubcategory = subcategories[0];
+            const { products, totalPages } = await getProducts(
+              defaultSubcategory._id,
+              1,
+              COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+            );
+
+            // Create embed and components
+            const embed = createShopEmbed(products, category.name, defaultSubcategory.name, 1, totalPages);
+            const categoryButtons = createCategoryButtons(await shopModule.getCategories());
+            const subcategorySelect = createSubcategorySelect(subcategories, defaultSubcategory._id);
+
+            // Only show navigation buttons if there are more than 5 products (multiple pages)
+            const components =
+              totalPages > 1
+                ? [createNavigationButtons(1, totalPages, defaultSubcategory._id), ...categoryButtons, subcategorySelect]
+                : [...categoryButtons, subcategorySelect];
+
+            await interaction.update({
+              embeds: [embed],
+              components: components
+            });
+
+            logger.info('Shop category button clicked successfully', {
+              module: 'InteractionCreate',
+              function: 'shop_category_button',
+              user: interaction.user?.id,
+              category: category.name
+            });
+          } catch (error) {
+            logger.error('Shop category button error', error, {
+              module: 'InteractionCreate',
+              function: 'shop_category_button',
+              user: interaction.user?.id,
+              customId
+            });
+
+            if (!interaction.replied && !interaction.deferred) {
+              await interaction.reply({
+                content: '❌ Có lỗi xảy ra khi xử lý lựa chọn danh mục!',
+                flags: MessageFlags.Ephemeral
+              });
+            }
+          }
+          return;
+        }
+
+        // Handle shop subcategory select menu
+        if (customId === 'shop_subcategory_select') {
+          try {
+            const subcategoryId = interaction.values[0];
+
+            // Import shop functions
+            const shopModule = await import('../commands/coin/commands/shop.js');
+            const {
+              getCategories,
+              getSubcategories,
+              getProducts,
+              createShopEmbed,
+              createNavigationButtons,
+              createCategoryButtons,
               createSubcategorySelect
             } = shopModule;
 
@@ -196,10 +282,12 @@ export default {
             const newSubcategorySelect = createSubcategorySelect(subcategories, subcategoryId);
 
             // Only show navigation buttons if there are more than 5 products (multiple pages)
+            const categoryButtons = createCategoryButtons(await getCategories());
+
             const components =
               totalPages > 1
-                ? [createNavigationButtons(1, totalPages, subcategoryId), newSubcategorySelect]
-                : [newSubcategorySelect];
+                ? [createNavigationButtons(1, totalPages, subcategoryId), ...categoryButtons, newSubcategorySelect]
+                : [...categoryButtons, newSubcategorySelect];
 
             // Update message
             await interaction.update({
