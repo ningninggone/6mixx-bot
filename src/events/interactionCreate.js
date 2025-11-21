@@ -132,8 +132,12 @@ export default {
 
         // Handle shop category buttons
         if (customId.startsWith('shop_category_')) {
+          console.log('🔥 SHOP CATEGORY BUTTON CLICKED:', customId);
+
           try {
             const categoryId = customId.replace('shop_category_', '');
+
+            console.log('🔥 Extracted categoryId:', categoryId);
 
             logger.info('Shop category button clicked', {
               module: 'InteractionCreate',
@@ -155,15 +159,23 @@ export default {
               createSubcategorySelect
             } = shopModule;
 
+            console.log('🔥 Looking up category in database...');
+
             // Get category details
             const { ShopCategory } = await import('../database/models/ShopCategory.js');
             const category = await ShopCategory.findById(categoryId);
+
+            console.log('🔥 Category lookup result:', category ? 'FOUND: ' + category.name : 'NOT FOUND');
             if (!category) {
+              console.log('🔥 ERROR: Category not found, listing all categories...');
+              const allCats = await ShopCategory.find({}, 'name _id');
+              console.log('🔥 Available categories:', allCats.map(c => `${c.name} (${c._id})`));
+
               logger.error('Category not found in database', {
                 module: 'InteractionCreate',
                 function: 'shop_category_button',
                 categoryId,
-                availableCategories: await ShopCategory.find({}, 'name _id').then(cats => cats.map(c => ({ id: c._id, name: c.name })))
+                availableCategories: allCats.map(c => ({ id: c._id, name: c.name }))
               });
 
               await interaction.reply({
@@ -571,7 +583,7 @@ export default {
       // ============================================
       // SHOP BUTTONS
       // ============================================
-      if (customId.startsWith('shop_')) {
+      if (customId.startsWith('shop_') && !customId.startsWith('shop_category_')) {
         try {
           // Parse category from embed title
           const embedTitle = interaction.message.embeds[0]?.title || '';
