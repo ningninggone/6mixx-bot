@@ -4,6 +4,7 @@ import { confessionHandler } from '../commands/confession/index.js';
 import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
 import { coinHandler } from '../commands/coin/index.js';
 import { blackjackHandler } from '../commands/games/blackjack/index.js';
+import { transactionService } from '../commands/coin/services/index.js';
 import { createSuccessEmbed, createErrorEmbed } from '../utils/createEmbed.js';
 import { logger } from '../utils/logger.js';
 import { COIN_CONFIG } from '../commands/coin/utils/config.js';
@@ -924,10 +925,58 @@ export default {
             session.startTransaction();
 
             try {
-              // Update user balance
+              // Prepare cart items for proper aggregation
+              const cartItems = [];
+
+              if (hasVersions && selectedVersions.length > 0) {
+                // Group versions by versionId for quantity aggregation
+                const versionGroups = {};
+                selectedVersions.forEach(version => {
+                  const key = version._id.toString();
+                  versionGroups[key] = (versionGroups[key] || 0) + 1;
+                });
+
+                // Create cart items grouped by version
+                Object.entries(versionGroups).forEach(([versionId, qty]) => {
+                  cartItems.push({
+                    productId: product._id,
+                    productVersionId: versionId,
+                    quantity: qty
+                  });
+                });
+              } else {
+                // No versions, single cart item
+                cartItems.push({
+                  productId: product._id,
+                  productVersionId: null,
+                  quantity: quantity
+                });
+              }
+
+              // Create purchase using ShopService
+              const { shopService } = await import('../commands/coin/services/index.js');
+              const purchaseResult = await shopService.createPurchase(
+                interaction.user.id,
+                cartItems
+              );
+
+              if (!purchaseResult.success) {
+                throw new Error(purchaseResult.error || 'Failed to create purchase');
+              }
+
+              // Update user balance and daily income
               user.coins -= totalCost;
               user.dailyIncome += product.dailyIncome * quantity;
               await user.save({ session });
+
+              // Create transaction record
+              await transactionService.createTransaction(
+                interaction.user.id,
+                'shop_purchase_album', // Type for album purchases
+                -totalCost,
+                product.name,
+                interaction.guild
+              );
 
               // Create purchase record
               const purchase = new ShopPurchase({
