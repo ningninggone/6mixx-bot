@@ -45,7 +45,7 @@ async function executeVip(message) {
 
     // Create embed showing available upgrades for current page
     const fields = currentPageVips.map(vip => ({
-      name: `VIP ${vip.level}`,
+      name: `VIP ${vip.level}${vip.level === currentVipLevel ? ' (Hiện tại)' : ''}`,
       value:
         `• Phí nâng cấp: **${vip.costUpgrade.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
         `• Khả năng nhận ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${vip.multiplier}x**\n` +
@@ -397,7 +397,7 @@ async function updateVipEmbed(userId, page = 1) {
 
   // Create embed showing available upgrades for current page
   const fields = currentPageVips.map(vip => ({
-    name: `VIP ${vip.level}`,
+    name: `VIP ${vip.level}${vip.level === currentVipLevel ? ' (Hiện tại)' : ''}`,
     value:
       `• Phí nâng cấp: **${vip.costUpgrade.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
       `• Khả năng nhận ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${vip.multiplier}x**\n` +
