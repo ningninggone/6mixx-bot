@@ -780,7 +780,7 @@ export default {
 
             const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
             const { embed, components } = await updateVipEmbed(userIdNav, 1);
-            await interaction.update({ embeds: [embed], components: components });
+            await interaction.editReply({ embeds: [embed], components: components });
           } else if (customId.startsWith('vip_prev_')) {
             // vip_prev_{userId}
             const parts = customId.split('_');
@@ -802,7 +802,7 @@ export default {
 
             const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
             const { embed, components } = await updateVipEmbed(userIdNav, newPage);
-            await interaction.update({ embeds: [embed], components: components });
+            await interaction.editReply({ embeds: [embed], components: components });
           } else if (customId.startsWith('vip_next_')) {
             // vip_next_{userId}
             const parts = customId.split('_');
@@ -824,7 +824,7 @@ export default {
 
             const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
             const { embed, components } = await updateVipEmbed(userIdNav, newPage);
-            await interaction.update({ embeds: [embed], components: components });
+            await interaction.editReply({ embeds: [embed], components: components });
           } else if (customId.startsWith('vip_last_')) {
             // vip_last_{userId}
             const parts = customId.split('_');
@@ -845,7 +845,7 @@ export default {
 
             const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
             const { embed, components } = await updateVipEmbed(userIdNav, totalPages);
-            await interaction.update({ embeds: [embed], components: components });
+            await interaction.editReply({ embeds: [embed], components: components });
           } else if (customId.startsWith('vip_cancel_')) {
             // vip_cancel_{userId}
             const parts = customId.split('_');
