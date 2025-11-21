@@ -106,13 +106,15 @@ export default {
     const command = client.commands.get(commandName.toLowerCase());
 
     // Log command execution
-    logger.info(`Lệnh ${commandName} được gọi bởi ${message.author.username}`, {
+    const argsInfo = args.length > 0 ? ` với args: ${JSON.stringify(args)}` : '';
+    logger.info(`Lệnh ${commandName} được gọi bởi ${message.author.username}${argsInfo}`, {
       module: 'MessageCreate',
       function: 'execute',
       command: commandName,
       user: message.author.id,
       guild: message.guild?.id,
-      channel: message.channel?.id
+      channel: message.channel?.id,
+      args: args
     });
 
     if (!command) return;
