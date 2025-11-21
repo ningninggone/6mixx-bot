@@ -200,8 +200,8 @@ class ShopService {
       await transactionService.logTransaction({
         fromUserId: userId,
         amount: album.value,
-        type: 'shop_purchase_album',
-        description: album.name
+        type: 'shop_purchase',
+        description: `Mua 1 cái ${album.name}`
       });
 
       logger.info(`${userId} mua album ${album.name} với giá ${album.value} coin`, {
@@ -298,8 +298,8 @@ class ShopService {
       await transactionService.logTransaction({
         fromUserId: userId,
         amount: effectiveCost,
-        type: 'shop_purchase_upgrade',
-        description: upgrade.name
+        type: 'shop_purchase',
+        description: `Mua 1 cái ${upgrade.name}`
       });
 
       logger.info(

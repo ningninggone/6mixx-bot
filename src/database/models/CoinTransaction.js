@@ -29,8 +29,6 @@ const coinTransactionSchema = new mongoose.Schema(
         'wordchain',
         'confession_approve',
         'shop_purchase',
-        'shop_purchase_album',
-        'shop_purchase_upgrade',
         'giftcode',
         'baucua',
         'blackjack',
