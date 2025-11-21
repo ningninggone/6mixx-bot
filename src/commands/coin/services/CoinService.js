@@ -1,4 +1,4 @@
-import { userRepository, cacheRepository } from '../repositories/index.js';
+import { userRepository } from '../repositories/index.js';
 import { transactionService } from './TransactionService.js';
 import { cooldownService } from './CooldownService.js';
 import { COIN_CONFIG } from '../utils/config.js';

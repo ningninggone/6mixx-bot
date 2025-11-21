@@ -49,7 +49,7 @@ import { Confession } from '../../../database/models/Confession.js';
 
 // Coin integration
 import { User } from '../../../database/models/User.js';
-import { transactionService, cacheRepository } from '../../coin/index.js';
+import { transactionService } from '../../coin/index.js';
 import { COIN_CONFIG } from '../../coin/utils/config.js';
 
 /**

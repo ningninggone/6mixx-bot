@@ -6,7 +6,6 @@ import {
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { coinService, leaderboardService } from '../services/index.js';
-import { cacheRepository, userRepository } from '../repositories/index.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { logger } from '../../../utils/logger.js';
 

@@ -1,5 +1,5 @@
 import { User } from '../../../database/models/User.js';
-import { transactionService, cacheRepository } from '../../coin/index.js';
+import { transactionService } from '../../coin/index.js';
 import { COIN_CONFIG } from '../../coin/utils/config.js';
 import { logger } from '../../../utils/logger.js';
 
