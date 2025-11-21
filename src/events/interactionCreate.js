@@ -737,7 +737,7 @@ export default {
             // Verify user
             if (interaction.user.id !== userId) {
               console.log('User verification failed');
-              await interaction.followUp({
+              await interaction.reply({
                 content: '❌ Bạn không thể thực hiện hành động này!',
                 flags: MessageFlags.Ephemeral
               });
@@ -760,7 +760,7 @@ export default {
             const targetVipLevel = parseInt(parts[3]);
 
             if (interaction.user.id !== userId) {
-              await interaction.followUp({
+              await interaction.reply({
                 content: '❌ Bạn không thể thực hiện hành động này!',
                 flags: MessageFlags.Ephemeral
               });
@@ -774,7 +774,7 @@ export default {
             const userId = parts[2];
 
             if (interaction.user.id !== userId) {
-              await interaction.followUp({
+              await interaction.reply({
                 content: '❌ Bạn không thể thực hiện hành động này!',
                 flags: MessageFlags.Ephemeral
               });
