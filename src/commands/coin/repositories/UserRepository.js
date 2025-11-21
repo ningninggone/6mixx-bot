@@ -241,6 +241,45 @@ class UserRepository {
   }
 
   /**
+   * Get VIP leaderboard with pagination
+   * @param {number} page - Page number (1-based)
+   * @param {number} limit - Items per page
+   * @returns {Promise<{users: Array, totalUsers: number, totalPages: number}>}
+   */
+  async getVipLeaderboard(page = 1, limit = 10) {
+    try {
+      // Validate
+      if (page < 1) page = 1;
+      if (limit < 1) limit = 10;
+
+      const skip = (page - 1) * limit;
+
+      // Query with pagination - sort by vipLevel desc, then coins desc
+      const users = await User.find({ vipLevel: { $gt: 0 } })
+        .sort({ vipLevel: -1, coins: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean();
+
+      // Count total
+      const totalUsers = await User.countDocuments({ vipLevel: { $gt: 0 } });
+      const totalPages = Math.ceil(totalUsers / limit);
+
+      return {
+        users,
+        totalUsers,
+        totalPages
+      };
+    } catch (error) {
+      logger.error('[UserRepository] Error getting VIP leaderboard', error, {
+        module: 'UserRepository',
+        function: 'getVipLeaderboard'
+      });
+      return { users: [], totalUsers: 0, totalPages: 0 };
+    }
+  }
+
+  /**
    * Get user lastCoinAwardAt timestamp
    * @param {string} userId - Discord user ID
    * @returns {Promise<Date|null>}

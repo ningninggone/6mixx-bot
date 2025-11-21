@@ -4,7 +4,7 @@ import {
   createWarningEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
-import { leaderboardService, transactionService } from '../services/index.js';
+import { leaderboardService, transactionService, userRepository } from '../repositories/index.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { formatDate, formatTransactionDescription } from '../utils/helpers.js';
@@ -24,11 +24,146 @@ class CoinHandler {
     try {
       const customId = interaction.customId;
       const parts = customId.split('_');
-      if (parts.length !== 3 || parts[0] !== 'coinlb') return false;
+      if (parts.length < 3 || parts[0] !== 'coinlb') return false;
 
-      const action = parts[1]; // 'first', 'prev', 'next', 'last'
-      const currentPage = parseInt(parts[2]);
+      // Handle different button types
+      if (parts[1] === 'type') {
+        // Type switch: coinlb_type_vip_1 or coinlb_type_coins_1
+        const newType = parts[2]; // 'vip' or 'coins'
+        const currentPage = parseInt(parts[3]);
 
+        return await this.handleLeaderboardTypeSwitch(interaction, newType, currentPage);
+      } else {
+        // Navigation: coinlb_first_vip_1 or coinlb_next_coins_2
+        const action = parts[1]; // 'first', 'prev', 'next', 'last'
+        const type = parts[2]; // 'vip' or 'coins'
+        const currentPage = parseInt(parts[3]);
+
+        return await this.handleLeaderboardNavigation(interaction, action, type, currentPage);
+      }
+    } catch (error) {
+      logger.error('[CoinHandler] Error handling leaderboard button', error, {
+        module: 'CoinHandler',
+        function: 'handleLeaderboardButton',
+        user: interaction.user?.id
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Handle leaderboard type switching (VIP ↔ Coins)
+   */
+  async handleLeaderboardTypeSwitch(interaction, newType, page) {
+    try {
+      // Get leaderboard data for new type
+      const result = newType === 'vip'
+        ? await leaderboardService.getVipLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
+        : await leaderboardService.getLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+
+      if (!result.success || result.data.users.length === 0) {
+        const embed = createWarningEmbed({
+          title: newType === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
+          description: newType === 'vip' ? 'Chưa có người dùng VIP nào' : COIN_MESSAGES.INFO.LEADERBOARD_NO_USERS
+        });
+
+        await interaction.update({
+          embeds: [embed],
+          components: []
+        });
+        return true;
+      }
+
+      // Create description
+      let description = '';
+      for (const user of result.data.users) {
+        const displayName = `<@${user.userId}>`;
+
+        if (newType === 'vip') {
+          description += `**#${user.rank}** ${displayName} — **VIP ${user.vipLevel}** (${user.coins.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN})\n`;
+        } else {
+          description += `**#${user.rank}** ${displayName} — **${user.coins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
+        }
+      }
+
+      // Create embed
+      const title = newType === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : COIN_MESSAGES.INFO.LEADERBOARD_TITLE;
+      const embed = createSuccessEmbed({
+        title: title,
+        description: description.trim(),
+        footer: { text: `Trang ${page}/${result.data.totalPages}` }
+      });
+
+      // Create components
+      let components = [];
+
+      // Navigation buttons nếu có nhiều trang
+      if (result.data.totalPages > 1) {
+        const navRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder({
+            customId: `coinlb_first_${newType}_${page}`,
+            label: '⏪ Đầu',
+            style: ButtonStyle.Secondary,
+            disabled: page === 1
+          }),
+          new ButtonBuilder({
+            customId: `coinlb_prev_${newType}_${page}`,
+            label: '⬅️ Trước',
+            style: ButtonStyle.Secondary,
+            disabled: page === 1
+          }),
+          new ButtonBuilder({
+            customId: `coinlb_next_${newType}_${page}`,
+            label: 'Tiếp ➡️',
+            style: ButtonStyle.Secondary,
+            disabled: page >= result.data.totalPages
+          }),
+          new ButtonBuilder({
+            customId: `coinlb_last_${newType}_${page}`,
+            label: 'Cuối ⏩',
+            style: ButtonStyle.Secondary,
+            disabled: page >= result.data.totalPages
+          })
+        );
+        components.push(navRow);
+      }
+
+      // Type switch buttons
+      const typeRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder({
+          customId: `coinlb_type_vip_${page}`,
+          label: '⭐ VIP',
+          style: newType === 'vip' ? ButtonStyle.Primary : ButtonStyle.Secondary
+        }),
+        new ButtonBuilder({
+          customId: `coinlb_type_coins_${page}`,
+          label: '💰 MixxCoin',
+          style: newType === 'coins' ? ButtonStyle.Primary : ButtonStyle.Secondary
+        })
+      );
+      components.push(typeRow);
+
+      await interaction.update({
+        embeds: [embed],
+        components: components
+      });
+
+      return true;
+    } catch (error) {
+      logger.error('[CoinHandler] Error handling leaderboard type switch', error, {
+        module: 'CoinHandler',
+        function: 'handleLeaderboardTypeSwitch',
+        user: interaction.user?.id
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Handle leaderboard navigation (first, prev, next, last)
+   */
+  async handleLeaderboardNavigation(interaction, action, type, currentPage) {
+    try {
       // Calculate new page
       let newPage = currentPage;
       if (action === 'first') {
@@ -38,14 +173,16 @@ class CoinHandler {
       } else if (action === 'next') {
         newPage = currentPage + 1;
       } else if (action === 'last') {
-        newPage = await leaderboardService.getTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+        const totalPages = type === 'vip'
+          ? await this.getVipTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
+          : await leaderboardService.getTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+        newPage = totalPages;
       }
 
       // Get new leaderboard data
-      const result = await leaderboardService.getLeaderboard(
-        newPage,
-        COIN_CONFIG.LEADERBOARD_PAGE_SIZE
-      );
+      const result = type === 'vip'
+        ? await leaderboardService.getVipLeaderboard(newPage, COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
+        : await leaderboardService.getLeaderboard(newPage, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
 
       if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
@@ -374,6 +511,22 @@ class CoinHandler {
         style: currentFilter === 'outgoing' ? ButtonStyle.Primary : ButtonStyle.Secondary
       })
     );
+  }
+
+  /**
+   * Get total pages for VIP leaderboard
+   */
+  async getVipTotalPages(limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE) {
+    try {
+      const result = await userRepository.getVipLeaderboard(1, limit);
+      return Math.min(result.totalPages, COIN_CONFIG.MAX_LEADERBOARD_PAGES);
+    } catch (error) {
+      logger.error('[CoinHandler] Error getting VIP total pages', error, {
+        module: 'CoinHandler',
+        function: 'getVipTotalPages'
+      });
+      return 1;
+    }
   }
 }
 
