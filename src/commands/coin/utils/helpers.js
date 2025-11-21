@@ -1,45 +1,5 @@
 import { COIN_CONFIG } from './config.js';
-import { LEADERBOARD_MEDALS, TIME_CONSTANTS } from './constants.js';
-
-/**
- * Format coin amount with emoji
- * @param {number} amount - Coin amount
- * @returns {string}
- */
-export function formatCoinAmount(amount) {
-  return `${amount.toLocaleString('en-US')} $ {COIN_CONFIG.EMOJI_MIXX_COIN}`;
-}
-
-/**
- * Format duration in milliseconds to readable string
- * @param {number} ms - Milliseconds
- * @returns {string}
- */
-export function formatDuration(ms) {
-  if (ms <= 0) return '0 giây';
-
-  const seconds = Math.floor(ms / TIME_CONSTANTS.SECOND);
-  const minutes = Math.floor(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-  const days = Math.floor(hours / 24);
-
-  if (days > 0) {
-    const remainingHours = hours % 24;
-    return remainingHours > 0 ? `${days} ngày ${remainingHours} giờ` : `${days} ngày`;
-  }
-
-  if (hours > 0) {
-    const remainingMinutes = minutes % 60;
-    return remainingMinutes > 0 ? `${hours} giờ ${remainingMinutes} phút` : `${hours} giờ`;
-  }
-
-  if (minutes > 0) {
-    const remainingSeconds = seconds % 60;
-    return remainingSeconds > 0 ? `${minutes} phút ${remainingSeconds} giây` : `${minutes} phút`;
-  }
-
-  return `${seconds} giây`;
-}
+import { LEADERBOARD_MEDALS } from './constants.js';
 
 /**
  * Format transaction description based on type and details
