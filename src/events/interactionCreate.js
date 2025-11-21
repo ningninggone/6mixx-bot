@@ -215,6 +215,83 @@ export default {
           return;
         }
 
+        // Handle balo subcategory select menu
+        if (customId === 'balo_subcategory_select') {
+          try {
+            const subcategoryName = interaction.values[0];
+
+            // Import balo functions
+            const baloModule = await import('../commands/coin/commands/balo.js');
+            const {
+              getInventoryCategories,
+              getInventoryProducts,
+              createInventoryEmbed,
+              createNavigationButtons,
+              createInventorySubcategorySelect
+            } = baloModule;
+
+            // Parse category from embed title (format: "🎒 Balo của [user] - [Category]")
+            const embedTitle = interaction.message.embeds[0]?.title || '';
+            const categoryNameMatch = embedTitle.match(/🎒 Balo của .+ - (.+)/);
+            if (!categoryNameMatch) {
+              await interaction.reply({
+                content: '❌ Không thể xác định danh mục!',
+                flags: MessageFlags.Ephemeral
+              });
+              return;
+            }
+
+            const categoryName = categoryNameMatch[1];
+
+            // Get user's inventory categories
+            const categories = await getInventoryCategories(interaction.user.id);
+
+            // Find category by name
+            const category = categories.find(cat =>
+              cat.name.toLowerCase() === categoryName.toLowerCase()
+            );
+            if (!category) {
+              await interaction.reply({
+                content: '❌ Không tìm thấy danh mục!',
+                flags: MessageFlags.Ephemeral
+              });
+              return;
+            }
+
+            // Get products for selected subcategory
+            const { products, totalPages } = await getInventoryProducts(
+              interaction.user.id,
+              subcategoryName,
+              1,
+              COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+            );
+
+            // Create embed and components
+            const newEmbed = createInventoryEmbed(products, category.name, subcategoryName, 1, totalPages, interaction.user);
+            const newSubcategorySelect = createInventorySubcategorySelect(
+              Array.from(category.subcategories.values()),
+              subcategoryName
+            );
+
+            const components = totalPages > 1
+              ? [createNavigationButtons(1, totalPages, subcategoryName), newSubcategorySelect]
+              : [newSubcategorySelect];
+
+            // Update message
+            await interaction.update({
+              embeds: [newEmbed],
+              components: components
+            });
+          } catch (error) {
+            console.error('Balo select menu error:', error);
+            await interaction.reply({
+              content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
+              flags: MessageFlags.Ephemeral
+            });
+          }
+          return;
+        }
+
         // Handle help select menu
         if (customId === 'help_select') {
           const { executeHelpCommand } = await import('../commands/general/help.js');
@@ -457,6 +534,125 @@ export default {
           }
         } catch (error) {
           console.error('Shop button error:', error);
+          await interaction.reply({
+            content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
+            flags: MessageFlags.Ephemeral
+          });
+        }
+        return;
+      }
+
+      // Handle balo navigation buttons
+      if (customId.startsWith('balo_')) {
+        try {
+          // Parse category from embed title (format: "🎒 Balo của [user] - [Category]")
+          const embedTitle = interaction.message.embeds[0]?.title || '';
+          const categoryNameMatch = embedTitle.match(/🎒 Balo của .+ - (.+)/);
+          if (!categoryNameMatch) {
+            await interaction.reply({
+              content: '❌ Không thể xác định danh mục!',
+              flags: MessageFlags.Ephemeral
+            });
+            return;
+          }
+
+          const categoryName = categoryNameMatch[1];
+
+          // Get user's inventory categories
+          const baloModule = await import('../commands/coin/commands/balo.js');
+          const { getInventoryCategories, getInventoryProducts, createInventoryEmbed, createNavigationButtons, createInventorySubcategorySelect } = baloModule;
+
+          const categories = await getInventoryCategories(interaction.user.id);
+          const category = categories.find(cat => cat.name.toLowerCase() === categoryName.toLowerCase());
+
+          if (!category) {
+            await interaction.reply({
+              content: '❌ Không tìm thấy danh mục!',
+              flags: MessageFlags.Ephemeral
+            });
+            return;
+          }
+
+          // Parse subcategory name from button customId (format: balo_action_subcategoryName)
+          const customIdParts = customId.split('_');
+          if (customIdParts.length < 3) {
+            await interaction.reply({
+              content: '❌ Lỗi định dạng button!',
+              flags: MessageFlags.Ephemeral
+            });
+            return;
+          }
+
+          // Get subcategory name (may be multiple parts joined by _)
+          const subcategoryName = customIdParts.slice(2).join('_').replace(/_/g, ' ');
+
+          // Find subcategory by name
+          const subcategory = Array.from(category.subcategories.values())
+            .find(sub => sub.name.toLowerCase() === subcategoryName.toLowerCase());
+
+          if (!subcategory) {
+            await interaction.reply({
+              content: '❌ Không tìm thấy danh mục con!',
+              flags: MessageFlags.Ephemeral
+            });
+            return;
+          }
+
+          // Parse action and current page
+          const action = customIdParts[1];
+          let newPage = 1;
+          const totalPages = Math.ceil(subcategory.products.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE);
+
+          switch (action) {
+            case 'first':
+              newPage = 1;
+              break;
+            case 'prev':
+              newPage = Math.max(1, (parseInt(customIdParts[3]) || 1) - 1);
+              break;
+            case 'next':
+              newPage = Math.min(totalPages, (parseInt(customIdParts[3]) || 1) + 1);
+              break;
+            case 'last':
+              newPage = totalPages;
+              break;
+            default:
+              newPage = 1;
+          }
+
+          // Update embed if page changed
+          const { products } = await getInventoryProducts(
+            interaction.user.id,
+            subcategory.name,
+            newPage,
+            COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+          );
+
+          // Create new embed and components
+          const newEmbed = createInventoryEmbed(
+            products,
+            category.name,
+            subcategory.name,
+            newPage,
+            totalPages,
+            interaction.user
+          );
+          const newSubcategorySelect = createInventorySubcategorySelect(
+            Array.from(category.subcategories.values()),
+            subcategory.name
+          );
+
+          const components = totalPages > 1
+            ? [createNavigationButtons(newPage, totalPages, subcategory.name), newSubcategorySelect]
+            : [newSubcategorySelect];
+
+          // Update message
+          await interaction.update({
+            embeds: [newEmbed],
+            components: components
+          });
+        } catch (error) {
+          console.error('Balo button error:', error);
           await interaction.reply({
             content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
             flags: MessageFlags.Ephemeral

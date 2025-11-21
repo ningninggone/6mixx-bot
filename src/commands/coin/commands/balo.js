@@ -1,8 +1,4 @@
-import {
-  createInfoEmbed,
-  createWarningEmbed,
-  createErrorEmbed
-} from '../../../utils/createEmbed.js';
+import { createInfoEmbed, createErrorEmbed } from '../../../utils/createEmbed.js';
 import { shopService, coinService } from '../services/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
@@ -10,61 +6,14 @@ import { logger } from '../../../utils/logger.js';
 import {
   ActionRowBuilder,
   StringSelectMenuBuilder,
+  StringSelectMenuOptionBuilder,
   ButtonBuilder,
-  ButtonStyle,
-  ComponentType,
-  MessageFlags
+  ButtonStyle
 } from 'discord.js';
 import { shopCache } from '../../../utils/shopCache.js';
 
 // Inventory cache key
 const INVENTORY_CACHE_KEY = userId => `inventory_${userId}`;
-
-// Create category list embed
-function createCategoryListEmbed(categories, user) {
-  const embed = createInfoEmbed({
-    title: `🎒 Balo của ${user.username}`,
-    description:
-      'Vui lòng lựa chọn danh mục để xem các sản phẩm hiện có\n\n**Cách sử dụng:**\n`.balo <tên danh mục>`',
-    fields: categories.map((category, index) => ({
-      name: `${index + 1}. ${category.name}`,
-      value: `*${Array.from(category.subcategories.values()).length} loại sản phẩm*`,
-      inline: true
-    }))
-  });
-
-  return embed;
-}
-
-// Create subcategory list embed for a specific category
-function createSubcategoryListEmbed(category, user) {
-  const subcategories = Array.from(category.subcategories.values());
-
-  const embed = createInfoEmbed({
-    title: `🎒 Balo của ${user.username} - ${category.name}`,
-    description: `**Tổng cộng:** ${subcategories.reduce((sum, sub) => sum + sub.products.length, 0)} sản phẩm`,
-    fields: subcategories.map((subcategory, index) => {
-      const productCount = subcategory.products.length;
-      return {
-        name: `${index + 1}. ${subcategory.name}`,
-        value: `*${productCount} sản phẩm*`,
-        inline: false
-      };
-    })
-  });
-
-  return embed;
-}
-
-// Get category by name (case insensitive)
-function getCategoryByName(categories, categoryName) {
-  const normalizedName = categoryName.toLowerCase().trim();
-  return categories.find(
-    cat =>
-      cat.name.toLowerCase().includes(normalizedName) ||
-      normalizedName.includes(cat.name.toLowerCase())
-  );
-}
 
 // Get user's inventory categories
 async function getInventoryCategories(userId) {
@@ -85,7 +34,6 @@ async function getInventoryCategories(userId) {
       // Group purchases by category
       const categoryMap = new Map();
 
-      // Process purchases efficiently using reduce
       result.purchases.forEach(purchase => {
         if (!categoryMap.has(purchase.category)) {
           categoryMap.set(purchase.category, {
@@ -189,86 +137,267 @@ function groupProductsByType(products) {
     }));
 }
 
-// Create inventory embed
-function createInventoryEmbed(products, subcategoryName, currentPage, totalPages, user) {
-  const startIndex = (currentPage - 1) * COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE;
-  const endIndex = startIndex + COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE;
-  const paginatedProducts = products.slice(startIndex, endIndex);
+// Show balo categories overview
+async function showBaloCategories(message) {
+  try {
+    const userId = message.author.id;
+    const categories = await getInventoryCategories(userId);
 
-  logger.info(`Creating inventory embed`, {
-    subcategoryName,
-    currentPage,
-    totalPages,
-    productsCount: products.length,
-    paginatedCount: paginatedProducts.length
-  });
+    if (categories.length === 0) {
+      const balance = await coinService.getUserBalance(userId);
+      const embed = createInfoEmbed({
+        title: '🎒 Balo trống',
+        description: `Bạn chưa sở hữu sản phẩm nào trong cửa hàng!\n\nSố dư hiện tại: **${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+        fields: [
+          {
+            name: '💡 Mẹo',
+            value: 'Sử dụng lệnh `.shop` để xem và mua sản phẩm!',
+            inline: false
+          }
+        ]
+      });
+      return message.reply({ embeds: [embed] });
+    }
 
-  // Calculate total value
-  const totalValue = products.reduce((sum, p) => sum + (p.totalPrice || 0), 0);
+    // Create fields for each category with their subcategories
+    const fields = [];
+    for (const category of categories) {
+      const subcategories = Array.from(category.subcategories.values());
+      let subcategoryList = '';
 
-  const embed = createInfoEmbed({
-    title: `🎒 Balo của ${user.username} - ${subcategoryName}`,
-    description: `*Tổng cộng: ${products.length} sản phẩm*`,
-    fields: paginatedProducts.map((product, index) => {
-      const productNumber = startIndex + index + 1;
-
-      let value = `Mã sản phẩm: ${product.productCode || 'N/A'}\n`;
-      value += `Giá sản phẩm: ${(product.price || 0).toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
-      value += `Tiền nhận hàng ngày: ${(product.totalDailyIncome || 0).toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
-
-      if (product.versions && product.versions.length > 0) {
-        value += `Các phiên bản${product.versions.length > 1 ? ' (nhận ngẫu nhiên)' : ''}:\n`;
-        product.versions.forEach(([versionName, quantity]) => {
-          value += `★ ${versionName} (x${quantity})\n`;
+      if (subcategories.length === 0) {
+        subcategoryList = 'Không có danh mục con';
+      } else {
+        subcategories.forEach((sub, index) => {
+          subcategoryList += `${index + 1}. ${sub.name}\n`;
         });
       }
 
-      const displayName =
-        product.totalQuantity > 1
-          ? `${product.productName} (x${product.totalQuantity})`
-          : product.productName;
-
-      return {
-        name: `${productNumber}. ${displayName}`,
-        value: value.trim(),
+      fields.push({
+        name: category.name,
+        value: subcategoryList,
         inline: false
-      };
-    }),
-    footer: {
-      text: `Trang ${currentPage}/${totalPages} • Tổng giá trị: ${totalValue.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}`
+      });
     }
+
+    const embed = createInfoEmbed({
+      title: '🎒 Balo của bạn',
+      description:
+        'Vui lòng lựa chọn danh mục để xem các sản phẩm hiện có\n\n**Cách sử dụng:**\n`.balo <tên danh mục>`\n\n**Ví dụ:**\n`.balo album`\n`.balo merch`\n`.balo fanlight`',
+      fields: fields,
+      hasTimestamp: true,
+      color: '#FF6B9D' // Custom color for balo
+    });
+
+    await message.reply({
+      embeds: [embed]
+    });
+  } catch (error) {
+    logger.error('Balo categories error', error, {
+      module: 'BaloCommand',
+      function: 'showBaloCategories',
+      user: message.author?.id
+    });
+
+    const embed = createErrorEmbed({
+      title: 'Lỗi tải balo',
+      description: '❌ Có lỗi xảy ra khi tải balo!'
+    });
+    await message.reply({ embeds: [embed] });
+  }
+}
+
+// Get inventory products by subcategory name with pagination
+async function getInventoryProducts(
+  userId,
+  subcategoryName,
+  page = 1,
+  limit = COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+) {
+  const cacheKey = `inventory_products_${userId}_${subcategoryName}_${page}_${limit}`;
+  let result = shopCache.get(cacheKey);
+
+  if (!result) {
+    // Get user's grouped inventory and find the subcategory
+    const categories = await getInventoryCategories(userId);
+
+    let targetSubcategory = null;
+    for (const category of categories) {
+      for (const subcategory of category.subcategories) {
+        if (subcategory.name.toLowerCase() === subcategoryName.toLowerCase()) {
+          targetSubcategory = subcategory;
+          break;
+        }
+      }
+      if (targetSubcategory) break;
+    }
+
+    if (!targetSubcategory) {
+      return { products: [], totalPages: 0, total: 0 };
+    }
+
+    const products = targetSubcategory.products || [];
+    const skip = (page - 1) * limit;
+    const paginatedProducts = products.slice(skip, skip + limit);
+
+    const total = products.length;
+    const totalPages = Math.ceil(total / limit);
+
+    result = { products: paginatedProducts, totalPages, total };
+    shopCache.set(cacheKey, result);
+  }
+
+  return result;
+}
+
+// Show balo by category name
+async function showBaloByCategoryName(message, categoryName) {
+  try {
+    const userId = message.author.id;
+    const user = message.author;
+    const categories = await getInventoryCategories(userId);
+
+    // Find category by name (case insensitive)
+    const category = categories.find(cat => cat.name.toLowerCase() === categoryName.toLowerCase());
+
+    if (!category) {
+      const embed = createErrorEmbed({
+        title: 'Danh mục không tồn tại',
+        description: `❌ Không tìm thấy danh mục "${categoryName}"!\n\n**Danh mục có sẵn:**\n${categories.map(cat => `- ${cat.name}`).join('\n')}`
+      });
+      return message.reply({ embeds: [embed] });
+    }
+
+    const subcategories = Array.from(category.subcategories.values());
+
+    if (subcategories.length === 0) {
+      const embed = createErrorEmbed({
+        title: 'Danh mục trống',
+        description: '❌ Không có danh mục con nào trong danh mục này!'
+      });
+      return message.reply({ embeds: [embed] });
+    }
+
+    const defaultSubcategory = subcategories[0];
+    const { products, totalPages } = await getInventoryProducts(
+      userId,
+      defaultSubcategory.name,
+      1,
+      COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+    );
+
+    // Create embed and components
+    const embed = createInventoryEmbed(
+      products,
+      category.name,
+      defaultSubcategory.name,
+      1,
+      totalPages,
+      user
+    );
+    const subcategorySelect = createInventorySubcategorySelect(
+      subcategories,
+      defaultSubcategory.name
+    );
+
+    // Only show navigation buttons if there are more than 5 products (multiple pages)
+    const components =
+      totalPages > 1
+        ? [createNavigationButtons(1, totalPages, defaultSubcategory._id), subcategorySelect]
+        : [subcategorySelect];
+
+    await message.reply({
+      embeds: [embed],
+      components: components
+    });
+
+    // Select menu and button interactions will be handled in interactionCreate.js
+
+    logger.info('Balo command setup completed successfully', {
+      module: 'BaloCommand',
+      function: 'showBaloByCategoryName'
+    });
+  } catch (error) {
+    logger.error('Balo by category name error', error, {
+      module: 'BaloCommand',
+      function: 'showBaloByCategoryName',
+      user: message.author?.id
+    });
+
+    const embed = createErrorEmbed({
+      title: 'Lỗi tải balo',
+      description: '❌ Có lỗi xảy ra khi tải balo!'
+    });
+    await message.reply({ embeds: [embed] });
+  }
+}
+
+// Create inventory embed
+function createInventoryEmbed(
+  products,
+  categoryName,
+  subcategoryName,
+  currentPage,
+  totalPages,
+  user
+) {
+  const fields = products.map((product, index) => {
+    // Calculate product number based on current page and position
+    const itemsPerPage = COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE;
+    const productNumber = (currentPage - 1) * itemsPerPage + index + 1;
+
+    let value = `- Mã sản phẩm: **${product.productCode || 'N/A'}**\n`;
+    value += `- Giá sản phẩm: **${product.price.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
+    value += `- Tiền nhận hàng ngày: **${product.totalDailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+
+    if (product.versions && product.versions.length > 0) {
+      value += '\n- Các phiên bản (nhận ngẫu nhiên):';
+      product.versions.forEach(([versionName, quantity]) => {
+        value += `\n★ *${versionName}* (x${quantity})`;
+      });
+    }
+
+    return {
+      name: `${productNumber}. ${product.productName}`,
+      value: value,
+      inline: false
+    };
   });
 
-  return embed;
+  return createInfoEmbed({
+    title: `🎒 Balo của ${user.username} - ${categoryName}`,
+    fields: fields,
+    footer: {
+      text: `Trang ${currentPage}/${totalPages}`
+    },
+    hasTimestamp: true,
+    color: '#FF6B9D' // Custom color for balo
+  });
 }
 
 // Create navigation buttons
-function createInventoryNavigationButtons(currentPage, totalPages, subcategoryId) {
-  if (totalPages <= 1) return null;
-
+function createNavigationButtons(currentPage, totalPages, subcategoryId) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
-      .setCustomId(`inventory_first_${subcategoryId}`)
+      .setCustomId(`balo_first_${subcategoryId}`)
       .setLabel(COIN_MESSAGES.BUTTON_LABELS.FIRST)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === 1),
+
     new ButtonBuilder()
-      .setCustomId(`inventory_prev_${subcategoryId}`)
+      .setCustomId(`balo_prev_${subcategoryId}`)
       .setLabel(COIN_MESSAGES.BUTTON_LABELS.PREV)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === 1),
+
     new ButtonBuilder()
-      .setCustomId(`inventory_page_${currentPage}_${totalPages}_${subcategoryId}`)
-      .setLabel(`${currentPage}/${totalPages}`)
-      .setStyle(ButtonStyle.Secondary)
-      .setDisabled(true),
-    new ButtonBuilder()
-      .setCustomId(`inventory_next_${subcategoryId}`)
+      .setCustomId(`balo_next_${subcategoryId}`)
       .setLabel(COIN_MESSAGES.BUTTON_LABELS.NEXT)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === totalPages),
+
     new ButtonBuilder()
-      .setCustomId(`inventory_last_${subcategoryId}`)
+      .setCustomId(`balo_last_${subcategoryId}`)
       .setLabel(COIN_MESSAGES.BUTTON_LABELS.LAST)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === totalPages)
@@ -276,23 +405,51 @@ function createInventoryNavigationButtons(currentPage, totalPages, subcategoryId
 }
 
 // Create subcategory select menu
-function createInventorySubcategorySelect(subcategories, defaultSubcategoryName) {
-  return new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder()
-      .setCustomId('inventory_subcategory_select')
-      .setPlaceholder('Chọn danh mục con')
-      .addOptions(
-        subcategories.map(subcategory => ({
-          label:
-            subcategory.name.length > 25
-              ? subcategory.name.substring(0, 22) + '...'
-              : subcategory.name,
-          value: subcategory.name,
-          default: subcategory.name === defaultSubcategoryName
-        }))
-      )
-  );
+function createInventorySubcategorySelect(subcategories, selectedSubcategoryName = null) {
+  const options = subcategories.map(sub => {
+    // Truncate name if too long for select option (max 100 chars)
+    const label = sub.name.length > 100 ? sub.name.substring(0, 97) + '...' : sub.name;
+    const value = sub.name; // Use name as value since inventory subcategories don't have _id
+    const isSelected = selectedSubcategoryName && value === selectedSubcategoryName;
+
+    const option = new StringSelectMenuOptionBuilder().setLabel(label).setValue(value);
+
+    if (isSelected) {
+      option.setDefault(true);
+    }
+
+    return option;
+  });
+
+  const select = new StringSelectMenuBuilder()
+    .setCustomId('balo_subcategory_select')
+    .setPlaceholder('Chọn danh mục con')
+    .addOptions(options);
+
+  return new ActionRowBuilder().addComponents(select);
 }
+
+// Main balo command execution
+async function executeBalo(message, args) {
+  const categoryName = args[0]?.toLowerCase();
+
+  if (!categoryName) {
+    // Show overview without select menu
+    await showBaloCategories(message);
+  } else {
+    // Show specific category by name
+    await showBaloByCategoryName(message, categoryName);
+  }
+}
+
+// Export các hàm cần thiết cho interaction handlers
+export {
+  getInventoryCategories,
+  getInventoryProducts,
+  createInventoryEmbed,
+  createNavigationButtons,
+  createInventorySubcategorySelect
+};
 
 export default {
   name: 'balo',
@@ -301,667 +458,28 @@ export default {
 
   async execute(message, args) {
     try {
-      const userId = message.author.id;
-      const user = message.author;
-
-      logger.info('Starting balo command execution', { userId, username: user.username });
-
-      // Get user's inventory categories
-      const categories = await getInventoryCategories(userId);
-
-      logger.info(`Retrieved ${categories.length} categories`, { userId });
-
-      if (categories.length === 0) {
-        logger.info('User has no inventory categories', { userId });
-        const balance = await coinService.getUserBalance(userId);
-        const embed = createInfoEmbed({
-          title: '🎒 Balo trống',
-          description: `Bạn chưa sở hữu sản phẩm nào trong cửa hàng!\n\nSố dư hiện tại: **${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-          fields: [
-            {
-              name: '💡 Mẹo',
-              value: 'Sử dụng lệnh `.shop` để xem và mua sản phẩm!',
-              inline: false
-            }
-          ]
-        });
-        return message.reply({ embeds: [embed] });
-      }
-
-      // Check if user provided a category argument
-      const categoryArg = args[0]?.toLowerCase();
-
-      if (!categoryArg) {
-        // No category specified - show category list
-        logger.info('No category specified, showing category list', { userId });
-
-        const embed = createCategoryListEmbed(categories, user);
-
-        // Add category selection buttons
-        const categoryButtons = categories.slice(0, 5).map(category =>
-          new ButtonBuilder()
-            .setCustomId(`balo_category_${category.name.toLowerCase().replace(/\s+/g, '_')}`)
-            .setLabel(category.name)
-            .setStyle(ButtonStyle.Secondary)
-        );
-
-        const components = [];
-        if (categoryButtons.length > 0) {
-          const row = new ActionRowBuilder().addComponents(categoryButtons);
-          components.push(row);
-        }
-
-        const response = await message.reply({ embeds: [embed], components });
-
-        // Set up collector for category selection
-        const collector = response.createMessageComponentCollector({
-          componentType: ComponentType.Button,
-          time: 300000 // 5 minutes
-        });
-
-        collector.on('collect', async interaction => {
-          if (interaction.user.id !== message.author.id) {
-            await interaction.reply({
-              content: '❌ Chỉ người dùng lệnh mới có thể thao tác với balo!',
-              flags: MessageFlags.Ephemeral
-            });
-            return;
-          }
-
-          try {
-            const customId = interaction.customId;
-
-            if (customId.startsWith('balo_category_')) {
-              const categoryName = customId.replace('balo_category_', '').replace(/_/g, ' ');
-              const selectedCategory = getCategoryByName(categories, categoryName);
-
-              if (selectedCategory) {
-                const subEmbed = createSubcategoryListEmbed(selectedCategory, user);
-
-                // Add subcategory selection buttons
-                const subcategories = Array.from(selectedCategory.subcategories.values());
-                const subcategoryButtons = subcategories.slice(0, 4).map(subcategory =>
-                  new ButtonBuilder()
-                    .setCustomId(
-                      `balo_subcategory_${selectedCategory.name.toLowerCase().replace(/\s+/g, '_')}_${subcategory.name.toLowerCase().replace(/\s+/g, '_')}`
-                    )
-                    .setLabel(
-                      subcategory.name.length > 20
-                        ? subcategory.name.substring(0, 17) + '...'
-                        : subcategory.name
-                    )
-                    .setStyle(ButtonStyle.Primary)
-                );
-
-                const subComponents = [];
-                if (subcategoryButtons.length > 0) {
-                  const row = new ActionRowBuilder().addComponents(subcategoryButtons);
-                  subComponents.push(row);
-                }
-
-                await interaction.update({ embeds: [subEmbed], components: subComponents });
-
-                // Create collector for subcategory interactions
-                const subCollector = interaction.message.createMessageComponentCollector({
-                  componentType: ComponentType.Button,
-                  time: 300000
-                });
-
-                subCollector.on('collect', async subInteraction => {
-                  if (subInteraction.user.id !== message.author.id) {
-                    await subInteraction.reply({
-                      content: '❌ Chỉ người dùng lệnh mới có thể thao tác với balo!',
-                      flags: MessageFlags.Ephemeral
-                    });
-                    return;
-                  }
-
-                  try {
-                    const subCustomId = subInteraction.customId;
-
-                    if (subCustomId.startsWith('balo_subcategory_')) {
-                      const parts = subCustomId.split('_');
-                      const subcategoryName = parts.slice(3).join('_').replace(/_/g, ' ');
-
-                      const subcategory = Array.from(selectedCategory.subcategories.values()).find(
-                        sub => sub.name.toLowerCase() === subcategoryName.toLowerCase()
-                      );
-
-                      if (subcategory) {
-                        const products = subcategory.products;
-                        const totalPages = Math.ceil(
-                          products.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
-                        );
-
-                        const productEmbed = createInventoryEmbed(
-                          products,
-                          subcategory.name,
-                          1,
-                          totalPages,
-                          user
-                        );
-                        const subcategorySelect = createInventorySubcategorySelect(
-                          selectedCategory.subcategories,
-                          subcategory.name
-                        );
-                        const navigationButtons = createInventoryNavigationButtons(
-                          1,
-                          totalPages,
-                          subcategory.name
-                        );
-
-                        const productComponents = navigationButtons
-                          ? [subcategorySelect, navigationButtons]
-                          : [subcategorySelect];
-
-                        await subInteraction.update({
-                          embeds: [productEmbed],
-                          components: productComponents
-                        });
-
-                        // Create collector for product interactions
-                        const productCollector =
-                          subInteraction.message.createMessageComponentCollector({
-                            time: 300000
-                          });
-
-                        productCollector.on('collect', async productInteraction => {
-                          if (productInteraction.user.id !== message.author.id) {
-                            await productInteraction.reply({
-                              content: '❌ Chỉ người dùng lệnh mới có thể thao tác với balo!',
-                              flags: MessageFlags.Ephemeral
-                            });
-                            return;
-                          }
-
-                          try {
-                            const pCustomId = productInteraction.customId;
-
-                            if (pCustomId === 'inventory_subcategory_select') {
-                              // Handle subcategory selection
-                              const selectedSubName = productInteraction.values[0];
-                              const selectedSub = selectedCategory.subcategories.find(
-                                sub => sub.name === selectedSubName
-                              );
-
-                              if (selectedSub) {
-                                const selectedProducts = selectedSub.products;
-                                const selectedTotalPages = Math.ceil(
-                                  selectedProducts.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
-                                );
-
-                                const newProductEmbed = createInventoryEmbed(
-                                  selectedProducts,
-                                  selectedSubName,
-                                  1,
-                                  selectedTotalPages,
-                                  user
-                                );
-                                const newSubSelect = createInventorySubcategorySelect(
-                                  selectedCategory.subcategories,
-                                  selectedSubName
-                                );
-                                const newNavButtons = createInventoryNavigationButtons(
-                                  1,
-                                  selectedTotalPages,
-                                  selectedSubName
-                                );
-
-                                const newProductComponents = newNavButtons
-                                  ? [newSubSelect, newNavButtons]
-                                  : [newSubSelect];
-
-                                await productInteraction.update({
-                                  embeds: [newProductEmbed],
-                                  components: newProductComponents
-                                });
-                              }
-                            } else if (pCustomId.startsWith('inventory_')) {
-                              // Handle navigation buttons
-                              const parts = pCustomId.split('_');
-                              const action = parts[1];
-                              const subName = parts[parts.length - 1];
-
-                              const sub = selectedCategory.subcategories.find(
-                                sub => sub.name === subName
-                              );
-                              if (!sub) return;
-
-                              const prods = sub.products;
-                              const totPages = Math.ceil(
-                                prods.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
-                              );
-
-                              let newPage = 1;
-                              switch (action) {
-                                case 'first':
-                                  newPage = 1;
-                                  break;
-                                case 'prev':
-                                  newPage = Math.max(1, (parseInt(parts[2]) || 1) - 1);
-                                  break;
-                                case 'next':
-                                  newPage = Math.min(totPages, (parseInt(parts[2]) || 1) + 1);
-                                  break;
-                                case 'last':
-                                  newPage = totPages;
-                                  break;
-                                default:
-                                  newPage = 1;
-                              }
-
-                              const newProductEmbed = createInventoryEmbed(
-                                prods,
-                                subName,
-                                newPage,
-                                totPages,
-                                user
-                              );
-                              const newSubSelect = createInventorySubcategorySelect(
-                                selectedCategory.subcategories,
-                                subName
-                              );
-                              const newNavButtons = createInventoryNavigationButtons(
-                                newPage,
-                                totPages,
-                                subName
-                              );
-
-                              const newProductComponents = newNavButtons
-                                ? [newSubSelect, newNavButtons]
-                                : [newSubSelect];
-
-                              await productInteraction.update({
-                                embeds: [newProductEmbed],
-                                components: newProductComponents
-                              });
-                            }
-                          } catch (error) {
-                            logger.error('Product interaction error', error, {
-                              module: 'BaloCommand',
-                              function: 'productCollector',
-                              user: productInteraction.user.id
-                            });
-
-                            const errorEmbed = createWarningEmbed({
-                              title: 'Lỗi hệ thống',
-                              description: 'Có lỗi xảy ra khi xử lý tương tác!'
-                            });
-
-                            if (!productInteraction.replied && !productInteraction.deferred) {
-                              await productInteraction.reply({
-                                embeds: [errorEmbed],
-                                flags: MessageFlags.Ephemeral
-                              });
-                            }
-                          }
-                        });
-
-                        productCollector.on('end', () => {
-                          const disabledComponents = productComponents.map(row =>
-                            ActionRowBuilder.from(row).setComponents(
-                              row.components.map(component => {
-                                if (component.data.type === ComponentType.Button) {
-                                  return ButtonBuilder.from(component).setDisabled(true);
-                                } else if (component.data.type === ComponentType.StringSelect) {
-                                  return StringSelectMenuBuilder.from(component).setDisabled(true);
-                                }
-                                return component;
-                              })
-                            )
-                          );
-
-                          subInteraction.message
-                            .edit({ components: disabledComponents })
-                            .catch(() => {});
-                        });
-                      }
-                    }
-                  } catch (error) {
-                    logger.error('Subcategory interaction error', error, {
-                      module: 'BaloCommand',
-                      function: 'subCollector',
-                      user: subInteraction.user.id
-                    });
-
-                    const errorEmbed = createWarningEmbed({
-                      title: 'Lỗi hệ thống',
-                      description: 'Có lỗi xảy ra khi xử lý tương tác!'
-                    });
-
-                    if (!subInteraction.replied && !subInteraction.deferred) {
-                      await subInteraction.reply({
-                        embeds: [errorEmbed],
-                        flags: MessageFlags.Ephemeral
-                      });
-                    }
-                  }
-                });
-
-                subCollector.on('end', () => {
-                  const disabledComponents = subComponents.map(row =>
-                    ActionRowBuilder.from(row).setComponents(
-                      row.components.map(component =>
-                        ButtonBuilder.from(component).setDisabled(true)
-                      )
-                    )
-                  );
-
-                  interaction.message.edit({ components: disabledComponents }).catch(() => {});
-                });
-              }
-            }
-          } catch (error) {
-            logger.error('Category interaction error', error, {
-              module: 'BaloCommand',
-              function: 'collector',
-              user: interaction.user.id
-            });
-
-            const errorEmbed = createWarningEmbed({
-              title: 'Lỗi hệ thống',
-              description: 'Có lỗi xảy ra khi xử lý tương tác!'
-            });
-
-            if (!interaction.replied && !interaction.deferred) {
-              await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
-            }
-          }
-        });
-
-        collector.on('end', () => {
-          const disabledComponents = components.map(row =>
-            ActionRowBuilder.from(row).setComponents(
-              row.components.map(component => ButtonBuilder.from(component).setDisabled(true))
-            )
-          );
-
-          response.edit({ components: disabledComponents }).catch(() => {});
-        });
-
-        return;
-      } else {
-        // Category specified - find and show subcategories
-        const selectedCategory = getCategoryByName(categories, categoryArg);
-
-        if (!selectedCategory) {
-          const embed = createErrorEmbed({
-            title: '❌ Danh mục không tìm thấy',
-            description: `Không tìm thấy danh mục **"${args[0]}"** trong balo của bạn.\n\n**Các danh mục có sẵn:**\n${categories.map(cat => `• ${cat.name}`).join('\n')}`
-          });
-          return message.reply({ embeds: [embed] });
-        }
-
-        logger.info(`Showing subcategories for category: ${selectedCategory.name}`, { userId });
-
-        const embed = createSubcategoryListEmbed(selectedCategory, user);
-
-        // Add subcategory selection buttons
-        const subcategories = Array.from(selectedCategory.subcategories.values());
-        const subcategoryButtons = subcategories.slice(0, 4).map(subcategory =>
-          new ButtonBuilder()
-            .setCustomId(
-              `balo_subcategory_${selectedCategory.name.toLowerCase().replace(/\s+/g, '_')}_${subcategory.name.toLowerCase().replace(/\s+/g, '_')}`
-            )
-            .setLabel(
-              subcategory.name.length > 20
-                ? subcategory.name.substring(0, 17) + '...'
-                : subcategory.name
-            )
-            .setStyle(ButtonStyle.Primary)
-        );
-
-        const components = [];
-        if (subcategoryButtons.length > 0) {
-          const row = new ActionRowBuilder().addComponents(subcategoryButtons);
-          components.push(row);
-        }
-
-        const response = await message.reply({ embeds: [embed], components });
-
-        // Set up collector for subcategory interactions
-        const collector = response.createMessageComponentCollector({
-          componentType: ComponentType.Button,
-          time: 300000 // 5 minutes
-        });
-
-        collector.on('collect', async interaction => {
-          if (interaction.user.id !== message.author.id) {
-            await interaction.reply({
-              content: '❌ Chỉ người dùng lệnh mới có thể thao tác với balo!',
-              flags: MessageFlags.Ephemeral
-            });
-            return;
-          }
-
-          try {
-            const customId = interaction.customId;
-
-            if (customId.startsWith('balo_subcategory_')) {
-              const parts = customId.split('_');
-              const subcategoryName = parts.slice(3).join('_').replace(/_/g, ' ');
-
-              const subcategory = Array.from(selectedCategory.subcategories.values()).find(
-                sub => sub.name.toLowerCase() === subcategoryName.toLowerCase()
-              );
-
-              if (subcategory) {
-                const products = subcategory.products;
-                const totalPages = Math.ceil(products.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE);
-
-                const productEmbed = createInventoryEmbed(
-                  products,
-                  subcategory.name,
-                  1,
-                  totalPages,
-                  user
-                );
-                const subcategorySelect = createInventorySubcategorySelect(
-                  selectedCategory.subcategories,
-                  subcategory.name
-                );
-                const navigationButtons = createInventoryNavigationButtons(
-                  1,
-                  totalPages,
-                  subcategory.name
-                );
-
-                const productComponents = navigationButtons
-                  ? [subcategorySelect, navigationButtons]
-                  : [subcategorySelect];
-
-                await interaction.update({ embeds: [productEmbed], components: productComponents });
-
-                // Create collector for product interactions
-                const productCollector = interaction.message.createMessageComponentCollector({
-                  time: 300000
-                });
-
-                productCollector.on('collect', async productInteraction => {
-                  if (productInteraction.user.id !== message.author.id) {
-                    await productInteraction.reply({
-                      content: '❌ Chỉ người dùng lệnh mới có thể thao tác với balo!',
-                      flags: MessageFlags.Ephemeral
-                    });
-                    return;
-                  }
-
-                  try {
-                    const pCustomId = productInteraction.customId;
-
-                    if (pCustomId === 'inventory_subcategory_select') {
-                      // Handle subcategory selection
-                      const selectedSubName = productInteraction.values[0];
-                      const selectedSub = selectedCategory.subcategories.find(
-                        sub => sub.name === selectedSubName
-                      );
-
-                      if (selectedSub) {
-                        const selectedProducts = selectedSub.products;
-                        const selectedTotalPages = Math.ceil(
-                          selectedProducts.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
-                        );
-
-                        const newProductEmbed = createInventoryEmbed(
-                          selectedProducts,
-                          selectedSubName,
-                          1,
-                          selectedTotalPages,
-                          user
-                        );
-                        const newSubSelect = createInventorySubcategorySelect(
-                          selectedCategory.subcategories,
-                          selectedSubName
-                        );
-                        const newNavButtons = createInventoryNavigationButtons(
-                          1,
-                          selectedTotalPages,
-                          selectedSubName
-                        );
-
-                        const newProductComponents = newNavButtons
-                          ? [newSubSelect, newNavButtons]
-                          : [newSubSelect];
-
-                        await productInteraction.update({
-                          embeds: [newProductEmbed],
-                          components: newProductComponents
-                        });
-                      }
-                    } else if (pCustomId.startsWith('inventory_')) {
-                      // Handle navigation buttons
-                      const parts = pCustomId.split('_');
-                      const action = parts[1];
-                      const subName = parts[parts.length - 1];
-
-                      const sub = selectedCategory.subcategories.find(sub => sub.name === subName);
-                      if (!sub) return;
-
-                      const prods = sub.products;
-                      const totPages = Math.ceil(prods.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE);
-
-                      let newPage = 1;
-                      switch (action) {
-                        case 'first':
-                          newPage = 1;
-                          break;
-                        case 'prev':
-                          newPage = Math.max(1, (parseInt(parts[2]) || 1) - 1);
-                          break;
-                        case 'next':
-                          newPage = Math.min(totPages, (parseInt(parts[2]) || 1) + 1);
-                          break;
-                        case 'last':
-                          newPage = totPages;
-                          break;
-                        default:
-                          newPage = 1;
-                      }
-
-                      const newProductEmbed = createInventoryEmbed(
-                        prods,
-                        subName,
-                        newPage,
-                        totPages,
-                        user
-                      );
-                      const newSubSelect = createInventorySubcategorySelect(
-                        selectedCategory.subcategories,
-                        subName
-                      );
-                      const newNavButtons = createInventoryNavigationButtons(
-                        newPage,
-                        totPages,
-                        subName
-                      );
-
-                      const newProductComponents = newNavButtons
-                        ? [newSubSelect, newNavButtons]
-                        : [newSubSelect];
-
-                      await productInteraction.update({
-                        embeds: [newProductEmbed],
-                        components: newProductComponents
-                      });
-                    }
-                  } catch (error) {
-                    logger.error('Product interaction error', error, {
-                      module: 'BaloCommand',
-                      function: 'productCollector',
-                      user: productInteraction.user.id
-                    });
-
-                    const errorEmbed = createWarningEmbed({
-                      title: 'Lỗi hệ thống',
-                      description: 'Có lỗi xảy ra khi xử lý tương tác!'
-                    });
-
-                    if (!productInteraction.replied && !productInteraction.deferred) {
-                      await productInteraction.reply({
-                        embeds: [errorEmbed],
-                        flags: MessageFlags.Ephemeral
-                      });
-                    }
-                  }
-                });
-
-                productCollector.on('end', () => {
-                  const disabledComponents = productComponents.map(row =>
-                    ActionRowBuilder.from(row).setComponents(
-                      row.components.map(component => {
-                        if (component.data.type === ComponentType.Button) {
-                          return ButtonBuilder.from(component).setDisabled(true);
-                        } else if (component.data.type === ComponentType.StringSelect) {
-                          return StringSelectMenuBuilder.from(component).setDisabled(true);
-                        }
-                        return component;
-                      })
-                    )
-                  );
-
-                  interaction.message.edit({ components: disabledComponents }).catch(() => {});
-                });
-              }
-            }
-          } catch (error) {
-            logger.error('Subcategory interaction error', error, {
-              module: 'BaloCommand',
-              function: 'collector',
-              user: interaction.user.id
-            });
-
-            const errorEmbed = createWarningEmbed({
-              title: 'Lỗi hệ thống',
-              description: 'Có lỗi xảy ra khi xử lý tương tác!'
-            });
-
-            if (!interaction.replied && !interaction.deferred) {
-              await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
-            }
-          }
-        });
-
-        collector.on('end', () => {
-          const disabledComponents = components.map(row =>
-            ActionRowBuilder.from(row).setComponents(
-              row.components.map(component => ButtonBuilder.from(component).setDisabled(true))
-            )
-          );
-
-          response.edit({ components: disabledComponents }).catch(() => {});
-        });
-      }
-    } catch (error) {
-      logger.error('Lỗi lệnh balo', error, {
+      logger.info('Balo command executed', {
         module: 'BaloCommand',
         function: 'execute',
-        user: message.author?.id
+        user: message.author?.id,
+        args: args
       });
-      const errorEmbed = createWarningEmbed({
-        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
-        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description
+
+      await executeBalo(message, args);
+    } catch (error) {
+      logger.error('Balo command error', error, {
+        module: 'BaloCommand',
+        function: 'execute',
+        user: message.author?.id,
+        args: args
       });
-      await message.reply({ embeds: [errorEmbed] });
+
+      const embed = createErrorEmbed({
+        title: 'Lỗi lệnh balo',
+        description: '❌ Có lỗi xảy ra khi thực hiện lệnh balo!'
+      });
+
+      await message.reply({ embeds: [embed] });
     }
   }
 };
