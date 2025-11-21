@@ -217,7 +217,6 @@ export default {
           return;
         }
 
-
         // Handle balo subcategory select menu
         if (customId === 'balo_subcategory_select') {
           try {
@@ -720,7 +719,10 @@ export default {
       // ============================================
       if (customId.startsWith('vip_')) {
         try {
-          await interaction.deferUpdate();
+          // Only defer for confirmation/cancel buttons, not for upgrade button
+          if (!customId.startsWith('vip_upgrade_')) {
+            await interaction.deferUpdate();
+          }
 
           const { processVipUpgrade } = await import('../commands/coin/commands/vip.js');
 
@@ -747,9 +749,10 @@ export default {
             const currentVipLevel = userDoc?.vipLevel || 0;
             const nextVipLevel = currentVipLevel + 1;
 
-            const { handleVipUpgradeConfirmation } = await import('../commands/coin/commands/vip.js');
+            const { handleVipUpgradeConfirmation } = await import(
+              '../commands/coin/commands/vip.js'
+            );
             await handleVipUpgradeConfirmation(interaction, nextVipLevel.toString(), userId);
-
           } else if (customId.startsWith('vip_confirm_')) {
             // vip_confirm_{userId}_{targetVipLevel}
             const parts = customId.split('_');

@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import {
   createInfoEmbed,
   createErrorEmbed,
@@ -88,7 +88,7 @@ async function executeVip(message) {
 /**
  * Handle VIP upgrade confirmation
  */
-async function handleVipUpgradeConfirmation(message, selectedVipLevel, userId) {
+async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userId) {
   try {
     const userData = await User.findOne({ userId }).select('vipLevel coins').lean();
     const currentVipLevel = userData?.vipLevel || 1;
@@ -102,7 +102,7 @@ async function handleVipUpgradeConfirmation(message, selectedVipLevel, userId) {
         title: '❌ Lỗi',
         description: 'Cấp VIP không hợp lệ!'
       });
-      return message.reply({ embeds: [embed] });
+      return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
     }
 
     if (currentCoins < targetVip.costUpgrade) {
@@ -110,7 +110,7 @@ async function handleVipUpgradeConfirmation(message, selectedVipLevel, userId) {
         title: '❌ Không đủ coin',
         description: `Bạn cần **${targetVip.costUpgrade.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} để nâng cấp lên VIP ${targetVip.level}.\n\nSố dư hiện tại: **${currentCoins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
       });
-      return message.reply({ embeds: [embed] });
+      return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
     }
 
     // Create confirmation embed
@@ -152,9 +152,10 @@ async function handleVipUpgradeConfirmation(message, selectedVipLevel, userId) {
         .setStyle(ButtonStyle.Danger)
     );
 
-    await message.reply({
+    await interaction.reply({
       embeds: [confirmEmbed],
-      components: [buttons]
+      components: [buttons],
+      flags: MessageFlags.Ephemeral
     });
   } catch (error) {
     logger.error('VIP upgrade confirmation error', error, {
@@ -167,14 +168,14 @@ async function handleVipUpgradeConfirmation(message, selectedVipLevel, userId) {
       description: 'Có lỗi xảy ra khi xử lý nâng cấp VIP!'
     });
 
-    await message.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
   }
 }
 
 /**
  * Process VIP upgrade
  */
-async function processVipUpgrade(message, targetVipLevel, userId) {
+async function processVipUpgrade(interaction, targetVipLevel, userId) {
   try {
     const userData = await User.findOne({ userId });
     if (!userData) {
@@ -182,7 +183,7 @@ async function processVipUpgrade(message, targetVipLevel, userId) {
         title: '❌ Lỗi',
         description: 'Không tìm thấy thông tin người dùng!'
       });
-      return message.reply({ embeds: [embed] });
+      return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
     }
 
     const currentVipLevel = userData.vipLevel || 1;
@@ -196,7 +197,7 @@ async function processVipUpgrade(message, targetVipLevel, userId) {
         title: '❌ Lỗi',
         description: 'Cấp VIP không hợp lệ!'
       });
-      return message.reply({ embeds: [embed] });
+      return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
     }
 
     if (currentCoins < targetVip.costUpgrade) {
@@ -204,7 +205,7 @@ async function processVipUpgrade(message, targetVipLevel, userId) {
         title: '❌ Không đủ coin',
         description: 'Bạn không đủ coin để nâng cấp!'
       });
-      return message.reply({ embeds: [embed] });
+      return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
     }
 
     // Deduct coins and update VIP level
@@ -213,7 +214,7 @@ async function processVipUpgrade(message, targetVipLevel, userId) {
     await userData.save();
 
     // Update user roles (remove old, add new)
-    await updateVipRoles(message.guild, userId, currentVipLevel, targetVip.level);
+    await updateVipRoles(interaction.guild, userId, currentVipLevel, targetVip.level);
 
     const embed = createSuccessEmbed({
       title: '🎉 Nâng cấp VIP thành công!',
@@ -231,7 +232,7 @@ async function processVipUpgrade(message, targetVipLevel, userId) {
       color: '#FFD700'
     });
 
-    await message.reply({ embeds: [embed] });
+    await interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
 
     logger.info(`User ${userId} upgraded from VIP ${currentVipLevel} to VIP ${targetVip.level}`, {
       module: 'VipCommand',
@@ -248,7 +249,7 @@ async function processVipUpgrade(message, targetVipLevel, userId) {
       description: 'Có lỗi xảy ra khi xử lý nâng cấp VIP!'
     });
 
-    await message.reply({ embeds: [embed] });
+    await interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
   }
 }
 
