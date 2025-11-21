@@ -49,9 +49,6 @@ class CacheRepository {
     this.#cooldownCache.delete(userId);
   }
 
-
-
-
   /**
    * Clear all cooldown cache
    */
@@ -85,15 +82,11 @@ class CacheRepository {
       }
     }
 
-
     if (cleanedCooldowns > 0) {
-      logger.info(
-        `Cleaned ${cleanedCooldowns} cooldown cache entries`,
-        {
-          module: 'CacheRepository',
-          function: 'cleanupExpired'
-        }
-      );
+      logger.info(`Cleaned ${cleanedCooldowns} cooldown cache entries`, {
+        module: 'CacheRepository',
+        function: 'cleanupExpired'
+      });
     }
   }
 

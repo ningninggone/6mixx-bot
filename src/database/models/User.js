@@ -17,21 +17,6 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null
     },
-    ownedAlbums: {
-      type: [
-        {
-          albumId: {
-            type: String,
-            required: true
-          },
-          purchasedAt: {
-            type: Date,
-            default: Date.now
-          }
-        }
-      ],
-      default: []
-    },
     // Tổng daily income từ tất cả sản phẩm sở hữu
     dailyIncome: {
       type: Number,
