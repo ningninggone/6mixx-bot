@@ -23,7 +23,6 @@ async function executeVip(message) {
     // Get VIP levels for display (including current)
     const vipLevelsToShow = getVipLevelsForDisplay(currentVipLevel);
 
-
     // Pagination logic - 5 VIPs per page like shop
     const itemsPerPage = 5;
     const totalPages = Math.ceil(vipLevelsToShow.length / itemsPerPage);
@@ -46,15 +45,7 @@ async function executeVip(message) {
       inline: false
     }));
 
-    const embed = createInfoEmbed({
-      title: '🏆 Hệ thống VIP của VNMIXX',
-      description: `Bạn hãy nâng cấp lên các VIP cao hơn để nhận những quyền lợi riêng của VIP đó.`,
-      fields: fields,
-      footer: {
-        text: `Trang ${currentPage}/${totalPages}`
-      },
-      color: '#FFD700'
-    });
+    const embed = createVipEmbed(fields, currentPage, totalPages);
 
     // Create navigation buttons and upgrade button
     const components = [];
@@ -335,6 +326,25 @@ function createVipNavigationButtons(currentPage, totalPages, userId) {
   );
 }
 
+/**
+ * Create VIP embed with consistent formatting
+ * @param {Array} fields - Embed fields
+ * @param {number} currentPage - Current page number
+ * @param {number} totalPages - Total pages
+ * @returns {EmbedBuilder} Formatted embed
+ */
+function createVipEmbed(fields, currentPage, totalPages) {
+  return createInfoEmbed({
+    title: '🏆 Hệ thống VIP của VNMIXX',
+    description: `Bạn hãy nâng cấp lên các VIP cao hơn để nhận những quyền lợi riêng của VIP đó.`,
+    fields: fields,
+    footer: {
+      text: `Trang ${currentPage}/${totalPages}`
+    },
+    color: '#FFD700'
+  });
+}
+
 export default {
   name: 'vip',
   aliases: ['vipinfo'],
@@ -400,15 +410,7 @@ async function updateVipEmbed(userId, page = 1) {
     inline: false
   }));
 
-  const embed = createInfoEmbed({
-    title: '🏆 Hệ thống VIP của VNMIXX',
-    description: `Bạn hãy nâng cấp lên các VIP cao hơn để nhận những quyền lợi riêng của VIP đó.`,
-    fields: fields,
-    footer: {
-      text: `Trang ${currentPage}/${totalPages}`
-    },
-    color: '#FFD700'
-  });
+  const embed = createVipEmbed(fields, currentPage, totalPages);
 
   // Create navigation buttons and upgrade button
   const components = [];
