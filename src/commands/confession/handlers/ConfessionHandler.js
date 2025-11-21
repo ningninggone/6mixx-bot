@@ -445,7 +445,15 @@ class ConfessionHandler {
 
       // Award coins
       try {
-        const finalReward = COIN_CONFIG.CONFESSION_APPROVE_REWARD;
+        // Get VIP multiplier
+        const userDoc = await User.findOne({ userId: confession.authorId }).select('vipLevel').lean();
+        const vipLevel = userDoc?.vipLevel || 0;
+        const { getVipLevelByUserLevel } = await import('../../coin/utils/vip.js');
+        const vipData = getVipLevelByUserLevel(vipLevel);
+        const multiplier = vipData?.multiplier || 1.0;
+
+        const baseReward = COIN_CONFIG.CONFESSION_APPROVE_REWARD;
+        const finalReward = Math.round(baseReward * multiplier);
 
         await User.findOneAndUpdate(
           { userId: confession.authorId },

@@ -216,6 +216,32 @@ export default {
           return;
         }
 
+        // Handle VIP upgrade select menu
+        if (customId === 'vip_upgrade_select') {
+          try {
+            const selectedValue = interaction.values[0]; // vip_upgrade_{level}
+            const level = parseInt(selectedValue.split('_')[2]);
+
+            const { handleVipUpgradeConfirmation } = await import(
+              '../commands/coin/commands/vip.js'
+            );
+            await handleVipUpgradeConfirmation(interaction, level.toString(), interaction.user.id);
+          } catch (error) {
+            logger.error('VIP select menu error', error, {
+              module: 'VipInteraction',
+              function: 'handleSelectMenu',
+              user: interaction.user?.id,
+              customId: customId
+            });
+
+            await interaction.reply({
+              content: '❌ Có lỗi xảy ra khi xử lý yêu cầu VIP!',
+              flags: MessageFlags.Ephemeral
+            });
+          }
+          return;
+        }
+
         // Handle balo subcategory select menu
         if (customId === 'balo_subcategory_select') {
           try {
@@ -709,6 +735,64 @@ export default {
               }
             }
           }
+        }
+        return;
+      }
+
+      // ============================================
+      // VIP BUTTONS
+      // ============================================
+      if (customId.startsWith('vip_')) {
+        try {
+          await interaction.deferUpdate();
+
+          const { processVipUpgrade } = await import('../commands/coin/commands/vip.js');
+
+          if (customId.startsWith('vip_confirm_')) {
+            // vip_confirm_{userId}_{targetVipLevel}
+            const parts = customId.split('_');
+            const userId = parts[2];
+            const targetVipLevel = parseInt(parts[3]);
+
+            if (interaction.user.id !== userId) {
+              await interaction.followUp({
+                content: '❌ Bạn không thể thực hiện hành động này!',
+                flags: MessageFlags.Ephemeral
+              });
+              return;
+            }
+
+            await processVipUpgrade(interaction, targetVipLevel, userId);
+          } else if (customId.startsWith('vip_cancel_')) {
+            // vip_cancel_{userId}
+            const parts = customId.split('_');
+            const userId = parts[2];
+
+            if (interaction.user.id !== userId) {
+              await interaction.followUp({
+                content: '❌ Bạn không thể thực hiện hành động này!',
+                flags: MessageFlags.Ephemeral
+              });
+              return;
+            }
+
+            await interaction.followUp({
+              content: '❌ Đã hủy nâng cấp VIP.',
+              flags: MessageFlags.Ephemeral
+            });
+          }
+        } catch (error) {
+          logger.error('VIP button interaction error', error, {
+            module: 'VipInteraction',
+            function: 'handleButton',
+            user: interaction.user?.id,
+            customId: customId
+          });
+
+          await interaction.followUp({
+            content: '❌ Có lỗi xảy ra khi xử lý yêu cầu VIP!',
+            flags: MessageFlags.Ephemeral
+          });
         }
         return;
       }

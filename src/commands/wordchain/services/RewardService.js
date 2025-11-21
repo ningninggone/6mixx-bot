@@ -77,7 +77,15 @@ class RewardService {
               return;
             }
 
-            const finalAmount = reward.total;
+            // Apply VIP multiplier
+            const userDoc = await User.findOne({ userId: reward.userId }).select('vipLevel').lean();
+            const vipLevel = userDoc?.vipLevel || 0;
+            const { getVipLevelByUserLevel } = await import('../../coin/utils/vip.js');
+            const vipData = getVipLevelByUserLevel(vipLevel);
+            const multiplier = vipData?.multiplier || 1.0;
+
+            const baseAmount = reward.total;
+            const finalAmount = Math.round(baseAmount * multiplier);
 
             // Update coin balance with multiplier applied
             await User.findOneAndUpdate(

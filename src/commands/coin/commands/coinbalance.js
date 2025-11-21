@@ -5,7 +5,8 @@ import {
 } from '../../../utils/createEmbed.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
-import { coinService, leaderboardService } from '../services/index.js';
+import { coinService } from '../services/index.js';
+import { User } from '../../../database/models/User.js';
 import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
 import { logger } from '../../../utils/logger.js';
 
@@ -35,10 +36,9 @@ export default {
       // Lấy balance
       const balance = await coinService.getUserBalance(userToCheck.id);
 
-      // Lấy rank
-      const rankResult = await leaderboardService.getUserRank(userToCheck.id);
-      const rank = rankResult.success ? rankResult.rank : null;
-
+      // Get user data for VIP level
+      const userDoc = await User.findOne({ userId: userToCheck.id }).select('vipLevel').lean();
+      const vipLevel = userDoc?.vipLevel || 0;
 
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
@@ -55,8 +55,8 @@ export default {
             inline: false
           },
           {
-            name: COIN_MESSAGES.INFO.COINBALANCE.RANK_FIELD,
-            value: rank ? `**#${rank}**` : '**#N/A**',
+            name: 'VIP',
+            value: `**${vipLevel}**`,
             inline: false
           }
         ]

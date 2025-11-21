@@ -27,6 +27,23 @@ const userSchema = new mongoose.Schema(
     lastDailyClaimAt: {
       type: Date,
       default: null
+    },
+    vipLevel: {
+      type: Number,
+      default: 0, // Default VIP level 0 when user is created
+      min: 0,
+      max: 30
+    },
+    // Số tiền đã chuyển trong ngày (theo giờ Việt Nam)
+    dailyTransferAmount: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
+    // Ngày cuối cùng chuyển tiền (theo giờ Việt Nam)
+    lastTransferDate: {
+      type: String, // YYYY-MM-DD format
+      default: null
     }
   },
   {

@@ -291,8 +291,17 @@ class CoinService {
           ) + COIN_CONFIG.COIN_AMOUNT_MIN;
       }
 
-      // Award coins (no multiplier)
-      const result = await userRepository.addCoins(userId, baseAmount);
+      // Apply VIP multiplier
+      const userDoc = await userRepository.findByUserId(userId);
+      const vipLevel = userDoc?.vipLevel || 0;
+      const { getVipLevelByUserLevel } = await import('../utils/vip.js');
+      const vipData = getVipLevelByUserLevel(vipLevel);
+      const multiplier = vipData?.multiplier || 1.0;
+
+      const finalAmount = Math.round(baseAmount * multiplier);
+
+      // Award coins with multiplier
+      const result = await userRepository.addCoins(userId, finalAmount);
       if (!result.success) {
         return { success: false, error: result.error };
       }
@@ -300,8 +309,9 @@ class CoinService {
       // Không log transaction cho chat (để giảm database bloat)
       return {
         success: true,
-        awarded: baseAmount,
+        awarded: finalAmount,
         baseAmount,
+        multiplier,
         newBalance: result.newBalance,
         channelType: COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)
           ? 'special'
