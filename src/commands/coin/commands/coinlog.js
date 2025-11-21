@@ -5,7 +5,6 @@ import {
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
 import { transactionService } from '../services/index.js';
-import { COIN_CONFIG } from '../utils/config.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { formatDate, formatTransactionDescription } from '../utils/helpers.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
@@ -46,7 +45,6 @@ function parseFilter(args) {
  */
 function createTransactionField(transaction, userId) {
   const timestamp = formatDate(transaction.createdAt);
-  const absAmount = Math.abs(transaction.amount).toLocaleString();
 
   const description = formatTransactionDescription(transaction, userId, false);
 

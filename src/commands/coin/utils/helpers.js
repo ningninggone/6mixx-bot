@@ -49,9 +49,11 @@ export function formatDuration(ms) {
  * @returns {string}
  */
 export function formatTransactionDescription(transaction, userId, isAdminDisplay = false) {
-  // Check if this is a shop purchase transaction (any type with 'Mua ' prefix)
-  if (transaction.description && transaction.description.startsWith('Mua ')) {
-    return `➖ ${transaction.description}\nSố tiền: ${Math.abs(transaction.amount)}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+  // Check if this is a shop purchase transaction (contains '|')
+  if (transaction.type === 'shop_purchase' || (transaction.description && transaction.description.includes('|'))) {
+    const [productName, quantity] = transaction.description.split('|');
+    const qty = parseInt(quantity) || 1;
+    return `➖ Mua ${qty} cái ${productName}\nSố tiền: ${Math.abs(transaction.amount)}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
 
   const absAmount = Math.abs(transaction.amount);

@@ -976,7 +976,7 @@ export default {
                 toUserId: null, // System receiving money
                 type: 'shop_purchase', // New type for shop purchases
                 amount: totalCost, // Positive amount for deduction
-                description: `Mua ${quantity} cái ${product.name}`
+                description: `${product.name}|${quantity}`
               });
 
               await session.commitTransaction();
