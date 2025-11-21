@@ -50,8 +50,6 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      // Product versions will be checked during actual purchase in button handler
-      // const hasVersions = await ShopProductVersion.countDocuments({ productId: product._id }) > 0;
 
       // Calculate total cost
       const totalCost = product.price * quantity;

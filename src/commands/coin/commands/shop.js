@@ -178,42 +178,6 @@ function createNavigationButtons(currentPage, totalPages, subcategoryId) {
   );
 }
 
-// Category select removed - now using command args instead
-// function createCategorySelect(categories, selectedCategoryId) {
-//   const options = categories.map(cat => ({
-//     label: cat.name,
-//     value: cat._id.toString(),
-//     default: cat._id.toString() === selectedCategoryId
-//   }));
-
-//   return new ActionRowBuilder().addComponents(
-//     new StringSelectMenuBuilder()
-//       .setCustomId('shop_category_select')
-//       .setPlaceholder('Chọn danh mục')
-//       .addOptions(options)
-//   );
-// }
-
-/**
- * Create category buttons for quick navigation
- */
-function createCategoryButtons(categories) {
-  const buttons = categories.map(category => {
-    return new ButtonBuilder()
-      .setCustomId(`shop_category_${category._id}`)
-      .setLabel(category.name)
-      .setStyle(ButtonStyle.Primary);
-  });
-
-  // Split buttons into rows (max 5 buttons per row)
-  const rows = [];
-  for (let i = 0; i < buttons.length; i += 5) {
-    const rowButtons = buttons.slice(i, i + 5);
-    rows.push(new ActionRowBuilder().addComponents(rowButtons));
-  }
-
-  return rows;
-}
 
 /**
  * Create subcategory select menu
@@ -281,18 +245,14 @@ async function showShopCategories(message) {
     const embed = createInfoEmbed({
       title: 'Cửa hàng MixxShop',
       description:
-        'Nhấn vào các nút bên dưới để xem sản phẩm hoặc sử dụng lệnh:\n`.shop <tên danh mục>`\n\n**Ví dụ:**\n`.shop album`\n`.shop merch`\n`.shop fanlight`',
+        'Vui lòng lựa chọn danh mục để xem các sản phẩm hiện có\n\n**Cách sử dụng:**\n`.shop <tên danh mục>`\n\n**Ví dụ:**\n`.shop album`\n`.shop merch`\n`.shop fanlight`',
       fields: fields,
       hasTimestamp: true,
       color: '#FF6B9D' // Custom color for shop
     });
 
-    // Create category buttons for quick navigation
-    const categoryButtons = createCategoryButtons(categories);
-
     await message.reply({
-      embeds: [embed],
-      components: categoryButtons
+      embeds: [embed]
     });
   } catch (error) {
     logger.error('Shop categories error', error, {
@@ -346,18 +306,13 @@ async function showShopByCategoryName(message, categoryName) {
 
     // Create embed and components
     const embed = createShopEmbed(products, category.name, defaultSubcategory.name, 1, totalPages);
-    const categoryButtons = createCategoryButtons(categories);
     const subcategorySelect = createSubcategorySelect(subcategories, defaultSubcategory._id);
 
     // Only show navigation buttons if there are more than 5 products (multiple pages)
     const components =
       totalPages > 1
-        ? [
-            createNavigationButtons(1, totalPages, defaultSubcategory._id),
-            ...categoryButtons,
-            subcategorySelect
-          ]
-        : [...categoryButtons, subcategorySelect];
+        ? [createNavigationButtons(1, totalPages, defaultSubcategory._id), subcategorySelect]
+        : [subcategorySelect];
 
     await message.reply({
       embeds: [embed],
@@ -428,7 +383,6 @@ export {
   getProducts,
   createShopEmbed,
   createNavigationButtons,
-  createCategoryButtons,
   createSubcategorySelect
 };
 
