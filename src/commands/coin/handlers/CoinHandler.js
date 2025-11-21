@@ -323,15 +323,19 @@ class CoinHandler {
       }
     } else if (transaction.type === 'admin_add') {
       const adminDisplay =
-        transaction.description && transaction.description !== 'Admin'
+        transaction.description && transaction.description !== 'Quản trị viên'
           ? `<@${transaction.description}>`
-          : 'Admin';
+          : 'Quản trị viên';
       description = `➕ Cộng tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    }
+    // Check if this is a shop purchase transaction (any type with 'Mua ' prefix)
+    else if (transaction.description && transaction.description.startsWith('Mua ')) {
+      description = `➖ ${transaction.description}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else if (transaction.type === 'admin_remove') {
       const adminDisplay =
-        transaction.description && transaction.description !== 'Admin'
+        transaction.description && transaction.description !== 'Quản trị viên'
           ? `<@${transaction.description}>`
-          : 'Admin';
+          : 'Quản trị viên';
       description = `➖ Trừ tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     } else if (transaction.type === 'wordchain') {
       description = `➕ Thưởng trò chơi **Nối Từ**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;

@@ -64,6 +64,10 @@ function createTransactionField(transaction, userId) {
         ? `<@${transaction.description}>`
         : 'Admin';
     description = `➕ Cộng tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+  }
+  // Check if this is a shop purchase transaction (any type with 'Mua ' prefix)
+  else if (transaction.description && transaction.description.startsWith('Mua ')) {
+    description = `➖ ${transaction.description}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'admin_remove') {
     const adminDisplay =
       transaction.description && transaction.description !== 'Admin'
