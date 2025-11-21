@@ -347,8 +347,8 @@ function createInventoryEmbed(
     const productNumber = (currentPage - 1) * itemsPerPage + index + 1;
 
     let value = `- Mã sản phẩm: **${product.productCode || 'N/A'}**\n`;
-    value += `- Giá sản phẩm: **${product.price.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
-    value += `- Tiền nhận hàng ngày: **${product.totalDailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    value += `- Tổng giá trị: **${(product.totalPrice || 0).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
+    value += `- Tiền nhận hàng ngày: **${(product.totalDailyIncome || 0).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
 
     if (product.versions && product.versions.length > 0) {
       value += '\n- Các phiên bản (nhận ngẫu nhiên):';

@@ -234,10 +234,12 @@ export default {
             const embedTitle = interaction.message.embeds[0]?.title || '';
             const categoryNameMatch = embedTitle.match(/🎒 Balo của .+ - (.+)/);
             if (!categoryNameMatch) {
-              await interaction.reply({
-                content: '❌ Không thể xác định danh mục!',
-                flags: MessageFlags.Ephemeral
-              });
+              if (!interaction.replied && !interaction.deferred) {
+                await interaction.reply({
+                  content: '❌ Không thể xác định danh mục!',
+                  flags: MessageFlags.Ephemeral
+                });
+              }
               return;
             }
 
@@ -251,10 +253,12 @@ export default {
               cat.name.toLowerCase() === categoryName.toLowerCase()
             );
             if (!category) {
-              await interaction.reply({
-                content: '❌ Không tìm thấy danh mục!',
-                flags: MessageFlags.Ephemeral
-              });
+              if (!interaction.replied && !interaction.deferred) {
+                await interaction.reply({
+                  content: '❌ Không tìm thấy danh mục!',
+                  flags: MessageFlags.Ephemeral
+                });
+              }
               return;
             }
 
@@ -284,10 +288,26 @@ export default {
             });
           } catch (error) {
             console.error('Balo select menu error:', error);
-            await interaction.reply({
-              content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
-              flags: MessageFlags.Ephemeral
-            });
+
+            // Check if interaction is still valid before responding
+            if (!interaction.replied && !interaction.deferred) {
+              try {
+                await interaction.reply({
+                  content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
+                  flags: MessageFlags.Ephemeral
+                });
+              } catch {
+                // If reply fails, try followUp
+                try {
+                  await interaction.followUp({
+                    content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
+                    ephemeral: true
+                  });
+                } catch (followUpError) {
+                  console.error('Failed to send error response:', followUpError);
+                }
+              }
+            }
           }
           return;
         }
@@ -549,10 +569,12 @@ export default {
           const embedTitle = interaction.message.embeds[0]?.title || '';
           const categoryNameMatch = embedTitle.match(/🎒 Balo của .+ - (.+)/);
           if (!categoryNameMatch) {
-            await interaction.reply({
-              content: '❌ Không thể xác định danh mục!',
-              flags: MessageFlags.Ephemeral
-            });
+            if (!interaction.replied && !interaction.deferred) {
+              await interaction.reply({
+                content: '❌ Không thể xác định danh mục!',
+                flags: MessageFlags.Ephemeral
+              });
+            }
             return;
           }
 
@@ -566,20 +588,24 @@ export default {
           const category = categories.find(cat => cat.name.toLowerCase() === categoryName.toLowerCase());
 
           if (!category) {
-            await interaction.reply({
-              content: '❌ Không tìm thấy danh mục!',
-              flags: MessageFlags.Ephemeral
-            });
+            if (!interaction.replied && !interaction.deferred) {
+              await interaction.reply({
+                content: '❌ Không tìm thấy danh mục!',
+                flags: MessageFlags.Ephemeral
+              });
+            }
             return;
           }
 
           // Parse subcategory name from button customId (format: balo_action_subcategoryName)
           const customIdParts = customId.split('_');
           if (customIdParts.length < 3) {
-            await interaction.reply({
-              content: '❌ Lỗi định dạng button!',
-              flags: MessageFlags.Ephemeral
-            });
+            if (!interaction.replied && !interaction.deferred) {
+              await interaction.reply({
+                content: '❌ Lỗi định dạng button!',
+                flags: MessageFlags.Ephemeral
+              });
+            }
             return;
           }
 
@@ -591,10 +617,12 @@ export default {
             .find(sub => sub.name.toLowerCase() === subcategoryName.toLowerCase());
 
           if (!subcategory) {
-            await interaction.reply({
-              content: '❌ Không tìm thấy danh mục con!',
-              flags: MessageFlags.Ephemeral
-            });
+            if (!interaction.replied && !interaction.deferred) {
+              await interaction.reply({
+                content: '❌ Không tìm thấy danh mục con!',
+                flags: MessageFlags.Ephemeral
+              });
+            }
             return;
           }
 
@@ -653,10 +681,26 @@ export default {
           });
         } catch (error) {
           console.error('Balo button error:', error);
-          await interaction.reply({
-            content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
-            flags: MessageFlags.Ephemeral
-          });
+
+          // Check if interaction is still valid before responding
+          if (!interaction.replied && !interaction.deferred) {
+            try {
+              await interaction.reply({
+                content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
+                flags: MessageFlags.Ephemeral
+              });
+              } catch {
+              // If reply fails, try followUp
+              try {
+                await interaction.followUp({
+                  content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
+                  ephemeral: true
+                });
+              } catch (followUpError) {
+                console.error('Failed to send error response:', followUpError);
+              }
+            }
+          }
         }
         return;
       }
@@ -893,7 +937,7 @@ export default {
                   productId: product._id,
                   quantity: 1,
                   price: product.price,
-                  versionId: selectedVersions[i]?._id || null
+                  productVersionId: selectedVersions[i]?._id || null
                 });
                 await purchaseItem.save({ session });
               }
