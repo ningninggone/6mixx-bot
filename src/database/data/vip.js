@@ -329,3 +329,12 @@ export function canUpgradeVip(currentLevel) {
 export function getAvailableVipUpgrades(currentLevel) {
   return VIP_LEVELS.filter(vip => vip.level > currentLevel);
 }
+
+/**
+ * Get VIP levels for display including current level
+ * @param {number} currentLevel - Current VIP level
+ * @returns {Array} Array of VIP levels for display (current + upgrades)
+ */
+export function getVipLevelsForDisplay(currentLevel) {
+  return VIP_LEVELS.filter(vip => vip.level >= currentLevel);
+}

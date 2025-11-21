@@ -5,7 +5,7 @@ import {
   createSuccessEmbed
 } from '../../../utils/createEmbed.js';
 import { User } from '../../../database/models/User.js';
-import { getAvailableVipUpgrades } from '../../../database/data/vip.js';
+import { getVipLevelsForDisplay } from '../../../database/data/vip.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { logger } from '../../../utils/logger.js';
 
@@ -20,10 +20,10 @@ async function executeVip(message) {
     const userData = await User.findOne({ userId }).select('vipLevel coins').lean();
     const currentVipLevel = userData?.vipLevel ?? 0;
 
-    // Get available VIP upgrades
-    const availableUpgrades = getAvailableVipUpgrades(currentVipLevel);
+    // Get VIP levels for display (including current)
+    const vipLevelsToShow = getVipLevelsForDisplay(currentVipLevel);
 
-    if (availableUpgrades.length === 0) {
+    if (vipLevelsToShow.length === 0) {
       // Max VIP level reached
       const embed = createInfoEmbed({
         title: '🏆 VIP Tối Đa',
@@ -35,13 +35,13 @@ async function executeVip(message) {
 
     // Pagination logic - 5 VIPs per page like shop
     const itemsPerPage = 5;
-    const totalPages = Math.ceil(availableUpgrades.length / itemsPerPage);
+    const totalPages = Math.ceil(vipLevelsToShow.length / itemsPerPage);
     const currentPage = 1; // Start with page 1
 
     // Get VIPs for current page
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
-    const currentPageVips = availableUpgrades.slice(startIndex, endIndex);
+    const currentPageVips = vipLevelsToShow.slice(startIndex, endIndex);
 
     // Create embed showing available upgrades for current page
     const fields = currentPageVips.map(vip => ({
@@ -71,6 +71,18 @@ async function executeVip(message) {
     if (totalPages > 1) {
       const navigationButtons = createVipNavigationButtons(currentPage, totalPages, userId);
       components.push(navigationButtons);
+    }
+
+    // Create upgrade button row (only if not max level)
+    if (vipLevelsToShow.length > 1) {
+      const upgradeButton = new ButtonBuilder()
+        .setCustomId(`vip_upgrade_${userId}`)
+        .setLabel('Nâng cấp')
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji('⬆️');
+
+      const upgradeRow = new ActionRowBuilder().addComponents(upgradeButton);
+      components.push(upgradeRow);
     }
 
     // Create upgrade button row
@@ -380,12 +392,12 @@ async function updateVipEmbed(userId, page = 1) {
   const userData = await User.findOne({ userId }).select('vipLevel').lean();
   const currentVipLevel = userData?.vipLevel ?? 0;
 
-  const { getAvailableVipUpgrades } = await import('../../../database/data/vip.js');
-  const availableUpgrades = getAvailableVipUpgrades(currentVipLevel);
+  const { getVipLevelsForDisplay } = await import('../../../database/data/vip.js');
+  const vipLevelsToShow = getVipLevelsForDisplay(currentVipLevel);
 
   // Pagination logic
   const itemsPerPage = 5;
-  const totalPages = Math.ceil(availableUpgrades.length / itemsPerPage);
+  const totalPages = Math.ceil(vipLevelsToShow.length / itemsPerPage);
 
   // Ensure page is within bounds
   const currentPage = Math.max(1, Math.min(page, totalPages));
@@ -393,7 +405,7 @@ async function updateVipEmbed(userId, page = 1) {
   // Get VIPs for current page
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const currentPageVips = availableUpgrades.slice(startIndex, endIndex);
+  const currentPageVips = vipLevelsToShow.slice(startIndex, endIndex);
 
   // Create embed showing available upgrades for current page
   const fields = currentPageVips.map(vip => ({
@@ -425,15 +437,17 @@ async function updateVipEmbed(userId, page = 1) {
     components.push(navigationButtons);
   }
 
-  // Create upgrade button row
-  const upgradeButton = new ButtonBuilder()
-    .setCustomId(`vip_upgrade_${userId}`)
-    .setLabel('Nâng cấp')
-    .setStyle(ButtonStyle.Primary)
-    .setEmoji('⬆️');
+  // Create upgrade button row (only if not max level)
+  if (vipLevelsToShow.length > 1) {
+    const upgradeButton = new ButtonBuilder()
+      .setCustomId(`vip_upgrade_${userId}`)
+      .setLabel('Nâng cấp')
+      .setStyle(ButtonStyle.Primary)
+      .setEmoji('⬆️');
 
-  const upgradeRow = new ActionRowBuilder().addComponents(upgradeButton);
-  components.push(upgradeRow);
+    const upgradeRow = new ActionRowBuilder().addComponents(upgradeButton);
+    components.push(upgradeRow);
+  }
 
   return { embed, components };
 }
