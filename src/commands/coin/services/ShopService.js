@@ -541,7 +541,7 @@ class ShopService {
             versionId: item.productVersionId?._id,
             versionName: item.productVersionId?.versionName || null,
             purchasedAt: item.purchaseId.createdAt,
-            dailyIncome: product.dailyIncome * item.quantity
+            dailyIncome: product.dailyIncome
           };
         });
 
