@@ -7,6 +7,7 @@ import { blackjackHandler } from '../commands/games/blackjack/index.js';
 import { createSuccessEmbed, createErrorEmbed } from '../utils/createEmbed.js';
 import { logger } from '../utils/logger.js';
 import { COIN_CONFIG } from '../commands/coin/utils/config.js';
+import { shopCache } from '../utils/shopCache.js';
 
 /**
  * Event: interactionCreate
@@ -714,6 +715,10 @@ export default {
                   totalCost: totalCost
                 }
               );
+
+              // Invalidate inventory cache for this user
+              const inventoryCacheKey = `inventory_${interaction.user.id}`;
+              shopCache.invalidate(inventoryCacheKey);
 
               // Show success embed (only for products without versions, products with versions already showed during reveal)
               if (!hasVersions) {

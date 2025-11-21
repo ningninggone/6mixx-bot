@@ -120,7 +120,7 @@ function createShopEmbed(products, categoryName, subcategoryName, currentPage, t
 
     let value = `- Mã sản phẩm: **${product.code || 'N/A'}**\n`;
     value += `- Giá sản phẩm: **${product.price.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
-    value += `- Tiền nhận hàng ngày: **${product.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    value += `- Thu nhập hàng ngày: **${product.dailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
 
     if (product.hasVersions && product.versions && product.versions.length > 0) {
       value += '\n- Các phiên bản (nhận ngẫu nhiên):';

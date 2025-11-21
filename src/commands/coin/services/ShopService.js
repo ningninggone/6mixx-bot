@@ -1,6 +1,7 @@
 import { userRepository, cacheRepository } from '../repositories/index.js';
 import { transactionService } from './TransactionService.js';
 import { SHOP_DATA, ROLE_MAPPING } from '../../../database/data/shop.js';
+import { ShopPurchaseItem } from '../../../database/models/index.js';
 import { logger } from '../../../utils/logger.js';
 
 /**
@@ -300,16 +301,19 @@ class ShopService {
         description: upgrade.name
       });
 
-      logger.info(`${userId} mua upgrade ${upgrade.name} với giá ${effectiveCost} coin (multiplier: ${currentMultiplier} → ${upgrade.multiplier})`, {
-        module: 'ShopService',
-        function: 'purchaseUpgrade',
-        userId,
-        upgradeId,
-        upgradeName: upgrade.name,
-        effectiveCost,
-        oldMultiplier: currentMultiplier,
-        newMultiplier: upgrade.multiplier
-      });
+      logger.info(
+        `${userId} mua upgrade ${upgrade.name} với giá ${effectiveCost} coin (multiplier: ${currentMultiplier} → ${upgrade.multiplier})`,
+        {
+          module: 'ShopService',
+          function: 'purchaseUpgrade',
+          userId,
+          upgradeId,
+          upgradeName: upgrade.name,
+          effectiveCost,
+          oldMultiplier: currentMultiplier,
+          newMultiplier: upgrade.multiplier
+        }
+      );
 
       return {
         success: true,
@@ -350,6 +354,85 @@ class ShopService {
         upgradeId
       });
       return null;
+    }
+  }
+
+  /**
+   * Get user's purchased items with full details
+   * @param {string} userId - Discord user ID
+   * @returns {Promise<{success: boolean, purchases?: Array, error?: string}>}
+   */
+  async getUserPurchases(userId) {
+    try {
+      logger.info('Getting user purchases', { userId });
+
+      // Get all purchase items for user with full details in single query
+      const purchaseItems = await ShopPurchaseItem.find()
+        .populate({
+          path: 'purchaseId',
+          match: { userId: userId },
+          select: 'createdAt'
+        })
+        .populate({
+          path: 'productId',
+          populate: [
+            { path: 'categoryId', select: 'name position' },
+            { path: 'subcategoryId', select: 'name position' }
+          ]
+        })
+        .populate('versionId', 'versionName')
+        .sort({ 'purchaseId.createdAt': -1 })
+        .lean();
+
+      logger.info(`Found ${purchaseItems.length} total purchase items`, { userId });
+
+      // Filter out items where purchase doesn't belong to user
+      const userPurchaseItems = purchaseItems.filter(item => item.purchaseId);
+
+      logger.info(`After filtering: ${userPurchaseItems.length} user purchase items`, { userId });
+
+      if (!userPurchaseItems || userPurchaseItems.length === 0) {
+        logger.info('No purchases found for user', { userId });
+        return { success: true, purchases: [] };
+      }
+
+      // Process items efficiently without N+1 queries
+      const purchaseDetails = userPurchaseItems
+        .filter(item => item.productId && item.purchaseId)
+        .map(item => {
+          const product = item.productId;
+          const category = product.categoryId;
+          const subcategory = product.subcategoryId;
+
+          return {
+            purchaseId: item.purchaseId._id,
+            productId: product._id,
+            productCode: product.code,
+            productName: product.name,
+            category: category?.name || 'Unknown',
+            subcategory: subcategory?.name || 'Unknown',
+            categoryPosition: category?.position || 0,
+            subcategoryPosition: subcategory?.position || 0,
+            quantity: item.quantity,
+            price: item.price,
+            totalPrice: item.price * item.quantity,
+            versionId: item.versionId?._id,
+            versionName: item.versionId?.versionName || null,
+            purchasedAt: item.purchaseId.createdAt,
+            dailyIncome: product.dailyIncome * item.quantity
+          };
+        });
+
+      logger.info(`Returning ${purchaseDetails.length} purchase details`, { userId });
+
+      return { success: true, purchases: purchaseDetails };
+    } catch (error) {
+      logger.error('[ShopService] Error getting user purchases', error, {
+        module: 'ShopService',
+        function: 'getUserPurchases',
+        userId
+      });
+      return { success: false, error: 'DATABASE_ERROR' };
     }
   }
 }
