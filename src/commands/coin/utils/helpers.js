@@ -7,7 +7,7 @@ import { LEADERBOARD_MEDALS, TIME_CONSTANTS } from './constants.js';
  * @returns {string}
  */
 export function formatCoinAmount(amount) {
-  return `${amount.toLocaleString('en-US')} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+  return `${amount.toLocaleString('en-US')} $ {COIN_CONFIG.EMOJI_MIXX_COIN}`;
 }
 
 /**
@@ -50,10 +50,13 @@ export function formatDuration(ms) {
  */
 export function formatTransactionDescription(transaction, userId, isAdminDisplay = false) {
   // Check if this is a shop purchase transaction (contains '|')
-  if (transaction.type === 'shop_purchase' || (transaction.description && transaction.description.includes('|'))) {
+  if (
+    transaction.type === 'shop_purchase' ||
+    (transaction.description && transaction.description.includes('|'))
+  ) {
     const [productName, quantity] = transaction.description.split('|');
     const qty = parseInt(quantity) || 1;
-    return `➖ Mua ${qty} cái ${productName}\nSố tiền: ${Math.abs(transaction.amount)}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    return `🔽 Mua ${qty} cái ${productName}\nSố tiền: ${Math.abs(transaction.amount)}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
 
   const absAmount = Math.abs(transaction.amount);
@@ -63,10 +66,10 @@ export function formatTransactionDescription(transaction, userId, isAdminDisplay
     case 'transfer':
       if (transaction.fromUserId === userId) {
         const toUserDisplay = transaction.toUserDisplay || `<@${transaction.toUserId}>`;
-        return `➖ Chuyển tiền tới ${toUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        return `🔽 Chuyển tiền tới ${toUserDisplay}\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       } else {
         const fromUserDisplay = transaction.fromUserDisplay || `<@${transaction.fromUserId}>`;
-        return `➕ Nhận tiền từ ${fromUserDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        return `🔼 Nhận tiền từ ${fromUserDisplay}\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       }
 
     case 'admin_add': {
@@ -74,7 +77,7 @@ export function formatTransactionDescription(transaction, userId, isAdminDisplay
         transaction.description && transaction.description !== adminText
           ? `<@${transaction.description}>`
           : adminText;
-      return `➕ Cộng tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      return `🔼 Cộng tiền bởi ${adminDisplay}\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
 
     case 'admin_remove': {
@@ -82,14 +85,14 @@ export function formatTransactionDescription(transaction, userId, isAdminDisplay
         transaction.description && transaction.description !== adminText
           ? `<@${transaction.description}>`
           : adminText;
-      return `➖ Trừ tiền bởi ${adminDisplay}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      return `🔽 Trừ tiền bởi ${adminDisplay}\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
 
     case 'wordchain':
-      return `➕ Thưởng trò chơi **Nối Từ**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      return `🔼 Thưởng trò chơi **Nối Từ**\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
 
     case 'confession_approve': {
-      let desc = `➕ Thưởng bài đăng Confession\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      let desc = `🔼 Thưởng bài đăng Confession\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       if (transaction.description) {
         desc += `\n${transaction.description}`;
       }
@@ -97,45 +100,34 @@ export function formatTransactionDescription(transaction, userId, isAdminDisplay
     }
 
     case 'shop_purchase': {
-      const productInfo = transaction.description || 'Sản phẩm';
-      return `➖ ${productInfo}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      const [productName, quantity] = transaction.description.split('|');
+      const qty = parseInt(quantity) || 1;
+      const productInfo = `Mua ${qty} cái **${productName}**`;
+      return `🔽 Mua ${qty} cái ${productInfo}\nSố tiền: **${transaction.amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
-
-    case 'giftcode':
-      return `➕ Nhận từ Giftcode\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-
-    case 'baucua':
-      // Xác định thắng hay thua dựa vào fromUserId/toUserId
-      if (transaction.fromUserId === userId) {
-        // Thua: mất tiền
-        return `➖ Phạt trò chơi Bầu Cua\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-      } else {
-        // Thắng: nhận tiền
-        return `➕ Thưởng trò chơi **Bầu Cua**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-      }
 
     case 'blackjack':
       // Xác định thắng hay thua dựa vào fromUserId/toUserId
       if (transaction.fromUserId === userId) {
         // Thua: mất tiền
-        return `➖ Phạt trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        return `🔽 Phạt trò chơi **Xì Dách**\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       } else {
         // Thắng: nhận tiền
-        return `➕ Thưởng trò chơi **Xì Dách**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        return `🔼 Thưởng trò chơi **Xì Dách**\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       }
 
     case 'coinflip':
       // Xác định thắng hay thua dựa vào fromUserId/toUserId
       if (transaction.fromUserId === userId) {
         // Thua: mất tiền
-        return `➖ Phạt trò chơi **Tung Đồng Xu**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        return `🔽 Phạt trò chơi **Tung Đồng Xu**\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       } else {
         // Thắng: nhận tiền
-        return `➕ Thưởng trò chơi **Tung Đồng Xu**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        return `🔼 Thưởng trò chơi **Tung Đồng Xu**\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
       }
 
     default:
-      return `❓ Giao dịch không xác định\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      return `❓ Giao dịch không xác định\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   }
 }
 
@@ -147,8 +139,8 @@ export function formatTransactionDescription(transaction, userId, isAdminDisplay
 export function formatTransactionType(type) {
   const typeMap = {
     transfer: '💸 Chuyển coin',
-    admin_add: '➕ Admin thêm',
-    admin_remove: '➖ Admin trừ',
+    admin_add: '🔼 Admin thêm',
+    admin_remove: '🔽 Admin trừ',
     wordchain_reward: '🎮 Thưởng từ nối',
     wordchain_penalty: '⚠️ Phạt từ nối',
     wordchain_winner: '🏆 Thắng từ nối',
