@@ -13,18 +13,13 @@ import { logger } from '../../../utils/logger.js';
 function canClaimDaily(lastClaimAt) {
   if (!lastClaimAt) return true;
 
-  // Convert to Vietnam timezone (UTC+7)
+  // Simple daily check: 24 hours have passed
   const now = new Date();
-  const vietnamTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
-
   const lastClaim = new Date(lastClaimAt);
-  const lastClaimVietnam = new Date(lastClaim.getTime() + (7 * 60 * 60 * 1000));
+  const timeDiff = now.getTime() - lastClaim.getTime();
+  const hoursDiff = timeDiff / (1000 * 60 * 60);
 
-  // Check if it's a different day
-  const today = vietnamTime.toISOString().split('T')[0];
-  const lastClaimDay = lastClaimVietnam.toISOString().split('T')[0];
-
-  return today !== lastClaimDay;
+  return hoursDiff >= 24;
 }
 
 /**
@@ -33,9 +28,11 @@ function canClaimDaily(lastClaimAt) {
 async function executeDaily(message) {
   try {
     const userId = message.author.id;
+    logger.info(`Daily command started for user ${userId}`);
 
     // Get user data
     const userData = await User.findOne({ userId }).select('coins vipLevel dailyIncome lastDailyClaimAt').lean();
+    logger.info(`User data retrieved: ${JSON.stringify(userData)}`);
 
     if (!userData) {
       const embed = createErrorEmbed({
@@ -48,7 +45,8 @@ async function executeDaily(message) {
     // Check if can claim daily
     if (!canClaimDaily(userData.lastDailyClaimAt)) {
       const nextClaimTime = new Date();
-      nextClaimTime.setHours(24, 0, 0, 0); // Tomorrow 00:00 Vietnam time
+      nextClaimTime.setDate(nextClaimTime.getDate() + 1); // Tomorrow
+      nextClaimTime.setHours(0, 0, 0, 0); // 00:00
 
       const embed = createErrorEmbed({
         title: '⏰ Chưa đến giờ claim',
@@ -79,13 +77,15 @@ async function executeDaily(message) {
 
     // Update user data
     const now = new Date();
-    await User.findOneAndUpdate(
+    logger.info(`Updating user ${userId} with reward: ${finalReward}`);
+    const updateResult = await User.findOneAndUpdate(
       { userId },
       {
         $inc: { coins: finalReward },
         $set: { lastDailyClaimAt: now }
       }
     );
+    logger.info(`User update result: ${!!updateResult}`);
 
     // Log transaction
     await transactionService.logTransaction({
