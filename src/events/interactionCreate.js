@@ -135,6 +135,15 @@ export default {
           try {
             const categoryId = customId.replace('shop_category_', '');
 
+            logger.info('Shop category button clicked', {
+              module: 'InteractionCreate',
+              function: 'shop_category_button',
+              user: interaction.user?.id,
+              categoryId,
+              customId,
+              messageId: interaction.message?.id
+            });
+
             // Import shop functions
             const shopModule = await import('../commands/coin/commands/shop.js');
             const {
@@ -150,12 +159,26 @@ export default {
             const { ShopCategory } = await import('../database/models/ShopCategory.js');
             const category = await ShopCategory.findById(categoryId);
             if (!category) {
+              logger.error('Category not found in database', {
+                module: 'InteractionCreate',
+                function: 'shop_category_button',
+                categoryId,
+                availableCategories: await ShopCategory.find({}, 'name _id').then(cats => cats.map(c => ({ id: c._id, name: c.name })))
+              });
+
               await interaction.reply({
                 content: '❌ Không tìm thấy danh mục!',
                 flags: MessageFlags.Ephemeral
               });
               return;
             }
+
+            logger.info('Category found', {
+              module: 'InteractionCreate',
+              function: 'shop_category_button',
+              categoryId,
+              categoryName: category.name
+            });
 
             const subcategories = await getSubcategories(category._id);
 
@@ -175,26 +198,60 @@ export default {
             );
 
             // Create embed and components
-            const embed = createShopEmbed(products, category.name, defaultSubcategory.name, 1, totalPages);
+            const embed = createShopEmbed(
+              products,
+              category.name,
+              defaultSubcategory.name,
+              1,
+              totalPages
+            );
             const categoryButtons = createCategoryButtons(await shopModule.getCategories());
-            const subcategorySelect = createSubcategorySelect(subcategories, defaultSubcategory._id);
+            const subcategorySelect = createSubcategorySelect(
+              subcategories,
+              defaultSubcategory._id
+            );
 
             // Only show navigation buttons if there are more than 5 products (multiple pages)
             const components =
               totalPages > 1
-                ? [createNavigationButtons(1, totalPages, defaultSubcategory._id), ...categoryButtons, subcategorySelect]
+                ? [
+                    createNavigationButtons(1, totalPages, defaultSubcategory._id),
+                    ...categoryButtons,
+                    subcategorySelect
+                  ]
                 : [...categoryButtons, subcategorySelect];
 
-            await interaction.update({
-              embeds: [embed],
-              components: components
-            });
+            // Try to update the message, if it fails, reply with new message
+            try {
+              await interaction.update({
+                embeds: [embed],
+                components: components
+              });
+            } catch (updateError) {
+              logger.warn('Failed to update message, trying reply', {
+                module: 'InteractionCreate',
+                function: 'shop_category_button',
+                error: updateError.message
+              });
 
-            logger.info('Shop category button clicked successfully', {
+              // If update fails, reply with new message
+              if (!interaction.replied && !interaction.deferred) {
+                await interaction.reply({
+                  embeds: [embed],
+                  components: components,
+                  flags: MessageFlags.Ephemeral
+                });
+              }
+            }
+
+            logger.info('Shop category button processed successfully', {
               module: 'InteractionCreate',
               function: 'shop_category_button',
               user: interaction.user?.id,
-              category: category.name
+              category: category.name,
+              subcategory: defaultSubcategory.name,
+              totalPages,
+              totalProducts: products.length
             });
           } catch (error) {
             logger.error('Shop category button error', error, {
@@ -286,7 +343,11 @@ export default {
 
             const components =
               totalPages > 1
-                ? [createNavigationButtons(1, totalPages, subcategoryId), ...categoryButtons, newSubcategorySelect]
+                ? [
+                    createNavigationButtons(1, totalPages, subcategoryId),
+                    ...categoryButtons,
+                    newSubcategorySelect
+                  ]
                 : [...categoryButtons, newSubcategorySelect];
 
             // Update message

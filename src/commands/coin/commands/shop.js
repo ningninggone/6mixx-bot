@@ -352,7 +352,11 @@ async function showShopByCategoryName(message, categoryName) {
     // Only show navigation buttons if there are more than 5 products (multiple pages)
     const components =
       totalPages > 1
-        ? [createNavigationButtons(1, totalPages, defaultSubcategory._id), ...categoryButtons, subcategorySelect]
+        ? [
+            createNavigationButtons(1, totalPages, defaultSubcategory._id),
+            ...categoryButtons,
+            subcategorySelect
+          ]
         : [...categoryButtons, subcategorySelect];
 
     await message.reply({
