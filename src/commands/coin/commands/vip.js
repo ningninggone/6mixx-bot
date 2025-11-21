@@ -18,7 +18,7 @@ async function executeVip(message) {
 
     // Get user's current VIP level
     const userData = await User.findOne({ userId }).select('vipLevel coins').lean();
-    const currentVipLevel = userData?.vipLevel || 1;
+    const currentVipLevel = userData?.vipLevel ?? 0;
 
     // Get available VIP upgrades
     const availableUpgrades = getAvailableVipUpgrades(currentVipLevel);
@@ -91,7 +91,7 @@ async function executeVip(message) {
 async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userId) {
   try {
     const userData = await User.findOne({ userId }).select('vipLevel coins').lean();
-    const currentVipLevel = userData?.vipLevel || 1;
+    const currentVipLevel = userData?.vipLevel ?? 0;
     const currentCoins = userData?.coins || 0;
 
     const { getNextVipLevel } = await import('../../../database/data/vip.js');
@@ -186,7 +186,7 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
       return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
     }
 
-    const currentVipLevel = userData.vipLevel || 1;
+    const currentVipLevel = userData.vipLevel ?? 0;
     const currentCoins = userData.coins || 0;
 
     const { getVipLevel } = await import('../../../database/data/vip.js');
