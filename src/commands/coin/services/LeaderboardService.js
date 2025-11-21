@@ -121,6 +121,24 @@ class LeaderboardService {
   }
 
   /**
+   * Get total pages for VIP leaderboard
+   * @param {number} limit - Items per page
+   * @returns {Promise<number>}
+   */
+  async getVipTotalPages(limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE) {
+    try {
+      const result = await userRepository.getVipLeaderboard(1, limit);
+      return Math.min(result.totalPages, COIN_CONFIG.MAX_LEADERBOARD_PAGES);
+    } catch (error) {
+      logger.error('[LeaderboardService] Error getting VIP total pages', error, {
+        module: 'LeaderboardService',
+        function: 'getVipTotalPages'
+      });
+      return 1;
+    }
+  }
+
+  /**
    * Get user rank
    * @param {string} userId - Discord user ID
    * @returns {Promise<{success: boolean, rank?: number, error?: string}>}

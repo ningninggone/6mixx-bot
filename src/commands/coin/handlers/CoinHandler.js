@@ -4,7 +4,7 @@ import {
   createWarningEmbed,
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
-import { leaderboardService, transactionService, userRepository } from '../repositories/index.js';
+import { leaderboardService, transactionService } from '../services/index.js';
 import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { formatDate, formatTransactionDescription } from '../utils/helpers.js';
@@ -174,7 +174,7 @@ class CoinHandler {
         newPage = currentPage + 1;
       } else if (action === 'last') {
         const totalPages = type === 'vip'
-          ? await this.getVipTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
+          ? await leaderboardService.getVipTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
           : await leaderboardService.getTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
         newPage = totalPages;
       }
@@ -513,21 +513,6 @@ class CoinHandler {
     );
   }
 
-  /**
-   * Get total pages for VIP leaderboard
-   */
-  async getVipTotalPages(limit = COIN_CONFIG.LEADERBOARD_PAGE_SIZE) {
-    try {
-      const result = await userRepository.getVipLeaderboard(1, limit);
-      return Math.min(result.totalPages, COIN_CONFIG.MAX_LEADERBOARD_PAGES);
-    } catch (error) {
-      logger.error('[CoinHandler] Error getting VIP total pages', error, {
-        module: 'CoinHandler',
-        function: 'getVipTotalPages'
-      });
-      return 1;
-    }
-  }
 }
 
 export const coinHandler = new CoinHandler();

@@ -29,9 +29,10 @@ export default {
       }
 
       // Lấy leaderboard theo type
-      const result = type === 'vip'
-        ? await leaderboardService.getVipLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
-        : await leaderboardService.getLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+      const result =
+        type === 'vip'
+          ? await leaderboardService.getVipLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
+          : await leaderboardService.getLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
 
       if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
@@ -127,4 +128,3 @@ export default {
     }
   }
 };
-
