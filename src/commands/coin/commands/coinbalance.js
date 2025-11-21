@@ -36,9 +36,19 @@ export default {
       // Lấy balance
       const balance = await coinService.getUserBalance(userToCheck.id);
 
-      // Get user data for VIP level
-      const userDoc = await User.findOne({ userId: userToCheck.id }).select('vipLevel').lean();
+      // Get user data for VIP level and daily income
+      const userDoc = await User.findOne({ userId: userToCheck.id }).select('vipLevel dailyIncome').lean();
       const vipLevel = userDoc?.vipLevel || 0;
+      const dailyIncome = userDoc?.dailyIncome || 0;
+
+      // Get VIP data for multiplier and daily reward
+      const { getVipLevel } = await import('../../../database/data/vip.js');
+      const vipData = getVipLevel(vipLevel);
+      const vipMultiplier = vipData?.multiplier || 1.0;
+      const vipDailyReward = vipData?.dailyReward || 0;
+
+      // Calculate total daily income: (dailyIncome + vipDailyReward) * vipMultiplier
+      const totalDailyIncome = Math.floor((dailyIncome + vipDailyReward) * vipMultiplier);
 
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
@@ -57,6 +67,11 @@ export default {
           {
             name: 'VIP',
             value: `**${vipLevel}**`,
+            inline: false
+          },
+          {
+            name: 'Thu nhập hàng ngày',
+            value: `**${totalDailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: false
           }
         ]
