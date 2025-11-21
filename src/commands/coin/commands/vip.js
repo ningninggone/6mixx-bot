@@ -85,16 +85,6 @@ async function executeVip(message) {
       components.push(upgradeRow);
     }
 
-    // Create upgrade button row
-    const upgradeButton = new ButtonBuilder()
-      .setCustomId(`vip_upgrade_${userId}`)
-      .setLabel('Nâng cấp')
-      .setStyle(ButtonStyle.Primary)
-      .setEmoji('⬆️');
-
-    const upgradeRow = new ActionRowBuilder().addComponents(upgradeButton);
-    components.push(upgradeRow);
-
     await message.reply({
       embeds: [embed],
       components: components
