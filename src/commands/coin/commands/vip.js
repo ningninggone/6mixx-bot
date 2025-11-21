@@ -335,7 +335,7 @@ function createVipNavigationButtons(currentPage, totalPages, userId) {
  */
 function createVipEmbed(fields, currentPage, totalPages) {
   return createInfoEmbed({
-    title: '🏆 Hệ thống VIP của VNMIXX',
+    title: 'Hệ thống VIP của VNMIXX',
     description: `Bạn hãy nâng cấp lên các VIP cao hơn để nhận những quyền lợi riêng của VIP đó.`,
     fields: fields,
     footer: {
