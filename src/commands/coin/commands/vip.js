@@ -47,6 +47,7 @@ async function executeVip(message) {
     const fields = currentPageVips.map(vip => ({
       name: `VIP ${vip.level}`,
       value:
+        `• Phí nâng cấp: **${vip.costUpgrade.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
         `• Khả năng nhận ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${vip.multiplier}x**\n` +
         `• Hạn mức chuyển tiền mỗi ngày: **${vip.dailyTransferLimit.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
         `• Phí chuyển: **${(vip.transferFee * 100).toFixed(1)}%**\n` +
@@ -244,7 +245,6 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
         {
           name: 'Quyền lợi mới',
           value:
-            `• Phí nâng cấp: **${targetVip.costUpgrade.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
             `• Khả năng nhận ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${targetVip.multiplier}x**\n` +
             `• Mức phí chuyển ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${(targetVip.transferFee * 100).toFixed(1)}%**\n` +
             `• Hạn mức chuyển tiền: **${targetVip.dailyTransferLimit.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
