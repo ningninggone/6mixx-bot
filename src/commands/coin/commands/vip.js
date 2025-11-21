@@ -318,25 +318,25 @@ function createVipNavigationButtons(currentPage, totalPages, userId) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`vip_first_${userId}`)
-      .setLabel('Đầu')
+      .setLabel('⏪ Đầu')
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === 1),
 
     new ButtonBuilder()
       .setCustomId(`vip_prev_${userId}`)
-      .setLabel('Lùi')
+      .setLabel('⬅️ Lùi')
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === 1),
 
     new ButtonBuilder()
       .setCustomId(`vip_next_${userId}`)
-      .setLabel('Tiến')
+      .setLabel('Tiến ➡️')
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === totalPages),
 
     new ButtonBuilder()
       .setCustomId(`vip_last_${userId}`)
-      .setLabel('Cuối')
+      .setLabel('Cuối ⏩')
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === totalPages)
   );
