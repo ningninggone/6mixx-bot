@@ -258,15 +258,35 @@ async function showBaloByCategoryName(message, categoryName) {
   try {
     const userId = message.author.id;
     const user = message.author;
-    const categories = await getInventoryCategories(userId);
+    const inventoryCategories = await getInventoryCategories(userId);
 
-    // Find category by name (case insensitive)
-    const category = categories.find(cat => cat.name.toLowerCase() === categoryName.toLowerCase());
+    // Find category by name (case insensitive) in user's inventory
+    const category = inventoryCategories.find(cat => cat.name.toLowerCase() === categoryName.toLowerCase());
 
     if (!category) {
+      // Check if category exists in database (get all shop categories)
+      const { ShopCategory } = await import('../../../database/models/index.js');
+      const allCategories = await ShopCategory.find({}).select('name').lean();
+
+      const categoryExistsInDB = allCategories.some(cat =>
+        cat.name.toLowerCase() === categoryName.toLowerCase()
+      );
+
+      let title, description;
+
+      if (categoryExistsInDB) {
+        // Category exists in DB but user has no items in it
+        title = 'Không có vật phẩm';
+        description = `Có vẻ như bạn chưa có vật phẩm nào thuộc danh mục **${categoryName}**.\n\n**Danh mục có sẵn:**\n${inventoryCategories.map(cat => `- ${cat.name}`).join('\n')}`;
+      } else {
+        // Category doesn't exist in database
+        title = 'Không có vật phẩm';
+        description = `Có vẻ như danh mục **${categoryName}** không tồn tại.\n\n**Danh mục có sẵn:**\n${inventoryCategories.map(cat => `- ${cat.name}`).join('\n')}`;
+      }
+
       const embed = createErrorEmbed({
-        title: 'Danh mục không tồn tại',
-        description: `❌ Không tìm thấy danh mục "${categoryName}"!\n\n**Danh mục có sẵn:**\n${categories.map(cat => `- ${cat.name}`).join('\n')}`
+        title: title,
+        description: description
       });
       return message.reply({ embeds: [embed] });
     }
