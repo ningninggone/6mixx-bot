@@ -445,17 +445,7 @@ class ConfessionHandler {
 
       // Award coins
       try {
-        const baseReward = COIN_CONFIG.CONFESSION_APPROVE_REWARD;
-
-        // Apply multiplier
-        let multiplier = cacheRepository.getMultiplier(confession.authorId);
-        if (multiplier === null) {
-          const user = await User.findOne({ userId: confession.authorId });
-          multiplier = user?.coinMultiplier || 1.0;
-          cacheRepository.setMultiplier(confession.authorId, multiplier);
-        }
-
-        const finalReward = Math.round(baseReward * multiplier);
+        const finalReward = COIN_CONFIG.CONFESSION_APPROVE_REWARD;
 
         await User.findOneAndUpdate(
           { userId: confession.authorId },
@@ -469,14 +459,10 @@ class ConfessionHandler {
           type: 'confession_approve',
           channelId: thread.id,
           messageId: thread.id,
-          description:
-            multiplier !== 1.0 ? `Base: ${baseReward}, Multiplier: ${multiplier}x` : undefined
+          description: undefined
         });
 
-        const logAmount =
-          multiplier !== 1.0
-            ? `${finalReward} ${COIN_CONFIG.EMOJI_MIXX_COIN} (${baseReward} × ${multiplier}x)`
-            : `${finalReward} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+        const logAmount = `${finalReward} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
 
         logger.info(
           `Confession #${confessionId} approved: +${logAmount} for user ${confession.authorId}`,

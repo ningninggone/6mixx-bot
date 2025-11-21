@@ -13,11 +13,6 @@ const userSchema = new mongoose.Schema(
       default: 0,
       min: 0
     },
-    coinMultiplier: {
-      type: Number,
-      default: 1.0,
-      min: 1.0
-    },
     lastCoinAwardAt: {
       type: Date,
       default: null

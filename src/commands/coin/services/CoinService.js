@@ -242,32 +242,6 @@ class CoinService {
     return true;
   }
 
-  /**
-   * Apply multiplier to coin amount
-   * @param {string} userId - Discord user ID
-   * @param {number} baseAmount - Base coin amount
-   * @returns {Promise<number>} Final amount after multiplier
-   */
-  async applyMultiplier(userId, baseAmount) {
-    try {
-      // Get multiplier from cache or DB
-      let multiplier = cacheRepository.getMultiplier(userId);
-      if (multiplier === null) {
-        const user = await userRepository.findByUserId(userId);
-        multiplier = user?.coinMultiplier || 1.0;
-        cacheRepository.setMultiplier(userId, multiplier);
-      }
-
-      return Math.round(baseAmount * multiplier);
-    } catch (error) {
-      logger.error('[CoinService] Error applying multiplier', error, {
-        module: 'CoinService',
-        function: 'applyMultiplier',
-        userId
-      });
-      return baseAmount; // Return base amount on error
-    }
-  }
 
   /**
    * Award coin for message with channel-specific logic
@@ -317,11 +291,8 @@ class CoinService {
           ) + COIN_CONFIG.COIN_AMOUNT_MIN;
       }
 
-      // Apply multiplier
-      const finalAmount = await this.applyMultiplier(userId, baseAmount);
-
-      // Award coins
-      const result = await userRepository.addCoins(userId, finalAmount);
+      // Award coins (no multiplier)
+      const result = await userRepository.addCoins(userId, baseAmount);
       if (!result.success) {
         return { success: false, error: result.error };
       }
@@ -329,9 +300,8 @@ class CoinService {
       // Không log transaction cho chat (để giảm database bloat)
       return {
         success: true,
-        awarded: finalAmount,
+        awarded: baseAmount,
         baseAmount,
-        multiplier: finalAmount / baseAmount,
         newBalance: result.newBalance,
         channelType: COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)
           ? 'special'

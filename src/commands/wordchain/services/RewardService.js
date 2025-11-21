@@ -77,16 +77,7 @@ class RewardService {
               return;
             }
 
-            // Apply multiplier to reward amount
-            let multiplier = cacheRepository.getMultiplier(reward.userId);
-            if (multiplier === null) {
-              const user = await User.findOne({ userId: reward.userId });
-              multiplier = user?.coinMultiplier || 1.0;
-              cacheRepository.setMultiplier(reward.userId, multiplier);
-            }
-
-            const baseAmount = reward.total;
-            const finalAmount = Math.round(baseAmount * multiplier);
+            const finalAmount = reward.total;
 
             // Update coin balance with multiplier applied
             await User.findOneAndUpdate(
@@ -102,10 +93,7 @@ class RewardService {
               amount: Math.abs(finalAmount),
               type: 'wordchain',
               channelId,
-              description:
-                multiplier !== 1.0
-                  ? `Base: ${Math.abs(baseAmount)}, Multiplier: ${multiplier}x`
-                  : undefined
+              description: undefined
             };
 
             if (reward.total > 0) {
@@ -118,10 +106,7 @@ class RewardService {
 
             // Log success
             const action = reward.total > 0 ? 'nhận' : 'bị phạt';
-            const amountText =
-              multiplier !== 1.0
-                ? `${Math.abs(finalAmount)} coin (${Math.abs(baseAmount)} × ${multiplier}x)`
-                : `${Math.abs(finalAmount)} coin`;
+            const amountText = `${Math.abs(finalAmount)} coin`;
 
             logger.info(`🎉 ${reward.username} ${action} ${amountText}`, {
               module: 'RewardService',
