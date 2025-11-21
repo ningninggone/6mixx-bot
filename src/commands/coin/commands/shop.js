@@ -24,7 +24,10 @@ async function getCategories() {
   let categories = shopCache.get(cacheKey);
 
   if (!categories) {
-    categories = await ShopCategory.find({}).sort({ position: 1, name: 1 });
+    categories = await ShopCategory.find({})
+      .select('name position')
+      .sort({ position: 1, name: 1 })
+      .lean();
     shopCache.set(cacheKey, categories);
     logger.info(`Cached ${categories.length} categories`, {
       module: 'ShopCommand',
@@ -48,7 +51,10 @@ async function getSubcategories(categoryId) {
   let subcategories = shopCache.get(cacheKey);
 
   if (!subcategories) {
-    subcategories = await ShopSubcategory.find({ categoryId }).sort({ position: 1, name: 1 });
+    subcategories = await ShopSubcategory.find({ categoryId })
+      .select('name position categoryId')
+      .sort({ position: 1, name: 1 })
+      .lean();
     shopCache.set(cacheKey, subcategories);
     logger.info(`Cached ${subcategories.length} subcategories for category ${categoryId}`, {
       module: 'ShopCommand',
@@ -73,22 +79,45 @@ async function getProducts(subcategoryId, page = 1, limit = COIN_CONFIG.SHOP_PRO
 
   if (!result) {
     const skip = (page - 1) * limit;
+
+    // Get products with only necessary fields and lean() for performance
     const products = await ShopProduct.find({ subcategoryId })
+      .select('name code price hasVersions dailyIncome subcategoryId')
       .sort({ name: 1 })
       .skip(skip)
       .limit(limit)
-      .populate('subcategoryId', 'name');
+      .populate('subcategoryId', 'name')
+      .lean();
 
-    // Populate versions for each product that has versions
-    for (const product of products) {
-      if (product.hasVersions) {
-        const versions = await ShopProductVersion.find({ productId: product._id }).sort({
-          versionName: 1
-        });
-        product.versions = versions.map(v => v.versionName);
-      }
+    // Batch query for versions instead of N+1 queries
+    const productIdsWithVersions = products.filter(p => p.hasVersions).map(p => p._id);
+
+    if (productIdsWithVersions.length > 0) {
+      const allVersions = await ShopProductVersion.find({
+        productId: { $in: productIdsWithVersions }
+      })
+        .select('productId versionName')
+        .sort({ versionName: 1 })
+        .lean();
+
+      // Group versions by productId
+      const versionsByProduct = allVersions.reduce((acc, version) => {
+        const productIdStr = version.productId.toString();
+        if (!acc[productIdStr]) acc[productIdStr] = [];
+        acc[productIdStr].push(version.versionName);
+        return acc;
+      }, {});
+
+      // Assign versions to products
+      products.forEach(product => {
+        const productIdStr = product._id.toString();
+        if (product.hasVersions && versionsByProduct[productIdStr]) {
+          product.versions = versionsByProduct[productIdStr];
+        }
+      });
     }
 
+    // Use estimatedDocumentCount for better performance when no filters
     const total = await ShopProduct.countDocuments({ subcategoryId });
     const totalPages = Math.ceil(total / limit);
 
@@ -177,7 +206,6 @@ function createNavigationButtons(currentPage, totalPages, subcategoryId) {
       .setDisabled(currentPage === totalPages)
   );
 }
-
 
 /**
  * Create subcategory select menu

@@ -39,8 +39,10 @@ export default {
         }
       }
 
-      // Find product by code
-      const product = await ShopProduct.findOne({ code: productCode });
+      // Find product by code (optimized with select and lean)
+      const product = await ShopProduct.findOne({ code: productCode })
+        .select('name price hasVersions')
+        .lean();
 
       if (!product) {
         const embed = createErrorEmbed({
@@ -54,8 +56,10 @@ export default {
       // Calculate total cost
       const totalCost = product.price * quantity;
 
-      // Get user balance
-      const user = await User.findOne({ userId: message.author.id });
+      // Get user balance (optimized with select and lean)
+      const user = await User.findOne({ userId: message.author.id })
+        .select('coins')
+        .lean();
       if (!user) {
         const embed = createErrorEmbed({
           title: 'Người dùng chưa đăng ký',

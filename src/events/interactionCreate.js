@@ -757,8 +757,9 @@ export default {
             const quantity = parseInt(parts[4]);
 
             // Import required models
-            const { ShopProduct, ShopProductVersion, ShopPurchase, ShopPurchaseItem, User } =
-              await import('../database/models/index.js');
+            const { ShopProduct, ShopProductVersion, ShopPurchase, User } = await import(
+              '../database/models/index.js'
+            );
 
             // Get product
             const product = await ShopProduct.findOne({ code: productCode });
