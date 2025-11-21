@@ -859,10 +859,13 @@ export default {
               return;
             }
 
-            await interaction.followUp({
-              content: '❌ Đã hủy nâng cấp VIP.',
-              flags: MessageFlags.Ephemeral
-            });
+            const cancelEmbed = {
+              title: '❌ Đã hủy',
+              description: 'Bạn đã hủy nâng cấp VIP.',
+              color: 0xff0000
+            };
+
+            await interaction.editReply({ embeds: [cancelEmbed], components: [] });
           }
         } catch (error) {
           logger.error('VIP button interaction error', error, {

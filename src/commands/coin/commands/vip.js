@@ -255,7 +255,7 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
       color: '#FFD700'
     });
 
-    await interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
+    await interaction.editReply({ embeds: [embed], components: [] });
 
     logger.info(`User ${userId} upgraded from VIP ${currentVipLevel} to VIP ${targetVip.level}`, {
       module: 'VipCommand',
@@ -272,7 +272,7 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
       description: 'Có lỗi xảy ra khi xử lý nâng cấp VIP!'
     });
 
-    await interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
+    await interaction.editReply({ embeds: [embed], components: [] });
   }
 }
 
