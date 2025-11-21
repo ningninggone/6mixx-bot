@@ -174,10 +174,9 @@ async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userI
         .setStyle(ButtonStyle.Danger)
     );
 
-    await interaction.reply({
+    await interaction.editReply({
       embeds: [confirmEmbed],
-      components: [buttons],
-      flags: MessageFlags.Ephemeral
+      components: [buttons]
     });
   } catch (error) {
     logger.error('VIP upgrade confirmation error', error, {
@@ -190,7 +189,7 @@ async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userI
       description: 'Có lỗi xảy ra khi xử lý nâng cấp VIP!'
     });
 
-    await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+    await interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
   }
 }
 
