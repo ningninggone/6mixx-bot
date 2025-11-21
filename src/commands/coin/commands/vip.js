@@ -399,6 +399,7 @@ async function updateVipEmbed(userId, page = 1) {
   const fields = currentPageVips.map(vip => ({
     name: `VIP ${vip.level}`,
     value:
+      `• Phí nâng cấp: **${vip.costUpgrade.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
       `• Khả năng nhận ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${vip.multiplier}x**\n` +
       `• Hạn mức chuyển tiền mỗi ngày: **${vip.dailyTransferLimit.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
       `• Phí chuyển: **${(vip.transferFee * 100).toFixed(1)}%**\n` +
