@@ -217,46 +217,6 @@ export default {
           return;
         }
 
-        // Handle VIP upgrade button
-        if (customId.startsWith('vip_upgrade_')) {
-          try {
-            const parts = customId.split('_');
-            const userId = parts[2];
-
-            // Verify user
-            if (interaction.user.id !== userId) {
-              await interaction.reply({
-                content: '❌ Bạn không thể thực hiện hành động này!',
-                flags: MessageFlags.Ephemeral
-              });
-              return;
-            }
-
-            // Get user's next VIP level
-            const userDoc = await User.findOne({ userId }).select('vipLevel').lean();
-            const currentVipLevel = userDoc?.vipLevel || 0;
-            const nextVipLevel = currentVipLevel + 1;
-
-            const { handleVipUpgradeConfirmation } = await import(
-              '../commands/coin/commands/vip.js'
-            );
-            await handleVipUpgradeConfirmation(interaction, nextVipLevel.toString(), userId);
-
-          } catch (error) {
-            logger.error('VIP upgrade button error', error, {
-              module: 'VipInteraction',
-              function: 'handleButton',
-              user: interaction.user?.id,
-              customId: customId
-            });
-
-            await interaction.reply({
-              content: '❌ Có lỗi xảy ra khi xử lý yêu cầu VIP!',
-              flags: MessageFlags.Ephemeral
-            });
-          }
-          return;
-        }
 
         // Handle balo subcategory select menu
         if (customId === 'balo_subcategory_select') {
@@ -764,7 +724,33 @@ export default {
 
           const { processVipUpgrade } = await import('../commands/coin/commands/vip.js');
 
-          if (customId.startsWith('vip_confirm_')) {
+          if (customId.startsWith('vip_upgrade_')) {
+            // vip_upgrade_{userId}
+            const parts = customId.split('_');
+            const userId = parts[2];
+
+            console.log('VIP upgrade button clicked:', customId);
+            console.log('Parsed userId:', userId, 'Current user:', interaction.user.id);
+
+            // Verify user
+            if (interaction.user.id !== userId) {
+              console.log('User verification failed');
+              await interaction.followUp({
+                content: '❌ Bạn không thể thực hiện hành động này!',
+                flags: MessageFlags.Ephemeral
+              });
+              return;
+            }
+
+            // Get user's next VIP level
+            const userDoc = await User.findOne({ userId }).select('vipLevel').lean();
+            const currentVipLevel = userDoc?.vipLevel || 0;
+            const nextVipLevel = currentVipLevel + 1;
+
+            const { handleVipUpgradeConfirmation } = await import('../commands/coin/commands/vip.js');
+            await handleVipUpgradeConfirmation(interaction, nextVipLevel.toString(), userId);
+
+          } else if (customId.startsWith('vip_confirm_')) {
             // vip_confirm_{userId}_{targetVipLevel}
             const parts = customId.split('_');
             const userId = parts[2];
