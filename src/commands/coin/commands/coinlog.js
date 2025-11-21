@@ -78,6 +78,9 @@ function createTransactionField(transaction, userId) {
     description = desc;
   } else if (transaction.type === 'wordchain') {
     description = `➕ Thưởng trò chơi **Nối Từ**\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+  } else if (transaction.type === 'shop_purchase') {
+    const productInfo = transaction.description || 'Sản phẩm';
+    description = `➖ ${productInfo}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;
   } else if (transaction.type === 'shop_purchase_album') {
     const albumName = transaction.description || 'Album';
     description = `➖ Thanh toán mua ${albumName}\nSố tiền: ${absAmount}${COIN_CONFIG.EMOJI_MIXX_COIN}`;

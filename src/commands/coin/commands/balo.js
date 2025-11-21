@@ -277,7 +277,8 @@ async function showBaloByCategoryName(message, categoryName) {
       let title, description;
 
       // Capitalize category name for display
-      const displayCategoryName = categoryName.charAt(0).toUpperCase() + categoryName.slice(1).toLowerCase();
+      const displayCategoryName =
+        categoryName.charAt(0).toUpperCase() + categoryName.slice(1).toLowerCase();
 
       if (categoryExistsInDB) {
         // Category exists in DB but user has no items in it

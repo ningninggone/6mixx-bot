@@ -972,11 +972,11 @@ export default {
 
               // Create transaction record
               await transactionService.logTransaction({
-                fromUserId: null, // System transaction
-                toUserId: interaction.user.id,
-                type: 'admin_remove', // Use admin_remove for purchases (amount must be positive)
+                fromUserId: interaction.user.id, // User spending money
+                toUserId: null, // System receiving money
+                type: 'shop_purchase', // New type for shop purchases
                 amount: totalCost, // Positive amount for deduction
-                description: `Mua ${product.name} (${quantity}x)`
+                description: `Mua ${quantity} cái ${product.name}`
               });
 
               await session.commitTransaction();
