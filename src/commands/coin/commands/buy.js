@@ -85,7 +85,7 @@ export default {
         description: `Bạn có đồng ý mua **${product.name}** không?`,
         fields: [
           {
-            name: '📦 Số lượng',
+            name: 'Số lượng',
             value: `**${quantity}**`,
             inline: false
           },
