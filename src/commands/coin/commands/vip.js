@@ -217,13 +217,14 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
     await updateVipRoles(interaction.guild, userId, currentVipLevel, targetVip.level);
 
     const embed = createSuccessEmbed({
-      title: '🎉 Nâng cấp VIP thành công!',
+      title: 'Nâng cấp thành công',
       description: `Chúc mừng! Bạn đã nâng cấp thành công lên **VIP ${targetVip.level}**.`,
       fields: [
         {
-          name: '⭐ Quyền lợi mới',
+          name: 'Quyền lợi mới',
           value:
             `• Khả năng nhận ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${targetVip.multiplier}x**\n` +
+            `• Mức phí chuyển ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${(targetVip.transferFee * 100).toFixed(1)}%**\n` +
             `• Hạn mức chuyển tiền: **${targetVip.dailyTransferLimit.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
             `• Thu nhập hàng ngày: **${targetVip.dailyReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
           inline: false
