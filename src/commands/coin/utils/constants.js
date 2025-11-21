@@ -43,16 +43,9 @@ export const BUTTON_ACTIONS = {
   NEXT: 'next'
 };
 
-export const LEADERBOARD_MEDALS = {
-  1: '🥇',
-  2: '🥈',
-  3: '🥉'
-};
-
 export const TIME_CONSTANTS = {
   SECOND: 1000,
   MINUTE: 60 * 1000,
   HOUR: 60 * 60 * 1000,
   DAY: 24 * 60 * 60 * 1000
 };
-

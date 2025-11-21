@@ -1,5 +1,4 @@
 import { COIN_CONFIG } from './config.js';
-import { LEADERBOARD_MEDALS } from './constants.js';
 
 /**
  * Format transaction description based on type and details
@@ -84,93 +83,6 @@ export function formatTransactionDescription(transaction, userId) {
 }
 
 /**
- * Format transaction type for display
- * @param {string} type - Transaction type
- * @returns {string}
- */
-export function formatTransactionType(type) {
-  const typeMap = {
-    transfer: '💸 Chuyển coin',
-    admin_add: '🔼 Admin thêm',
-    admin_remove: '🔽 Admin trừ',
-    wordchain_reward: '🎮 Thưởng từ nối',
-    wordchain_penalty: '⚠️ Phạt từ nối',
-    wordchain_winner: '🏆 Thắng từ nối',
-    confession_reward: '💌 Thưởng confession'
-  };
-
-  return typeMap[type] || type;
-}
-
-/**
- * Get user display string (mention format)
- * @param {string} userId - Discord user ID
- * @returns {string}
- */
-export function getUserDisplayString(userId) {
-  return `<@${userId}>`;
-}
-
-/**
- * Parse channel IDs from command arguments
- * @param {string[]} args - Command arguments
- * @returns {string[]}
- */
-export function parseChannelIds(args) {
-  const channelIds = [];
-  const channelRegex = /<#(\d+)>/g;
-
-  for (const arg of args) {
-    // Check if it's a mention format <#ID>
-    const matches = arg.matchAll(channelRegex);
-    for (const match of matches) {
-      channelIds.push(match[1]);
-    }
-
-    // Check if it's raw ID (18-19 digits)
-    if (/^\d{18,19}$/.test(arg)) {
-      channelIds.push(arg);
-    }
-  }
-
-  return [...new Set(channelIds)]; // Remove duplicates
-}
-
-/**
- * Parse role IDs from command arguments
- * @param {string[]} args - Command arguments
- * @returns {string[]}
- */
-export function parseRoleIds(args) {
-  const roleIds = [];
-  const roleRegex = /<@&(\d+)>/g;
-
-  for (const arg of args) {
-    // Check if it's a mention format <@&ID>
-    const matches = arg.matchAll(roleRegex);
-    for (const match of matches) {
-      roleIds.push(match[1]);
-    }
-
-    // Check if it's raw ID (18-19 digits)
-    if (/^\d{18,19}$/.test(arg)) {
-      roleIds.push(arg);
-    }
-  }
-
-  return [...new Set(roleIds)]; // Remove duplicates
-}
-
-/**
- * Get medal emoji for rank
- * @param {number} rank - User rank (1-based)
- * @returns {string}
- */
-export function getMedalEmoji(rank) {
-  return LEADERBOARD_MEDALS[rank] || '';
-}
-
-/**
  * Format date to readable string (Vietnam timezone UTC+7)
  * @param {Date} date - Date object
  * @returns {string}
@@ -184,15 +96,4 @@ export function formatDate(date) {
     hour: '2-digit',
     minute: '2-digit'
   });
-}
-
-/**
- * Truncate text with ellipsis
- * @param {string} text - Text to truncate
- * @param {number} maxLength - Maximum length
- * @returns {string}
- */
-export function truncate(text, maxLength = 100) {
-  if (text.length <= maxLength) return text;
-  return text.substring(0, maxLength - 3) + '...';
 }
