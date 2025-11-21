@@ -115,9 +115,13 @@ function groupProductsByType(products) {
     group.totalPrice += (product.price || 0) * product.quantity;
     group.totalDailyIncome += (product.dailyIncome || 0) * product.quantity;
 
-    // Track versions - use versionName if available, otherwise "No Version"
-    const versionKey = product.versionName || 'No Version';
-    group.versions.set(versionKey, (group.versions.get(versionKey) || 0) + product.quantity);
+    // Track versions - only if versionName exists
+    if (product.versionName) {
+      group.versions.set(
+        product.versionName,
+        (group.versions.get(product.versionName) || 0) + product.quantity
+      );
+    }
 
     // Keep the latest purchase date
     if (new Date(product.purchasedAt) > new Date(group.purchasedAt)) {
@@ -346,11 +350,12 @@ function createInventoryEmbed(
     const productNumber = (currentPage - 1) * itemsPerPage + index + 1;
 
     let value = `- Mã sản phẩm: **${product.productCode || 'N/A'}**\n`;
+    value += `- Số lượng: **${product.totalQuantity || 0}**\n`;
     value += `- Tổng giá trị: **${(product.totalPrice || 0).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
-    value += `- Tiền nhận hàng ngày: **${(product.totalDailyIncome || 0).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+    value += `- Thu nhập hàng ngày: **${(product.totalDailyIncome || 0).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
 
     if (product.versions && product.versions.length > 0) {
-      value += '\n- Các phiên bản:';
+      value += '- Các phiên bản:';
       product.versions.forEach(([versionName, quantity]) => {
         value += `\n★ *${versionName}* (x${quantity})`;
       });
@@ -364,7 +369,7 @@ function createInventoryEmbed(
   });
 
   return createInfoEmbed({
-    title: `🎒 Balo của ${user.username} - ${categoryName}`,
+    title: `Balo của ${user.username} - ${categoryName}`,
     fields: fields,
     footer: {
       text: `Trang ${currentPage}/${totalPages}`
