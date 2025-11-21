@@ -124,7 +124,7 @@ async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userI
         title: '❌ Lỗi',
         description: 'Cấp VIP không hợp lệ!'
       });
-      return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
     }
 
     if (currentCoins < targetVip.costUpgrade) {
@@ -132,7 +132,7 @@ async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userI
         title: '❌ Không đủ coin',
         description: `Bạn cần **${targetVip.costUpgrade.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} để nâng cấp lên VIP ${targetVip.level}.\n\nSố dư hiện tại: **${currentCoins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
       });
-      return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
     }
 
     // Create confirmation embed
@@ -439,8 +439,4 @@ async function updateVipEmbed(userId, page = 1) {
 }
 
 // Export helper functions for interaction handlers
-export {
-  handleVipUpgradeConfirmation,
-  processVipUpgrade,
-  updateVipEmbed
-};
+export { handleVipUpgradeConfirmation, processVipUpgrade, updateVipEmbed };

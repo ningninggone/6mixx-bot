@@ -719,10 +719,7 @@ export default {
       // ============================================
       if (customId.startsWith('vip_')) {
         try {
-          // Only defer for confirmation/cancel buttons, not for upgrade button
-          if (!customId.startsWith('vip_upgrade_')) {
-            await interaction.deferUpdate();
-          }
+          await interaction.deferUpdate();
 
           const { processVipUpgrade } = await import('../commands/coin/commands/vip.js');
 
@@ -737,7 +734,7 @@ export default {
             // Verify user
             if (interaction.user.id !== userId) {
               console.log('User verification failed');
-              await interaction.reply({
+              await interaction.followUp({
                 content: '❌ Bạn không thể thực hiện hành động này!',
                 flags: MessageFlags.Ephemeral
               });
@@ -768,14 +765,13 @@ export default {
             }
 
             await processVipUpgrade(interaction, targetVipLevel, userId);
-
           } else if (customId.startsWith('vip_first_')) {
             // vip_first_{userId}
             const parts = customId.split('_');
             const userIdNav = parts[2];
 
             if (interaction.user.id !== userIdNav) {
-              await interaction.reply({
+              await interaction.followUp({
                 content: '❌ Bạn không thể thực hiện hành động này!',
                 flags: MessageFlags.Ephemeral
               });
@@ -785,14 +781,13 @@ export default {
             const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
             const { embed, components } = await updateVipEmbed(userIdNav, 1);
             await interaction.update({ embeds: [embed], components: components });
-
           } else if (customId.startsWith('vip_prev_')) {
             // vip_prev_{userId}
             const parts = customId.split('_');
             const userIdNav = parts[2];
 
             if (interaction.user.id !== userIdNav) {
-              await interaction.reply({
+              await interaction.followUp({
                 content: '❌ Bạn không thể thực hiện hành động này!',
                 flags: MessageFlags.Ephemeral
               });
@@ -800,20 +795,21 @@ export default {
             }
 
             // Get current page from footer
-            const currentPage = parseInt(interaction.message.embeds[0].footer?.text?.split('/')[0]?.split(' ')[1] || '1');
+            const currentPage = parseInt(
+              interaction.message.embeds[0].footer?.text?.split('/')[0]?.split(' ')[1] || '1'
+            );
             const newPage = Math.max(1, currentPage - 1);
 
             const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
             const { embed, components } = await updateVipEmbed(userIdNav, newPage);
             await interaction.update({ embeds: [embed], components: components });
-
           } else if (customId.startsWith('vip_next_')) {
             // vip_next_{userId}
             const parts = customId.split('_');
             const userIdNav = parts[2];
 
             if (interaction.user.id !== userIdNav) {
-              await interaction.reply({
+              await interaction.followUp({
                 content: '❌ Bạn không thể thực hiện hành động này!',
                 flags: MessageFlags.Ephemeral
               });
@@ -829,14 +825,13 @@ export default {
             const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
             const { embed, components } = await updateVipEmbed(userIdNav, newPage);
             await interaction.update({ embeds: [embed], components: components });
-
           } else if (customId.startsWith('vip_last_')) {
             // vip_last_{userId}
             const parts = customId.split('_');
             const userIdNav = parts[2];
 
             if (interaction.user.id !== userIdNav) {
-              await interaction.reply({
+              await interaction.followUp({
                 content: '❌ Bạn không thể thực hiện hành động này!',
                 flags: MessageFlags.Ephemeral
               });
@@ -844,12 +839,13 @@ export default {
             }
 
             // Get total pages from footer
-            const totalPages = parseInt(interaction.message.embeds[0].footer?.text?.split('/')[1] || '1');
+            const totalPages = parseInt(
+              interaction.message.embeds[0].footer?.text?.split('/')[1] || '1'
+            );
 
             const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
             const { embed, components } = await updateVipEmbed(userIdNav, totalPages);
             await interaction.update({ embeds: [embed], components: components });
-
           } else if (customId.startsWith('vip_cancel_')) {
             // vip_cancel_{userId}
             const parts = customId.split('_');
