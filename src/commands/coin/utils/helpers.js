@@ -103,7 +103,7 @@ export function formatTransactionDescription(transaction, userId, isAdminDisplay
       const [productName, quantity] = transaction.description.split('|');
       const qty = parseInt(quantity) || 1;
       const productInfo = `Mua ${qty} cái **${productName}**`;
-      return `🔽 Mua ${qty} cái ${productInfo}\nSố tiền: **${transaction.amount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
+      return `🔽 Mua ${qty} cái ${productInfo}\nSố tiền: **${absAmount}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
     }
 
     case 'blackjack':

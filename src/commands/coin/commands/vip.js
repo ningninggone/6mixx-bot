@@ -222,9 +222,9 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
 
     // Log VIP upgrade transaction
     const transaction = new CoinTransaction({
-      userId: userId,
+      fromUserId: userId, // Người chi tiền
       type: 'vip_upgrade',
-      amount: -targetVip.costUpgrade, // Negative amount for spending
+      amount: targetVip.costUpgrade, // Luôn dương, schema không cho phép âm
       description: targetVip.level.toString(),
       timestamp: new Date()
     });
