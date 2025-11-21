@@ -11,7 +11,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 100000,
     transferFee: 0.1, // 10%
     dailyReward: 1000,
-    roleId: '1441475452068696075'
+    roleId: '1441495091976867982'
   },
   {
     level: 1,
@@ -20,7 +20,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 200000,
     transferFee: 0.095, // 9.5%
     dailyReward: 2000,
-    roleId: '1441475452068696076'
+    roleId: '1441495086604095679'
   },
   {
     level: 2,
@@ -29,7 +29,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 300000,
     transferFee: 0.09, // 9.0%
     dailyReward: 3000,
-    roleId: '1441475452068696077'
+    roleId: '1441495079331303425'
   },
   {
     level: 3,
@@ -38,7 +38,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 400000,
     transferFee: 0.085, // 8.5%
     dailyReward: 4000,
-    roleId: '1441475452068696078'
+    roleId: '1441495073714995360'
   },
   {
     level: 4,
@@ -47,7 +47,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 600000,
     transferFee: 0.08, // 8.0%
     dailyReward: 5000,
-    roleId: '1441475452068696079'
+    roleId: '1441495067960545351'
   },
   {
     level: 5,
@@ -56,7 +56,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 800000,
     transferFee: 0.075, // 7.5%
     dailyReward: 6000,
-    roleId: '1441475452068696080'
+    roleId: '1441495062394441929'
   },
   {
     level: 6,
@@ -65,7 +65,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 1000000,
     transferFee: 0.07, // 7.0%
     dailyReward: 7000,
-    roleId: '1441475452068696081'
+    roleId: '1441495056677867590'
   },
   {
     level: 7,
@@ -74,7 +74,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 1300000,
     transferFee: 0.065, // 6.5%
     dailyReward: 8000,
-    roleId: '1441475452068696082'
+    roleId: '1441495051078471690'
   },
   {
     level: 8,
@@ -83,7 +83,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 1600000,
     transferFee: 0.06, // 6.0%
     dailyReward: 9000,
-    roleId: '1441475452068696083'
+    roleId: '1441495045554573315'
   },
   {
     level: 9,
@@ -92,7 +92,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 2000000,
     transferFee: 0.055, // 5.5%
     dailyReward: 10000,
-    roleId: '1441475452068696084'
+    roleId: '1441495039166517491'
   },
   {
     level: 10,
@@ -101,7 +101,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 2500000,
     transferFee: 0.05, // 5.0%
     dailyReward: 11000,
-    roleId: '1441475452068696085'
+    roleId: '1441494996426555526'
   },
   {
     level: 11,
@@ -110,7 +110,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 3000000,
     transferFee: 0.046, // 4.6%
     dailyReward: 12000,
-    roleId: '1441475452068696086'
+    roleId: '1441494981994090506'
   },
   {
     level: 12,
@@ -119,7 +119,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 3500000,
     transferFee: 0.042, // 4.2%
     dailyReward: 13000,
-    roleId: '1441475452068696087'
+    roleId: '1441494971436765320'
   },
   {
     level: 13,
@@ -128,7 +128,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 4200000,
     transferFee: 0.038, // 3.8%
     dailyReward: 14000,
-    roleId: '1441475452068696088'
+    roleId: '1441494966332555326'
   },
   {
     level: 14,
@@ -137,7 +137,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 5000000,
     transferFee: 0.034, // 3.4%
     dailyReward: 15000,
-    roleId: '1441475452068696089'
+    roleId: '1441494960871444602'
   },
   {
     level: 15,
@@ -146,7 +146,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 6000000,
     transferFee: 0.03, // 3.0%
     dailyReward: 16000,
-    roleId: '1441475452068696090'
+    roleId: '1441494955871703060'
   },
   {
     level: 16,
@@ -155,7 +155,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 7000000,
     transferFee: 0.026, // 2.6%
     dailyReward: 17000,
-    roleId: '1441475452068696091'
+    roleId: '1441494950079365143'
   },
   {
     level: 17,
@@ -164,7 +164,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 8000000,
     transferFee: 0.022, // 2.2%
     dailyReward: 18000,
-    roleId: '1441475452068696092'
+    roleId: '1441494944236966068'
   },
   {
     level: 18,
@@ -173,7 +173,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 9500000,
     transferFee: 0.018, // 1.8%
     dailyReward: 19000,
-    roleId: '1441475452068696093'
+    roleId: '1441494936368185489'
   },
   {
     level: 19,
@@ -182,7 +182,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 11000000,
     transferFee: 0.015, // 1.5%
     dailyReward: 20000,
-    roleId: '1441475452068696094'
+    roleId: '1441494930743627776'
   },
   {
     level: 20,
@@ -191,7 +191,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 13000000,
     transferFee: 0.012, // 1.2%
     dailyReward: 21000,
-    roleId: '1441475452068696095'
+    roleId: '1441494924603293786'
   },
   {
     level: 21,
@@ -200,7 +200,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 15000000,
     transferFee: 0.01, // 1.0%
     dailyReward: 22000,
-    roleId: '1441475452068696096'
+    roleId: '1441494916873191465'
   },
   {
     level: 22,
@@ -209,7 +209,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 18000000,
     transferFee: 0.009, // 0.9%
     dailyReward: 23000,
-    roleId: '1441475452068696097'
+    roleId: '1441494910074359910'
   },
   {
     level: 23,
@@ -218,7 +218,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 21000000,
     transferFee: 0.008, // 0.8%
     dailyReward: 24000,
-    roleId: '1441475452068696098'
+    roleId: '1441494904869097677'
   },
   {
     level: 24,
@@ -227,7 +227,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 24000000,
     transferFee: 0.007, // 0.7%
     dailyReward: 25000,
-    roleId: '1441475452068696099'
+    roleId: '1441494898183508042'
   },
   {
     level: 25,
@@ -236,7 +236,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 27000000,
     transferFee: 0.006, // 0.6%
     dailyReward: 26000,
-    roleId: '1441475452068696100'
+    roleId: '1441494893410390116'
   },
   {
     level: 26,
@@ -245,7 +245,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 30000000,
     transferFee: 0.005, // 0.5%
     dailyReward: 27000,
-    roleId: '1441475452068696101'
+    roleId: '1441494886775001310'
   },
   {
     level: 27,
@@ -254,7 +254,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 35000000,
     transferFee: 0.004, // 0.4%
     dailyReward: 28000,
-    roleId: '1441475452068696102'
+    roleId: '1441494880810700810'
   },
   {
     level: 28,
@@ -263,7 +263,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 40000000,
     transferFee: 0.003, // 0.3%
     dailyReward: 29000,
-    roleId: '1441475452068696103'
+    roleId: '1441494875089670261'
   },
   {
     level: 29,
@@ -272,7 +272,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 45000000,
     transferFee: 0.002, // 0.2%
     dailyReward: 30000,
-    roleId: '1441475452068696104'
+    roleId: '1441494870308163807'
   },
   {
     level: 30,
@@ -281,7 +281,7 @@ export const VIP_LEVELS = [
     dailyTransferLimit: 50000000,
     transferFee: 0.0, // 0%
     dailyReward: 30000,
-    roleId: '1441475452068696105'
+    roleId: '1441494864197058562'
   }
 ];
 
