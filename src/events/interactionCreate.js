@@ -230,9 +230,9 @@ export default {
               createInventorySubcategorySelect
             } = baloModule;
 
-            // Parse category from embed title (format: "🎒 Balo của [user] - [Category]")
+            // Parse category from embed title (format: "Balo của [user] - [Category]")
             const embedTitle = interaction.message.embeds[0]?.title || '';
-            const categoryNameMatch = embedTitle.match(/🎒 Balo của .+ - (.+)/);
+            const categoryNameMatch = embedTitle.match(/Balo của .+ - (.+)/);
             if (!categoryNameMatch) {
               if (!interaction.replied && !interaction.deferred) {
                 await interaction.reply({
