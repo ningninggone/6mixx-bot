@@ -310,7 +310,7 @@ class CoinHandler {
   #createTransactionField(transaction, userId) {
     const timestamp = formatDate(transaction.createdAt);
 
-    const description = formatTransactionDescription(transaction, userId, true);
+    const description = formatTransactionDescription(transaction, userId);
 
     return {
       name: timestamp,

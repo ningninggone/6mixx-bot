@@ -46,7 +46,7 @@ function parseFilter(args) {
 function createTransactionField(transaction, userId) {
   const timestamp = formatDate(transaction.createdAt);
 
-  const description = formatTransactionDescription(transaction, userId, false);
+  const description = formatTransactionDescription(transaction, userId);
 
   return {
     name: timestamp,

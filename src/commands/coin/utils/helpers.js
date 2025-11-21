@@ -48,9 +48,9 @@ export function formatDuration(ms) {
  * @param {boolean} isAdminDisplay - Whether to use admin display format (true for CoinHandler, false for coinlog)
  * @returns {string}
  */
-export function formatTransactionDescription(transaction, userId, isAdminDisplay = false) {
+export function formatTransactionDescription(transaction, userId) {
   const absAmount = Math.abs(transaction.amount);
-  const adminText = isAdminDisplay ? 'Quản trị viên' : 'Admin';
+  const adminText = 'Quản trị viên';
 
   switch (transaction.type) {
     case 'transfer':
