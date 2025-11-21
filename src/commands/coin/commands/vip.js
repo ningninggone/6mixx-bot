@@ -33,8 +33,18 @@ async function executeVip(message) {
       return message.reply({ embeds: [embed] });
     }
 
-    // Create embed showing available upgrades
-    const fields = availableUpgrades.slice(0, 10).map(vip => ({
+    // Pagination logic - 5 VIPs per page like shop
+    const itemsPerPage = 5;
+    const totalPages = Math.ceil(availableUpgrades.length / itemsPerPage);
+    const currentPage = 1; // Start with page 1
+
+    // Get VIPs for current page
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const currentPageVips = availableUpgrades.slice(startIndex, endIndex);
+
+    // Create embed showing available upgrades for current page
+    const fields = currentPageVips.map(vip => ({
       name: `VIP ${vip.level}`,
       value:
         `• Khả năng nhận ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${vip.multiplier}x**\n` +
@@ -48,21 +58,33 @@ async function executeVip(message) {
       title: '🏆 Hệ thống VIP của VNMIXX',
       description: `Bạn hãy nâng cấp lên các VIP cao hơn để nhận những quyền lợi riêng của VIP đó\n\n**VIP hiện tại của bạn: ${currentVipLevel}**`,
       fields: fields,
+      footer: {
+        text: `Trang ${currentPage}/${totalPages}`
+      },
       color: '#FFD700'
     });
 
-    // Create upgrade button
+    // Create navigation buttons and upgrade button
+    const components = [];
+
+    if (totalPages > 1) {
+      const navigationButtons = createVipNavigationButtons(currentPage, totalPages, userId);
+      components.push(navigationButtons);
+    }
+
+    // Create upgrade button row
     const upgradeButton = new ButtonBuilder()
       .setCustomId(`vip_upgrade_${userId}`)
       .setLabel('Nâng cấp')
       .setStyle(ButtonStyle.Primary)
       .setEmoji('⬆️');
 
-    const row = new ActionRowBuilder().addComponents(upgradeButton);
+    const upgradeRow = new ActionRowBuilder().addComponents(upgradeButton);
+    components.push(upgradeRow);
 
     await message.reply({
       embeds: [embed],
-      components: [row]
+      components: components
     });
 
     logger.info(`VIP command executed for user ${userId} (current VIP: ${currentVipLevel})`, {
@@ -290,6 +312,37 @@ async function updateVipRoles(guild, userId, oldVipLevel, newVipLevel) {
   }
 }
 
+/**
+ * Create VIP navigation buttons (first, prev, next, last)
+ */
+function createVipNavigationButtons(currentPage, totalPages, userId) {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`vip_first_${userId}`)
+      .setLabel('Đầu')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(currentPage === 1),
+
+    new ButtonBuilder()
+      .setCustomId(`vip_prev_${userId}`)
+      .setLabel('Lùi')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(currentPage === 1),
+
+    new ButtonBuilder()
+      .setCustomId(`vip_next_${userId}`)
+      .setLabel('Tiến')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(currentPage === totalPages),
+
+    new ButtonBuilder()
+      .setCustomId(`vip_last_${userId}`)
+      .setLabel('Cuối')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(currentPage === totalPages)
+  );
+}
+
 export default {
   name: 'vip',
   aliases: ['vipinfo'],
@@ -321,5 +374,73 @@ export default {
   }
 };
 
+/**
+ * Update VIP embed for navigation
+ */
+async function updateVipEmbed(userId, page = 1) {
+  const userData = await User.findOne({ userId }).select('vipLevel').lean();
+  const currentVipLevel = userData?.vipLevel ?? 0;
+
+  const { getAvailableVipUpgrades } = await import('../../../database/data/vip.js');
+  const availableUpgrades = getAvailableVipUpgrades(currentVipLevel);
+
+  // Pagination logic
+  const itemsPerPage = 5;
+  const totalPages = Math.ceil(availableUpgrades.length / itemsPerPage);
+
+  // Ensure page is within bounds
+  const currentPage = Math.max(1, Math.min(page, totalPages));
+
+  // Get VIPs for current page
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentPageVips = availableUpgrades.slice(startIndex, endIndex);
+
+  // Create embed showing available upgrades for current page
+  const fields = currentPageVips.map(vip => ({
+    name: `VIP ${vip.level}`,
+    value:
+      `• Khả năng nhận ${COIN_CONFIG.EMOJI_MIXX_COIN}: **${vip.multiplier}x**\n` +
+      `• Hạn mức chuyển tiền mỗi ngày: **${vip.dailyTransferLimit.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\n` +
+      `• Phí chuyển: **${(vip.transferFee * 100).toFixed(1)}%**\n` +
+      `• Thu nhập hàng ngày: **${vip.dailyReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    inline: false
+  }));
+
+  const embed = createInfoEmbed({
+    title: '🏆 Hệ thống VIP của VNMIXX',
+    description: `Bạn hãy nâng cấp lên các VIP cao hơn để nhận những quyền lợi riêng của VIP đó\n\n**VIP hiện tại của bạn: ${currentVipLevel}**`,
+    fields: fields,
+    footer: {
+      text: `Trang ${currentPage}/${totalPages}`
+    },
+    color: '#FFD700'
+  });
+
+  // Create navigation buttons and upgrade button
+  const components = [];
+
+  if (totalPages > 1) {
+    const navigationButtons = createVipNavigationButtons(currentPage, totalPages, userId);
+    components.push(navigationButtons);
+  }
+
+  // Create upgrade button row
+  const upgradeButton = new ButtonBuilder()
+    .setCustomId(`vip_upgrade_${userId}`)
+    .setLabel('Nâng cấp')
+    .setStyle(ButtonStyle.Primary)
+    .setEmoji('⬆️');
+
+  const upgradeRow = new ActionRowBuilder().addComponents(upgradeButton);
+  components.push(upgradeRow);
+
+  return { embed, components };
+}
+
 // Export helper functions for interaction handlers
-export { handleVipUpgradeConfirmation, processVipUpgrade };
+export {
+  handleVipUpgradeConfirmation,
+  processVipUpgrade,
+  updateVipEmbed
+};
