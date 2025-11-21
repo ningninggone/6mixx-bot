@@ -573,22 +573,7 @@ export default {
       // Handle balo navigation buttons
       if (customId.startsWith('balo_')) {
         try {
-          // Parse category from embed title (format: "Balo của [user] - [Category]")
-          const embedTitle = interaction.message.embeds[0]?.title || '';
-          const categoryNameMatch = embedTitle.match(/Balo của .+ - (.+)/);
-          if (!categoryNameMatch) {
-            if (!interaction.replied && !interaction.deferred) {
-              await interaction.reply({
-                content: '❌ Không thể xác định danh mục!',
-                flags: MessageFlags.Ephemeral
-              });
-            }
-            return;
-          }
-
-          const categoryName = categoryNameMatch[1];
-
-          // Get user's inventory categories
+          // Import balo functions
           const baloModule = await import('../commands/coin/commands/balo.js');
           const {
             getInventoryCategories,
@@ -598,22 +583,10 @@ export default {
             createInventorySubcategorySelect
           } = baloModule;
 
+          // Get user's inventory categories
           const categories = await getInventoryCategories(interaction.user.id);
-          const category = categories.find(
-            cat => cat.name.toLowerCase() === categoryName.toLowerCase()
-          );
 
-          if (!category) {
-            if (!interaction.replied && !interaction.deferred) {
-              await interaction.reply({
-                content: '❌ Không tìm thấy danh mục!',
-                flags: MessageFlags.Ephemeral
-              });
-            }
-            return;
-          }
-
-          // Parse subcategory name from button customId (format: balo_action_subcategoryName)
+          // Parse action and subcategoryId from customId (format: balo_action_subcategoryId)
           const customIdParts = customId.split('_');
           if (customIdParts.length < 3) {
             if (!interaction.replied && !interaction.deferred) {
@@ -625,13 +598,23 @@ export default {
             return;
           }
 
-          // Get subcategory name (may be multiple parts joined by _)
-          const subcategoryName = customIdParts.slice(2).join('_').replace(/_/g, ' ');
+          const action = customIdParts[1];
+          const subcategoryId = customIdParts[2];
 
-          // Find subcategory by name
-          const subcategory = Array.from(category.subcategories.values()).find(
-            sub => sub.name.toLowerCase() === subcategoryName.toLowerCase()
-          );
+          // Find subcategory by ID across all categories
+          let subcategory = null;
+          let category = null;
+
+          for (const cat of categories) {
+            const foundSub = Array.from(cat.subcategories.values()).find(
+              sub => sub._id.toString() === subcategoryId
+            );
+            if (foundSub) {
+              subcategory = foundSub;
+              category = cat;
+              break;
+            }
+          }
 
           if (!subcategory) {
             if (!interaction.replied && !interaction.deferred) {
@@ -643,22 +626,23 @@ export default {
             return;
           }
 
-          // Parse action and current page
-          const action = customIdParts[1];
-          let newPage = 1;
-          const totalPages = Math.ceil(
-            subcategory.products.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
-          );
+          // Parse current page from embed footer (format: "Trang currentPage/totalPages")
+          const embedFooter = interaction.message.embeds[0]?.footer?.text || '';
+          const pageMatch = embedFooter.match(/Trang (\d+)\/(\d+)/);
+          const currentPage = pageMatch ? parseInt(pageMatch[1]) : 1;
+          const totalPages = pageMatch ? parseInt(pageMatch[2]) : 1;
 
+          // Calculate new page based on action
+          let newPage = currentPage;
           switch (action) {
             case 'first':
               newPage = 1;
               break;
             case 'prev':
-              newPage = Math.max(1, (parseInt(customIdParts[3]) || 1) - 1);
+              newPage = Math.max(1, currentPage - 1);
               break;
             case 'next':
-              newPage = Math.min(totalPages, (parseInt(customIdParts[3]) || 1) + 1);
+              newPage = Math.min(totalPages, currentPage + 1);
               break;
             case 'last':
               newPage = totalPages;
