@@ -90,7 +90,8 @@ async function getInventoryCategories(userId) {
 function groupProductsByType(products) {
   // Use reduce for better performance and less memory allocation
   const productGroups = products.reduce((groups, product) => {
-    const key = `${product.productId}-${product.versionId || 'no-version'}`;
+    // Group by productId only - combine all versions of the same product
+    const key = product.productId;
 
     if (!groups.has(key)) {
       groups.set(key, {
@@ -101,8 +102,6 @@ function groupProductsByType(products) {
         subcategory: product.subcategory,
         price: product.price || 0,
         dailyIncome: product.dailyIncome || 0,
-        versionId: product.versionId,
-        versionName: product.versionName,
         totalQuantity: 0,
         totalPrice: 0,
         totalDailyIncome: 0,
@@ -113,10 +112,10 @@ function groupProductsByType(products) {
 
     const group = groups.get(key);
     group.totalQuantity += product.quantity;
-    group.totalPrice += product.totalPrice || 0;
+    group.totalPrice += (product.price || 0) * product.quantity;
     group.totalDailyIncome += (product.dailyIncome || 0) * product.quantity;
 
-    // Track versions
+    // Track versions - use versionName if available, otherwise "No Version"
     const versionKey = product.versionName || 'No Version';
     group.versions.set(versionKey, (group.versions.get(versionKey) || 0) + product.quantity);
 
@@ -351,7 +350,7 @@ function createInventoryEmbed(
     value += `- Tiền nhận hàng ngày: **${(product.totalDailyIncome || 0).toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
 
     if (product.versions && product.versions.length > 0) {
-      value += '\n- Các phiên bản (nhận ngẫu nhiên):';
+      value += '\n- Các phiên bản:';
       product.versions.forEach(([versionName, quantity]) => {
         value += `\n★ *${versionName}* (x${quantity})`;
       });
