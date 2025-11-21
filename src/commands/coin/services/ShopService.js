@@ -375,12 +375,16 @@ class ShopService {
         })
         .populate({
           path: 'productId',
-          populate: [
-            { path: 'categoryId', select: 'name position' },
-            { path: 'subcategoryId', select: 'name position' }
-          ]
+          populate: {
+            path: 'subcategoryId',
+            select: 'name position',
+            populate: {
+              path: 'categoryId',
+              select: 'name position'
+            }
+          }
         })
-        .populate('versionId', 'versionName')
+        .populate('productVersionId', 'versionName')
         .sort({ 'purchaseId.createdAt': -1 })
         .lean();
 
@@ -401,8 +405,8 @@ class ShopService {
         .filter(item => item.productId && item.purchaseId)
         .map(item => {
           const product = item.productId;
-          const category = product.categoryId;
           const subcategory = product.subcategoryId;
+          const category = subcategory?.categoryId;
 
           return {
             purchaseId: item.purchaseId._id,
@@ -416,8 +420,8 @@ class ShopService {
             quantity: item.quantity,
             price: item.price,
             totalPrice: item.price * item.quantity,
-            versionId: item.versionId?._id,
-            versionName: item.versionId?.versionName || null,
+            versionId: item.productVersionId?._id,
+            versionName: item.productVersionId?.versionName || null,
             purchasedAt: item.purchaseId.createdAt,
             dailyIncome: product.dailyIncome * item.quantity
           };

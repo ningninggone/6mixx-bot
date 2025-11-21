@@ -147,12 +147,12 @@ function groupProductsByType(products) {
     if (!groups.has(key)) {
       groups.set(key, {
         productId: product.productId,
-        productCode: product.productCode,
-        productName: product.productName,
+        productCode: product.productCode || 'N/A',
+        productName: product.productName || 'Unknown Product',
         category: product.category,
         subcategory: product.subcategory,
-        price: product.price,
-        dailyIncome: product.dailyIncome,
+        price: product.price || 0,
+        dailyIncome: product.dailyIncome || 0,
         versionId: product.versionId,
         versionName: product.versionName,
         totalQuantity: 0,
@@ -165,8 +165,8 @@ function groupProductsByType(products) {
 
     const group = groups.get(key);
     group.totalQuantity += product.quantity;
-    group.totalPrice += product.totalPrice;
-    group.totalDailyIncome += product.dailyIncome;
+    group.totalPrice += product.totalPrice || 0;
+    group.totalDailyIncome += (product.dailyIncome || 0) * product.quantity;
 
     // Track versions
     const versionKey = product.versionName || 'No Version';
@@ -212,9 +212,9 @@ function createInventoryEmbed(products, subcategoryName, currentPage, totalPages
     fields: paginatedProducts.map((product, index) => {
       const productNumber = startIndex + index + 1;
 
-      let value = `Mã sản phẩm: ${product.productCode}\n`;
-      value += `Giá sản phẩm: ${product.price.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
-      value += `Tiền nhận hàng ngày: ${product.totalDailyIncome.toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
+      let value = `Mã sản phẩm: ${product.productCode || 'N/A'}\n`;
+      value += `Giá sản phẩm: ${(product.price || 0).toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
+      value += `Tiền nhận hàng ngày: ${(product.totalDailyIncome || 0).toLocaleString()} ${COIN_CONFIG.EMOJI_MIXX_COIN}\n`;
 
       if (product.versions && product.versions.length > 0) {
         value += `Các phiên bản${product.versions.length > 1 ? ' (nhận ngẫu nhiên)' : ''}:\n`;
