@@ -249,8 +249,8 @@ export default {
             const categories = await getInventoryCategories(interaction.user.id);
 
             // Find category by name
-            const category = categories.find(cat =>
-              cat.name.toLowerCase() === categoryName.toLowerCase()
+            const category = categories.find(
+              cat => cat.name.toLowerCase() === categoryName.toLowerCase()
             );
             if (!category) {
               if (!interaction.replied && !interaction.deferred) {
@@ -271,15 +271,23 @@ export default {
             );
 
             // Create embed and components
-            const newEmbed = createInventoryEmbed(products, category.name, subcategoryName, 1, totalPages, interaction.user);
+            const newEmbed = createInventoryEmbed(
+              products,
+              category.name,
+              subcategoryName,
+              1,
+              totalPages,
+              interaction.user
+            );
             const newSubcategorySelect = createInventorySubcategorySelect(
               Array.from(category.subcategories.values()),
               subcategoryName
             );
 
-            const components = totalPages > 1
-              ? [createNavigationButtons(1, totalPages, subcategoryName), newSubcategorySelect]
-              : [newSubcategorySelect];
+            const components =
+              totalPages > 1
+                ? [createNavigationButtons(1, totalPages, subcategoryName), newSubcategorySelect]
+                : [newSubcategorySelect];
 
             // Update message
             await interaction.update({
@@ -582,10 +590,18 @@ export default {
 
           // Get user's inventory categories
           const baloModule = await import('../commands/coin/commands/balo.js');
-          const { getInventoryCategories, getInventoryProducts, createInventoryEmbed, createNavigationButtons, createInventorySubcategorySelect } = baloModule;
+          const {
+            getInventoryCategories,
+            getInventoryProducts,
+            createInventoryEmbed,
+            createNavigationButtons,
+            createInventorySubcategorySelect
+          } = baloModule;
 
           const categories = await getInventoryCategories(interaction.user.id);
-          const category = categories.find(cat => cat.name.toLowerCase() === categoryName.toLowerCase());
+          const category = categories.find(
+            cat => cat.name.toLowerCase() === categoryName.toLowerCase()
+          );
 
           if (!category) {
             if (!interaction.replied && !interaction.deferred) {
@@ -613,8 +629,9 @@ export default {
           const subcategoryName = customIdParts.slice(2).join('_').replace(/_/g, ' ');
 
           // Find subcategory by name
-          const subcategory = Array.from(category.subcategories.values())
-            .find(sub => sub.name.toLowerCase() === subcategoryName.toLowerCase());
+          const subcategory = Array.from(category.subcategories.values()).find(
+            sub => sub.name.toLowerCase() === subcategoryName.toLowerCase()
+          );
 
           if (!subcategory) {
             if (!interaction.replied && !interaction.deferred) {
@@ -629,7 +646,9 @@ export default {
           // Parse action and current page
           const action = customIdParts[1];
           let newPage = 1;
-          const totalPages = Math.ceil(subcategory.products.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE);
+          const totalPages = Math.ceil(
+            subcategory.products.length / COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
+          );
 
           switch (action) {
             case 'first':
@@ -670,9 +689,13 @@ export default {
             subcategory.name
           );
 
-          const components = totalPages > 1
-            ? [createNavigationButtons(newPage, totalPages, subcategory.name), newSubcategorySelect]
-            : [newSubcategorySelect];
+          const components =
+            totalPages > 1
+              ? [
+                  createNavigationButtons(newPage, totalPages, subcategory.name),
+                  newSubcategorySelect
+                ]
+              : [newSubcategorySelect];
 
           // Update message
           await interaction.update({
@@ -689,7 +712,7 @@ export default {
                 content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
                 flags: MessageFlags.Ephemeral
               });
-              } catch {
+            } catch {
               // If reply fails, try followUp
               try {
                 await interaction.followUp({
@@ -932,12 +955,18 @@ export default {
 
               // Create purchase items
               for (let i = 0; i < quantity; i++) {
+                const version = selectedVersions[i];
+                console.log(`[DEBUG] Creating purchase item ${i + 1}/${quantity}`, {
+                  versionId: version?._id,
+                  versionName: version?.versionName
+                });
+
                 const purchaseItem = new ShopPurchaseItem({
                   purchaseId: purchase._id,
                   productId: product._id,
                   quantity: 1,
                   price: product.price,
-                  productVersionId: selectedVersions[i]?._id || null
+                  productVersionId: version?._id || null
                 });
                 await purchaseItem.save({ session });
               }
