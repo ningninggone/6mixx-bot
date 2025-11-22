@@ -5,7 +5,6 @@ import {
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
 import { leaderboardService, transactionService } from '../services/index.js';
-import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { formatDate, formatTransactionDescription } from '../utils/helpers.js';
 import { logger } from '../../../utils/logger.js';
@@ -57,14 +56,15 @@ class CoinHandler {
   async handleLeaderboardTypeSwitch(interaction, newType, page) {
     try {
       // Get leaderboard data for new type
-      const result = newType === 'vip'
-        ? await leaderboardService.getVipLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
-        : await leaderboardService.getLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+      const result =
+        newType === 'vip'
+          ? await leaderboardService.getVipLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
+          : await leaderboardService.getLeaderboard(page, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
 
       if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
-          title: newType === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
-          description: newType === 'vip' ? 'Chưa có người dùng VIP nào' : COIN_MESSAGES.INFO.LEADERBOARD_NO_USERS
+          title: newType === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : 'Top người dùng có nhiều coin nhất',
+          description: newType === 'vip' ? 'Chưa có người dùng VIP nào' : 'Chưa có ai có coin cả 💸'
         });
 
         await interaction.update({
@@ -87,7 +87,8 @@ class CoinHandler {
       }
 
       // Create embed
-      const title = newType === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : COIN_MESSAGES.INFO.LEADERBOARD_TITLE;
+      const title =
+        newType === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : 'Top người dùng có nhiều coin nhất';
       const embed = createSuccessEmbed({
         title: title,
         description: description.trim(),
@@ -173,21 +174,23 @@ class CoinHandler {
       } else if (action === 'next') {
         newPage = currentPage + 1;
       } else if (action === 'last') {
-        const totalPages = type === 'vip'
-          ? await leaderboardService.getVipTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
-          : await leaderboardService.getTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+        const totalPages =
+          type === 'vip'
+            ? await leaderboardService.getVipTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
+            : await leaderboardService.getTotalPages(COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
         newPage = totalPages;
       }
 
       // Get new leaderboard data
-      const result = type === 'vip'
-        ? await leaderboardService.getVipLeaderboard(newPage, COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
-        : await leaderboardService.getLeaderboard(newPage, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
+      const result =
+        type === 'vip'
+          ? await leaderboardService.getVipLeaderboard(newPage, COIN_CONFIG.LEADERBOARD_PAGE_SIZE)
+          : await leaderboardService.getLeaderboard(newPage, COIN_CONFIG.LEADERBOARD_PAGE_SIZE);
 
       if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
-          description: COIN_MESSAGES.INFO.LEADERBOARD_NO_USERS
+          title: 'Top người dùng có nhiều coin nhất',
+          description: 'Chưa có ai có coin cả 💸'
         });
 
         await interaction.update({
@@ -206,7 +209,7 @@ class CoinHandler {
 
       // Create embed
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
+        title: 'Top người dùng có nhiều coin nhất',
         description: description.trim(),
         footer: { text: `Trang ${result.data.currentPage}/${result.data.totalPages}` }
       });
@@ -512,7 +515,6 @@ class CoinHandler {
       })
     );
   }
-
 }
 
 export const coinHandler = new CoinHandler();
