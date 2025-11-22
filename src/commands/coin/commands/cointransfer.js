@@ -1,5 +1,4 @@
 import { createSuccessEmbed, createErrorEmbed } from '../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { coinService, validationService } from '../services/index.js';
 import { userRepository } from '../repositories/index.js';
@@ -21,8 +20,9 @@ export default {
       // Validation: phải mention user và có số lượng
       if (!targetUser || !amountStr) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.VALIDATION.TRANSFER_SYNTAX.title,
-          description: COIN_MESSAGES.VALIDATION.TRANSFER_SYNTAX.description
+          title: 'Cú pháp sai',
+          description:
+            '**Cách dùng:** `.cointransfer` (aliases: `ck`, `chuyenkhoan`, `gui`) `@user <số_coin>`\n\n**Ví dụ:** `.cointransfer @user 100` hoặc `.gui @user 100`'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -30,8 +30,8 @@ export default {
       // Validation: không tự chuyển cho mình
       if (targetUser.id === message.author.id) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.WARNINGS.SAME_USER.title,
-          description: COIN_MESSAGES.WARNINGS.SAME_USER.description
+          title: 'Không thể tự chuyển cho mình',
+          description: 'Bạn không thể chuyển coin cho chính mình.'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -43,15 +43,13 @@ export default {
         let embed;
         if (amountValidation.error === 'INVALID_AMOUNT') {
           embed = createErrorEmbed({
-            title: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.title,
-            description: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.description
+            title: 'Số lượng không hợp lệ',
+            description: 'Số coin phải là số dương.'
           });
         } else if (amountValidation.error === 'MINIMUM_AMOUNT') {
           embed = createErrorEmbed({
-            title: COIN_MESSAGES.WARNINGS.MINIMUM_AMOUNT.title,
-            description: COIN_MESSAGES.WARNINGS.MINIMUM_AMOUNT.description(
-              COIN_CONFIG.MIN_TRANSFER_AMOUNT
-            )
+            title: 'Số lượng quá ít',
+            description: `Số coin chuyển tối thiểu là **${COIN_CONFIG.MIN_TRANSFER_AMOUNT}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
           });
         }
         return message.reply({ embeds: [embed] });
@@ -106,7 +104,7 @@ export default {
       const balanceValidation = validationService.validateBalance(senderBalance, totalAmount);
       if (!balanceValidation.success) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.WARNINGS.INSUFFICIENT_BALANCE.title,
+          title: 'Không đủ coin',
           description: `Bạn cần **${totalAmount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (bao gồm phí chuyển **${transferFee.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}).\n\nSố dư hiện tại: **${senderBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
         });
         return message.reply({ embeds: [embed] });
@@ -116,8 +114,8 @@ export default {
       const receiverBalance = await coinService.getUserBalance(targetUser.id);
       if (receiverBalance === 0) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.WARNINGS.USER_NOT_FOUND.title,
-          description: COIN_MESSAGES.WARNINGS.USER_NOT_FOUND.description
+          title: 'Người nhận không tồn tại',
+          description: 'Người dùng này chưa có tài khoản coin.'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -131,8 +129,8 @@ export default {
 
       if (!transferResult.success) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
-          description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
+          title: 'Lỗi Không Xác Định',
+          description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -163,12 +161,8 @@ export default {
 
       // Tạo embed thành công
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.SUCCESS.TRANSFER.title,
-        description: COIN_MESSAGES.SUCCESS.TRANSFER.description(
-          message.author.toString(),
-          targetUser.toString(),
-          amount.toLocaleString()
-        ),
+        title: 'Chuyển coin thành công',
+        description: `✅ ${message.author.toString()} đã chuyển **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${targetUser.toString()}`,
         fields:
           transferFee > 0
             ? [
@@ -194,8 +188,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
-        description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
+        title: 'Lỗi Không Xác Định',
+        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
       });
       await message.reply({ embeds: [errorEmbed] });
     }

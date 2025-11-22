@@ -1,5 +1,4 @@
 import { createErrorEmbed, createSuccessEmbed } from '../../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../../utils/messages.js';
 import { COIN_CONFIG } from '../../utils/config.js';
 import { coinService, validationService } from '../../services/index.js';
 import { logger } from '../../../../utils/logger.js';
@@ -25,8 +24,8 @@ export default {
       // Validation
       if (!amountStr) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.VALIDATION.ADMIN_REMOVE_SYNTAX.title,
-          description: COIN_MESSAGES.VALIDATION.ADMIN_REMOVE_SYNTAX.description
+          title: 'Cú pháp sai',
+          description: '**Cách dùng:** `.coinremove` (aliases: `trucoin`) `[@user] <số_coin>`\n\n**Ví dụ:**\n• `.coinremove @user 100` - Trừ coin của người khác\n• `.coinremove 100` - Trừ coin của chính mình'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -36,8 +35,8 @@ export default {
       const amountValidation = validationService.validateAmount(amount, 1);
       if (!amountValidation.success) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.title,
-          description: COIN_MESSAGES.WARNINGS.INVALID_AMOUNT.description
+          title: 'Số lượng không hợp lệ',
+          description: 'Số coin phải là số dương.'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -48,18 +47,14 @@ export default {
       if (!result.success) {
         if (result.error === 'INSUFFICIENT_BALANCE') {
           const embed = createErrorEmbed({
-            title: COIN_MESSAGES.WARNINGS.INSUFFICIENT_BALANCE_REMOVE.title,
-            description: COIN_MESSAGES.WARNINGS.INSUFFICIENT_BALANCE_REMOVE.description(
-              targetUser.toString(),
-              result.currentBalance.toLocaleString(),
-              amount.toLocaleString()
-            )
+            title: 'Không đủ coin để trừ',
+            description: `${targetUser.toString()} chỉ có **${result.currentBalance.toLocaleString()}** coin, không thể trừ **${amount.toLocaleString()}** coin`
           });
           return message.reply({ embeds: [embed] });
         } else {
           const embed = createErrorEmbed({
-            title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
-            description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
+            title: 'Lỗi Không Xác Định',
+            description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
           });
           return message.reply({ embeds: [embed] });
         }
@@ -67,10 +62,10 @@ export default {
 
       // Thành công - Format giống coinbalance
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.SUCCESS.ADMIN_REMOVE.title,
+        title: 'Trừ coin thành công',
         fields: [
           {
-            name: COIN_MESSAGES.INFO.COINBALANCE.USERNAME_FIELD,
+            name: 'Họ và tên:',
             value: `${targetUser}`,
             inline: false
           },
@@ -80,7 +75,7 @@ export default {
             inline: false
           },
           {
-            name: COIN_MESSAGES.INFO.COINBALANCE.BALANCE_FIELD,
+            name: 'Số dư hiện tại:',
             value: `**${result.newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: false
           }
@@ -95,8 +90,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
-        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description
+        title: 'Lỗi Không Xác Định',
+        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
       });
       await message.reply({ embeds: [errorEmbed] });
     }

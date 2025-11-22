@@ -1,6 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { createSuccessEmbed, createWarningEmbed } from '../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { leaderboardService } from '../services/index.js';
 import { logger } from '../../../utils/logger.js';
@@ -36,8 +35,8 @@ export default {
 
       if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.LEADERBOARD_TITLE,
-          description: COIN_MESSAGES.INFO.LEADERBOARD_NO_USERS
+          title: 'Top người dùng có nhiều coin nhất',
+          description: 'Chưa có ai có coin cả 💸'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -57,7 +56,7 @@ export default {
       }
 
       // Tạo embed với footer
-      const title = type === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : COIN_MESSAGES.INFO.LEADERBOARD_TITLE;
+      const title = type === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : 'Top người dùng có nhiều coin nhất';
       const embed = createSuccessEmbed({
         title: title,
         description: description.trim(),
@@ -121,8 +120,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createWarningEmbed({
-        title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
-        description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
+        title: 'Lỗi Không Xác Định',
+        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
       });
       await message.reply({ embeds: [errorEmbed] });
     }

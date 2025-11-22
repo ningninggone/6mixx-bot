@@ -3,7 +3,6 @@ import {
   createErrorEmbed,
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
-import { COIN_MESSAGES } from '../utils/messages.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { coinService } from '../services/index.js';
 import { User } from '../../../database/models/User.js';
@@ -24,8 +23,8 @@ export default {
       // Nếu không phải admin mà lại mention người khác -> chỉ cho xem coin của chính mình
       if (targetUser && targetUser.id !== message.author.id && !isAdmin) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.COINBALANCE.PERMISSION_DENIED.title,
-          description: COIN_MESSAGES.INFO.COINBALANCE.PERMISSION_DENIED.description
+          title: 'Không đủ quyền',
+          description: 'Chỉ Quản trị viên mới có thể xem coin của người khác.'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -52,15 +51,15 @@ export default {
 
       // Reply với mention + embed để có tag clickable
       const embed = createSuccessEmbed({
-        title: COIN_MESSAGES.INFO.COINBALANCE.title,
+        title: 'Thông tin tài khoản',
         fields: [
           {
-            name: COIN_MESSAGES.INFO.COINBALANCE.USERNAME_FIELD,
+            name: 'Họ và tên:',
             value: `${userToCheck}`,
             inline: false
           },
           {
-            name: COIN_MESSAGES.INFO.COINBALANCE.BALANCE_FIELD,
+            name: 'Số dư hiện tại:',
             value: `**${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
             inline: false
           },
@@ -97,8 +96,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
-        description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
+        title: 'Lỗi Không Xác Định',
+        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
       });
       await message.reply({ embeds: [errorEmbed] });
     }

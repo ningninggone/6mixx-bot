@@ -6,7 +6,6 @@ import {
 } from '../../../../utils/createEmbed.js';
 import { giftcodeService } from '../../services/index.js';
 import { COIN_CONFIG } from '../../utils/config.js';
-import { COIN_MESSAGES } from '../../utils/messages.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { formatDate } from '../../utils/helpers.js';
 import { logger } from '../../../../utils/logger.js';
@@ -196,8 +195,8 @@ export default {
       // Check admin permission
       if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed({
-          title: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.title,
-          description: COIN_MESSAGES.PERMISSIONS.NO_PERMISSION.description('Quản trị viên')
+          title: 'Không có quyền',
+          description: 'Bạn không có quyền Quản trị viên để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -208,7 +207,10 @@ export default {
       const page = parsePageNumber(args);
 
       if (page < 1) {
-        const embed = createWarningEmbed(COIN_MESSAGES.GIFTCODE.LIST.INVALID_PAGE);
+        const embed = createWarningEmbed({
+          title: 'Trang không hợp lệ',
+          description: 'Số trang phải lớn hơn 0.'
+        });
         return message.reply({ embeds: [embed] });
       }
 
@@ -222,10 +224,8 @@ export default {
 
       if (result.total === 0) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.GIFTCODE.LIST.NO_GIFTCODES.title,
-          description: hasAdministratorPermission(message.member)
-            ? COIN_MESSAGES.GIFTCODE.LIST.NO_GIFTCODES.description_ADMIN
-            : COIN_MESSAGES.GIFTCODE.LIST.NO_GIFTCODES.description_USER
+          title: 'Không có giftcode',
+          description: 'Không có giftcode nào trong hệ thống.'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -233,8 +233,8 @@ export default {
       // Validate page
       if (page > result.totalPages) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.GIFTCODE.LIST.PAGE_NOT_FOUND.title,
-          description: COIN_MESSAGES.GIFTCODE.LIST.PAGE_NOT_FOUND.description(result.totalPages)
+          title: 'Trang không tồn tại',
+          description: `Chỉ có ${result.totalPages} trang. Vui lòng chọn trang từ 1 đến ${result.totalPages}.`
         });
         return message.reply({ embeds: [embed] });
       }
@@ -268,7 +268,10 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed(COIN_MESSAGES.ERRORS.DATABASE_ERROR);
+      const errorEmbed = createErrorEmbed({
+        title: 'Lỗi Không Xác Định',
+        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
+      });
       await message.reply({ embeds: [errorEmbed] });
     }
   }

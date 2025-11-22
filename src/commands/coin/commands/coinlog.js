@@ -5,7 +5,6 @@ import {
   createInfoEmbed
 } from '../../../utils/createEmbed.js';
 import { transactionService } from '../services/index.js';
-import { COIN_MESSAGES } from '../utils/messages.js';
 import { formatDate, formatTransactionDescription } from '../utils/helpers.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { logger } from '../../../utils/logger.js';
@@ -138,8 +137,8 @@ export default {
 
       if (page < 1) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.COINLOG.INVALID_PAGE.title,
-          description: COIN_MESSAGES.INFO.COINLOG.INVALID_PAGE.description
+          title: 'Trang không hợp lệ',
+          description: 'Số trang phải lớn hơn 0.'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -156,8 +155,10 @@ export default {
       if (!result.success || result.data.totalTransactions === 0) {
         const isSelf = targetUserId === message.author.id;
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.COINLOG.NO_TRANSACTIONS.title,
-          description: COIN_MESSAGES.INFO.COINLOG.NO_TRANSACTIONS.description(isSelf, targetUserId)
+          title: 'Không có giao dịch',
+          description: isSelf
+            ? 'Bạn chưa có giao dịch coin nào.'
+            : `<@${targetUserId}> chưa có giao dịch coin nào.`
         });
         return message.reply({ embeds: [embed] });
       }
@@ -165,17 +166,17 @@ export default {
       // Validate page
       if (page > result.data.totalPages) {
         const embed = createWarningEmbed({
-          title: COIN_MESSAGES.INFO.COINLOG.PAGE_NOT_FOUND.title,
-          description: COIN_MESSAGES.INFO.COINLOG.PAGE_NOT_FOUND.description(result.data.totalPages)
+          title: 'Trang không tồn tại',
+          description: `Chỉ có ${result.data.totalPages} trang.`
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Tạo embed
-      const filterText = COIN_MESSAGES.INFO.COINLOG.FILTER_TEXT(filter);
+      const filterText = filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
 
       const embed = createInfoEmbed({
-        title: COIN_MESSAGES.INFO.COINLOG.title(targetUser.username),
+        title: `📊 Lịch sử giao dịch ${targetUser.username}`,
         fields: [],
         footer: {
           text: `Trang ${result.data.currentPage}/${result.data.totalPages} | Bộ lọc: ${filterText} | Tổng: ${result.data.totalTransactions} giao dịch`
@@ -207,8 +208,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.ERRORS.DATABASE_ERROR.title,
-        description: COIN_MESSAGES.ERRORS.DATABASE_ERROR.description
+        title: 'Lỗi Không Xác Định',
+        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
       });
       await message.reply({ embeds: [errorEmbed] });
     }

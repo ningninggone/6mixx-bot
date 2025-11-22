@@ -1,9 +1,6 @@
 // External dependencies
 import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
 import { logger } from '../../../utils/logger.js';
-
-// Feature imports
-import { COIN_MESSAGES } from '../utils/messages.js';
 import {
   filterCommandsByPermission,
   getAdminCommands
@@ -48,50 +45,71 @@ export default {
       // Add ADMIN_COMMANDS field if user has permission for at least one admin command
       if (allowedAdminCommands.length > 0) {
         fields.push({
-          name: COIN_MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.NAME,
-          value: COIN_MESSAGES.HELP.SECTIONS.ADMIN_COMMANDS.VALUE(allowedAdminCommands),
+          name: 'Lệnh Quản Trị',
+          value: allowedAdminCommands.map(cmd => {
+            if (cmd === 'coinadd') return '`.coinadd` (`themcoin`) `[@user] <số_coin>` — Thêm coin cho user';
+            if (cmd === 'coinremove') return '`.coinremove` (`trucoin`) `[@user] <số_coin>` — Trừ coin của user';
+            return `\`.${cmd}\``;
+          }).join('\n'),
           inline: false
         });
       }
 
       // Add USER_COMMANDS field (always visible)
       fields.push({
-        name: COIN_MESSAGES.HELP.SECTIONS.USER_COMMANDS.NAME,
-        value: COIN_MESSAGES.HELP.SECTIONS.USER_COMMANDS.VALUE(),
+        name: 'Lệnh Người Dùng',
+        value: '1. `.coinbalance` (`tk`) — Xem coin và rank của bạn\n' +
+          '2. `.coinleaderboard` (`bxh`, `rank`, `top`) — Bảng xếp hạng coin\n' +
+          '3. `.coinlog` (`lsgd`, `ls`) — Lịch sử giao dịch\n' +
+          '4. `.cointransfer` (`ck`, `chuyenkhoan`, `gui`) `@user 100` — Chuyển coin\n' +
+          '5. `.coinbalance @user` — Xem coin của người khác\n' +
+          '6. `.shop` (`cuahang`) — Xem menu cửa hàng\n' +
+          '7. `.shop album` — Xem cửa hàng album\n' +
+          '8. `.shop booster` — Xem gói nâng cấp coin\n' +
+          '9. `.buy` (`mua`) `<ID>` — Mua album hoặc upgrade\n' +
+          '10. `.balo` (`tui`) — Xem balo và album đã sưu tập\n' +
+          '11. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode\n' +
+          '12. `.giftcodelist` (`gclist`) — Danh sách giftcode (có bộ lọc)\n' +
+          '13. `.giftcodeadd` (`gcadd`) `<mã> <số_lượt> <số_coin>` — Tạo giftcode\n' +
+          '14. `.giftcodepause` (`gcpause`) `<mã>` — Dừng giftcode',
         inline: false
       });
 
       // Add HOW_TO_EARN sections
       fields.push(
         {
-          name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.CHAT.NAME,
-          value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.CHAT.VALUE(),
+          name: 'Từ chat',
+          value: `- Nhận ngẫu nhiên cho **5-10** coin mỗi tin nhắn/2 phút\n` +
+            `- Kênh premium (<#1165964004548700170>, <#1165964037478043658>): nhận ngẫu nhiên **10-15** coin cho mỗi tin nhắn/2 phút\n` +
+            `- Kênh đặc biệt (<#1165964071823222854>, <#1165964095460063242>, <#1165964116494327858>): nhận 20 coin cho mỗi tin nhắn`,
           inline: false
         },
         {
-          name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.WORDCHAIN.NAME,
-          value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.WORDCHAIN.VALUE(),
+          name: 'Từ trò chơi nối từ',
+          value: `- **Nhận 5** coin mỗi từ nối được\n` +
+            `- **Nhận 50** coin cho người thắng\n` +
+            `- **Trừ 2** coin mỗi lần search`,
           inline: false
         },
         {
-          name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.CONFESSION.NAME,
-          value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.CONFESSION.VALUE(),
+          name: 'Từ Confession',
+          value: `- **Nhận 10** coin khi confession được duyệt`,
           inline: false
         },
         {
-          name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.GIFTCODE.NAME,
-          value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.GIFTCODE.VALUE,
+          name: 'Từ Giftcode',
+          value: '- Nhận coin từ giftcode do Quản Trị Viên tạo\n- Mỗi giftcode chỉ dùng được 1 lần',
           inline: false
         },
         {
-          name: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.TRANSFER.NAME,
-          value: COIN_MESSAGES.HELP.SECTIONS.HOW_TO_EARN.TRANSFER.VALUE,
+          name: 'Nhận coin',
+          value: '- Nhận coin từ người khác chuyển cho',
           inline: false
         }
       );
 
       const embed = createInfoEmbed({
-        title: COIN_MESSAGES.HELP.MAIN_TITLE,
+        title: 'Hướng Dẫn Hệ Thống Coin',
         fields
       });
 
@@ -103,8 +121,8 @@ export default {
         user: message.author?.id
       });
       const errorEmbed = createErrorEmbed({
-        title: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
-        description: COIN_MESSAGES.ERRORS.UNKNOWN_ERROR.description
+        title: 'Lỗi Không Xác Định',
+        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
       });
       await message.reply({ embeds: [errorEmbed] });
     }
