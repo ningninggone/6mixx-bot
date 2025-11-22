@@ -3,6 +3,7 @@ import {
   createErrorEmbed,
   createWarningEmbed
 } from '../../../utils/createEmbed.js';
+import { createErrorEmbed as createStandardErrorEmbed } from '../utils/errorHandler.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { coinService } from '../services/index.js';
 import { User } from '../../../database/models/User.js';
@@ -95,10 +96,7 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed({
-        title: 'Lỗi Không Xác Định',
-        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
-      });
+      const errorEmbed = createErrorEmbed(createStandardErrorEmbed());
       await message.reply({ embeds: [errorEmbed] });
     }
   }
