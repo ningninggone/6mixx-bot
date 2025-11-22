@@ -72,7 +72,7 @@ async function executeDaily(message) {
       return message.reply({
         embeds: [
           createErrorEmbed({
-            title: '❌ Lỗi',
+            title: 'Lỗi',
             description: 'Không tìm thấy thông tin người dùng!'
           })
         ]
@@ -103,7 +103,7 @@ async function executeDaily(message) {
       return message.reply({
         embeds: [
           createErrorEmbed({
-            title: '❌ Lỗi hệ thống',
+            title: 'Lỗi hệ thống',
             description: 'Không tìm thấy thông tin VIP!'
           })
         ]
@@ -141,12 +141,12 @@ async function executeDaily(message) {
       description: `Chúc mừng! Bạn đã nhận được **${finalReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} từ daily reward.`,
       fields: [
         {
-          name: '⭐ Thông tin VIP',
+          name: 'Thông tin VIP',
           value: `**VIP ${vipLevel}** (${vipData.multiplier}x multiplier)`,
           inline: true
         },
         {
-          name: '💰 Phần thưởng cơ bản',
+          name: 'Phần thưởng cơ bản',
           value: `**${baseDailyReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
           inline: true
         },
@@ -156,7 +156,7 @@ async function executeDaily(message) {
           inline: true
         },
         {
-          name: '✨ Tổng trước nhân',
+          name: 'Tổng trước nhân',
           value: `**${totalBaseReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
           inline: true
         },
@@ -181,7 +181,7 @@ async function executeDaily(message) {
     return message.reply({
       embeds: [
         createErrorEmbed({
-          title: '❌ Lỗi hệ thống',
+          title: 'Lỗi hệ thống',
           description: 'Có lỗi xảy ra khi claim daily reward!'
         })
       ]

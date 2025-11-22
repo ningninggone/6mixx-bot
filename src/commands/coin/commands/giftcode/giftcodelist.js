@@ -150,8 +150,8 @@ function createNavigationButtons(statusFilter, usageFilter, currentPage, totalPa
  */
 function createGiftcodeListEmbed(giftcodes, statusFilter, usageFilter, page, totalPages, total) {
   const fields = giftcodes.map(giftcode => {
-    const statusEmoji = giftcode.isActive ? '🟢' : '🔴';
-    const usageEmoji = giftcode.isExhausted ? '❌' : '✅';
+    const statusEmoji = giftcode.isActive ? '[Active]' : '[Inactive]';
+    const usageEmoji = giftcode.isExhausted ? '[Exhausted]' : '[Available]';
     const createdDate = formatDate(giftcode.createdAt);
 
     return {
@@ -171,7 +171,7 @@ function createGiftcodeListEmbed(giftcodes, statusFilter, usageFilter, page, tot
   const exhaustedCount = giftcodes.filter(gc => gc.isExhausted).length;
 
   const embed = createInfoEmbed({
-    title: '📋 DANH SÁCH GIFTCODE',
+    title: 'DANH SÁCH GIFTCODE',
     description:
       `**Trang ${page}/${totalPages}** | **Tổng cộng: ${total} giftcode**\n\n` +
       `**Bộ lọc trạng thái:** ${statusFilter === STATUS_FILTERS.ALL ? 'Tất cả' : statusFilter === STATUS_FILTERS.ACTIVE ? 'Đang chạy' : 'Đã dừng'}\n` +

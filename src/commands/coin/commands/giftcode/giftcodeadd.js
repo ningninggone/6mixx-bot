@@ -108,10 +108,10 @@ export default {
       // Success - create success embed
       const embed = createSuccessEmbed({
         title: 'Tạo giftcode thành công',
-        description: `Giftcode **${result.giftcode.code}** đã được tạo thành công!\n\n🔢 **Số lượt sử dụng tối đa:** ${result.giftcode.maxUses}\n💰 **Số coin mỗi lượt:** ${result.giftcode.coinAmount.toLocaleString()}`,
+        description: `Giftcode **${result.giftcode.code}** đã được tạo thành công!\n\n**Số lượt sử dụng tối đa:** ${result.giftcode.maxUses}\n**Số coin mỗi lượt:** ${result.giftcode.coinAmount.toLocaleString()}`,
         fields: [
           {
-            name: '📝 Hướng dẫn sử dụng',
+            name: 'Hướng dẫn sử dụng',
             value: 'Người dùng có thể nhập `.giftcode <mã>` để nhận coin.',
             inline: false
           }

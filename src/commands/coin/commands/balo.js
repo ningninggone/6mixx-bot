@@ -149,11 +149,11 @@ async function showBaloCategories(message) {
     if (categories.length === 0) {
       const balance = await coinService.getUserBalance(userId);
       const embed = createInfoEmbed({
-        title: '🎒 Balo trống',
+        title: 'Balo trong',
         description: `Bạn chưa sở hữu sản phẩm nào trong cửa hàng!\n\nSố dư hiện tại: **${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
         fields: [
           {
-            name: '💡 Mẹo',
+            name: 'Meo',
             value: 'Sử dụng lệnh `.shop` để xem và mua sản phẩm!',
             inline: false
           }
@@ -184,7 +184,7 @@ async function showBaloCategories(message) {
     }
 
     const embed = createInfoEmbed({
-      title: '🎒 Balo của bạn',
+      title: 'Balo của bạn',
       description:
         'Vui lòng lựa chọn danh mục để xem các sản phẩm hiện có\n\n**Cách sử dụng:**\n`.balo <tên danh mục>`\n\n**Ví dụ:**\n`.balo album`\n`.balo merch`\n`.balo fanlight`',
       fields: fields,
@@ -204,7 +204,7 @@ async function showBaloCategories(message) {
 
     const embed = createErrorEmbed({
       title: 'Lỗi tải balo',
-      description: '❌ Có lỗi xảy ra khi tải balo!'
+      description: 'Có lỗi xảy ra khi tải balo!'
     });
     await message.reply({ embeds: [embed] });
   }
@@ -301,8 +301,8 @@ async function showBaloByCategoryName(message, categoryName) {
 
     if (subcategories.length === 0) {
       const embed = createErrorEmbed({
-        title: 'Danh mục trống',
-        description: '❌ Không có danh mục con nào trong danh mục này!'
+        title: 'Danh mục trong',
+        description: 'Không có danh mục con nào trong danh mục này!'
       });
       return message.reply({ embeds: [embed] });
     }
@@ -355,7 +355,7 @@ async function showBaloByCategoryName(message, categoryName) {
 
     const embed = createErrorEmbed({
       title: 'Lỗi tải balo',
-      description: '❌ Có lỗi xảy ra khi tải balo!'
+      description: 'Có lỗi xảy ra khi tải balo!'
     });
     await message.reply({ embeds: [embed] });
   }
@@ -506,7 +506,7 @@ export default {
 
       const embed = createErrorEmbed({
         title: 'Lỗi lệnh balo',
-        description: '❌ Có lỗi xảy ra khi thực hiện lệnh balo!'
+        description: 'Có lỗi xảy ra khi thực hiện lệnh balo!'
       });
 
       await message.reply({ embeds: [embed] });

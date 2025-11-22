@@ -176,7 +176,7 @@ export default {
       const filterText = filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
 
       const embed = createInfoEmbed({
-        title: `📊 Lịch sử giao dịch ${targetUser.username}`,
+        title: `Lịch sử giao dịch ${targetUser.username}`,
         fields: [],
         footer: {
           text: `Trang ${result.data.currentPage}/${result.data.totalPages} | Bộ lọc: ${filterText} | Tổng: ${result.data.totalTransactions} giao dịch`

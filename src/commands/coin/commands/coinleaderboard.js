@@ -36,7 +36,7 @@ export default {
       if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
           title: 'Top người dùng có nhiều coin nhất',
-          description: 'Chưa có ai có coin cả 💸'
+          description: 'Chưa có ai có coin cả'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -56,7 +56,7 @@ export default {
       }
 
       // Tạo embed với footer
-      const title = type === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : 'Top người dùng có nhiều coin nhất';
+      const title = type === 'vip' ? 'Bảng Xếp Hạng VIP' : 'Top người dùng có nhiều coin nhất';
       const embed = createSuccessEmbed({
         title: title,
         description: description.trim(),
@@ -101,12 +101,12 @@ export default {
       const typeRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder({
           customId: `coinlb_type_vip_${page}`,
-          label: '⭐ VIP',
+          label: 'VIP',
           style: type === 'vip' ? ButtonStyle.Primary : ButtonStyle.Secondary
         }),
         new ButtonBuilder({
           customId: `coinlb_type_coins_${page}`,
-          label: '💰 MixxCoin',
+          label: 'MixxCoin',
           style: type === 'coins' ? ButtonStyle.Primary : ButtonStyle.Secondary
         })
       );

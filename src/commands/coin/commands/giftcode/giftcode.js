@@ -97,14 +97,14 @@ export default {
       if (result.data.isExhausted) {
         fields.push({
           name: 'Trạng thái',
-          value: '🎉 **Giftcode đã được sử dụng hết!**',
+          value: '**Giftcode đã được sử dụng hết!**',
           inline: false
         });
       }
 
       const embed = createSuccessEmbed({
         title: 'Nhận giftcode thành công!',
-        description: `${message.author.toString()} đã nhận **${result.data.coinAmount.toLocaleString()}** coin từ giftcode **${result.data.code}**!\n\n💰 **Số dư hiện tại:** ${result.data.newBalance.toLocaleString()} coin`,
+        description: `${message.author.toString()} đã nhận **${result.data.coinAmount.toLocaleString()}** coin từ giftcode **${result.data.code}**!\n\n**Số dư hiện tại:** ${result.data.newBalance.toLocaleString()} coin`,
         fields
       });
 

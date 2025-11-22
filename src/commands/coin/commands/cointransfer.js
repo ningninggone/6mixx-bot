@@ -64,7 +64,7 @@ export default {
 
       if (!vipData) {
         const embed = createErrorEmbed({
-          title: '❌ Lỗi hệ thống',
+          title: 'Lỗi hệ thống',
           description: 'Không tìm thấy thông tin VIP!'
         });
         return message.reply({ embeds: [embed] });
@@ -89,7 +89,7 @@ export default {
       if (currentDailyTransfer + amount > vipData.dailyTransferLimit) {
         const remainingLimit = vipData.dailyTransferLimit - currentDailyTransfer;
         const embed = createErrorEmbed({
-          title: '❌ Vượt hạn mức chuyển tiền',
+          title: 'Vượt hạn mức chuyển tiền',
           description: `Bạn chỉ có thể chuyển tối đa **${vipData.dailyTransferLimit.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} mỗi ngày với VIP ${vipLevel}.\n\nĐã chuyển hôm nay: **${currentDailyTransfer.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}\nCòn lại: **${remainingLimit.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
         });
         return message.reply({ embeds: [embed] });
@@ -162,17 +162,17 @@ export default {
       // Tạo embed thành công
       const embed = createSuccessEmbed({
         title: 'Chuyển coin thành công',
-        description: `✅ ${message.author.toString()} đã chuyển **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${targetUser.toString()}`,
+        description: `${message.author.toString()} đã chuyển **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${targetUser.toString()}`,
         fields:
           transferFee > 0
             ? [
                 {
-                  name: '💰 Phí chuyển tiền',
+                  name: 'Phí chuyển tiền',
                   value: `**${transferFee.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (${(vipData.transferFee * 100).toFixed(1)}%)`,
                   inline: true
                 },
                 {
-                  name: '📊 Tổng đã trừ',
+                  name: 'Tổng đã trừ',
                   value: `**${totalAmount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
                   inline: true
                 }

@@ -63,8 +63,8 @@ class CoinHandler {
 
       if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
-          title: newType === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : 'Top người dùng có nhiều coin nhất',
-          description: newType === 'vip' ? 'Chưa có người dùng VIP nào' : 'Chưa có ai có coin cả 💸'
+          title: newType === 'vip' ? 'Bảng Xếp Hạng VIP' : 'Top người dùng có nhiều coin nhất',
+          description: newType === 'vip' ? 'Chưa có người dùng VIP nào' : 'Chưa có ai có coin cả'
         });
 
         await interaction.update({
@@ -87,8 +87,7 @@ class CoinHandler {
       }
 
       // Create embed
-      const title =
-        newType === 'vip' ? '🏆 Bảng Xếp Hạng VIP' : 'Top người dùng có nhiều coin nhất';
+      const title = newType === 'vip' ? 'Bảng Xếp Hạng VIP' : 'Top người dùng có nhiều coin nhất';
       const embed = createSuccessEmbed({
         title: title,
         description: description.trim(),
@@ -109,13 +108,13 @@ class CoinHandler {
           }),
           new ButtonBuilder({
             customId: `coinlb_prev_${newType}_${page}`,
-            label: '⬅️ Trước',
+            label: 'Trước',
             style: ButtonStyle.Secondary,
             disabled: page === 1
           }),
           new ButtonBuilder({
             customId: `coinlb_next_${newType}_${page}`,
-            label: 'Tiếp ➡️',
+            label: 'Tiếp',
             style: ButtonStyle.Secondary,
             disabled: page >= result.data.totalPages
           }),
@@ -133,12 +132,12 @@ class CoinHandler {
       const typeRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder({
           customId: `coinlb_type_vip_${page}`,
-          label: '⭐ VIP',
+          label: 'VIP',
           style: newType === 'vip' ? ButtonStyle.Primary : ButtonStyle.Secondary
         }),
         new ButtonBuilder({
           customId: `coinlb_type_coins_${page}`,
-          label: '💰 MixxCoin',
+          label: 'MixxCoin',
           style: newType === 'coins' ? ButtonStyle.Primary : ButtonStyle.Secondary
         })
       );
@@ -190,7 +189,7 @@ class CoinHandler {
       if (!result.success || result.data.users.length === 0) {
         const embed = createWarningEmbed({
           title: 'Top người dùng có nhiều coin nhất',
-          description: 'Chưa có ai có coin cả 💸'
+          description: 'Chưa có ai có coin cả'
         });
 
         await interaction.update({
@@ -404,7 +403,7 @@ class CoinHandler {
       const filterText =
         filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
       const embed = createInfoEmbed({
-        title: `📊 Lịch sử giao dịch ${targetUsername}`,
+        title: `Lịch sử giao dịch ${targetUsername}`,
         fields: [],
         footer: {
           text: `Trang ${result.data.currentPage}/${result.data.totalPages} | Bộ lọc: ${filterText} | Tổng: ${result.data.totalTransactions} giao dịch`

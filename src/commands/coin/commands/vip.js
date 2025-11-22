@@ -85,7 +85,7 @@ async function executeVip(message) {
     });
 
     const embed = createErrorEmbed({
-      title: '❌ Lỗi hệ thống',
+        title: 'Lỗi hệ thống',
       description: 'Có lỗi xảy ra khi tải thông tin VIP!'
     });
 
@@ -107,7 +107,7 @@ async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userI
 
     if (!targetVip || targetVip.level !== parseInt(selectedVipLevel)) {
       const embed = createErrorEmbed({
-        title: '❌ Lỗi',
+        title: 'Lỗi',
         description: 'Cấp VIP không hợp lệ!'
       });
       return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
@@ -115,7 +115,7 @@ async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userI
 
     if (currentCoins < targetVip.costUpgrade) {
       const embed = createErrorEmbed({
-        title: '❌ Không đủ coin',
+        title: 'Không đủ coin',
         description: `Bạn cần **${targetVip.costUpgrade.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} để nâng cấp lên VIP ${targetVip.level}.\n\nSố dư hiện tại: **${currentCoins.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
       });
       return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
@@ -152,11 +152,11 @@ async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userI
     const buttons = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`vip_confirm_${userId}_${targetVip.level}`)
-        .setLabel('✅ Đồng ý')
+        .setLabel('Đồng ý')
         .setStyle(ButtonStyle.Success),
       new ButtonBuilder()
         .setCustomId(`vip_cancel_${userId}`)
-        .setLabel('❌ Hủy')
+        .setLabel('Hủy')
         .setStyle(ButtonStyle.Danger)
     );
 
@@ -171,7 +171,7 @@ async function handleVipUpgradeConfirmation(interaction, selectedVipLevel, userI
     });
 
     const embed = createErrorEmbed({
-      title: '❌ Lỗi hệ thống',
+        title: 'Lỗi hệ thống',
       description: 'Có lỗi xảy ra khi xử lý nâng cấp VIP!'
     });
 
@@ -187,7 +187,7 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
     const userData = await User.findOne({ userId });
     if (!userData) {
       const embed = createErrorEmbed({
-        title: '❌ Lỗi',
+        title: 'Lỗi',
         description: 'Không tìm thấy thông tin người dùng!'
       });
       return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
@@ -201,7 +201,7 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
 
     if (!targetVip || targetVip.level <= currentVipLevel) {
       const embed = createErrorEmbed({
-        title: '❌ Lỗi',
+        title: 'Lỗi',
         description: 'Cấp VIP không hợp lệ!'
       });
       return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
@@ -209,7 +209,7 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
 
     if (currentCoins < targetVip.costUpgrade) {
       const embed = createErrorEmbed({
-        title: '❌ Không đủ coin',
+        title: 'Không đủ coin',
         description: 'Bạn không đủ coin để nâng cấp!'
       });
       return interaction.followUp({ embeds: [embed], flags: MessageFlags.Ephemeral });
@@ -263,7 +263,7 @@ async function processVipUpgrade(interaction, targetVipLevel, userId) {
     });
 
     const embed = createErrorEmbed({
-      title: '❌ Lỗi hệ thống',
+        title: 'Lỗi hệ thống',
       description: 'Có lỗi xảy ra khi xử lý nâng cấp VIP!'
     });
 
@@ -319,13 +319,13 @@ function createVipNavigationButtons(currentPage, totalPages, userId) {
 
     new ButtonBuilder()
       .setCustomId(`vip_prev_${userId}`)
-      .setLabel('⬅️ Lùi')
+      .setLabel('Lùi')
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === 1),
 
     new ButtonBuilder()
       .setCustomId(`vip_next_${userId}`)
-      .setLabel('Tiến ➡️')
+      .setLabel('Tiến')
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(currentPage === totalPages),
 
@@ -378,7 +378,7 @@ export default {
       });
 
       const embed = createErrorEmbed({
-        title: '❌ Lỗi lệnh VIP',
+        title: 'Lỗi lệnh VIP',
         description: 'Có lỗi xảy ra khi thực hiện lệnh VIP!'
       });
 

@@ -244,7 +244,7 @@ async function showShopCategories(message) {
     if (categories.length === 0) {
       const embed = createErrorEmbed({
         title: 'Cửa hàng trống',
-        description: '❌ Không có danh mục nào trong cửa hàng!'
+        description: 'Không có danh mục nào trong cửa hàng!'
       });
       return message.reply({ embeds: [embed] });
     }
@@ -291,7 +291,7 @@ async function showShopCategories(message) {
 
     const embed = createErrorEmbed({
       title: 'Lỗi tải cửa hàng',
-      description: '❌ Có lỗi xảy ra khi tải cửa hàng!'
+      description: 'Có lỗi xảy ra khi tải cửa hàng!'
     });
     await message.reply({ embeds: [embed] });
   }
@@ -310,7 +310,7 @@ async function showShopByCategoryName(message, categoryName) {
     if (!category) {
       const embed = createErrorEmbed({
         title: 'Danh mục không tồn tại',
-        description: `❌ Không tìm thấy danh mục "${categoryName}"!\n\n**Danh mục có sẵn:**\n${categories.map(cat => `- ${cat.name}`).join('\n')}`
+        description: `Không tìm thấy danh mục "${categoryName}"!\n\n**Danh mục có sẵn:**\n${categories.map(cat => `- ${cat.name}`).join('\n')}`
       });
       return message.reply({ embeds: [embed] });
     }
@@ -320,7 +320,7 @@ async function showShopByCategoryName(message, categoryName) {
     if (subcategories.length === 0) {
       const embed = createErrorEmbed({
         title: 'Danh mục trống',
-        description: '❌ Không có danh mục con nào trong danh mục này!'
+        description: 'Không có danh mục con nào trong danh mục này!'
       });
       return message.reply({ embeds: [embed] });
     }
@@ -362,7 +362,7 @@ async function showShopByCategoryName(message, categoryName) {
 
     const embed = createErrorEmbed({
       title: 'Lỗi tải cửa hàng',
-      description: '❌ Có lỗi xảy ra khi tải cửa hàng!'
+      description: 'Có lỗi xảy ra khi tải cửa hàng!'
     });
     await message.reply({ embeds: [embed] });
   }
@@ -439,7 +439,7 @@ export default {
 
       const embed = createErrorEmbed({
         title: 'Lỗi lệnh shop',
-        description: '❌ Có lỗi xảy ra khi thực hiện lệnh shop!'
+        description: 'Có lỗi xảy ra khi thực hiện lệnh shop!'
       });
 
       await message.reply({ embeds: [embed] });
