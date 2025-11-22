@@ -4,7 +4,6 @@
  */
 
 import { transferRepository } from './TransferRepository.js';
-import { getVipLevelByUserLevel } from '../../utils/vip.js';
 import { COIN_CONFIG } from '../../utils/config.js';
 import { logger } from '../../../../utils/logger.js';
 
@@ -37,12 +36,13 @@ class TransferService {
       }
 
       const vipLevel = vipResult.vipLevel;
-      const vipData = getVipLevelByUserLevel(vipLevel);
 
-      if (!vipData) {
-        logger.error('TransferService: Invalid VIP data', { vipLevel });
-        return { success: false, error: 'INVALID_VIP_LEVEL' };
-      }
+      // Create vipData object from repository result
+      const vipData = {
+        dailyTransferLimit: vipResult.dailyTransferLimit,
+        transferFee: vipResult.transferFee,
+        level: vipLevel
+      };
 
       // Calculate transfer fee
       const transferFee = Math.round(amount * vipData.transferFee);
@@ -57,16 +57,16 @@ class TransferService {
         return {
           success: false,
           error: 'DAILY_LIMIT_EXCEEDED',
-          data: { remainingLimit, requestedAmount: amount }
+          data: {
+            dailyLimit: vipData.dailyTransferLimit,
+            remainingLimit,
+            requestedAmount: amount
+          }
         };
       }
 
       // Execute the transfer
-      const transferResult = await transferRepository.transferCoins(
-        fromUserId,
-        toUserId,
-        amount
-      );
+      const transferResult = await transferRepository.transferCoins(fromUserId, toUserId, amount);
 
       if (!transferResult.success) {
         return transferResult;
@@ -114,10 +114,10 @@ class TransferService {
           transferFee,
           totalAmount,
           vipLevel,
-          remainingDailyLimit: vipData.dailyTransferLimit - (dailyStats.dailyTransferAmount + amount)
+          remainingDailyLimit:
+            vipData.dailyTransferLimit - (dailyStats.dailyTransferAmount + amount)
         }
       };
-
     } catch (error) {
       logger.error('TransferService: Error executing transfer', error, {
         fromUserId,
@@ -169,8 +169,7 @@ class TransferService {
       return { success: false, error: 'VIP_INFO_ERROR' };
     }
 
-    const vipData = getVipLevelByUserLevel(vipResult.vipLevel);
-    const transferFee = Math.round(amount * vipData.transferFee);
+    const transferFee = Math.round(amount * vipResult.transferFee);
     const totalRequired = amount + transferFee;
 
     if (balanceResult.balance < totalRequired) {
@@ -211,8 +210,7 @@ class TransferService {
         return { success: false, error: 'VIP_INFO_ERROR' };
       }
 
-      const vipData = getVipLevelByUserLevel(vipResult.vipLevel);
-      const fee = Math.round(amount * vipData.transferFee);
+      const fee = Math.round(amount * vipResult.transferFee);
       const total = amount + fee;
 
       return {
@@ -220,7 +218,7 @@ class TransferService {
         fee,
         total,
         vipLevel: vipResult.vipLevel,
-        transferFeeRate: vipData.transferFee
+        transferFeeRate: vipResult.transferFee
       };
     } catch (error) {
       logger.error('TransferService: Error getting transfer fee info', error, {
@@ -252,8 +250,7 @@ class TransferService {
         return { success: false, error: 'STATS_ERROR' };
       }
 
-      const vipData = getVipLevelByUserLevel(vipResult.vipLevel);
-      const dailyLimit = vipData?.dailyTransferLimit || 0;
+      const dailyLimit = vipResult.dailyTransferLimit || 0;
       const dailyTransferAmount = statsResult.dailyTransferAmount || 0;
       const remainingLimit = Math.max(0, dailyLimit - dailyTransferAmount);
 
