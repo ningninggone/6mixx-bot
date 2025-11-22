@@ -1,91 +1,131 @@
 import { createSuccessEmbed, createErrorEmbed } from '../../../utils/createEmbed.js';
 import { User } from '../../../database/models/User.js';
 import { getVipLevelByUserLevel } from '../../../database/data/vip.js';
-import { transactionService } from '../../services/index.js';
+import { transactionService } from '../services/index.js';
 import { COIN_CONFIG } from '../utils/config.js';
 import { logger } from '../../../utils/logger.js';
 
+// ===============================
+//   UTILITIES: VIETNAM TIMEZONE
+// ===============================
+
 /**
- * Check if user can claim daily reward
- * @param {Date} lastClaimAt - Last claim time
- * @returns {boolean} True if can claim
+ * Format date theo giờ Việt Nam (UTC+7)
+ * Trả về dạng YYYY-MM-DD
+ */
+function getVietnamDateString(date) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(date);
+}
+
+/**
+ * Kiểm tra xem hôm nay theo giờ Việt Nam user đã claim chưa
  */
 function canClaimDaily(lastClaimAt) {
   if (!lastClaimAt) return true;
 
-  // Simple daily check: 24 hours have passed
-  const now = new Date();
-  const lastClaim = new Date(lastClaimAt);
-  const timeDiff = now.getTime() - lastClaim.getTime();
-  const hoursDiff = timeDiff / (1000 * 60 * 60);
+  const todayVN = getVietnamDateString(new Date());
+  const lastClaimVN = getVietnamDateString(new Date(lastClaimAt));
 
-  return hoursDiff >= 24;
+  return todayVN !== lastClaimVN;
 }
 
 /**
- * Main daily command execution
+ * Lấy timestamp thời điểm 00:00 ngày hôm sau theo giờ Việt Nam
+ * Dùng cho Discord <t:...:R>
  */
+function getNextClaimTimestamp() {
+  const now = new Date();
+
+  // Lấy string ngày hiện tại theo VN
+  const todayVN = getVietnamDateString(now);
+
+  // 00:00 VN hôm nay (chuẩn UTC+7)
+  let nextVN = new Date(`${todayVN}T00:00:00+07:00`);
+
+  // Nếu đã qua 00:00 VN thì chuyển sang ngày mai
+  if (now.getTime() > nextVN.getTime()) {
+    nextVN.setDate(nextVN.getDate() + 1);
+  }
+
+  return Math.floor(nextVN.getTime() / 1000);
+}
+
+// ===============================
+//         DAILY EXECUTION
+// ===============================
 async function executeDaily(message) {
   try {
     const userId = message.author.id;
     logger.info(`Daily command started for user ${userId}`);
 
     // Get user data
-    const userData = await User.findOne({ userId }).select('coins vipLevel dailyIncome lastDailyClaimAt').lean();
-    logger.info(`User data retrieved: ${JSON.stringify(userData)}`);
+    const userData = await User.findOne({ userId })
+      .select('coins vipLevel dailyIncome lastDailyClaimAt')
+      .lean();
 
     if (!userData) {
-      const embed = createErrorEmbed({
-        title: '❌ Lỗi',
-        description: 'Không tìm thấy thông tin người dùng!'
+      return message.reply({
+        embeds: [
+          createErrorEmbed({
+            title: '❌ Lỗi',
+            description: 'Không tìm thấy thông tin người dùng!'
+          })
+        ]
       });
-      return message.reply({ embeds: [embed] });
     }
 
-    // Check if can claim daily
+    // ======================
+    // CHECK DAILY VN TIME
+    // ======================
     if (!canClaimDaily(userData.lastDailyClaimAt)) {
-      const nextClaimTime = new Date();
-      nextClaimTime.setDate(nextClaimTime.getDate() + 1); // Tomorrow
-      nextClaimTime.setHours(0, 0, 0, 0); // 00:00
-
-      const embed = createErrorEmbed({
-        title: '⏰ Chưa đến giờ claim',
-        description: `Bạn đã claim daily hôm nay rồi!\n\nThời gian claim tiếp theo: **<t:${Math.floor(nextClaimTime.getTime() / 1000)}:R>**`
+      return message.reply({
+        embeds: [
+          createErrorEmbed({
+            title: '⏰ Chưa đến giờ claim',
+            description:
+              `Bạn đã claim daily hôm nay rồi!\n\n` +
+              `Thời gian claim tiếp theo: **<t:${getNextClaimTimestamp()}:R>**`
+          })
+        ]
       });
-      return message.reply({ embeds: [embed] });
     }
 
-    // Get VIP data for multiplier and daily reward
+    // VIP info
     const vipLevel = userData.vipLevel || 0;
     const vipData = getVipLevelByUserLevel(vipLevel);
 
     if (!vipData) {
-      const embed = createErrorEmbed({
-        title: '❌ Lỗi hệ thống',
-        description: 'Không tìm thấy thông tin VIP!'
+      return message.reply({
+        embeds: [
+          createErrorEmbed({
+            title: '❌ Lỗi hệ thống',
+            description: 'Không tìm thấy thông tin VIP!'
+          })
+        ]
       });
-      return message.reply({ embeds: [embed] });
     }
 
-    // Calculate rewards
+    // Rewards
     const baseDailyReward = vipData.dailyReward;
     const shopIncome = userData.dailyIncome || 0;
     const totalBaseReward = baseDailyReward + shopIncome;
 
-    // Apply VIP multiplier
     const finalReward = Math.round(totalBaseReward * vipData.multiplier);
 
-    // Update user data
+    // Update DB
     const now = new Date();
-    logger.info(`Updating user ${userId} with reward: ${finalReward}`);
-    const updateResult = await User.findOneAndUpdate(
+    await User.findOneAndUpdate(
       { userId },
       {
         $inc: { coins: finalReward },
         $set: { lastDailyClaimAt: now }
       }
     );
-    logger.info(`User update result: ${!!updateResult}`);
 
     // Log transaction
     await transactionService.logTransaction({
@@ -95,7 +135,7 @@ async function executeDaily(message) {
       description: `Daily reward VIP ${vipLevel} (${vipData.multiplier}x)`
     });
 
-    // Create success embed
+    // Send success embed
     const embed = createSuccessEmbed({
       title: '🎁 Daily Reward!',
       description: `Chúc mừng! Bạn đã nhận được **${finalReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} từ daily reward.`,
@@ -127,7 +167,7 @@ async function executeDaily(message) {
         },
         {
           name: '⏰ Thời gian claim tiếp theo',
-          value: `<t:${Math.floor((now.getTime() + 24 * 60 * 60 * 1000) / 1000)}:R>`,
+          value: `<t:${getNextClaimTimestamp()}:R>`,
           inline: true
         }
       ],
@@ -135,61 +175,29 @@ async function executeDaily(message) {
     });
 
     await message.reply({ embeds: [embed] });
-
-    logger.info(`Daily claim successful for user ${userId}`, {
-      module: 'DailyCommand',
-      function: 'executeDaily',
-      vipLevel: vipLevel,
-      baseReward: baseDailyReward,
-      shopIncome: shopIncome,
-      totalBase: totalBaseReward,
-      finalReward: finalReward,
-      multiplier: vipData.multiplier
-    });
-
   } catch (error) {
-    logger.error('Daily command error', error, {
-      module: 'DailyCommand',
-      function: 'executeDaily',
-      user: message.author?.id
-    });
+    logger.error('Daily command error', error);
 
-    const embed = createErrorEmbed({
-      title: '❌ Lỗi hệ thống',
-      description: 'Có lỗi xảy ra khi claim daily reward!'
+    return message.reply({
+      embeds: [
+        createErrorEmbed({
+          title: '❌ Lỗi hệ thống',
+          description: 'Có lỗi xảy ra khi claim daily reward!'
+        })
+      ]
     });
-
-    await message.reply({ embeds: [embed] });
   }
 }
 
+// ===============================
+//       EXPORT COMMAND
+// ===============================
 export default {
   name: 'daily',
   aliases: ['d'],
-  description: 'Nhận daily reward (1 lần/ngày)',
+  description: 'Nhận daily reward (1 lần/ngày theo giờ Việt Nam)',
 
   async execute(message) {
-    try {
-      logger.info('Daily command executed', {
-        module: 'DailyCommand',
-        function: 'execute',
-        user: message.author?.id
-      });
-
-      await executeDaily(message);
-    } catch (error) {
-      logger.error('Daily command error', error, {
-        module: 'DailyCommand',
-        function: 'execute',
-        user: message.author?.id
-      });
-
-      const embed = createErrorEmbed({
-        title: '❌ Lỗi lệnh Daily',
-        description: 'Có lỗi xảy ra khi thực hiện lệnh daily!'
-      });
-
-      await message.reply({ embeds: [embed] });
-    }
+    await executeDaily(message);
   }
 };
