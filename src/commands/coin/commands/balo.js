@@ -149,11 +149,11 @@ async function showBaloCategories(message) {
     if (categories.length === 0) {
       const balance = await coinService.getUserBalance(userId);
       const embed = createInfoEmbed({
-        title: 'Balo trong',
+        title: 'Balo trống',
         description: `Bạn chưa sở hữu sản phẩm nào trong cửa hàng!\n\nSố dư hiện tại: **${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
         fields: [
           {
-            name: 'Meo',
+            name: 'Mẹo',
             value: 'Sử dụng lệnh `.shop` để xem và mua sản phẩm!',
             inline: false
           }
@@ -301,7 +301,7 @@ async function showBaloByCategoryName(message, categoryName) {
 
     if (subcategories.length === 0) {
       const embed = createErrorEmbed({
-        title: 'Danh mục trong',
+        title: 'Danh mục trống',
         description: 'Không có danh mục con nào trong danh mục này!'
       });
       return message.reply({ embeds: [embed] });
