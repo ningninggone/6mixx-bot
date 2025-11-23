@@ -7,8 +7,9 @@ import { createSuccessEmbed, createErrorEmbed } from '../../../../../utils/creat
 import { COIN_CONFIG } from '../../../utils/config.js';
 import { transferService } from '../TransferService.js';
 import { transferHandler } from '../TransferHandler.js';
-import { getTransferSuccessEmbed, getTransferErrorEmbed } from '../messages.js';
+import { getTransferErrorEmbed } from '../messages.js';
 import { logger } from '../../../../../utils/logger.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 
 export default {
   name: 'cointransfer',
@@ -21,7 +22,8 @@ export default {
       if (args.length < 2) {
         const embed = createErrorEmbed({
           title: 'Thiếu thông tin',
-          description: '**Cách dùng:** `.cointransfer` (aliases: `ck`, `chuyenkhoan`, `gui`) `@user <số_coin>`\n\n**Ví dụ:** `.cointransfer @user 100` hoặc `.gui @user 100`'
+          description:
+            '**Cách dùng:** `.cointransfer` (aliases: `ck`, `chuyenkhoan`, `gui`) `@user <số_coin>`\n\n**Ví dụ:** `.cointransfer @user 100` hoặc `.gui @user 100`'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -35,7 +37,6 @@ export default {
         });
         return message.reply({ embeds: [embed] });
       }
-
 
       // Validation: không tự chuyển cho mình
       if (targetUser.id === message.author.id) {
@@ -52,78 +53,65 @@ export default {
       }
 
       if (amount < COIN_CONFIG.MIN_TRANSFER_AMOUNT) {
-        const embed = createErrorEmbed(getTransferErrorEmbed('MINIMUM_AMOUNT', {
-          minAmount: COIN_CONFIG.MIN_TRANSFER_AMOUNT
-        }));
+        const embed = createErrorEmbed(
+          getTransferErrorEmbed('MINIMUM_AMOUNT', {
+            minAmount: COIN_CONFIG.MIN_TRANSFER_AMOUNT
+          })
+        );
         return message.reply({ embeds: [embed] });
       }
 
-      // Execute transfer using TransferService
-      const result = await transferService.executeTransfer(
-        message.author.id,
-        targetUser.id,
-        amount
-      );
-
-      if (!result.success) {
-        let errorEmbed;
-
-        switch (result.error) {
-          case 'SELF_TRANSFER':
-            errorEmbed = createErrorEmbed(getTransferErrorEmbed('SELF_TRANSFER'));
-            break;
-
-          case 'INVALID_AMOUNT':
-            errorEmbed = createErrorEmbed(getTransferErrorEmbed('INVALID_AMOUNT'));
-            break;
-
-          case 'MINIMUM_AMOUNT':
-            errorEmbed = createErrorEmbed(getTransferErrorEmbed('MINIMUM_AMOUNT', {
-              minAmount: result.data?.minAmount || COIN_CONFIG.MIN_TRANSFER_AMOUNT
-            }));
-            break;
-
-          case 'INVALID_VIP_LEVEL':
-            errorEmbed = createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'));
-            break;
-
-          case 'DAILY_LIMIT_EXCEEDED':
-            errorEmbed = createErrorEmbed(getTransferErrorEmbed('DAILY_LIMIT_EXCEEDED', {
-              limit: result.data?.dailyLimit || 0,
-              remaining: result.data?.remainingLimit || 0
-            }));
-            break;
-
-          case 'INSUFFICIENT_BALANCE':
-            errorEmbed = createErrorEmbed(getTransferErrorEmbed('INSUFFICIENT_BALANCE', {
-              required: result.data?.required || 0,
-              current: result.data?.balance || 0
-            }));
-            break;
-
-          case 'RECEIVER_NO_ACCOUNT':
-            errorEmbed = createErrorEmbed(getTransferErrorEmbed('USER_NOT_FOUND'));
-            break;
-
-          default:
-            errorEmbed = createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'));
-        }
-
-        return message.reply({ embeds: [errorEmbed] });
+      // Get transfer fee info for confirmation
+      const feeInfo = await transferService.getTransferFeeInfo(message.author.id, amount);
+      if (!feeInfo.success) {
+        const embed = createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'));
+        return message.reply({ embeds: [embed] });
       }
 
-      // Success - create success embed using centralized messages
-      const embedData = getTransferSuccessEmbed({
-        sender: message.author.toString(),
-        amount: amount,
-        receiver: targetUser.toString(),
-        fee: result.data.transferFee,
-        feeRate: result.data.transferFeeRate,
-        total: result.data.totalAmount
-      });
-      const embed = createSuccessEmbed(embedData);
+      // Get current balance
+      const balanceResult = await transferService.getUserBalance(message.author.id);
+      if (!balanceResult.success) {
+        const embed = createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'));
+        return message.reply({ embeds: [embed] });
+      }
 
-      await message.reply({ embeds: [embed] });
+      const currentBalance = balanceResult.balance;
+      const transferFee = feeInfo.fee;
+      const totalDeducted = feeInfo.total;
+      const newBalance = currentBalance - totalDeducted;
+
+      // Create confirmation embed
+      const confirmEmbed = createSuccessEmbed({
+        title: 'Xác nhận chuyển khoản',
+        description: `Bạn có đồng ý chuyển cho ${targetUser.toString()} **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} với mức phí **${transferFee.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (**${feeInfo.feePercentage.toFixed(1)}%**) không?`,
+        fields: [
+          {
+            name: 'Số dư hiện tại',
+            value: `**${currentBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: true
+          },
+          {
+            name: 'Số dư sau chuyển',
+            value: `**${newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            inline: true
+          }
+        ]
+      });
+
+      // Create confirmation buttons
+      const confirmButton = new ButtonBuilder()
+        .setCustomId(`transfer_confirm_${message.author.id}_${targetUser.id}_${amount}`)
+        .setLabel('Xác nhận')
+        .setStyle(ButtonStyle.Success);
+
+      const cancelButton = new ButtonBuilder()
+        .setCustomId(`transfer_cancel_${message.author.id}`)
+        .setLabel('Hủy')
+        .setStyle(ButtonStyle.Danger);
+
+      const row = new ActionRowBuilder().addComponents(confirmButton, cancelButton);
+
+      await message.reply({ embeds: [confirmEmbed], components: [row] });
     } catch (error) {
       logger.error('Lỗi lệnh cointransfer', error, {
         module: 'TransferCommand',

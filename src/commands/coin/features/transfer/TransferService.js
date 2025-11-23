@@ -275,6 +275,10 @@ class TransferService {
       };
     }
   }
+
+  async getUserBalance(userId) {
+    return await transferRepository.getUserBalance(userId);
+  }
 }
 
 export const transferService = new TransferService();
