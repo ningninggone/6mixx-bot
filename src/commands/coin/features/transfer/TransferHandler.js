@@ -9,6 +9,8 @@ import { getTransferSuccessEmbed, getTransferErrorEmbed } from './messages.js';
 import { createSuccessEmbed, createErrorEmbed } from '../../../../utils/createEmbed.js';
 
 class TransferHandler {
+  // Static Map to manage transfer timeout IDs for auto-cancel cleanup
+  static transferTimeouts = new Map();
   /**
    * Handle transfer-related button interactions
    * @param {ButtonInteraction} interaction - Discord button interaction
@@ -42,6 +44,17 @@ class TransferHandler {
    */
   async handleTransferConfirm(interaction) {
     try {
+      // Check if interaction is expired or already handled
+      if (interaction.replied || interaction.deferred) {
+        logger.warn('TransferHandler: Interaction already replied/deferred', {
+          customId: interaction.customId,
+          userId: interaction.user?.id,
+          replied: interaction.replied,
+          deferred: interaction.deferred
+        });
+        return true;
+      }
+
       // Defer update to prevent timeout
       await interaction.deferUpdate();
 
@@ -57,6 +70,14 @@ class TransferHandler {
       if (parts.length !== 5 || parts[0] !== 'transfer' || parts[1] !== 'confirm') {
         logger.warn('TransferHandler: Invalid customId format', { customId, parts });
         return false;
+      }
+
+      // Clear auto-cancel timeout since user clicked a button
+      const messageId = interaction.message?.id;
+      if (messageId && this.constructor.transferTimeouts.has(messageId)) {
+        clearTimeout(this.constructor.transferTimeouts.get(messageId));
+        this.constructor.transferTimeouts.delete(messageId);
+        logger.info('TransferHandler: Cleared auto-cancel timeout', { messageId });
       }
 
       const senderId = parts[2];
@@ -150,8 +171,18 @@ class TransferHandler {
         customId: interaction.customId,
         userId: interaction.user?.id,
         errorMessage: error.message,
+        errorCode: error.code,
         errorStack: error.stack
       });
+
+      // Handle expired interactions gracefully
+      if (error.code === 10062 || error.message.includes('Unknown interaction')) {
+        logger.warn('TransferHandler: Interaction expired, cannot respond', {
+          customId: interaction.customId,
+          userId: interaction.user?.id
+        });
+        return true;
+      }
 
       try {
         if (interaction.deferred) {
@@ -159,7 +190,7 @@ class TransferHandler {
             embeds: [createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'))],
             components: []
           });
-        } else {
+        } else if (!interaction.replied) {
           await interaction.update({
             embeds: [createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'))],
             components: []
@@ -183,6 +214,17 @@ class TransferHandler {
    */
   async handleTransferCancel(interaction) {
     try {
+      // Check if interaction is expired or already handled
+      if (interaction.replied || interaction.deferred) {
+        logger.warn('TransferHandler: Interaction already replied/deferred', {
+          customId: interaction.customId,
+          userId: interaction.user?.id,
+          replied: interaction.replied,
+          deferred: interaction.deferred
+        });
+        return true;
+      }
+
       // Defer update to prevent timeout
       await interaction.deferUpdate();
 
@@ -194,9 +236,17 @@ class TransferHandler {
         userId: interaction.user?.id
       });
 
-      if (parts.length !== 4 || parts[0] !== 'transfer' || parts[1] !== 'cancel') {
+      if (parts.length !== 3 || parts[0] !== 'transfer' || parts[1] !== 'cancel') {
         logger.warn('TransferHandler: Invalid cancel customId format', { customId, parts });
         return false;
+      }
+
+      // Clear auto-cancel timeout since user clicked a button
+      const messageId = interaction.message?.id;
+      if (messageId && this.constructor.transferTimeouts.has(messageId)) {
+        clearTimeout(this.constructor.transferTimeouts.get(messageId));
+        this.constructor.transferTimeouts.delete(messageId);
+        logger.info('TransferHandler: Cleared auto-cancel timeout', { messageId });
       }
 
       const senderId = parts[2];
@@ -227,18 +277,36 @@ class TransferHandler {
       logger.error('TransferHandler: Error handling transfer cancellation', error, {
         customId: interaction.customId,
         userId: interaction.user?.id,
-        errorMessage: error.message
+        errorMessage: error.message,
+        errorCode: error.code
       });
 
-      try {
-        await interaction.editReply({
-          embeds: [createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'))],
-          components: []
+      // Handle expired interactions gracefully
+      if (error.code === 10062 || error.message.includes('Unknown interaction')) {
+        logger.warn('TransferHandler: Interaction expired, cannot respond', {
+          customId: interaction.customId,
+          userId: interaction.user?.id
         });
-      } catch (updateError) {
+        return true;
+      }
+
+      // Try to reply if not already replied
+      try {
+        if (!interaction.replied && !interaction.deferred) {
+          const cancelEmbed = createErrorEmbed({
+            title: 'Đã hủy chuyển khoản',
+            description: 'Chuyển khoản đã được hủy thành công.'
+          });
+
+          await interaction.reply({
+            embeds: [cancelEmbed],
+            ephemeral: true
+          });
+        }
+      } catch (editError) {
         logger.error(
           'TransferHandler: Failed to update interaction after cancel error',
-          updateError,
+          editError,
           {
             customId: interaction.customId,
             userId: interaction.user?.id

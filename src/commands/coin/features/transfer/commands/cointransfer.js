@@ -9,6 +9,7 @@ import { transferService } from '../TransferService.js';
 import { getTransferErrorEmbed, getTransferConfirmEmbed } from '../messages.js';
 import { logger } from '../../../../../utils/logger.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { transferHandler } from '../TransferHandler.js';
 
 export default {
   name: 'cointransfer',
@@ -106,7 +107,48 @@ export default {
 
       const row = new ActionRowBuilder().addComponents(confirmButton, cancelButton);
 
-      await message.reply({ embeds: [confirmEmbed], components: [row] });
+      const replyMessage = await message.reply({ embeds: [confirmEmbed], components: [row] });
+
+      // Auto cancel after 30 seconds
+      const timeoutId = setTimeout(async () => {
+        try {
+          // Check if timeout was already cleared (user clicked button)
+          if (!transferHandler.constructor.transferTimeouts.has(replyMessage.id)) {
+            return; // Already handled
+          }
+
+          const cancelEmbed = createErrorEmbed({
+            title: 'Giao dịch đã bị hủy',
+            description:
+              'Giao dịch của bạn đã tự động hủy do không xác nhận trong thời gian quy định.'
+          });
+
+          await replyMessage.edit({
+            embeds: [cancelEmbed],
+            components: [] // Remove buttons
+          });
+
+          logger.info('Transfer auto-cancelled due to timeout', {
+            userId: message.author.id,
+            targetUserId: targetUser.id,
+            amount: amount,
+            messageId: replyMessage.id
+          });
+
+          // Clean up
+          transferHandler.constructor.transferTimeouts.delete(replyMessage.id);
+        } catch (error) {
+          logger.error('Failed to auto-cancel transfer', error, {
+            userId: message.author.id,
+            messageId: replyMessage.id
+          });
+          // Clean up on error too
+          transferHandler.constructor.transferTimeouts.delete(replyMessage.id);
+        }
+      }, 30000); // 30 seconds
+
+      // Store timeout ID for cleanup when user clicks button
+      transferHandler.constructor.transferTimeouts.set(replyMessage.id, timeoutId);
     } catch (error) {
       logger.error('Lỗi lệnh cointransfer', error, {
         module: 'TransferCommand',
