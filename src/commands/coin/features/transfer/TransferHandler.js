@@ -42,10 +42,20 @@ class TransferHandler {
    */
   async handleTransferConfirm(interaction) {
     try {
+      // Defer update to prevent timeout
+      await interaction.deferUpdate();
+
       const customId = interaction.customId;
       const parts = customId.split('_');
 
+      logger.info('TransferHandler: Processing transfer confirmation', {
+        customId,
+        userId: interaction.user?.id,
+        partsCount: parts.length
+      });
+
       if (parts.length !== 5 || parts[0] !== 'transfer' || parts[1] !== 'confirm') {
+        logger.warn('TransferHandler: Invalid customId format', { customId, parts });
         return false;
       }
 
@@ -53,14 +63,29 @@ class TransferHandler {
       const receiverId = parts[3];
       const amount = parseInt(parts[4]);
 
+      logger.info('TransferHandler: Parsed transfer data', {
+        senderId,
+        receiverId,
+        amount,
+        clickerId: interaction.user.id
+      });
+
       // Verify the user clicking is the one who initiated
       if (interaction.user.id !== senderId) {
-        // Ignore silently if not the initiator
+        logger.info('TransferHandler: Ignoring click from non-initiator', {
+          clickerId: interaction.user.id,
+          senderId
+        });
         return true;
       }
 
       // Execute the transfer
+      logger.info('TransferHandler: Executing transfer', { senderId, receiverId, amount });
       const result = await transferService.executeTransfer(senderId, receiverId, amount);
+      logger.info('TransferHandler: Transfer result', {
+        success: result.success,
+        error: result.error
+      });
 
       if (!result.success) {
         let errorEmbed;
@@ -89,7 +114,8 @@ class TransferHandler {
             errorEmbed = createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'));
         }
 
-        await interaction.update({
+        logger.info('TransferHandler: Updating with error embed', { error: result.error });
+        await interaction.editReply({
           embeds: [errorEmbed],
           components: [] // Remove buttons
         });
@@ -97,6 +123,11 @@ class TransferHandler {
       }
 
       // Success - show transfer result
+      logger.info('TransferHandler: Transfer successful, updating with success embed', {
+        transferFee: result.data.transferFee,
+        totalAmount: result.data.totalAmount
+      });
+
       const embedData = getTransferSuccessEmbed({
         sender: `<@${senderId}>`,
         amount: amount,
@@ -107,7 +138,7 @@ class TransferHandler {
       });
       const embed = createSuccessEmbed(embedData);
 
-      await interaction.update({
+      await interaction.editReply({
         embeds: [embed],
         components: [] // Remove buttons
       });
@@ -116,13 +147,29 @@ class TransferHandler {
     } catch (error) {
       logger.error('TransferHandler: Error handling transfer confirmation', error, {
         customId: interaction.customId,
-        userId: interaction.user?.id
+        userId: interaction.user?.id,
+        errorMessage: error.message,
+        errorStack: error.stack
       });
 
-      await interaction.update({
-        embeds: [createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'))],
-        components: []
-      });
+      try {
+        if (interaction.deferred) {
+          await interaction.editReply({
+            embeds: [createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'))],
+            components: []
+          });
+        } else {
+          await interaction.update({
+            embeds: [createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'))],
+            components: []
+          });
+        }
+      } catch (updateError) {
+        logger.error('TransferHandler: Failed to update interaction after error', updateError, {
+          customId: interaction.customId,
+          userId: interaction.user?.id
+        });
+      }
 
       return true;
     }
@@ -135,10 +182,19 @@ class TransferHandler {
    */
   async handleTransferCancel(interaction) {
     try {
+      // Defer update to prevent timeout
+      await interaction.deferUpdate();
+
       const customId = interaction.customId;
       const parts = customId.split('_');
 
+      logger.info('TransferHandler: Processing transfer cancellation', {
+        customId,
+        userId: interaction.user?.id
+      });
+
       if (parts.length !== 4 || parts[0] !== 'transfer' || parts[1] !== 'cancel') {
+        logger.warn('TransferHandler: Invalid cancel customId format', { customId, parts });
         return false;
       }
 
@@ -146,16 +202,21 @@ class TransferHandler {
 
       // Verify the user clicking is the one who initiated
       if (interaction.user.id !== senderId) {
-        // Ignore silently if not the initiator
+        logger.info('TransferHandler: Ignoring cancel click from non-initiator', {
+          clickerId: interaction.user.id,
+          senderId
+        });
         return true;
       }
+
+      logger.info('TransferHandler: Cancelling transfer', { senderId });
 
       const cancelEmbed = createErrorEmbed({
         title: 'Đã hủy chuyển khoản',
         description: 'Chuyển khoản đã được hủy thành công.'
       });
 
-      await interaction.update({
+      await interaction.editReply({
         embeds: [cancelEmbed],
         components: [] // Remove buttons
       });
@@ -164,13 +225,25 @@ class TransferHandler {
     } catch (error) {
       logger.error('TransferHandler: Error handling transfer cancellation', error, {
         customId: interaction.customId,
-        userId: interaction.user?.id
+        userId: interaction.user?.id,
+        errorMessage: error.message
       });
 
-      await interaction.update({
-        embeds: [createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'))],
-        components: []
-      });
+      try {
+        await interaction.editReply({
+          embeds: [createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'))],
+          components: []
+        });
+      } catch (updateError) {
+        logger.error(
+          'TransferHandler: Failed to update interaction after cancel error',
+          updateError,
+          {
+            customId: interaction.customId,
+            userId: interaction.user?.id
+          }
+        );
+      }
 
       return true;
     }

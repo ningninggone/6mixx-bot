@@ -10,6 +10,7 @@ import { logger } from '../utils/logger.js';
 import { COIN_CONFIG } from '../commands/coin/utils/config.js';
 import { shopCache } from '../utils/shopCache.js';
 import { User } from '../database/models/User.js';
+import { transferHandler } from '../commands/coin/features/transfer/index.js';
 
 /**
  * Event: interactionCreate
@@ -417,6 +418,14 @@ export default {
       // ============================================
       if (customId.startsWith('coinlog_')) {
         const handled = await coinHandler.handleLogButton(interaction);
+        if (handled) return;
+      }
+
+      // ============================================
+      // TRANSFER BUTTONS
+      // ============================================
+      if (customId.startsWith('transfer_')) {
+        const handled = await transferHandler.handleInteraction(interaction);
         if (handled) return;
       }
 
