@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import express from 'express';
 import { connectDatabase } from './database/connection.js';
 import { loadCommands } from './commands/index.js';
+import { loadFeatureCommands } from './feature/index.js';
 import { loadEvents } from './events/index.js';
 import { logger } from './utils/logger.js';
 
@@ -84,6 +85,9 @@ async function main() {
 
     // 2. Load commands
     await loadCommands(client);
+
+    // 2.1. Load feature commands
+    await loadFeatureCommands(client);
 
     // 3. Load events
     await loadEvents(client);
