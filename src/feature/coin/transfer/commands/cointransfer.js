@@ -119,10 +119,14 @@ export default {
           });
 
           logger.info('Transfer auto-cancelled due to timeout', {
+            transferId: `transfer_${Date.now()}_${message.author.id}_${targetUser.id}`,
             userId: message.author.id,
             targetUserId: targetUser.id,
             amount: amount,
-            messageId: replyMessage.id
+            messageId: replyMessage.id,
+            timeout: 30000,
+            module: 'CoinTransferCommand',
+            function: 'autoCancel'
           });
 
           // Clean up
@@ -130,7 +134,12 @@ export default {
         } catch (error) {
           logger.error('Failed to auto-cancel transfer', error, {
             userId: message.author.id,
-            messageId: replyMessage.id
+            targetUserId: targetUser.id,
+            amount: amount,
+            messageId: replyMessage.id,
+            module: 'CoinTransferCommand',
+            function: 'autoCancel',
+            errorType: 'AUTO_CANCEL_ERROR'
           });
           // Clean up on error too
           transferHandler.constructor.transferTimeouts.delete(replyMessage.id);
@@ -140,7 +149,7 @@ export default {
       // Store timeout ID for cleanup when user clicks button
       transferHandler.constructor.transferTimeouts.set(replyMessage.id, timeoutId);
     } catch (error) {
-      logger.error('Lỗi lệnh cointransfer', error, {
+      logger.error('Critical error in coin transfer command', error, {
         module: 'TransferCommand',
         function: 'execute',
         user: message.author?.id,

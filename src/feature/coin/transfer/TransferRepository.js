@@ -23,11 +23,14 @@ class TransferRepository {
     session.startTransaction({ maxTimeMS: TRANSFER_CONFIG.TRANSFER_TRANSACTION_TIMEOUT });
 
     try {
-      logger.info('TransferRepository: Transferring coins with atomic transaction', {
+      logger.info('Starting atomic coin transfer', {
         fromUserId,
         toUserId,
         amount,
-        adminId
+        adminId,
+        module: 'TransferRepository',
+        function: 'transferCoins',
+        operation: 'atomic_transaction'
       });
 
       // Check sender balance and deduct coins atomically

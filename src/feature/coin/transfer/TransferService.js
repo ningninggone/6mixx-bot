@@ -17,10 +17,16 @@ class TransferService {
    */
   async executeTransfer(fromUserId, toUserId, amount) {
     try {
-      logger.info('TransferService: Executing transfer', {
+      // Generate transfer ID for tracking
+      const transferId = `transfer_${Date.now()}_${fromUserId}_${toUserId}`;
+
+      logger.info('Starting transfer execution', {
+        transferId,
         fromUserId,
         toUserId,
-        amount
+        amount,
+        module: 'TransferService',
+        function: 'executeTransfer'
       });
 
       // Validate basic transfer requirements
@@ -76,9 +82,13 @@ class TransferService {
       if (transferFee > 0) {
         const feeResult = await transferRepository.burnCoins(fromUserId, transferFee);
         if (!feeResult.success) {
-          logger.warn('TransferService: Failed to burn transfer fee', {
+          logger.warn('Failed to burn transfer fee - continuing anyway', {
+            transferId,
             fromUserId,
-            transferFee
+            transferFee,
+            module: 'TransferService',
+            function: 'executeTransfer',
+            note: 'Transfer successful but fee burn failed'
           });
           // Continue anyway as transfer was successful
         }
@@ -92,18 +102,27 @@ class TransferService {
       );
 
       if (!updateResult.success) {
-        logger.warn('TransferService: Failed to update daily transfer amount', {
+        logger.warn('Failed to update daily transfer stats - non-critical', {
+          transferId,
           fromUserId,
-          amount
+          amount,
+          today,
+          module: 'TransferService',
+          function: 'executeTransfer',
+          note: 'Transfer successful but daily stats update failed'
         });
       }
 
-      logger.info('TransferService: Transfer completed successfully', {
+      logger.info('Transfer completed successfully', {
+        transferId,
         fromUserId,
         toUserId,
         amount,
         transferFee,
-        transactionId: transferResult.data?.transactionId
+        totalAmount: amount + transferFee,
+        transactionId: transferResult.data?.transactionId,
+        module: 'TransferService',
+        function: 'executeTransfer'
       });
 
       // Get current balance after transfer
@@ -125,10 +144,14 @@ class TransferService {
         }
       };
     } catch (error) {
-      logger.error('TransferService: Error executing transfer', error, {
+      logger.error('Critical error during transfer execution', error, {
+        transferId: `transfer_${Date.now()}_${fromUserId}_${toUserId}`,
         fromUserId,
         toUserId,
-        amount
+        amount,
+        module: 'TransferService',
+        function: 'executeTransfer',
+        errorType: 'TRANSFER_EXECUTION_ERROR'
       });
       return {
         success: false,
@@ -219,9 +242,12 @@ class TransferService {
         feePercentage: vipResult.transferFee
       };
     } catch (error) {
-      logger.error('TransferService: Error getting transfer fee info', error, {
+      logger.error('Failed to get transfer fee information', error, {
         userId,
-        amount
+        amount,
+        module: 'TransferService',
+        function: 'getTransferFeeInfo',
+        errorType: 'FEE_CALCULATION_ERROR'
       });
       return {
         success: false,
@@ -260,8 +286,11 @@ class TransferService {
         vipLevel: vipResult.vipLevel
       };
     } catch (error) {
-      logger.error('TransferService: Error getting user transfer stats', error, {
-        userId
+      logger.error('Failed to get user transfer statistics', error, {
+        userId,
+        module: 'TransferService',
+        function: 'getUserTransferStats',
+        errorType: 'STATS_ERROR'
       });
       return {
         success: false,
