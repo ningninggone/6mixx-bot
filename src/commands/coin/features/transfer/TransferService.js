@@ -108,6 +108,10 @@ class TransferService {
         transactionId: transferResult.data?.transactionId
       });
 
+      // Get current balance after transfer
+      const currentBalanceResult = await transferRepository.getUserBalance(fromUserId);
+      const currentBalance = currentBalanceResult.success ? currentBalanceResult.balance : 0;
+
       return {
         success: true,
         data: {
@@ -118,7 +122,8 @@ class TransferService {
           totalAmount,
           vipLevel,
           remainingDailyLimit:
-            vipData.dailyTransferLimit - (dailyStats.dailyTransferAmount + amount)
+            vipData.dailyTransferLimit - (dailyStats.dailyTransferAmount + amount),
+          currentBalance: currentBalance
         }
       };
     } catch (error) {

@@ -130,11 +130,12 @@ class TransferHandler {
 
       const embedData = getTransferSuccessEmbed({
         sender: `<@${senderId}>`,
-        amount: amount,
         receiver: `<@${receiverId}>`,
+        amount: amount,
         fee: result.data.transferFee,
         feeRate: result.data.feePercentage,
-        total: result.data.totalAmount
+        total: result.data.totalAmount,
+        currentBalance: result.data.currentBalance
       });
       const embed = createSuccessEmbed(embedData);
 

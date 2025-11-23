@@ -9,19 +9,36 @@ export const TRANSFER_MESSAGES = {
   // Success Messages
   SUCCESS: {
     TRANSFER_COMPLETED: {
-      title: 'Chuyển coin thành công',
-      getDescription: (sender, amount, receiver, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
-        `${sender} đã chuyển **${amount.toLocaleString()}** ${emoji} cho ${receiver}`
+      title: 'Chuyển coin thành công'
     },
-    TRANSFER_FEE_FIELD: {
-      name: 'Phí chuyển tiền',
-      getValue: (fee, emoji = COIN_CONFIG.EMOJI_MIXX_COIN, rate) =>
-        `**${fee.toLocaleString()}** ${emoji} (${(rate * 100).toFixed(1)}%)`
+    // Confirmation fields
+    CONFIRM_SENDER_FIELD: {
+      name: 'Người chuyển',
+      getValue: (sender) => sender
     },
-    TOTAL_DEDUCTED_FIELD: {
-      name: 'Tổng đã trừ',
-      getValue: (total, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
-        `**${total.toLocaleString()}** ${emoji}`
+    CONFIRM_RECEIVER_FIELD: {
+      name: 'Người nhận',
+      getValue: (receiver) => receiver
+    },
+    CONFIRM_AMOUNT_FIELD: {
+      name: 'Số tiền',
+      getValue: (amount, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) => `**${amount.toLocaleString()}** ${emoji}`
+    },
+    CONFIRM_FEE_FIELD: {
+      name: 'Mức phí',
+      getValue: (fee, emoji = COIN_CONFIG.EMOJI_MIXX_COIN, rate) => `**${fee.toLocaleString()}** ${emoji} (${(rate * 100).toFixed(1)}%)`
+    },
+    CONFIRM_TOTAL_FIELD: {
+      name: 'Tổng tiền',
+      getValue: (total, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) => `**${total.toLocaleString()}** ${emoji}`
+    },
+    CONFIRM_CURRENT_BALANCE_FIELD: {
+      name: 'Số dư hiện tại',
+      getValue: (balance, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) => `**${balance.toLocaleString()}** ${emoji}`
+    },
+    CONFIRM_NEW_BALANCE_FIELD: {
+      name: 'Số dư sau chuyển',
+      getValue: (balance, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) => `**${balance.toLocaleString()}** ${emoji}`
     }
   },
 
@@ -71,6 +88,9 @@ export const TRANSFER_MESSAGES = {
 
   // Info Messages
   INFO: {
+    CONFIRM_TRANSFER: {
+      title: 'Xác nhận chuyển khoản'
+    },
     COMMAND_USAGE: {
       title: 'Cách sử dụng lệnh chuyển coin',
       description:
@@ -86,38 +106,116 @@ export const TRANSFER_MESSAGES = {
 };
 
 /**
+ * Get confirmation embed data for transfer
+ * @param {Object} params - Confirmation parameters
+ * @param {string} params.sender - Sender mention
+ * @param {string} params.receiver - Receiver mention
+ * @param {number} params.amount - Transfer amount
+ * @param {number} params.fee - Transfer fee
+ * @param {number} params.feeRate - Transfer fee rate
+ * @param {number} params.total - Total amount (transfer + fee)
+ * @param {number} params.currentBalance - Current balance
+ * @param {number} params.newBalance - Balance after transfer
+ * @returns {Object} Embed data
+ */
+export function getTransferConfirmEmbed({ sender, receiver, amount, fee, feeRate, total, currentBalance, newBalance }) {
+  const message = TRANSFER_MESSAGES.SUCCESS;
+  const emoji = COIN_CONFIG.EMOJI_MIXX_COIN;
+
+  return {
+    title: TRANSFER_MESSAGES.INFO.CONFIRM_TRANSFER.title,
+    description: '', // Remove description as requested
+    fields: [
+      {
+        name: message.CONFIRM_SENDER_FIELD.name,
+        value: message.CONFIRM_SENDER_FIELD.getValue(sender),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_RECEIVER_FIELD.name,
+        value: message.CONFIRM_RECEIVER_FIELD.getValue(receiver),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_AMOUNT_FIELD.name,
+        value: message.CONFIRM_AMOUNT_FIELD.getValue(amount, emoji),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_FEE_FIELD.name,
+        value: message.CONFIRM_FEE_FIELD.getValue(fee, emoji, feeRate),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_TOTAL_FIELD.name,
+        value: message.CONFIRM_TOTAL_FIELD.getValue(total, emoji),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_CURRENT_BALANCE_FIELD.name,
+        value: message.CONFIRM_CURRENT_BALANCE_FIELD.getValue(currentBalance, emoji),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_NEW_BALANCE_FIELD.name,
+        value: message.CONFIRM_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
+        inline: true
+      }
+    ]
+  };
+}
+
+/**
  * Get success embed data for transfer completion
  * @param {Object} params - Transfer parameters
  * @param {string} params.sender - Sender mention
- * @param {number} params.amount - Transfer amount
  * @param {string} params.receiver - Receiver mention
+ * @param {number} params.amount - Transfer amount
  * @param {number} params.fee - Transfer fee
  * @param {number} params.feeRate - Transfer fee rate
- * @param {number} params.total - Total deducted
+ * @param {number} params.total - Total amount (transfer + fee)
+ * @param {number} params.currentBalance - Current balance
  * @returns {Object} Embed data
  */
-export function getTransferSuccessEmbed({ sender, amount, receiver, fee, feeRate, total }) {
+export function getTransferSuccessEmbed({ sender, receiver, amount, fee, feeRate, total, currentBalance }) {
   const message = TRANSFER_MESSAGES.SUCCESS;
   const emoji = COIN_CONFIG.EMOJI_MIXX_COIN;
 
   return {
     title: message.TRANSFER_COMPLETED.title,
-    description: message.TRANSFER_COMPLETED.getDescription(sender, amount, receiver, emoji),
-    fields:
-      fee > 0
-        ? [
-            {
-              name: message.TRANSFER_FEE_FIELD.name,
-              value: message.TRANSFER_FEE_FIELD.getValue(fee, emoji, feeRate),
-              inline: true
-            },
-            {
-              name: message.TOTAL_DEDUCTED_FIELD.name,
-              value: message.TOTAL_DEDUCTED_FIELD.getValue(total, emoji),
-              inline: true
-            }
-          ]
-        : []
+    description: '', // Remove description as requested
+    fields: [
+      {
+        name: message.CONFIRM_SENDER_FIELD.name,
+        value: message.CONFIRM_SENDER_FIELD.getValue(sender),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_RECEIVER_FIELD.name,
+        value: message.CONFIRM_RECEIVER_FIELD.getValue(receiver),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_AMOUNT_FIELD.name,
+        value: message.CONFIRM_AMOUNT_FIELD.getValue(amount, emoji),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_FEE_FIELD.name,
+        value: message.CONFIRM_FEE_FIELD.getValue(fee, emoji, feeRate),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_TOTAL_FIELD.name,
+        value: message.CONFIRM_TOTAL_FIELD.getValue(total, emoji),
+        inline: true
+      },
+      {
+        name: message.CONFIRM_CURRENT_BALANCE_FIELD.name,
+        value: message.CONFIRM_CURRENT_BALANCE_FIELD.getValue(currentBalance, emoji),
+        inline: true
+      }
+    ]
   };
 }
 

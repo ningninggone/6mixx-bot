@@ -6,7 +6,7 @@
 import { createSuccessEmbed, createErrorEmbed } from '../../../../../utils/createEmbed.js';
 import { COIN_CONFIG } from '../../../utils/config.js';
 import { transferService } from '../TransferService.js';
-import { getTransferErrorEmbed } from '../messages.js';
+import { getTransferErrorEmbed, getTransferConfirmEmbed } from '../messages.js';
 import { logger } from '../../../../../utils/logger.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 
@@ -80,22 +80,18 @@ export default {
       const newBalance = currentBalance - totalDeducted;
 
       // Create confirmation embed
-      const confirmEmbed = createSuccessEmbed({
-        title: 'Xác nhận chuyển khoản',
-        description: `Bạn có đồng ý chuyển cho ${targetUser.toString()} **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} với mức phí **${transferFee.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (**${(feeInfo.feePercentage * 100).toFixed(1)}%**) không?`,
-        fields: [
-          {
-            name: 'Số dư hiện tại',
-            value: `**${currentBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
-          },
-          {
-            name: 'Số dư sau chuyển',
-            value: `**${newBalance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-            inline: true
-          }
-        ]
-      });
+      const confirmEmbed = createSuccessEmbed(
+        getTransferConfirmEmbed({
+          sender: message.author.toString(),
+          receiver: targetUser.toString(),
+          amount: amount,
+          fee: transferFee,
+          feeRate: feeInfo.feePercentage,
+          total: totalDeducted,
+          currentBalance: currentBalance,
+          newBalance: newBalance
+        })
+      );
 
       // Create confirmation buttons
       const confirmButton = new ButtonBuilder()
