@@ -64,15 +64,3 @@ export function generateAddTransactionId(adminId, targetId, amount) {
   return `add_${Date.now()}_${adminId}_${targetId}_${amount}`;
 }
 
-/**
- * Check if user has admin permissions
- * @param {Object} member - Discord member object
- * @returns {boolean} True if user has required permissions
- */
-export function hasAdminPermissions(member) {
-  if (!member) return false;
-
-  return ADD_CONFIG.REQUIRED_PERMISSIONS.some(permission =>
-    member.permissions.has(permission)
-  );
-}

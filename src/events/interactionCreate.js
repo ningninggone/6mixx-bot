@@ -1303,7 +1303,7 @@ export default {
 
       // Reply error nếu chưa reply
       if (!interaction.replied && !interaction.deferred) {
-        const { EMBED_COLORS } = await import('../config/embeds.js');
+        const { EMBED_COLORS } = await import('../shared/utils/embed.js');
         const errorEmbed = new EmbedBuilder()
           .setColor(EMBED_COLORS.ERROR)
           .setDescription('❌ Có lỗi xảy ra khi xử lý tương tác. Vui lòng thử lại sau.');

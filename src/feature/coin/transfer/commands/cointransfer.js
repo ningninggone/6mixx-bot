@@ -3,7 +3,7 @@
  * Handles user input and orchestrates the transfer process
  */
 
-import { createSuccessEmbed, createErrorEmbed } from '../../../shared/utils/embed.js';
+import { createSuccessEmbed, createErrorEmbed } from '../../../../shared/utils/embed.js';
 import { transferService } from '../TransferService.js';
 import { getTransferErrorEmbed, getTransferConfirmEmbed } from '../messages.js';
 import { logger } from '../../../../shared/utils/logger.js';

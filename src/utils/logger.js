@@ -4,7 +4,7 @@
  */
 
 import { EmbedBuilder } from 'discord.js';
-import { EMBED_COLORS } from '../config/embeds.js';
+import { EMBED_COLORS } from '../shared/utils/embed.js';
 
 const ERROR_CHANNEL_ID = '1440422037352087695';
 

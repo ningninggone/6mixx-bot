@@ -1,5 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
-import { EMBED_COLORS } from '../config/embeds.js';
+import { EMBED_COLORS } from '../shared/utils/embed.js';
 
 /**
  * @param {Object} options

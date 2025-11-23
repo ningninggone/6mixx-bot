@@ -3,11 +3,11 @@
  * Admin command to add coins to user accounts
  */
 
-import { createSuccessEmbed, createErrorEmbed } from '../../../shared/utils/embed.js';
+import { createSuccessEmbed, createErrorEmbed } from '../../../../shared/utils/embed.js';
 import { addService } from '../AddService.js';
 import { getAddErrorEmbed, getAddConfirmEmbed } from '../messages.js';
-import { hasAdminPermissions } from '../utils.js';
-import { logger } from '../../../shared/utils/logger.js';
+import { hasAdministratorPermission } from '../../../../shared/utils/checkPermissions.js';
+import { logger } from '../../../../shared/utils/logger.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 
 const COMMAND_NAME = 'coinadd';
@@ -33,7 +33,7 @@ export default {
       });
 
       // Check admin permissions
-      if (!hasAdminPermissions(message.member)) {
+      if (!hasAdministratorPermission(message.member)) {
         const embed = createErrorEmbed(getAddErrorEmbed('NO_PERMISSION'));
         return await message.reply({ embeds: [embed] });
       }
@@ -120,17 +120,16 @@ export default {
       );
 
       // Create confirmation buttons
-      const row = new ActionRowBuilder()
-        .addComponents(
-          new ButtonBuilder()
-            .setCustomId(`add_confirm_${adminId}_${targetUserId}_${amount}`)
-            .setLabel('Xác nhận')
-            .setStyle(ButtonStyle.Success),
-          new ButtonBuilder()
-            .setCustomId(`add_cancel_${adminId}`)
-            .setLabel('Hủy')
-            .setStyle(ButtonStyle.Danger)
-        );
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`add_confirm_${adminId}_${targetUserId}_${amount}`)
+          .setLabel('Xác nhận')
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId(`add_cancel_${adminId}`)
+          .setLabel('Hủy')
+          .setStyle(ButtonStyle.Danger)
+      );
 
       // Send confirmation message
       const replyMessage = await message.reply({
@@ -178,7 +177,6 @@ export default {
         global.addTimeouts = new Map();
       }
       global.addTimeouts.set(replyMessage.id, timeoutId);
-
     } catch (error) {
       logger.error('Critical error in coinadd command', error, {
         adminId: message.author?.id,

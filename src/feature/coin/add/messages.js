@@ -9,8 +9,7 @@ export const ADD_MESSAGES = {
   // Success Messages
   SUCCESS: {
     ADD_COMPLETED: {
-      title: 'Thêm coin thành công',
-      description: 'Đã thêm coin vào tài khoản thành công.'
+      title: 'Thêm coin thành công'
     },
 
     // Field definitions for embeds
@@ -29,6 +28,28 @@ export const ADD_MESSAGES = {
     CONFIRM_NEW_BALANCE_FIELD: {
       name: 'Số dư sau khi thêm',
       getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
+    },
+
+    // Success embed fields
+    SUCCESS_ADMIN_FIELD: {
+      name: 'Người thực hiện',
+      getValue: admin => admin
+    },
+    SUCCESS_TARGET_FIELD: {
+      name: 'Người nhận',
+      getValue: target => target
+    },
+    SUCCESS_AMOUNT_FIELD: {
+      name: 'Số coin đã thêm',
+      getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
+    },
+    SUCCESS_NEW_BALANCE_FIELD: {
+      name: 'Số dư hiện tại',
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
+    },
+    SUCCESS_TRANSACTION_FIELD: {
+      name: 'Mã giao dịch',
+      getValue: transactionId => `\`${transactionId}\``
     }
   },
 
@@ -138,36 +159,36 @@ export function getAddConfirmEmbed({ admin, target, amount, newBalance }) {
  * @returns {Object} Embed data
  */
 export function getAddSuccessEmbed({ admin, target, amount, newBalance, transactionId }) {
-  const message = ADD_MESSAGES.SUCCESS.ADD_COMPLETED;
+  const message = ADD_MESSAGES.SUCCESS;
   const emoji = MIXXCOIN_EMOJI;
 
   return {
-    title: message.title,
-    description: message.description,
+    title: message.ADD_COMPLETED.title,
+    description: 'Đã thêm coin vào tài khoản thành công.',
     fields: [
       {
-        name: 'Người thực hiện',
-        value: admin,
+        name: message.SUCCESS_ADMIN_FIELD.name,
+        value: message.SUCCESS_ADMIN_FIELD.getValue(admin),
         inline: false
       },
       {
-        name: 'Người nhận',
-        value: target,
+        name: message.SUCCESS_TARGET_FIELD.name,
+        value: message.SUCCESS_TARGET_FIELD.getValue(target),
         inline: false
       },
       {
-        name: 'Số coin đã thêm',
-        value: `**${amount.toLocaleString()}** ${emoji}`,
+        name: message.SUCCESS_AMOUNT_FIELD.name,
+        value: message.SUCCESS_AMOUNT_FIELD.getValue(amount, emoji),
         inline: false
       },
       {
-        name: 'Số dư hiện tại',
-        value: `**${newBalance.toLocaleString()}** ${emoji}`,
+        name: message.SUCCESS_NEW_BALANCE_FIELD.name,
+        value: message.SUCCESS_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
         inline: false
       },
       {
-        name: 'Mã giao dịch',
-        value: `\`${transactionId}\``,
+        name: message.SUCCESS_TRANSACTION_FIELD.name,
+        value: message.SUCCESS_TRANSACTION_FIELD.getValue(transactionId),
         inline: false
       }
     ]
