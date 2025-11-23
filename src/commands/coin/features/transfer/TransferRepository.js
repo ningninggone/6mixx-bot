@@ -116,8 +116,13 @@ class TransferRepository {
    */
   async getUserBalance(userId) {
     try {
-      const user = await User.findOne({ userId }, 'coins').lean();
-      return { success: true, balance: user?.coins || 0 };
+      // Tạo user nếu chưa có với balance mặc định
+      const user = await User.findOneAndUpdate(
+        { userId },
+        { $setOnInsert: { coins: 0 } },
+        { upsert: true, new: true, lean: true }
+      );
+      return { success: true, balance: user.coins || 0 };
     } catch (error) {
       logger.error('TransferRepository: Error getting user balance', error, { userId });
       return { success: false, balance: 0, error: 'DATABASE_ERROR' };
@@ -167,16 +172,12 @@ class TransferRepository {
    */
   async getUserVipInfo(userId) {
     try {
-      const user = await User.findOne({ userId }, 'vipLevel').lean();
-      if (!user) {
-        return {
-          success: false,
-          vipLevel: 0,
-          dailyTransferLimit: 0,
-          transferFee: 0,
-          error: 'USER_NOT_FOUND'
-        };
-      }
+      // Tạo user nếu chưa có với VIP level mặc định
+      const user = await User.findOneAndUpdate(
+        { userId },
+        { $setOnInsert: { vipLevel: 0 } },
+        { upsert: true, new: true, lean: true }
+      );
 
       const vipLevel = user.vipLevel || 0;
       const { getVipLevelByUserLevel } = await import('../../utils/vip.js');
@@ -219,15 +220,17 @@ class TransferRepository {
    */
   async getUserTransferStats(userId, today) {
     try {
-      const user = await User.findOne({ userId }, 'dailyTransferAmount lastTransferDate').lean();
-      if (!user) {
-        return {
-          success: false,
-          dailyTransferAmount: 0,
-          lastTransferDate: null,
-          error: 'USER_NOT_FOUND'
-        };
-      }
+      // Tạo user nếu chưa có với transfer stats mặc định
+      const user = await User.findOneAndUpdate(
+        { userId },
+        {
+          $setOnInsert: {
+            dailyTransferAmount: 0,
+            lastTransferDate: null
+          }
+        },
+        { upsert: true, new: true, lean: true }
+      );
 
       let dailyTransferAmount = user.dailyTransferAmount || 0;
       let lastTransferDate = user.lastTransferDate;
