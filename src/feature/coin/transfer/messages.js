@@ -3,7 +3,7 @@
  * All user-facing messages for the transfer system
  */
 
-import { MIXXCOIN_EMOJI } from '../../../shared/emojis.js';
+import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
 
 export const TRANSFER_MESSAGES = {
   // Success Messages

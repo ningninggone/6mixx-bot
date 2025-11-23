@@ -10,7 +10,7 @@ import { logger } from '../utils/logger.js';
 import { COIN_CONFIG } from '../commands/coin/utils/config.js';
 import { shopCache } from '../utils/shopCache.js';
 import { User } from '../database/models/User.js';
-import { transferHandler } from '../commands/coin/features/transfer/index.js';
+import { transferHandler } from '../feature/coin/transfer/index.js';
 
 /**
  * Event: interactionCreate

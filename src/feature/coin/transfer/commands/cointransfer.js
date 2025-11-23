@@ -3,10 +3,10 @@
  * Handles user input and orchestrates the transfer process
  */
 
-import { createSuccessEmbed, createErrorEmbed } from '../../../../../utils/createEmbed.js';
+import { createSuccessEmbed, createErrorEmbed } from '../../../../utils/createEmbed.js';
 import { transferService } from '../TransferService.js';
 import { getTransferErrorEmbed, getTransferConfirmEmbed } from '../messages.js';
-import { logger } from '../../../../../utils/logger.js';
+import { logger } from '../../../../shared/utils/logger.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { transferHandler } from '../TransferHandler.js';
 

@@ -27,9 +27,9 @@ export {
 export { coinHandler } from './handlers/index.js';
 
 // Export features
-export { default as coinTransfer } from './features/transfer/index.js';
-export { transferService } from './features/transfer/TransferService.js';
-export { transferRepository } from './features/transfer/TransferRepository.js';
+export { default as coinTransfer } from '../../feature/coin/transfer/index.js';
+export { transferService } from '../../feature/coin/transfer/TransferService.js';
+export { transferRepository } from '../../feature/coin/transfer/TransferRepository.js';
 
 // Export utilities
 export * as coinHelpers from './utils/helpers.js';
