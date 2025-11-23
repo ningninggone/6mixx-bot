@@ -9,36 +9,41 @@ export const TRANSFER_MESSAGES = {
   // Success Messages
   SUCCESS: {
     TRANSFER_COMPLETED: {
-      title: 'Chuyển coin thành công'
+      title: 'Giao dịch thành công'
     },
     // Confirmation fields
     CONFIRM_SENDER_FIELD: {
       name: 'Người chuyển',
-      getValue: (sender) => sender
+      getValue: sender => sender
     },
     CONFIRM_RECEIVER_FIELD: {
       name: 'Người nhận',
-      getValue: (receiver) => receiver
+      getValue: receiver => receiver
     },
     CONFIRM_AMOUNT_FIELD: {
       name: 'Số tiền',
-      getValue: (amount, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) => `**${amount.toLocaleString()}** ${emoji}`
+      getValue: (amount, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
+        `**${amount.toLocaleString()}** ${emoji}`
     },
     CONFIRM_FEE_FIELD: {
-      name: 'Mức phí',
-      getValue: (fee, emoji = COIN_CONFIG.EMOJI_MIXX_COIN, rate) => `**${fee.toLocaleString()}** ${emoji} (${(rate * 100).toFixed(1)}%)`
+      name: 'Phí giao dịch',
+      getValue: (fee, emoji = COIN_CONFIG.EMOJI_MIXX_COIN, rate) =>
+        `**${fee.toLocaleString()}** ${emoji} (${(rate * 100).toFixed(0)}%)`
     },
     CONFIRM_TOTAL_FIELD: {
-      name: 'Tổng tiền',
-      getValue: (total, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) => `**${total.toLocaleString()}** ${emoji}`
+      name: 'Tổng khấu trừ',
+      getValue: (total, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
+        `**${total.toLocaleString()}** ${emoji}`
     },
     CONFIRM_CURRENT_BALANCE_FIELD: {
       name: 'Số dư hiện tại',
-      getValue: (balance, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) => `**${balance.toLocaleString()}** ${emoji}`
+      getValue: (balance, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
+        `**${balance.toLocaleString()}** ${emoji}`
     },
     CONFIRM_NEW_BALANCE_FIELD: {
-      name: 'Số dư sau chuyển',
-      getValue: (balance, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) => `**${balance.toLocaleString()}** ${emoji}`
+      name: 'Số dư sau giao dịch (dự kiến)',
+      getValue: (balance, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
+        `**${balance.toLocaleString()}** ${emoji}`
     }
   },
 
@@ -89,7 +94,7 @@ export const TRANSFER_MESSAGES = {
   // Info Messages
   INFO: {
     CONFIRM_TRANSFER: {
-      title: 'Xác nhận chuyển khoản'
+      title: 'Xác nhận giao dịch'
     },
     COMMAND_USAGE: {
       title: 'Cách sử dụng lệnh chuyển coin',
@@ -118,7 +123,16 @@ export const TRANSFER_MESSAGES = {
  * @param {number} params.newBalance - Balance after transfer
  * @returns {Object} Embed data
  */
-export function getTransferConfirmEmbed({ sender, receiver, amount, fee, feeRate, total, currentBalance, newBalance }) {
+export function getTransferConfirmEmbed({
+  sender,
+  receiver,
+  amount,
+  fee,
+  feeRate,
+  total,
+  currentBalance,
+  newBalance
+}) {
   const message = TRANSFER_MESSAGES.SUCCESS;
   const emoji = COIN_CONFIG.EMOJI_MIXX_COIN;
 
@@ -129,39 +143,42 @@ export function getTransferConfirmEmbed({ sender, receiver, amount, fee, feeRate
       {
         name: message.CONFIRM_SENDER_FIELD.name,
         value: message.CONFIRM_SENDER_FIELD.getValue(sender),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_RECEIVER_FIELD.name,
         value: message.CONFIRM_RECEIVER_FIELD.getValue(receiver),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_AMOUNT_FIELD.name,
         value: message.CONFIRM_AMOUNT_FIELD.getValue(amount, emoji),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_FEE_FIELD.name,
         value: message.CONFIRM_FEE_FIELD.getValue(fee, emoji, feeRate),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_TOTAL_FIELD.name,
         value: message.CONFIRM_TOTAL_FIELD.getValue(total, emoji),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_CURRENT_BALANCE_FIELD.name,
         value: message.CONFIRM_CURRENT_BALANCE_FIELD.getValue(currentBalance, emoji),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_NEW_BALANCE_FIELD.name,
         value: message.CONFIRM_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
-        inline: true
+        inline: false
       }
-    ]
+    ],
+    footer: {
+      text: 'Vui lòng kiểm tra lại thông tin trước khi tiếp tục.'
+    }
   };
 }
 
@@ -177,7 +194,15 @@ export function getTransferConfirmEmbed({ sender, receiver, amount, fee, feeRate
  * @param {number} params.currentBalance - Current balance
  * @returns {Object} Embed data
  */
-export function getTransferSuccessEmbed({ sender, receiver, amount, fee, feeRate, total, currentBalance }) {
+export function getTransferSuccessEmbed({
+  sender,
+  receiver,
+  amount,
+  fee,
+  feeRate,
+  total,
+  currentBalance
+}) {
   const message = TRANSFER_MESSAGES.SUCCESS;
   const emoji = COIN_CONFIG.EMOJI_MIXX_COIN;
 
@@ -188,32 +213,32 @@ export function getTransferSuccessEmbed({ sender, receiver, amount, fee, feeRate
       {
         name: message.CONFIRM_SENDER_FIELD.name,
         value: message.CONFIRM_SENDER_FIELD.getValue(sender),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_RECEIVER_FIELD.name,
         value: message.CONFIRM_RECEIVER_FIELD.getValue(receiver),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_AMOUNT_FIELD.name,
         value: message.CONFIRM_AMOUNT_FIELD.getValue(amount, emoji),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_FEE_FIELD.name,
         value: message.CONFIRM_FEE_FIELD.getValue(fee, emoji, feeRate),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_TOTAL_FIELD.name,
         value: message.CONFIRM_TOTAL_FIELD.getValue(total, emoji),
-        inline: true
+        inline: false
       },
       {
         name: message.CONFIRM_CURRENT_BALANCE_FIELD.name,
         value: message.CONFIRM_CURRENT_BALANCE_FIELD.getValue(currentBalance, emoji),
-        inline: true
+        inline: false
       }
     ]
   };
