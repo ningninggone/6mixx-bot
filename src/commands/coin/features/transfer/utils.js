@@ -2,14 +2,39 @@
  * Transfer Utilities - Helper functions for transfer operations
  */
 
-import { getCurrentDateInTimezone } from './config.js';
+import { TRANSFER_CONFIG } from './config.js';
+
+/**
+ * Calculate timezone offset in milliseconds
+ * @returns {number} Offset in milliseconds
+ */
+export function getTimezoneOffsetMs() {
+  return TRANSFER_CONFIG.TIMEZONE_OFFSET * 60 * 60 * 1000;
+}
 
 /**
  * Get current date in configured timezone
  * @returns {string} Date string in YYYY-MM-DD format
  */
+export function getCurrentDateInTimezone() {
+  return new Date(Date.now() + getTimezoneOffsetMs()).toISOString().split('T')[0];
+}
+
+/**
+ * Get current date in Vietnam timezone (alias for getCurrentDateInTimezone)
+ * @returns {string} Date string in YYYY-MM-DD format
+ */
 export function getVietnamDate() {
   return getCurrentDateInTimezone();
+}
+
+/**
+ * Check if it's time for daily reset
+ * @returns {boolean} True if it's time for daily reset
+ */
+export function isDailyResetTime() {
+  const now = new Date(Date.now() + getTimezoneOffsetMs());
+  return now.getHours() === TRANSFER_CONFIG.DAILY_RESET_HOUR && now.getMinutes() === 0;
 }
 
 /**
