@@ -6,7 +6,6 @@
 import { createSuccessEmbed, createErrorEmbed } from '../../../../../utils/createEmbed.js';
 import { COIN_CONFIG } from '../../../utils/config.js';
 import { transferService } from '../TransferService.js';
-import { transferHandler } from '../TransferHandler.js';
 import { getTransferErrorEmbed } from '../messages.js';
 import { logger } from '../../../../../utils/logger.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
@@ -125,6 +124,3 @@ export default {
     }
   }
 };
-
-// Export handler for interaction handling
-export { transferHandler };
