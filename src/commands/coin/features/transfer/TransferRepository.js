@@ -3,9 +3,9 @@
  * Handles all database operations related to coin transfers
  */
 
-import { transactionRepository } from '../../repositories/index.js';
-import { userRepository } from '../../repositories/index.js';
+import mongoose from 'mongoose';
 import { User } from '../../../../database/models/User.js';
+import { CoinTransaction } from '../../../../database/models/CoinTransaction.js';
 import { logger } from '../../../../utils/logger.js';
 
 class TransferRepository {
@@ -18,89 +18,88 @@ class TransferRepository {
    * @returns {Promise<{success: boolean, data?: object, error?: string}>}
    */
   async transferCoins(fromUserId, toUserId, amount, adminId = null) {
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
     try {
-      logger.info('TransferRepository: Transferring coins', {
+      logger.info('TransferRepository: Transferring coins with atomic transaction', {
         fromUserId,
         toUserId,
         amount,
         adminId
       });
 
-      // Check sender balance
-      const senderBalance = await userRepository.getUserBalance(fromUserId);
-      if (senderBalance < amount) {
-        return {
-          success: false,
-          error: 'INSUFFICIENT_BALANCE',
-          currentBalance: senderBalance
-        };
-      }
+      // Check sender balance and deduct coins atomically
+      const senderUpdate = await User.findOneAndUpdate(
+        { userId: fromUserId, coins: { $gte: amount } },
+        { $inc: { coins: -amount } },
+        { new: true, session }
+      );
 
-      // Deduct from sender
-      const senderResult = await userRepository.removeCoins(fromUserId, amount);
-      if (!senderResult.success) {
-        return { success: false, error: senderResult.error };
-      }
-
-      // Add to receiver
-      const receiverResult = await userRepository.addCoins(toUserId, amount);
-      if (!receiverResult.success) {
-        // Rollback sender - critical for data consistency
-        await userRepository.addCoins(fromUserId, amount);
-        logger.error('TransferRepository: Failed to add coins to receiver, rolled back sender', {
+      if (!senderUpdate) {
+        await session.abortTransaction();
+        logger.warn('TransferRepository: Insufficient balance or user not found', {
           fromUserId,
+          amount
+        });
+        return { success: false, error: 'INSUFFICIENT_BALANCE' };
+      }
+
+      // Add coins to receiver atomically
+      const receiverUpdate = await User.findOneAndUpdate(
+        { userId: toUserId },
+        { $inc: { coins: amount } },
+        { new: true, session, upsert: true }
+      );
+
+      if (!receiverUpdate) {
+        await session.abortTransaction();
+        logger.error('TransferRepository: Failed to add coins to receiver, rolling back', {
           toUserId,
           amount
         });
         return { success: false, error: 'RECEIVER_UPDATE_FAILED' };
       }
 
-      // Log transaction
-      const transactionData = {
-        fromUserId,
-        toUserId,
-        amount,
+      // Log transaction atomically
+      const transaction = await CoinTransaction.create([{
+        fromUserId: fromUserId,
+        toUserId: toUserId,
+        amount: amount,
         type: adminId ? 'admin_transfer' : 'transfer',
-        description: adminId || null
-      };
+        description: adminId ? `Admin transfer by ${adminId}` : 'User transfer'
+      }], { session });
 
-      const transactionResult = await transactionRepository.createTransaction(transactionData);
-      if (!transactionResult.success) {
-        logger.warn('TransferRepository: Failed to log transaction, but transfer succeeded', {
-          fromUserId,
-          toUserId,
-          amount
-        });
-      }
+      await session.commitTransaction();
 
-      logger.info('TransferRepository: Transfer successful', {
+      logger.info('TransferRepository: Transfer completed successfully', {
         fromUserId,
         toUserId,
         amount,
-        senderBalance: senderResult.newBalance,
-        receiverBalance: receiverResult.newBalance,
-        transactionId: transactionResult.data?.id
+        senderBalance: senderUpdate.coins,
+        receiverBalance: receiverUpdate.coins,
+        transactionId: transaction[0]._id
       });
 
       return {
         success: true,
         data: {
-          transactionId: transactionResult.data?.id || null,
-          senderBalance: senderResult.newBalance,
-          receiverBalance: receiverResult.newBalance
+          transactionId: transaction[0]._id,
+          senderBalance: senderUpdate.coins,
+          receiverBalance: receiverUpdate.coins
         }
       };
     } catch (error) {
-      logger.error('TransferRepository: Error transferring coins', error, {
+      await session.abortTransaction();
+      logger.error('TransferRepository: Error during coin transfer transaction', error, {
         fromUserId,
         toUserId,
         amount,
         adminId
       });
-      return {
-        success: false,
-        error: 'DATABASE_ERROR'
-      };
+      return { success: false, error: 'DATABASE_ERROR' };
+    } finally {
+      session.endSession();
     }
   }
 
@@ -111,20 +110,11 @@ class TransferRepository {
    */
   async getUserBalance(userId) {
     try {
-      const balance = await userRepository.getUserBalance(userId);
-      return {
-        success: true,
-        balance: balance || 0
-      };
+      const user = await User.findOne({ userId }, 'coins').lean();
+      return { success: true, balance: user?.coins || 0 };
     } catch (error) {
-      logger.error('TransferRepository: Error getting user balance', error, {
-        userId
-      });
-      return {
-        success: false,
-        balance: 0,
-        error: 'DATABASE_ERROR'
-      };
+      logger.error('TransferRepository: Error getting user balance', error, { userId });
+      return { success: false, balance: 0, error: 'DATABASE_ERROR' };
     }
   }
 
@@ -171,32 +161,18 @@ class TransferRepository {
    */
   async getUserVipInfo(userId) {
     try {
-      const user = await userRepository.findByUserId(userId);
+      const user = await User.findOne({ userId }, 'vipLevel').lean();
       if (!user) {
-        return {
-          success: false,
-          vipLevel: 0,
-          dailyTransferLimit: 0,
-          transferFee: 0,
-          error: 'USER_NOT_FOUND'
-        };
+        return { success: false, vipLevel: 0, dailyTransferLimit: 0, transferFee: 0, error: 'USER_NOT_FOUND' };
       }
 
       const vipLevel = user.vipLevel || 0;
-
-      // Import VIP utility here to avoid circular dependencies
       const { getVipLevelByUserLevel } = await import('../../utils/vip.js');
       const vipData = getVipLevelByUserLevel(vipLevel);
 
       if (!vipData) {
         logger.warn('TransferRepository: Invalid VIP data for level', { vipLevel });
-        return {
-          success: false,
-          vipLevel: 0,
-          dailyTransferLimit: 0,
-          transferFee: 0,
-          error: 'INVALID_VIP_LEVEL'
-        };
+        return { success: false, vipLevel: 0, dailyTransferLimit: 0, transferFee: 0, error: 'INVALID_VIP_LEVEL' };
       }
 
       return {
@@ -206,16 +182,8 @@ class TransferRepository {
         transferFee: vipData.transferFee
       };
     } catch (error) {
-      logger.error('TransferRepository: Error getting user VIP info', error, {
-        userId
-      });
-      return {
-        success: false,
-        vipLevel: 0,
-        dailyTransferLimit: 0,
-        transferFee: 0,
-        error: 'DATABASE_ERROR'
-      };
+      logger.error('TransferRepository: Error getting user VIP info', error, { userId });
+      return { success: false, vipLevel: 0, dailyTransferLimit: 0, transferFee: 0, error: 'DATABASE_ERROR' };
     }
   }
 
@@ -227,48 +195,27 @@ class TransferRepository {
    */
   async getUserTransferStats(userId, today) {
     try {
-      const user = await userRepository.findByUserId(userId);
+      const user = await User.findOne({ userId }, 'dailyTransferAmount lastTransferDate').lean();
       if (!user) {
-        return {
-          success: false,
-          dailyTransferAmount: 0,
-          lastTransferDate: null,
-          error: 'USER_NOT_FOUND'
-        };
+        return { success: false, dailyTransferAmount: 0, lastTransferDate: null, error: 'USER_NOT_FOUND' };
       }
 
-      // Reset daily transfer amount if it's a new day
       let dailyTransferAmount = user.dailyTransferAmount || 0;
       let lastTransferDate = user.lastTransferDate;
 
       if (user.lastTransferDate !== today) {
-        // Reset for new day
         dailyTransferAmount = 0;
         lastTransferDate = today;
-
-        // Update the user record with reset values
-        await userRepository.updateUser(userId, {
-          dailyTransferAmount: 0,
-          lastTransferDate: today
-        });
+        await User.findOneAndUpdate(
+          { userId },
+          { dailyTransferAmount: 0, lastTransferDate: today }
+        );
       }
 
-      return {
-        success: true,
-        dailyTransferAmount,
-        lastTransferDate
-      };
+      return { success: true, dailyTransferAmount, lastTransferDate };
     } catch (error) {
-      logger.error('TransferRepository: Error getting user transfer stats', error, {
-        userId,
-        today
-      });
-      return {
-        success: false,
-        dailyTransferAmount: 0,
-        lastTransferDate: null,
-        error: 'DATABASE_ERROR'
-      };
+      logger.error('TransferRepository: Error getting user transfer stats', error, { userId, today });
+      return { success: false, dailyTransferAmount: 0, lastTransferDate: null, error: 'DATABASE_ERROR' };
     }
   }
 
@@ -280,21 +227,19 @@ class TransferRepository {
    */
   async burnCoins(userId, amount) {
     try {
-      await userRepository.removeCoins(userId, amount);
-      logger.info('TransferRepository: Coins burned for fee', {
-        userId,
-        amount
-      });
+      const result = await User.findOneAndUpdate(
+        { userId, coins: { $gte: amount } },
+        { $inc: { coins: -amount } },
+        { new: true }
+      );
+      if (!result) {
+        return { success: false, error: 'INSUFFICIENT_BALANCE' };
+      }
+      logger.info('TransferRepository: Coins burned for fee', { userId, amount });
       return { success: true };
     } catch (error) {
-      logger.error('TransferRepository: Error burning coins', error, {
-        userId,
-        amount
-      });
-      return {
-        success: false,
-        error: 'DATABASE_ERROR'
-      };
+      logger.error('TransferRepository: Error burning coins', error, { userId, amount });
+      return { success: false, error: 'DATABASE_ERROR' };
     }
   }
 }

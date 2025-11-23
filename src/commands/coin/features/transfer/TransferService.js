@@ -112,6 +112,7 @@ class TransferService {
           transactionId: transferResult.data?.transactionId,
           amount,
           transferFee,
+          transferFeeRate: vipData.transferFee,
           totalAmount,
           vipLevel,
           remainingDailyLimit:
