@@ -180,7 +180,7 @@ class TransferRepository {
       );
 
       const vipLevel = user.vipLevel || 0;
-      const { getVipLevelByUserLevel } = await import('../../utils/vip.js');
+      const { getVipLevelByUserLevel } = await import('../../../shared/constants/vip.js');
       const vipData = getVipLevelByUserLevel(vipLevel);
 
       if (!vipData) {

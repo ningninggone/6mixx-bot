@@ -4,7 +4,6 @@
  */
 
 import { createSuccessEmbed, createErrorEmbed } from '../../../../../utils/createEmbed.js';
-import { COIN_CONFIG } from '../../../utils/config.js';
 import { transferService } from '../TransferService.js';
 import { getTransferErrorEmbed, getTransferConfirmEmbed } from '../messages.js';
 import { logger } from '../../../../../utils/logger.js';

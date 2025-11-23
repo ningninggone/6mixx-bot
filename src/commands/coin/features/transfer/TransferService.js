@@ -5,8 +5,6 @@
 
 import { transferRepository } from './TransferRepository.js';
 import { getVietnamDate } from './utils.js';
-import { TRANSFER_CONFIG } from './config.js';
-import { COIN_CONFIG } from '../../utils/config.js';
 import { logger } from '../../../../utils/logger.js';
 
 class TransferService {
