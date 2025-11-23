@@ -1,0 +1,205 @@
+/**
+ * Add Coin Feature Messages
+ * UI messages and embed generation for coin add operations
+ */
+
+import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
+
+export const ADD_MESSAGES = {
+  // Success Messages
+  SUCCESS: {
+    ADD_COMPLETED: {
+      title: 'Thêm coin thành công',
+      description: 'Đã thêm coin vào tài khoản thành công.'
+    },
+
+    // Field definitions for embeds
+    CONFIRM_ADMIN_FIELD: {
+      name: 'Người thực hiện',
+      getValue: admin => admin
+    },
+    CONFIRM_TARGET_FIELD: {
+      name: 'Người nhận',
+      getValue: target => target
+    },
+    CONFIRM_AMOUNT_FIELD: {
+      name: 'Số coin thêm',
+      getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
+    },
+    CONFIRM_NEW_BALANCE_FIELD: {
+      name: 'Số dư sau khi thêm',
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
+    }
+  },
+
+  // Info Messages
+  INFO: {
+    CONFIRM_ADD: {
+      title: 'Xác nhận thêm coin',
+      description: 'Vui lòng kiểm tra thông tin trước khi tiếp tục.'
+    }
+  },
+
+  // Error Messages
+  ERRORS: {
+    // Permission Errors
+    NO_PERMISSION: {
+      title: 'Không có quyền',
+      description: 'Bạn không có quyền thực hiện thao tác này.'
+    },
+
+    // Validation Errors
+    INVALID_USER: {
+      title: 'Người dùng không hợp lệ',
+      description: 'Không thể tìm thấy người dùng này.'
+    },
+    INVALID_AMOUNT: {
+      title: 'Số lượng không hợp lệ',
+      description: 'Số lượng coin phải là số dương.'
+    },
+    AMOUNT_TOO_LOW: {
+      title: 'Số lượng quá thấp',
+      getDescription: (minAmount, emoji = MIXXCOIN_EMOJI) =>
+        `Số lượng coin tối thiểu là **${minAmount.toLocaleString()}** ${emoji}.`
+    },
+    AMOUNT_TOO_HIGH: {
+      title: 'Số lượng quá cao',
+      getDescription: (maxAmount, emoji = MIXXCOIN_EMOJI) =>
+        `Số lượng coin tối đa là **${maxAmount.toLocaleString()}** ${emoji}.`
+    },
+
+    // Database Errors
+    DATABASE_ERROR: {
+      title: 'Lỗi cơ sở dữ liệu',
+      description: 'Có lỗi xảy ra khi cập nhật dữ liệu. Vui lòng thử lại.'
+    },
+    TRANSACTION_FAILED: {
+      title: 'Giao dịch thất bại',
+      description: 'Không thể hoàn thành thao tác thêm coin. Vui lòng thử lại.'
+    },
+
+    // Generic Errors
+    UNKNOWN_ERROR: {
+      title: 'Lỗi không xác định',
+      description: 'Có lỗi không xác định xảy ra. Vui lòng liên hệ admin.'
+    }
+  }
+};
+
+/**
+ * Get confirm embed data for coin add operation
+ * @param {Object} params - Add parameters
+ * @param {string} params.admin - Admin user mention
+ * @param {string} params.target - Target user mention
+ * @param {number} params.amount - Amount to add
+ * @param {number} params.newBalance - New balance after add
+ * @returns {Object} Embed data
+ */
+export function getAddConfirmEmbed({ admin, target, amount, newBalance }) {
+  const message = ADD_MESSAGES.SUCCESS;
+  const emoji = MIXXCOIN_EMOJI;
+
+  return {
+    title: ADD_MESSAGES.INFO.CONFIRM_ADD.title,
+    description: ADD_MESSAGES.INFO.CONFIRM_ADD.description,
+    fields: [
+      {
+        name: message.CONFIRM_ADMIN_FIELD.name,
+        value: message.CONFIRM_ADMIN_FIELD.getValue(admin),
+        inline: false
+      },
+      {
+        name: message.CONFIRM_TARGET_FIELD.name,
+        value: message.CONFIRM_TARGET_FIELD.getValue(target),
+        inline: false
+      },
+      {
+        name: message.CONFIRM_AMOUNT_FIELD.name,
+        value: message.CONFIRM_AMOUNT_FIELD.getValue(amount, emoji),
+        inline: false
+      },
+      {
+        name: message.CONFIRM_NEW_BALANCE_FIELD.name,
+        value: message.CONFIRM_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
+        inline: false
+      }
+    ]
+  };
+}
+
+/**
+ * Get success embed data for add completion
+ * @param {Object} params - Success parameters
+ * @param {string} params.admin - Admin user mention
+ * @param {string} params.target - Target user mention
+ * @param {number} params.amount - Amount added
+ * @param {number} params.newBalance - New balance after add
+ * @param {string} params.transactionId - Transaction ID
+ * @returns {Object} Embed data
+ */
+export function getAddSuccessEmbed({ admin, target, amount, newBalance, transactionId }) {
+  const message = ADD_MESSAGES.SUCCESS.ADD_COMPLETED;
+  const emoji = MIXXCOIN_EMOJI;
+
+  return {
+    title: message.title,
+    description: message.description,
+    fields: [
+      {
+        name: 'Người thực hiện',
+        value: admin,
+        inline: false
+      },
+      {
+        name: 'Người nhận',
+        value: target,
+        inline: false
+      },
+      {
+        name: 'Số coin đã thêm',
+        value: `**${amount.toLocaleString()}** ${emoji}`,
+        inline: false
+      },
+      {
+        name: 'Số dư hiện tại',
+        value: `**${newBalance.toLocaleString()}** ${emoji}`,
+        inline: false
+      },
+      {
+        name: 'Mã giao dịch',
+        value: `\`${transactionId}\``,
+        inline: false
+      }
+    ]
+  };
+}
+
+/**
+ * Get error embed data for add operations
+ * @param {string} errorType - Error type key from ADD_MESSAGES.ERRORS
+ * @param {Object} context - Additional context for error message
+ * @returns {Object} Embed data
+ */
+export function getAddErrorEmbed(errorType, context = {}) {
+  const errorConfig = ADD_MESSAGES.ERRORS[errorType];
+
+  if (!errorConfig) {
+    return getAddErrorEmbed('UNKNOWN_ERROR');
+  }
+
+  let description = errorConfig.description;
+
+  // Handle dynamic descriptions
+  if (typeof errorConfig.getDescription === 'function') {
+    description = errorConfig.getDescription(
+      context.minAmount || context.maxAmount,
+      MIXXCOIN_EMOJI
+    );
+  }
+
+  return {
+    title: errorConfig.title,
+    description: description,
+    fields: context.fields || []
+  };
+}
