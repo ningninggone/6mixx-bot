@@ -6,7 +6,7 @@
 import { logger } from '../../../shared/utils/logger.js';
 import { transferService } from './TransferService.js';
 import { getTransferSuccessEmbed, getTransferErrorEmbed } from './messages.js';
-import { createSuccessEmbed, createErrorEmbed } from '../../../utils/createEmbed.js';
+import { createSuccessEmbed, createErrorEmbed } from '../../../shared/utils/embed.js';
 
 class TransferHandler {
   // Static Map to manage transfer timeout IDs for auto-cancel cleanup
