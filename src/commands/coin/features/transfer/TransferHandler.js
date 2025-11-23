@@ -102,7 +102,7 @@ class TransferHandler {
         amount: amount,
         receiver: `<@${receiverId}>`,
         fee: result.data.transferFee,
-        feeRate: result.data.transferFeeRate,
+        feeRate: result.data.feePercentage,
         total: result.data.totalAmount
       });
       const embed = createSuccessEmbed(embedData);

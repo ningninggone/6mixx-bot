@@ -114,7 +114,7 @@ class TransferService {
           transactionId: transferResult.data?.transactionId,
           amount,
           transferFee,
-          transferFeeRate: vipData.transferFee,
+          feePercentage: vipData.transferFee,
           totalAmount,
           vipLevel,
           remainingDailyLimit:
@@ -222,7 +222,7 @@ class TransferService {
         fee,
         total,
         vipLevel: vipResult.vipLevel,
-        transferFeeRate: vipResult.transferFee
+        feePercentage: vipResult.transferFee
       };
     } catch (error) {
       logger.error('TransferService: Error getting transfer fee info', error, {

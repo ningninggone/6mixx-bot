@@ -82,7 +82,7 @@ export default {
       // Create confirmation embed
       const confirmEmbed = createSuccessEmbed({
         title: 'Xác nhận chuyển khoản',
-        description: `Bạn có đồng ý chuyển cho ${targetUser.toString()} **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} với mức phí **${transferFee.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (**${feeInfo.feePercentage.toFixed(1)}%**) không?`,
+        description: `Bạn có đồng ý chuyển cho ${targetUser.toString()} **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} với mức phí **${transferFee.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (**${(feeInfo.feePercentage * 100).toFixed(1)}%**) không?`,
         fields: [
           {
             name: 'Số dư hiện tại',
