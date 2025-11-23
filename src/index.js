@@ -83,8 +83,9 @@ async function main() {
     // 1. Kết nối MongoDB
     await connectDatabase();
 
+    // TẠM THỜI TẮT CÁI NÀY (KHÔNG ĐƯỢC THAY ĐỔI HAY ÁP DỤNG ESLINT VÀO ĐÂY VÀ CẢ VÀO IMPORT CỦA NÓ)
     // 2. Load commands
-    await loadCommands(client);
+    // await loadCommands(client);
 
     // 2.1. Load feature commands
     await loadFeatureCommands(client);
