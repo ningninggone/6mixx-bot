@@ -6,6 +6,7 @@
 import mongoose from 'mongoose';
 import { User } from '../../../../database/models/User.js';
 import { CoinTransaction } from '../../../../database/models/CoinTransaction.js';
+import { TRANSFER_CONFIG } from './config.js';
 import { logger } from '../../../../utils/logger.js';
 
 class TransferRepository {
@@ -19,7 +20,7 @@ class TransferRepository {
    */
   async transferCoins(fromUserId, toUserId, amount, adminId = null) {
     const session = await mongoose.startSession();
-    session.startTransaction();
+    session.startTransaction({ maxTimeMS: TRANSFER_CONFIG.TRANSFER_TRANSACTION_TIMEOUT });
 
     try {
       logger.info('TransferRepository: Transferring coins with atomic transaction', {
@@ -62,13 +63,18 @@ class TransferRepository {
       }
 
       // Log transaction atomically
-      const transaction = await CoinTransaction.create([{
-        fromUserId: fromUserId,
-        toUserId: toUserId,
-        amount: amount,
-        type: adminId ? 'admin_transfer' : 'transfer',
-        description: adminId ? `Admin transfer by ${adminId}` : 'User transfer'
-      }], { session });
+      const transaction = await CoinTransaction.create(
+        [
+          {
+            fromUserId: fromUserId,
+            toUserId: toUserId,
+            amount: amount,
+            type: adminId ? 'admin_transfer' : 'transfer',
+            description: adminId ? `Admin transfer by ${adminId}` : 'User transfer'
+          }
+        ],
+        { session }
+      );
 
       await session.commitTransaction();
 
@@ -163,7 +169,13 @@ class TransferRepository {
     try {
       const user = await User.findOne({ userId }, 'vipLevel').lean();
       if (!user) {
-        return { success: false, vipLevel: 0, dailyTransferLimit: 0, transferFee: 0, error: 'USER_NOT_FOUND' };
+        return {
+          success: false,
+          vipLevel: 0,
+          dailyTransferLimit: 0,
+          transferFee: 0,
+          error: 'USER_NOT_FOUND'
+        };
       }
 
       const vipLevel = user.vipLevel || 0;
@@ -172,7 +184,13 @@ class TransferRepository {
 
       if (!vipData) {
         logger.warn('TransferRepository: Invalid VIP data for level', { vipLevel });
-        return { success: false, vipLevel: 0, dailyTransferLimit: 0, transferFee: 0, error: 'INVALID_VIP_LEVEL' };
+        return {
+          success: false,
+          vipLevel: 0,
+          dailyTransferLimit: 0,
+          transferFee: 0,
+          error: 'INVALID_VIP_LEVEL'
+        };
       }
 
       return {
@@ -183,7 +201,13 @@ class TransferRepository {
       };
     } catch (error) {
       logger.error('TransferRepository: Error getting user VIP info', error, { userId });
-      return { success: false, vipLevel: 0, dailyTransferLimit: 0, transferFee: 0, error: 'DATABASE_ERROR' };
+      return {
+        success: false,
+        vipLevel: 0,
+        dailyTransferLimit: 0,
+        transferFee: 0,
+        error: 'DATABASE_ERROR'
+      };
     }
   }
 
@@ -197,7 +221,12 @@ class TransferRepository {
     try {
       const user = await User.findOne({ userId }, 'dailyTransferAmount lastTransferDate').lean();
       if (!user) {
-        return { success: false, dailyTransferAmount: 0, lastTransferDate: null, error: 'USER_NOT_FOUND' };
+        return {
+          success: false,
+          dailyTransferAmount: 0,
+          lastTransferDate: null,
+          error: 'USER_NOT_FOUND'
+        };
       }
 
       let dailyTransferAmount = user.dailyTransferAmount || 0;
@@ -214,8 +243,16 @@ class TransferRepository {
 
       return { success: true, dailyTransferAmount, lastTransferDate };
     } catch (error) {
-      logger.error('TransferRepository: Error getting user transfer stats', error, { userId, today });
-      return { success: false, dailyTransferAmount: 0, lastTransferDate: null, error: 'DATABASE_ERROR' };
+      logger.error('TransferRepository: Error getting user transfer stats', error, {
+        userId,
+        today
+      });
+      return {
+        success: false,
+        dailyTransferAmount: 0,
+        lastTransferDate: null,
+        error: 'DATABASE_ERROR'
+      };
     }
   }
 

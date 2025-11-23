@@ -4,6 +4,8 @@
  */
 
 import { transferRepository } from './TransferRepository.js';
+import { getVietnamDate } from './utils.js';
+import { TRANSFER_CONFIG } from './config.js';
 import { COIN_CONFIG } from '../../utils/config.js';
 import { logger } from '../../../../utils/logger.js';
 
@@ -49,7 +51,7 @@ class TransferService {
       const totalAmount = amount + transferFee;
 
       // Check daily transfer limit
-      const today = new Date().toISOString().split('T')[0];
+      const today = getVietnamDate();
       const dailyStats = await transferRepository.getUserTransferStats(fromUserId, today);
 
       if (dailyStats.dailyTransferAmount + amount > vipData.dailyTransferLimit) {
@@ -145,11 +147,12 @@ class TransferService {
       return { success: false, error: 'INVALID_AMOUNT' };
     }
 
-    if (amount < COIN_CONFIG.MIN_TRANSFER_AMOUNT) {
+    const minAmount = TRANSFER_CONFIG.MIN_TRANSFER_AMOUNT || COIN_CONFIG.MIN_TRANSFER_AMOUNT || 10;
+    if (amount < minAmount) {
       return {
         success: false,
         error: 'MINIMUM_AMOUNT',
-        data: { minAmount: COIN_CONFIG.MIN_TRANSFER_AMOUNT }
+        data: { minAmount }
       };
     }
 
@@ -240,7 +243,7 @@ class TransferService {
    */
   async getUserTransferStats(userId) {
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getVietnamDate();
 
       const [vipResult, statsResult] = await Promise.all([
         transferRepository.getUserVipInfo(userId),

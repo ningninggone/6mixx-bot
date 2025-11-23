@@ -7,6 +7,7 @@ import { createSuccessEmbed, createErrorEmbed } from '../../../../utils/createEm
 import { COIN_CONFIG } from '../../utils/config.js';
 import { transferService } from './TransferService.js';
 import { transferHandler } from './TransferHandler.js';
+import { getTransferSuccessEmbed, getTransferErrorEmbed } from './messages.js';
 import { logger } from '../../../../utils/logger.js';
 
 export default {
@@ -32,28 +33,23 @@ export default {
 
       // Validation: không tự chuyển cho mình
       if (targetUser.id === message.author.id) {
-        const embed = createErrorEmbed({
-          title: 'Không thể tự chuyển cho mình',
-          description: 'Bạn không thể chuyển coin cho chính mình.'
-        });
+        const embed = createErrorEmbed(getTransferErrorEmbed('SELF_TRANSFER'));
         return message.reply({ embeds: [embed] });
       }
 
       // Parse amount
       const amount = parseInt(amountStr);
       if (isNaN(amount) || amount <= 0) {
-        const embed = createErrorEmbed({
-          title: 'Số lượng không hợp lệ',
-          description: 'Số coin phải là số dương.'
-        });
+        const embed = createErrorEmbed(getTransferErrorEmbed('INVALID_AMOUNT'));
         return message.reply({ embeds: [embed] });
       }
 
       if (amount < COIN_CONFIG.MIN_TRANSFER_AMOUNT) {
-        const embed = createErrorEmbed({
-          title: 'Số lượng quá ít',
-          description: `Số coin chuyển tối thiểu là **${COIN_CONFIG.MIN_TRANSFER_AMOUNT}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
-        });
+        const embed = createErrorEmbed(
+          getTransferErrorEmbed('MINIMUM_AMOUNT', {
+            minAmount: COIN_CONFIG.MIN_TRANSFER_AMOUNT
+          })
+        );
         return message.reply({ embeds: [embed] });
       }
 
@@ -69,84 +65,64 @@ export default {
 
         switch (result.error) {
           case 'SELF_TRANSFER':
-            errorEmbed = createErrorEmbed({
-              title: 'Không thể tự chuyển cho mình',
-              description: 'Bạn không thể chuyển coin cho chính mình.'
-            });
+            errorEmbed = createErrorEmbed(getTransferErrorEmbed('SELF_TRANSFER'));
             break;
 
           case 'INVALID_AMOUNT':
-            errorEmbed = createErrorEmbed({
-              title: 'Số lượng không hợp lệ',
-              description: 'Số coin phải là số dương.'
-            });
+            errorEmbed = createErrorEmbed(getTransferErrorEmbed('INVALID_AMOUNT'));
             break;
 
           case 'MINIMUM_AMOUNT':
-            errorEmbed = createErrorEmbed({
-              title: 'Số lượng quá ít',
-              description: `Số coin chuyển tối thiểu là **${result.data?.minAmount || COIN_CONFIG.MIN_TRANSFER_AMOUNT}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
-            });
+            errorEmbed = createErrorEmbed(
+              getTransferErrorEmbed('MINIMUM_AMOUNT', {
+                minAmount: result.data?.minAmount || COIN_CONFIG.MIN_TRANSFER_AMOUNT
+              })
+            );
             break;
 
           case 'INVALID_VIP_LEVEL':
-            errorEmbed = createErrorEmbed({
-              title: 'Lỗi hệ thống',
-              description: 'Không tìm thấy thông tin VIP!'
-            });
+            errorEmbed = createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'));
             break;
 
           case 'DAILY_LIMIT_EXCEEDED':
-            errorEmbed = createErrorEmbed({
-              title: 'Vượt hạn mức chuyển tiền',
-              description: `Bạn chỉ có thể chuyển tối đa **${result.data?.dailyLimit?.toLocaleString() || 0}** ${COIN_CONFIG.EMOJI_MIXX_COIN} mỗi ngày.\n\nCòn lại: **${result.data?.remainingLimit?.toLocaleString() || 0}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
-            });
+            errorEmbed = createErrorEmbed(
+              getTransferErrorEmbed('DAILY_LIMIT_EXCEEDED', {
+                limit: result.data?.dailyLimit || 0,
+                remaining: result.data?.remainingLimit || 0
+              })
+            );
             break;
 
           case 'INSUFFICIENT_BALANCE':
-            errorEmbed = createErrorEmbed({
-              title: 'Không đủ coin',
-              description: `Bạn cần **${result.data?.required?.toLocaleString() || 0}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (bao gồm phí chuyển **${result.data?.transferFee?.toLocaleString() || 0}** ${COIN_CONFIG.EMOJI_MIXX_COIN}).\n\nSố dư hiện tại: **${result.data?.balance?.toLocaleString() || 0}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`
-            });
+            errorEmbed = createErrorEmbed(
+              getTransferErrorEmbed('INSUFFICIENT_BALANCE', {
+                required: result.data?.required || 0,
+                current: result.data?.balance || 0
+              })
+            );
             break;
 
           case 'RECEIVER_NO_ACCOUNT':
-            errorEmbed = createErrorEmbed({
-              title: 'Người nhận không tồn tại',
-              description: 'Người dùng này chưa có tài khoản coin.'
-            });
+            errorEmbed = createErrorEmbed(getTransferErrorEmbed('USER_NOT_FOUND'));
             break;
 
           default:
-            errorEmbed = createErrorEmbed({
-              title: 'Lỗi Không Xác Định',
-              description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
-            });
+            errorEmbed = createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'));
         }
 
         return message.reply({ embeds: [errorEmbed] });
       }
 
-      // Success - create success embed
-      const embed = createSuccessEmbed({
-        title: 'Chuyển coin thành công',
-        description: `${message.author.toString()} đã chuyển **${amount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} cho ${targetUser.toString()}`,
-        fields:
-          result.data.transferFee > 0
-            ? [
-                {
-                  name: 'Phí chuyển tiền',
-                  value: `**${result.data.transferFee.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} (${(result.data.transferFeeRate * 100).toFixed(1)}%)`,
-                  inline: true
-                },
-                {
-                  name: 'Tổng đã trừ',
-                  value: `**${result.data.totalAmount.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
-                  inline: true
-                }
-              ]
-            : []
+      // Success - create success embed using centralized messages
+      const embedData = getTransferSuccessEmbed({
+        sender: message.author.toString(),
+        amount: amount,
+        receiver: targetUser.toString(),
+        fee: result.data.transferFee,
+        feeRate: result.data.transferFeeRate,
+        total: result.data.totalAmount
       });
+      const embed = createSuccessEmbed(embedData);
 
       await message.reply({ embeds: [embed] });
     } catch (error) {
@@ -156,10 +132,7 @@ export default {
         user: message.author?.id
       });
 
-      const errorEmbed = createErrorEmbed({
-        title: 'Lỗi Không Xác Định',
-        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
-      });
+      const errorEmbed = createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'));
 
       await message.reply({ embeds: [errorEmbed] });
     }
