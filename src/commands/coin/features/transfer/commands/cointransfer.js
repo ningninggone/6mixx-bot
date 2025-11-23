@@ -21,9 +21,9 @@ export default {
       // Validate basic arguments
       if (args.length < 2) {
         const embed = createErrorEmbed({
-          title: 'Thiếu thông tin',
+          title: 'Yêu cầu không hợp lệ',
           description:
-            '**Cách dùng:** `.cointransfer` (aliases: `ck`, `chuyenkhoan`, `gui`) `@user <số_coin>`\n\n**Ví dụ:** `.cointransfer @user 100` hoặc `.gui @user 100`'
+            '**Cách dùng:** `.cointransfer @user <số_coin>`\n**Các lệnh tương đương:** `.ck`, `.chuyenkhoan`, `.gui`\n\n**Ví dụ:** `.ck @Mon Mon 100`'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -32,8 +32,9 @@ export default {
       const targetUser = message.mentions.users.first();
       if (!targetUser) {
         const embed = createErrorEmbed({
-          title: 'Người nhận không hợp lệ',
-          description: 'Vui lòng mention người dùng muốn chuyển coin.'
+          title: 'Yêu cầu không hợp lệ',
+          description:
+            '**Cách dùng:** `.cointransfer @user <số_coin>`\n**Các lệnh tương đương:** `.ck`, `.chuyenkhoan`, `.gui`\n\n**Ví dụ:** `.ck @Mon Mon 100`'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -49,15 +50,6 @@ export default {
       const amount = parseInt(amountStr);
       if (isNaN(amount) || amount <= 0) {
         const embed = createErrorEmbed(getTransferErrorEmbed('INVALID_AMOUNT'));
-        return message.reply({ embeds: [embed] });
-      }
-
-      if (amount < COIN_CONFIG.MIN_TRANSFER_AMOUNT) {
-        const embed = createErrorEmbed(
-          getTransferErrorEmbed('MINIMUM_AMOUNT', {
-            minAmount: COIN_CONFIG.MIN_TRANSFER_AMOUNT
-          })
-        );
         return message.reply({ embeds: [embed] });
       }
 
@@ -118,9 +110,8 @@ export default {
           }
 
           const cancelEmbed = createErrorEmbed({
-            title: 'Giao dịch đã bị hủy',
-            description:
-              'Giao dịch của bạn đã tự động hủy do không xác nhận trong thời gian quy định.'
+            title: 'Giao dịch hết hạn',
+            description: 'Giao dịch đã được hệ thống hủy do quá thời gian chờ xác nhận.'
           });
 
           await replyMessage.edit({

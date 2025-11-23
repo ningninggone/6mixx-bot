@@ -3,13 +3,13 @@
  * All user-facing messages for the transfer system
  */
 
-import { COIN_CONFIG } from '../../utils/config.js';
+import { MIXXCOIN_EMOJI } from '../../../shared/emojis.js';
 
 export const TRANSFER_MESSAGES = {
   // Success Messages
   SUCCESS: {
     TRANSFER_COMPLETED: {
-      title: 'Giao dịch thành công'
+      title: 'Giao dịch hoàn tất'
     },
     // Confirmation fields
     CONFIRM_SENDER_FIELD: {
@@ -22,28 +22,24 @@ export const TRANSFER_MESSAGES = {
     },
     CONFIRM_AMOUNT_FIELD: {
       name: 'Số tiền',
-      getValue: (amount, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
-        `**${amount.toLocaleString()}** ${emoji}`
+      getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     CONFIRM_FEE_FIELD: {
       name: 'Phí giao dịch',
-      getValue: (fee, emoji = COIN_CONFIG.EMOJI_MIXX_COIN, rate) =>
+      getValue: (fee, emoji = MIXXCOIN_EMOJI, rate) =>
         `**${fee.toLocaleString()}** ${emoji} (${(rate * 100).toFixed(0)}%)`
     },
     CONFIRM_TOTAL_FIELD: {
       name: 'Tổng khấu trừ',
-      getValue: (total, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
-        `**${total.toLocaleString()}** ${emoji}`
+      getValue: (total, emoji = MIXXCOIN_EMOJI) => `**${total.toLocaleString()}** ${emoji}`
     },
     CONFIRM_CURRENT_BALANCE_FIELD: {
       name: 'Số dư hiện tại',
-      getValue: (balance, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
-        `**${balance.toLocaleString()}** ${emoji}`
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
     },
     CONFIRM_NEW_BALANCE_FIELD: {
       name: 'Số dư sau giao dịch (dự kiến)',
-      getValue: (balance, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
-        `**${balance.toLocaleString()}** ${emoji}`
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
     }
   },
 
@@ -51,42 +47,29 @@ export const TRANSFER_MESSAGES = {
   ERRORS: {
     // Validation Errors
     SELF_TRANSFER: {
-      title: 'Không thể tự chuyển cho mình',
-      description: 'Bạn không thể chuyển coin cho chính mình.'
+      title: 'Giao dịch bị từ chối',
+      description: 'Không thể thực hiện giao dịch đến chính tài khoản của bạn.'
     },
     INVALID_AMOUNT: {
-      title: 'Số lượng không hợp lệ',
-      description: 'Số coin phải là số dương.'
-    },
-    MINIMUM_AMOUNT: {
-      title: 'Số lượng quá ít',
-      getDescription: (minAmount, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
-        `Số coin chuyển tối thiểu là **${minAmount.toLocaleString()}** ${emoji}`
+      title: 'Số tiền không hợp lệ',
+      description: `Giá trị ${MIXXCOIN_EMOJI} phải là số lớn hơn 0.`
     },
 
     // Business Logic Errors
     INSUFFICIENT_BALANCE: {
-      title: 'Không đủ coin',
-      getDescription: (required, current, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
-        `Bạn cần **${required.toLocaleString()}** ${emoji} nhưng chỉ có **${current.toLocaleString()}** ${emoji}`
+      title: 'Số dư không đủ',
+      getDescription: (required, current, emoji = MIXXCOIN_EMOJI) =>
+        `Bạn cần **${required.toLocaleString()}** ${emoji} nhưng chỉ có **${current.toLocaleString()}** ${emoji} trong tài khoản.`
     },
     DAILY_LIMIT_EXCEEDED: {
-      title: 'Vượt hạn mức chuyển tiền',
-      getDescription: (limit, remaining, emoji = COIN_CONFIG.EMOJI_MIXX_COIN) =>
-        `Bạn chỉ có thể chuyển tối đa **${limit.toLocaleString()}** ${emoji} mỗi ngày.\n\nCòn lại: **${remaining.toLocaleString()}** ${emoji}`
+      title: 'Hạn mức giao dịch vượt giới hạn',
+      getDescription: (limit, remaining, emoji = MIXXCOIN_EMOJI) =>
+        `Giới hạn chuyển tối đa mỗi ngày là **${limit.toLocaleString()}** ${emoji}.\n\nSố coin còn lại có thể chuyển hôm nay: **${remaining.toLocaleString()}** ${emoji}.`
     },
 
     // System Errors
-    USER_NOT_FOUND: {
-      title: 'Người nhận không tồn tại',
-      description: 'Người dùng này chưa có tài khoản coin.'
-    },
-    DATABASE_ERROR: {
-      title: 'Lỗi cơ sở dữ liệu',
-      description: 'Có lỗi khi xử lý dữ liệu. Vui lòng thử lại sau.'
-    },
     UNKNOWN_ERROR: {
-      title: 'Lỗi Không Xác Định',
+      title: 'Lỗi không xác định',
       description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
     }
   },
@@ -95,18 +78,7 @@ export const TRANSFER_MESSAGES = {
   INFO: {
     CONFIRM_TRANSFER: {
       title: 'Xác nhận giao dịch'
-    },
-    COMMAND_USAGE: {
-      title: 'Cách sử dụng lệnh chuyển coin',
-      description:
-        '**Cú pháp:** `.cointransfer` (aliases: `ck`, `chuyenkhoan`, `gui`) `@user <số_coin>`\n\n**Ví dụ:** `.cointransfer @user 100` hoặc `.gui @user 100`'
     }
-  },
-
-  // Button Labels (if needed in future)
-  BUTTONS: {
-    CONFIRM_TRANSFER: 'Xác nhận chuyển',
-    CANCEL_TRANSFER: 'Hủy'
   }
 };
 
@@ -134,11 +106,11 @@ export function getTransferConfirmEmbed({
   newBalance
 }) {
   const message = TRANSFER_MESSAGES.SUCCESS;
-  const emoji = COIN_CONFIG.EMOJI_MIXX_COIN;
+  const emoji = MIXXCOIN_EMOJI;
 
   return {
     title: TRANSFER_MESSAGES.INFO.CONFIRM_TRANSFER.title,
-    description: '', // Remove description as requested
+    description: 'Vui lòng kiểm tra thông tin giao dịch trước khi tiếp tục.',
     fields: [
       {
         name: message.CONFIRM_SENDER_FIELD.name,
@@ -175,10 +147,7 @@ export function getTransferConfirmEmbed({
         value: message.CONFIRM_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
         inline: false
       }
-    ],
-    footer: {
-      text: 'Vui lòng kiểm tra lại thông tin trước khi tiếp tục.'
-    }
+    ]
   };
 }
 
@@ -204,11 +173,11 @@ export function getTransferSuccessEmbed({
   currentBalance
 }) {
   const message = TRANSFER_MESSAGES.SUCCESS;
-  const emoji = COIN_CONFIG.EMOJI_MIXX_COIN;
+  const emoji = MIXXCOIN_EMOJI;
 
   return {
     title: message.TRANSFER_COMPLETED.title,
-    description: '', // Remove description as requested
+    description: 'Giao dịch đã được xử lý thành công.',
     fields: [
       {
         name: message.CONFIRM_SENDER_FIELD.name,
@@ -263,9 +232,6 @@ export function getTransferErrorEmbed(errorType, context = {}) {
   let description;
   if (typeof errorMessage.getDescription === 'function') {
     switch (errorType) {
-      case 'MINIMUM_AMOUNT':
-        description = errorMessage.getDescription(context.minAmount);
-        break;
       case 'INSUFFICIENT_BALANCE':
         description = errorMessage.getDescription(context.required, context.current);
         break;

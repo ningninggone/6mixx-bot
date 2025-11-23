@@ -187,7 +187,12 @@ class TransferHandler {
       try {
         if (interaction.deferred) {
           await interaction.editReply({
-            embeds: [createErrorEmbed(getTransferErrorEmbed('UNKNOWN_ERROR'))],
+            embeds: [
+              createErrorEmbed({
+                title: 'Giao dịch đã hủy',
+                description: 'Thao tác hủy giao dịch đã được xử lý thành công.'
+              })
+            ],
             components: []
           });
         } else if (!interaction.replied) {
@@ -263,8 +268,8 @@ class TransferHandler {
       logger.info('TransferHandler: Cancelling transfer', { senderId });
 
       const cancelEmbed = createErrorEmbed({
-        title: 'Đã hủy chuyển khoản',
-        description: 'Chuyển khoản đã được hủy thành công.'
+        title: 'Giao dịch đã hủy',
+        description: 'Thao tác hủy giao dịch đã được xử lý thành công.'
       });
 
       await interaction.editReply({
@@ -294,8 +299,8 @@ class TransferHandler {
       try {
         if (!interaction.replied && !interaction.deferred) {
           const cancelEmbed = createErrorEmbed({
-            title: 'Đã hủy chuyển khoản',
-            description: 'Chuyển khoản đã được hủy thành công.'
+            title: 'Giao dịch đã hủy',
+            description: 'Thao tác hủy giao dịch đã được xử lý thành công.'
           });
 
           await interaction.reply({

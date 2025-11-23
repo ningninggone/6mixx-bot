@@ -152,15 +152,6 @@ class TransferService {
       return { success: false, error: 'INVALID_AMOUNT' };
     }
 
-    const minAmount = TRANSFER_CONFIG.MIN_TRANSFER_AMOUNT || COIN_CONFIG.MIN_TRANSFER_AMOUNT || 10;
-    if (amount < minAmount) {
-      return {
-        success: false,
-        error: 'MINIMUM_AMOUNT',
-        data: { minAmount }
-      };
-    }
-
     // Check self-transfer
     if (fromUserId === toUserId) {
       return { success: false, error: 'SELF_TRANSFER' };
