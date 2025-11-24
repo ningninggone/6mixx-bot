@@ -4,7 +4,7 @@
  */
 
 import { createSuccessEmbed, createErrorEmbed } from '../../../../shared/utils/embed.js';
-import { addService } from '../AddService.js';
+import { managementService } from '../ManagementService.js';
 import { getAddErrorEmbed, getAddConfirmEmbed } from '../messages.js';
 import { hasAdministratorPermission } from '../../../../shared/utils/checkPermissions.js';
 import { logger } from '../../../../shared/utils/logger.js';
@@ -81,7 +81,7 @@ export default {
       });
 
       // Validate operation and get current balance
-      const validation = await addService.validateAddOperation(adminId, targetUserId, amount);
+      const validation = await managementService.validateManagementOperation(adminId, targetUserId, amount, 'ADD');
       if (!validation.success) {
         logger.warn('Add operation validation failed', {
           adminId,

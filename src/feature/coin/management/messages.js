@@ -224,3 +224,168 @@ export function getAddErrorEmbed(errorType, context = {}) {
     fields: context.fields || []
   };
 }
+
+export const REMOVE_MESSAGES = {
+  // Success Messages
+  SUCCESS: {
+    REMOVE_COMPLETED: {
+      title: 'Bớt coin thành công'
+    },
+
+    // Field definitions for embeds
+    CONFIRM_ADMIN_FIELD: {
+      name: 'Người thực hiện',
+      getValue: admin => admin
+    },
+    CONFIRM_TARGET_FIELD: {
+      name: 'Người bị bớt',
+      getValue: target => target
+    },
+    CONFIRM_AMOUNT_FIELD: {
+      name: 'Số coin bớt',
+      getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
+    },
+    CONFIRM_NEW_BALANCE_FIELD: {
+      name: 'Số dư sau khi bớt',
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
+    },
+
+    // Success embed fields
+    SUCCESS_ADMIN_FIELD: {
+      name: 'Người thực hiện',
+      getValue: admin => admin
+    },
+    SUCCESS_TARGET_FIELD: {
+      name: 'Người bị bớt',
+      getValue: target => target
+    },
+    SUCCESS_AMOUNT_FIELD: {
+      name: 'Số coin đã bớt',
+      getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
+    },
+    SUCCESS_NEW_BALANCE_FIELD: {
+      name: 'Số dư hiện tại',
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
+    },
+    SUCCESS_TRANSACTION_FIELD: {
+      name: 'Mã giao dịch',
+      getValue: transactionId => `\`${transactionId}\``
+    }
+  },
+
+  // Info Messages
+  INFO: {
+    CONFIRM_REMOVE: {
+      title: 'Xác nhận bớt coin',
+      description: 'Vui lòng kiểm tra thông tin trước khi tiếp tục.'
+    }
+  },
+
+  // Error Messages
+  ERRORS: {
+    NO_PERMISSION: {
+      title: 'Không có quyền',
+      description: 'Bạn cần quyền Administrator để sử dụng lệnh này.'
+    },
+    INVALID_USER: {
+      title: 'Người dùng không hợp lệ',
+      description: 'Không thể tìm thấy người dùng được chỉ định.'
+    },
+    INVALID_AMOUNT: {
+      title: 'Số lượng không hợp lệ',
+      description: 'Số lượng coin phải là một số dương hợp lệ.'
+    },
+    AMOUNT_TOO_LOW: {
+      title: 'Số lượng quá nhỏ',
+      getDescription: (minAmount, emoji) => `Số lượng coin tối thiểu là ${minAmount.toLocaleString()} ${emoji}.`
+    },
+    AMOUNT_TOO_HIGH: {
+      title: 'Số lượng quá lớn',
+      getDescription: (maxAmount, emoji) => `Số lượng coin tối đa là ${maxAmount.toLocaleString()} ${emoji}.`
+    },
+    INSUFFICIENT_BALANCE: {
+      title: 'Không đủ coin',
+      description: 'Người dùng không đủ coin để bớt số lượng này.'
+    },
+    UNKNOWN_ERROR: {
+      title: 'Lỗi không xác định',
+      description: 'Đã xảy ra lỗi không xác định. Vui lòng thử lại sau.'
+    }
+  }
+};
+
+/**
+ * Get remove confirm embed data
+ * @param {Object} params - Parameters
+ * @param {string} params.admin - Admin mention
+ * @param {string} params.target - Target user mention
+ * @param {number} params.amount - Amount to remove
+ * @param {number} params.newBalance - New balance after removal
+ * @returns {Object} Embed data
+ */
+export function getRemoveConfirmEmbed({ admin, target, amount, newBalance }) {
+  return {
+    title: REMOVE_MESSAGES.INFO.CONFIRM_REMOVE.title,
+    description: REMOVE_MESSAGES.INFO.CONFIRM_REMOVE.description,
+    fields: [
+      REMOVE_MESSAGES.SUCCESS.CONFIRM_ADMIN_FIELD.getValue(admin),
+      REMOVE_MESSAGES.SUCCESS.CONFIRM_TARGET_FIELD.getValue(target),
+      REMOVE_MESSAGES.SUCCESS.CONFIRM_AMOUNT_FIELD.getValue(amount),
+      REMOVE_MESSAGES.SUCCESS.CONFIRM_NEW_BALANCE_FIELD.getValue(newBalance)
+    ]
+  };
+}
+
+/**
+ * Get remove success embed data
+ * @param {Object} params - Parameters
+ * @param {string} params.admin - Admin mention
+ * @param {string} params.target - Target user mention
+ * @param {number} params.amount - Amount removed
+ * @param {number} params.newBalance - New balance after removal
+ * @param {string} params.transactionId - Transaction ID
+ * @returns {Object} Embed data
+ */
+export function getRemoveSuccessEmbed({ admin, target, amount, newBalance, transactionId }) {
+  return {
+    title: REMOVE_MESSAGES.SUCCESS.REMOVE_COMPLETED.title,
+    description: 'Đã bớt coin từ tài khoản thành công.',
+    fields: [
+      REMOVE_MESSAGES.SUCCESS.SUCCESS_ADMIN_FIELD.getValue(admin),
+      REMOVE_MESSAGES.SUCCESS.SUCCESS_TARGET_FIELD.getValue(target),
+      REMOVE_MESSAGES.SUCCESS.SUCCESS_AMOUNT_FIELD.getValue(amount),
+      REMOVE_MESSAGES.SUCCESS.SUCCESS_NEW_BALANCE_FIELD.getValue(newBalance),
+      REMOVE_MESSAGES.SUCCESS.SUCCESS_TRANSACTION_FIELD.getValue(transactionId)
+    ]
+  };
+}
+
+/**
+ * Get remove error embed data
+ * @param {string} errorType - Error type key from REMOVE_MESSAGES.ERRORS
+ * @param {Object} context - Additional context for error message
+ * @returns {Object} Embed data
+ */
+export function getRemoveErrorEmbed(errorType, context = {}) {
+  const errorConfig = REMOVE_MESSAGES.ERRORS[errorType];
+
+  if (!errorConfig) {
+    return getRemoveErrorEmbed('UNKNOWN_ERROR');
+  }
+
+  let description = errorConfig.description;
+
+  // Handle dynamic descriptions
+  if (typeof errorConfig.getDescription === 'function') {
+    description = errorConfig.getDescription(
+      context.minAmount || context.maxAmount,
+      MIXXCOIN_EMOJI
+    );
+  }
+
+  return {
+    title: errorConfig.title,
+    description: description,
+    fields: context.fields || []
+  };
+}

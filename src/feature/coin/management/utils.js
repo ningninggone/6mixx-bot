@@ -1,8 +1,8 @@
 /**
- * Add Coin Utilities - Helper functions for add coin operations
+ * Admin Coin Utilities - Helper functions for add and remove coin operations
  */
 
-import { ADD_CONFIG } from './config.js';
+import { ADD_CONFIG, REMOVE_CONFIG } from './config.js';
 
 /**
  * Format coin amount with emoji
@@ -64,3 +64,40 @@ export function generateAddTransactionId(adminId, targetId, amount) {
   return `add_${Date.now()}_${adminId}_${targetId}_${amount}`;
 }
 
+/**
+ * Validate remove amount
+ * @param {number} amount - Amount to validate
+ * @returns {Object} Validation result with success and error message
+ */
+export function validateRemoveAmount(amount) {
+  if (typeof amount !== 'number' || isNaN(amount)) {
+    return { success: false, error: 'Số lượng coin phải là số hợp lệ' };
+  }
+
+  if (amount < REMOVE_CONFIG.MIN_REMOVE_AMOUNT) {
+    return {
+      success: false,
+      error: `Số lượng coin tối thiểu là ${REMOVE_CONFIG.MIN_REMOVE_AMOUNT.toLocaleString()}`
+    };
+  }
+
+  if (amount > REMOVE_CONFIG.MAX_REMOVE_AMOUNT) {
+    return {
+      success: false,
+      error: `Số lượng coin tối đa là ${REMOVE_CONFIG.MAX_REMOVE_AMOUNT.toLocaleString()}`
+    };
+  }
+
+  return { success: true };
+}
+
+/**
+ * Generate remove transaction ID
+ * @param {string} adminId - Admin user ID
+ * @param {string} targetId - Target user ID
+ * @param {number} amount - Amount being removed
+ * @returns {string} Unique transaction ID
+ */
+export function generateRemoveTransactionId(adminId, targetId, amount) {
+  return `remove_${Date.now()}_${adminId}_${targetId}_${amount}`;
+}

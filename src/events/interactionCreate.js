@@ -11,7 +11,7 @@ import { COIN_CONFIG } from '../commands/coin/utils/config.js';
 import { shopCache } from '../utils/shopCache.js';
 import { User } from '../database/models/User.js';
 import { transferHandler } from '../feature/coin/transfer/index.js';
-import { addHandler } from '../feature/coin/add/index.js';
+import { managementHandler } from '../feature/coin/management/index.js';
 
 /**
  * Event: interactionCreate
@@ -434,7 +434,7 @@ export default {
       // ADD COIN BUTTONS
       // ============================================
       if (customId.startsWith('add_')) {
-        const handled = await addHandler.handleInteraction(interaction);
+        const handled = await adminHandler.handleInteraction(interaction);
         if (handled) return;
       }
 
