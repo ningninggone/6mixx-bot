@@ -431,9 +431,9 @@ export default {
       }
 
       // ============================================
-      // ADD COIN BUTTONS
+      // COIN MANAGEMENT BUTTONS (ADD/REMOVE)
       // ============================================
-      if (customId.startsWith('add_')) {
+      if (customId.startsWith('add_') || customId.startsWith('remove_')) {
         const handled = await managementHandler.handleInteraction(interaction);
         if (handled) return;
       }
