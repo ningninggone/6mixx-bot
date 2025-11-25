@@ -72,7 +72,7 @@ export const ADD_MESSAGES = {
     },
     INVALID_AMOUNT: {
       title: 'Số xu không hợp lệ',
-      description: 'Số xu phải là số dương.'
+      description: 'Số xu phải là số dương hợp lệ và không được chứa ký tự khác.'
     },
 
     // Database Errors
@@ -268,7 +268,7 @@ export const REMOVE_MESSAGES = {
     },
     INVALID_AMOUNT: {
       title: 'Số lượng không hợp lệ',
-      description: 'Số lượng xu phải là một số dương hợp lệ.'
+      description: 'Số lượng xu phải là một số dương hợp lệ và không chứa ký tự khác.'
     },
     INSUFFICIENT_BALANCE: {
       title: 'Không đủ xu',

@@ -71,9 +71,9 @@ export class BaseManagementCommand {
 
       const targetMentionStr = `<@${targetUserId}>`;
 
-      // Parse amount
+      // Parse amount - must be positive integer only
       const amount = parseInt(amountStr);
-      if (isNaN(amount) || amount <= 0) {
+      if (isNaN(amount) || amount <= 0 || !/^\d+$/.test(amountStr)) {
         const embed = createErrorEmbed(getUnifiedErrorEmbed(this.operation, 'INVALID_AMOUNT'));
         return await message.reply({ embeds: [embed] });
       }
@@ -157,7 +157,7 @@ export class BaseManagementCommand {
           });
 
           const cancelEmbed = createErrorEmbed({
-            title: 'Giao dịch đã bị hủy',
+            title: 'Hành động đã bị hủy',
             description: `Giao dịch ${this.operation === 'ADD' ? 'cộng' : 'trừ'} xu đã tự động hủy do không có phản hồi.`
           });
 

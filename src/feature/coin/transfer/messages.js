@@ -52,7 +52,7 @@ export const TRANSFER_MESSAGES = {
     },
     INVALID_AMOUNT: {
       title: 'Số xu không hợp lệ',
-      description: `Giá trị ${MIXXCOIN_EMOJI} phải là số lớn hơn 0.`
+      description: `Số xu phải là số dương hợp lệ và không được chứa ký tự khác.`
     },
 
     // Business Logic Errors

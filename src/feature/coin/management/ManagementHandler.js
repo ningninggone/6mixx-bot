@@ -276,8 +276,8 @@ class ManagementHandler {
 
       // Update with cancel embed
       const cancelEmbed = createErrorEmbed({
-        title: 'Giao dịch đã bị hủy',
-        description: `Giao dịch ${operationName} đã được hủy bởi người thực hiện.`
+        title: 'Hành động đã bị hủy',
+        description: `Hành động ${operationName} đã được hủy bởi người thực hiện.`
       });
 
       await interaction.editReply({

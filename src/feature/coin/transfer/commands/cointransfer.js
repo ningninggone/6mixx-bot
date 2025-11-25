@@ -48,7 +48,7 @@ export default {
       // Parse amount
       const amountStr = args[1];
       const amount = parseInt(amountStr);
-      if (isNaN(amount) || amount <= 0) {
+      if (isNaN(amount) || amount <= 0 || !/^\d+$/.test(amountStr)) {
         const embed = createErrorEmbed(getTransferErrorEmbed('INVALID_AMOUNT'));
         return message.reply({ embeds: [embed] });
       }
