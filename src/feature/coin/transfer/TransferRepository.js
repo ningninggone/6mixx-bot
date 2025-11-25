@@ -7,7 +7,7 @@ import mongoose from 'mongoose';
 import { User } from '../../../database/models/User.js';
 import { CoinTransaction } from '../../../database/models/CoinTransaction.js';
 import { TRANSFER_CONFIG } from './config.js';
-import { logger } from '../../../../shared/utils/logger.js';
+import { logger } from '../../../shared/utils/logger.js';
 
 class TransferRepository {
   /**
