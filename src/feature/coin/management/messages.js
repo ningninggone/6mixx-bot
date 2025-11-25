@@ -82,17 +82,17 @@ export const ADD_MESSAGES = {
     // Database Errors
     DATABASE_ERROR: {
       title: 'Lỗi cơ sở dữ liệu',
-      description: 'Có lỗi xảy ra khi cập nhật dữ liệu. Vui lòng thử lại.'
+      description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
     },
     TRANSACTION_FAILED: {
       title: 'Giao dịch thất bại',
-      description: 'Không thể hoàn thành thao tác thêm xu. Vui lòng thử lại.'
+      description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
     },
 
     // Generic Errors
     UNKNOWN_ERROR: {
       title: 'Lỗi không xác định',
-      description: 'Có lỗi không xác định xảy ra. Vui lòng liên hệ admin.'
+      description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
     }
   }
 };
