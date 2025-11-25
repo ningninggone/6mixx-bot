@@ -1,0 +1,346 @@
+/**
+ * Shop Feature Messages
+ * UI messages and embed generation for shop operations
+ */
+
+import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
+
+export const SHOP_MESSAGES = {
+  // Shop Display Messages
+  SHOP: {
+    CATEGORIES_TITLE: (page, totalPages) => `🏪 MixxShop - Danh mục ${page}/${totalPages}`,
+    CATEGORY_TITLE: (categoryName, page, totalPages) => `🏪 ${categoryName} ${page}/${totalPages}`,
+    PRODUCT_TITLE: (productName) => `🏪 ${productName}`,
+    EMPTY_CATEGORY: 'Danh mục này chưa có sản phẩm nào.',
+    LOADING: 'Đang tải danh sách sản phẩm...',
+    SELECT_CATEGORY: 'Chọn danh mục để xem sản phẩm:',
+    SELECT_PRODUCT: 'Chọn sản phẩm để xem chi tiết:'
+  },
+
+  // Buy Messages
+  BUY: {
+    SUCCESS_TITLE: 'Mua hàng thành công',
+    SUCCESS_DESCRIPTION: (productName, quantity, totalCost, emoji = MIXXCOIN_EMOJI) =>
+      `Bạn đã mua thành công **${productName}** x${quantity} với giá **${totalCost.toLocaleString()}** ${emoji}!`,
+
+    CONFIRM_TITLE: 'Xác nhận mua hàng',
+    CONFIRM_DESCRIPTION: (productName) =>
+      `Bạn có đồng ý mua **${productName}** không?`
+  },
+
+  // Inventory/Balo Messages
+  INVENTORY: {
+    TITLE: (page, totalPages) => `🎒 Balo của bạn ${page}/${totalPages}`,
+    EMPTY_TITLE: '🎒 Balo trống',
+    EMPTY_DESCRIPTION: (balance, emoji = MIXXCOIN_EMOJI) =>
+      `Bạn chưa có sản phẩm nào trong balo!\n\n` +
+      `💰 Số dư hiện tại: **${balance.toLocaleString()}** ${emoji}\n\n` +
+      `Sử dụng lệnh \`.shop\` để mua sản phẩm.`,
+    CATEGORY_TITLE: (categoryName, page, totalPages) => `🎒 ${categoryName} ${page}/${totalPages}`,
+    SELECT_CATEGORY: 'Chọn danh mục để xem sản phẩm trong balo:'
+  },
+
+  // Error Messages
+  ERRORS: {
+    PRODUCT_NOT_FOUND: {
+      title: 'Sản phẩm không tồn tại',
+      getDescription: (productCode) =>
+        `Không tìm thấy sản phẩm với mã **${productCode}**!\n\nSử dụng lệnh \`.shop\` để xem danh sách sản phẩm.`
+    },
+
+    INSUFFICIENT_COINS: {
+      title: 'Không đủ xu',
+      getDescription: (required, current, emoji = MIXXCOIN_EMOJI) =>
+        `Bạn cần **${required.toLocaleString()}** ${emoji} để mua sản phẩm này.\n\nSố dư hiện tại: **${current.toLocaleString()}** ${emoji}`
+    },
+
+    INVALID_QUANTITY: {
+      title: 'Số lượng không hợp lệ',
+      description: 'Vui lòng nhập số lượng hợp lệ (tối thiểu 1)!'
+    },
+
+    MISSING_PRODUCT_CODE: {
+      title: 'Thiếu thông tin',
+      description: 'Vui lòng cung cấp mã sản phẩm!\n\n**Cách sử dụng:** `.buy <mã sản phẩm> [số lượng]`\n**Ví dụ:** `.buy MV001` hoặc `.buy MV001 2`'
+    },
+
+    OUT_OF_STOCK: {
+      title: 'Hết hàng',
+      description: 'Sản phẩm này hiện đã hết hàng.'
+    },
+
+    DATABASE_ERROR: {
+      title: 'Lỗi hệ thống',
+      description: 'Có lỗi xảy ra khi xử lý giao dịch. Vui lòng thử lại sau.'
+    },
+
+    PURCHASE_FAILED: {
+      title: 'Mua hàng thất bại',
+      description: 'Có lỗi xảy ra khi xử lý đơn hàng. Vui lòng thử lại sau.'
+    }
+  },
+
+  // Navigation Messages
+  NAVIGATION: {
+    BACK_TO_SHOP: '⬅️ Quay lại cửa hàng',
+    BACK_TO_CATEGORIES: '⬅️ Danh mục',
+    REFRESH: '🔄 Làm mới'
+  }
+};
+
+/**
+ * Create shop category embed
+ * @param {Array} categories - Category list
+ * @param {number} currentPage - Current page
+ * @param {number} totalPages - Total pages
+ * @returns {Object} Embed data
+ */
+export function createShopCategoryEmbed(categories, currentPage, totalPages) {
+  return {
+    title: SHOP_MESSAGES.SHOP.CATEGORIES_TITLE(currentPage, totalPages),
+    description: SHOP_MESSAGES.SHOP.SELECT_CATEGORY,
+    fields: categories.map(category => ({
+      name: category.name,
+      value: `ID: ${category._id}`,
+      inline: true
+    })),
+    color: 0x00FF00
+  };
+}
+
+/**
+ * Create shop subcategory embed
+ * @param {string} categoryName - Category name
+ * @param {Array} subcategories - Subcategory list
+ * @param {number} currentPage - Current page
+ * @param {number} totalPages - Total pages
+ * @returns {Object} Embed data
+ */
+export function createShopSubcategoryEmbed(categoryName, subcategories, currentPage, totalPages) {
+  return {
+    title: SHOP_MESSAGES.SHOP.CATEGORY_TITLE(categoryName, currentPage, totalPages),
+    description: subcategories.length > 0 ? SHOP_MESSAGES.SHOP.SELECT_PRODUCT : SHOP_MESSAGES.SHOP.EMPTY_CATEGORY,
+    fields: subcategories.map(sub => ({
+      name: sub.name,
+      value: `ID: ${sub._id}`,
+      inline: true
+    })),
+    color: 0x00FF00
+  };
+}
+
+/**
+ * Create shop embed with product list (matching old format)
+ * @param {Array} products - Product list
+ * @param {string} categoryName - Category name
+ * @param {string} subcategoryName - Subcategory name
+ * @param {number} currentPage - Current page
+ * @param {number} totalPages - Total pages
+ * @returns {Object} Embed data
+ */
+export function createShopEmbed(products, categoryName, subcategoryName, currentPage, totalPages) {
+  const fields = products.map((product, index) => {
+    // Calculate product number based on current page and position
+    const itemsPerPage = 5; // SHOP_CONFIG.PRODUCTS_PER_PAGE
+    const productNumber = (currentPage - 1) * itemsPerPage + index + 1;
+
+    let value = `- Mã sản phẩm: **${product.code || 'N/A'}**\n`;
+    value += `- Giá sản phẩm: **${product.price?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}\n`;
+
+    // Add daily income if available (placeholder for now)
+    value += `- Thu nhập hàng ngày: **${product.dailyIncome?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}`;
+
+    // Add versions if available
+    if (product.hasVersions && product.versions && product.versions.length > 0) {
+      value += '\n- Các phiên bản (nhận ngẫu nhiên):';
+      product.versions.forEach(version => {
+        value += `\n★ *${version}*`;
+      });
+    }
+
+    return {
+      name: `${productNumber}. ${product.name}`,
+      value: value,
+      inline: false
+    };
+  });
+
+  return {
+    title: `Cửa hàng MixxShop - ${categoryName}`,
+    fields: fields,
+    footer: {
+      text: `Trang ${currentPage}/${totalPages}`
+    },
+    color: 0xFF6B9D, // Custom color for shop matching old style
+    timestamp: new Date()
+  };
+}
+
+/**
+ * Create shop product embed
+ * @param {Object} product - Product data
+ * @param {Array} versions - Product versions
+ * @returns {Object} Embed data
+ */
+export function createShopProductEmbed(product, versions = []) {
+  const fields = [
+    {
+      name: '💰 Giá',
+      value: `**${product.price?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}`,
+      inline: true
+    },
+    {
+      name: '📦 Tình trạng',
+      value: product.inStock ? '✅ Còn hàng' : '❌ Hết hàng',
+      inline: true
+    }
+  ];
+
+  if (versions.length > 0) {
+    fields.push({
+      name: '🎨 Phiên bản',
+      value: versions.map(v => v.name).join(', '),
+      inline: false
+    });
+  }
+
+  return {
+    title: SHOP_MESSAGES.SHOP.PRODUCT_TITLE(product.name),
+    description: product.description || 'Không có mô tả.',
+    fields,
+    color: 0x00FF00,
+    image: product.imageUrl ? { url: product.imageUrl } : undefined
+  };
+}
+
+/**
+ * Create buy confirmation embed (matching old format)
+ * @param {Object} product - Product data
+ * @param {number} quantity - Purchase quantity
+ * @param {number} totalCost - Total cost
+ * @param {number} currentBalance - User's current balance
+ * @param {number} newBalance - Balance after purchase
+ * @returns {Object} Embed data
+ */
+export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalance, newBalance) {
+  const emoji = MIXXCOIN_EMOJI;
+
+  return {
+    title: SHOP_MESSAGES.BUY.CONFIRM_TITLE,
+    description: SHOP_MESSAGES.BUY.CONFIRM_DESCRIPTION(product.name),
+    fields: [
+      {
+        name: 'Số lượng',
+        value: `**${quantity}**`,
+        inline: false
+      },
+      {
+        name: 'Thành tiền',
+        value: `**${totalCost.toLocaleString()}** ${emoji}`,
+        inline: false
+      },
+      {
+        name: 'Số dư hiện tại',
+        value: `**${currentBalance.toLocaleString()}** ${emoji}`,
+        inline: false
+      },
+      {
+        name: 'Số dư sau thanh toán',
+        value: `**${newBalance.toLocaleString()}** ${emoji}`,
+        inline: false
+      }
+    ],
+    footer: {
+      text: 'Nhấn "Thanh toán" để xác nhận mua hoặc "Hủy" để hủy giao dịch'
+    },
+    color: 0x00FF00 // Matching old buy embed color
+  };
+}
+
+/**
+ * Create buy success embed
+ * @param {Object} product - Product data
+ * @param {number} quantity - Purchase quantity
+ * @param {number} totalCost - Total cost
+ * @param {number} newBalance - Balance after purchase
+ * @returns {Object} Embed data
+ */
+export function createBuySuccessEmbed(product, quantity, totalCost, newBalance) {
+  const emoji = MIXXCOIN_EMOJI;
+
+  return {
+    title: SHOP_MESSAGES.BUY.SUCCESS_TITLE,
+    description: SHOP_MESSAGES.BUY.SUCCESS_DESCRIPTION(product.name, quantity, totalCost, emoji),
+    fields: [
+      {
+        name: 'Phí mua hàng',
+        value: `**${totalCost.toLocaleString()}** ${emoji}`,
+        inline: false
+      },
+      {
+        name: 'Số dư hiện tại',
+        value: `**${newBalance.toLocaleString()}** ${emoji}`,
+        inline: false
+      }
+    ],
+    color: 0x00FF00
+  };
+}
+
+/**
+ * Create inventory embed
+ * @param {Array} items - Inventory items
+ * @param {number} currentPage - Current page
+ * @param {number} totalPages - Total pages
+ * @returns {Object} Embed data
+ */
+export function createInventoryEmbed(items, currentPage, totalPages) {
+  return {
+    title: SHOP_MESSAGES.INVENTORY.TITLE(currentPage, totalPages),
+    description: items.length > 0 ? 'Danh sách sản phẩm trong balo:' : 'Balo trống',
+    fields: items.map(item => ({
+      name: `${item.productName} x${item.quantity}`,
+      value: `Mua lúc: ${new Date(item.purchaseDate).toLocaleString('vi-VN')}`,
+      inline: false
+    })),
+    color: 0x0099FF
+  };
+}
+
+/**
+ * Create empty inventory embed
+ * @param {number} balance - User balance
+ * @returns {Object} Embed data
+ */
+export function createEmptyInventoryEmbed(balance) {
+  return {
+    title: SHOP_MESSAGES.INVENTORY.EMPTY_TITLE,
+    description: SHOP_MESSAGES.INVENTORY.EMPTY_DESCRIPTION(balance),
+    color: 0xFFA500
+  };
+}
+
+/**
+ * Get error embed data by error type
+ * @param {string} errorType - Error type key from SHOP_MESSAGES.ERRORS
+ * @param {Object} context - Additional context data
+ * @returns {Object} Embed data
+ */
+export function getShopErrorEmbed(errorType, context = {}) {
+  const errorConfig = SHOP_MESSAGES.ERRORS[errorType];
+
+  if (!errorConfig) {
+    return getShopErrorEmbed('DATABASE_ERROR');
+  }
+
+  let description = errorConfig.description;
+  if (typeof errorConfig.getDescription === 'function') {
+    description = errorConfig.getDescription(...Object.values(context));
+  }
+
+  return {
+    title: errorConfig.title,
+    description: description,
+    color: 0xFF0000
+  };
+}
