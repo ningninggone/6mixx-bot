@@ -36,12 +36,6 @@ export function validateAddAmount(amount) {
     return { success: false, error: 'Số lượng coin phải là số hợp lệ' };
   }
 
-  if (amount < ADD_CONFIG.MIN_ADD_AMOUNT) {
-    return {
-      success: false,
-      error: `Số lượng coin tối thiểu là ${ADD_CONFIG.MIN_ADD_AMOUNT.toLocaleString()}`
-    };
-  }
 
 
   return { success: true };
@@ -68,12 +62,6 @@ export function validateRemoveAmount(amount) {
     return { success: false, error: 'Số lượng coin phải là số hợp lệ' };
   }
 
-  if (amount < REMOVE_CONFIG.MIN_REMOVE_AMOUNT) {
-    return {
-      success: false,
-      error: `Số lượng coin tối thiểu là ${REMOVE_CONFIG.MIN_REMOVE_AMOUNT.toLocaleString()}`
-    };
-  }
 
 
   return { success: true };

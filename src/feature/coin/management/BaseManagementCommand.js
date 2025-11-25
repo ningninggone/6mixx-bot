@@ -101,9 +101,6 @@ export class BaseManagementCommand {
 
         let embed;
         switch (validation.error) {
-          case 'Số lượng coin tối thiểu là 1':
-            embed = createErrorEmbed(getUnifiedErrorEmbed(this.operation, 'AMOUNT_TOO_LOW', { minAmount: 1 }));
-            break;
           case 'Người dùng không đủ coin để bớt':
             embed = createErrorEmbed(getUnifiedErrorEmbed(this.operation, 'INSUFFICIENT_BALANCE'));
             break;

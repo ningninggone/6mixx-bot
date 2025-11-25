@@ -78,11 +78,6 @@ export const ADD_MESSAGES = {
       title: 'Số tiền không hợp lệ',
       description: 'Số tiền phải là số dương.'
     },
-    AMOUNT_TOO_LOW: {
-      title: 'Số lượng quá thấp',
-      getDescription: (minAmount, emoji = MIXXMONEY_EMOJI) =>
-        `Số lượng coin tối thiểu là **${minAmount.toLocaleString()}** ${emoji}.`
-    },
 
     // Database Errors
     DATABASE_ERROR: {
@@ -289,10 +284,6 @@ export const REMOVE_MESSAGES = {
     INVALID_AMOUNT: {
       title: 'Số lượng không hợp lệ',
       description: 'Số lượng coin phải là một số dương hợp lệ.'
-    },
-    AMOUNT_TOO_LOW: {
-      title: 'Số lượng quá nhỏ',
-      getDescription: (minAmount, emoji) => `Số lượng coin tối thiểu là ${minAmount.toLocaleString()} ${emoji}.`
     },
     INSUFFICIENT_BALANCE: {
       title: 'Không đủ tiền',
