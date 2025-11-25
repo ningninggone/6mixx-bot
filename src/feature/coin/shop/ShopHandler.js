@@ -236,15 +236,67 @@ class ShopHandler {
         }
       }
 
-      // Get subcategory and category info for embed title
-      // For now, use placeholder - this could be improved by storing context
-      const embed = createShopEmbed(products, 'MixxShop', 'Sản phẩm', 1, totalPages);
+      // Parse category from embed title (format: "Cửa hàng MixxShop - [Category]")
+      const embedTitle = interaction.message.embeds[0]?.title || '';
+      const categoryNameMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
+      const categoryName = categoryNameMatch ? categoryNameMatch[1] : 'MixxShop';
 
-      // Create navigation components
-      const components = [];
-      if (totalPages > 1) {
-        components.push(...this.createShopNavigationButtons(1, totalPages));
+      // Get category and subcategories info
+      const categoriesResult = await shopService.getCategories();
+      if (!categoriesResult.success) {
+        await interaction.editReply({
+          embeds: [{
+            title: '❌ Lỗi',
+            description: 'Không thể tải danh mục.',
+            color: 0xFF0000
+          }],
+          components: []
+        });
+        return;
       }
+
+      const category = categoriesResult.categories.find(cat =>
+        cat.name.toLowerCase() === categoryName.toLowerCase()
+      );
+
+      if (!category) {
+        await interaction.editReply({
+          embeds: [{
+            title: '❌ Lỗi',
+            description: 'Không tìm thấy danh mục.',
+            color: 0xFF0000
+          }],
+          components: []
+        });
+        return;
+      }
+
+      // Get subcategories for this category
+      const subcategoriesResult = await shopService.getSubcategories(category._id);
+      if (!subcategoriesResult.success) {
+        await interaction.editReply({
+          embeds: [{
+            title: '❌ Lỗi',
+            description: 'Không thể tải danh mục con.',
+            color: 0xFF0000
+          }],
+          components: []
+        });
+        return;
+      }
+
+      const subcategories = subcategoriesResult.subcategories;
+      const selectedSubcategory = subcategories.find(sub => sub._id === subcategoryId);
+      const subcategoryName = selectedSubcategory ? selectedSubcategory.name : 'Sản phẩm';
+
+      // Create embed
+      const embed = createShopEmbed(products, categoryName, subcategoryName, 1, totalPages);
+
+      // Create components: subcategory select + navigation buttons
+      const subcategorySelect = this.createSubcategorySelect(subcategories, subcategoryId);
+      const navigationButtons = totalPages > 1 ? this.createShopNavigationButtons(1, totalPages) : [];
+
+      const components = [...subcategorySelect, ...navigationButtons];
 
       await interaction.editReply({
         embeds: [embed],
