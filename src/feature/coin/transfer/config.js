@@ -9,5 +9,8 @@ export const TRANSFER_CONFIG = {
   DAILY_RESET_HOUR: 0, // Reset daily limit at 00:00 (midnight)
 
   // Database Configuration
-  TRANSFER_TRANSACTION_TIMEOUT: 10000 // MongoDB transaction timeout (10 seconds)
+  TRANSFER_TRANSACTION_TIMEOUT: 10000, // MongoDB transaction timeout (10 seconds)
+
+  // UI/UX Configuration
+  AUTO_CANCEL_TIMEOUT: 30000 // Auto-cancel timeout (30 seconds)
 };

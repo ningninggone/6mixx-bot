@@ -9,6 +9,7 @@ import { logger } from '../../../shared/utils/logger.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { managementService } from './ManagementService.js';
 import { getUnifiedConfirmEmbed, getUnifiedErrorEmbed } from './messages.js';
+import { MANAGEMENT_CONFIG } from './config.js';
 
 export class BaseManagementCommand {
   constructor(operation, commandName, confirmButtonText, cancelButtonText, confirmCustomIdPrefix, cancelCustomIdPrefix, timeoutMap) {
@@ -141,7 +142,7 @@ export class BaseManagementCommand {
         components: [row]
       });
 
-      // Set auto-cancel timeout (30 seconds)
+      // Set auto-cancel timeout
       const timeoutId = setTimeout(async () => {
         try {
           logger.info(`${this.operation} auto-cancelled due to timeout`, {
@@ -149,7 +150,7 @@ export class BaseManagementCommand {
             targetUserId,
             amount,
             messageId: replyMessage.id,
-            timeout: 30000,
+            timeout: MANAGEMENT_CONFIG.AUTO_CANCEL_TIMEOUT,
             operation: this.operation,
             module: `${this.commandName}Command`,
             function: 'autoCancel'
@@ -176,7 +177,7 @@ export class BaseManagementCommand {
             errorType: 'AUTO_CANCEL_ERROR'
           });
         }
-      }, 30000);
+      }, MANAGEMENT_CONFIG.AUTO_CANCEL_TIMEOUT);
 
       // Store timeout for cleanup
       this.timeoutMap.set(replyMessage.id, timeoutId);

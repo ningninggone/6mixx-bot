@@ -2,7 +2,6 @@
  * Admin Coin Utilities - Helper functions for add and remove coin operations
  */
 
-import { ADD_CONFIG, REMOVE_CONFIG } from './config.js';
 
 /**
  * Format coin amount with emoji

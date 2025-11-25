@@ -9,6 +9,7 @@ import { getTransferErrorEmbed, getTransferConfirmEmbed } from '../messages.js';
 import { logger } from '../../../../shared/utils/logger.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { transferHandler } from '../TransferHandler.js';
+import { TRANSFER_CONFIG } from '../config.js';
 
 export default {
   name: 'cointransfer',
@@ -124,7 +125,7 @@ export default {
             targetUserId: targetUser.id,
             amount: amount,
             messageId: replyMessage.id,
-            timeout: 30000,
+            timeout: TRANSFER_CONFIG.AUTO_CANCEL_TIMEOUT,
             module: 'CoinTransferCommand',
             function: 'autoCancel'
           });
@@ -144,7 +145,7 @@ export default {
           // Clean up on error too
           transferHandler.constructor.transferTimeouts.delete(replyMessage.id);
         }
-      }, 30000); // 30 seconds
+      }, TRANSFER_CONFIG.AUTO_CANCEL_TIMEOUT);
 
       // Store timeout ID for cleanup when user clicks button
       transferHandler.constructor.transferTimeouts.set(replyMessage.id, timeoutId);
