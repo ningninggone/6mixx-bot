@@ -83,11 +83,6 @@ export const ADD_MESSAGES = {
       getDescription: (minAmount, emoji = MIXXCOIN_EMOJI) =>
         `Số lượng coin tối thiểu là **${minAmount.toLocaleString()}** ${emoji}.`
     },
-    AMOUNT_TOO_HIGH: {
-      title: 'Số lượng quá cao',
-      getDescription: (maxAmount, emoji = MIXXCOIN_EMOJI) =>
-        `Số lượng coin tối đa là **${maxAmount.toLocaleString()}** ${emoji}.`
-    },
 
     // Database Errors
     DATABASE_ERROR: {
@@ -298,10 +293,6 @@ export const REMOVE_MESSAGES = {
     AMOUNT_TOO_LOW: {
       title: 'Số lượng quá nhỏ',
       getDescription: (minAmount, emoji) => `Số lượng coin tối thiểu là ${minAmount.toLocaleString()} ${emoji}.`
-    },
-    AMOUNT_TOO_HIGH: {
-      title: 'Số lượng quá lớn',
-      getDescription: (maxAmount, emoji) => `Số lượng coin tối đa là ${maxAmount.toLocaleString()} ${emoji}.`
     },
     INSUFFICIENT_BALANCE: {
       title: 'Không đủ coin',

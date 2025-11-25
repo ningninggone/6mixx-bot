@@ -43,12 +43,6 @@ export function validateAddAmount(amount) {
     };
   }
 
-  if (amount > ADD_CONFIG.MAX_ADD_AMOUNT) {
-    return {
-      success: false,
-      error: `Số lượng coin tối đa là ${ADD_CONFIG.MAX_ADD_AMOUNT.toLocaleString()}`
-    };
-  }
 
   return { success: true };
 }
@@ -81,12 +75,6 @@ export function validateRemoveAmount(amount) {
     };
   }
 
-  if (amount > REMOVE_CONFIG.MAX_REMOVE_AMOUNT) {
-    return {
-      success: false,
-      error: `Số lượng coin tối đa là ${REMOVE_CONFIG.MAX_REMOVE_AMOUNT.toLocaleString()}`
-    };
-  }
 
   return { success: true };
 }

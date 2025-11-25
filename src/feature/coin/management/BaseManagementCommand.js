@@ -104,9 +104,6 @@ export class BaseManagementCommand {
           case 'Số lượng coin tối thiểu là 1':
             embed = createErrorEmbed(getUnifiedErrorEmbed(this.operation, 'AMOUNT_TOO_LOW', { minAmount: 1 }));
             break;
-          case 'Số lượng coin tối đa là 10,000,000':
-            embed = createErrorEmbed(getUnifiedErrorEmbed(this.operation, 'AMOUNT_TOO_HIGH', { maxAmount: 10000000 }));
-            break;
           case 'Người dùng không đủ coin để bớt':
             embed = createErrorEmbed(getUnifiedErrorEmbed(this.operation, 'INSUFFICIENT_BALANCE'));
             break;
