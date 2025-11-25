@@ -33,7 +33,8 @@ class ShopHandler {
 
     try {
       // Handle shop navigation
-      if (customId.startsWith('shop_nav_')) {
+      if (customId.startsWith('shop_nav_') || customId.startsWith('shop_first_') || customId.startsWith('shop_prev_') ||
+          customId.startsWith('shop_next_') || customId.startsWith('shop_last_')) {
         return await this.handleShopNavigation(interaction, customId);
       }
 
@@ -110,25 +111,161 @@ class ShopHandler {
 
     try {
       const parts = customId.split('_');
-      const action = parts[2]; // nav action (first, prev, next, last)
+      let action, subcategoryId;
 
-      // For now, just acknowledge navigation
-      // This would be implemented based on current shop state
-      logger.info('Shop navigation handled', {
+      // Parse different customId formats
+      if (customId.startsWith('shop_nav_')) {
+        // shop_nav_[action]_[userId] format
+        action = parts[2];
+        // subcategoryId will be determined from context
+      } else {
+        // shop_[action]_[subcategoryId] format (old format)
+        action = parts[1];
+        subcategoryId = parts[2];
+      }
+
+      if (!action) {
+        logger.warn('Invalid navigation action', { customId });
+        return true;
+      }
+
+      // Parse current page from embed footer
+      const embedFooter = interaction.message.embeds[0]?.footer?.text || '';
+      const pageMatch = embedFooter.match(/Trang (\d+)\/(\d+)/);
+      if (!pageMatch) {
+        logger.warn('Could not parse current page from embed', { embedFooter });
+        return true;
+      }
+
+      const currentPage = parseInt(pageMatch[1]);
+      const totalPages = parseInt(pageMatch[2]);
+
+      // Calculate new page
+      let newPage = currentPage;
+      switch (action) {
+        case 'first':
+          newPage = 1;
+          break;
+        case 'prev':
+          newPage = Math.max(1, currentPage - 1);
+          break;
+        case 'next':
+          newPage = Math.min(totalPages, currentPage + 1);
+          break;
+        case 'last':
+          newPage = totalPages;
+          break;
+        default:
+          logger.warn('Unknown navigation action', { action });
+          return true;
+      }
+
+      // If page didn't change, do nothing
+      if (newPage === currentPage) {
+        return true;
+      }
+
+      // Get subcategoryId from embed title if not already parsed
+      if (!subcategoryId) {
+        // Parse from embed title: "Cửa hàng MixxShop - [Category]"
+        const embedTitle = interaction.message.embeds[0]?.title || '';
+        const titleMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
+        if (!titleMatch) {
+          logger.warn('Could not parse category from embed title', { embedTitle });
+          return true;
+        }
+
+        const categoryName = titleMatch[1];
+
+        // Get category and subcategories to find subcategoryId
+        const categoriesResult = await shopService.getCategories();
+        if (!categoriesResult.success) {
+          logger.warn('Could not get categories for navigation');
+          return true;
+        }
+
+        const category = categoriesResult.categories.find(cat =>
+          cat.name.toLowerCase() === categoryName.toLowerCase()
+        );
+
+        if (!category) {
+          logger.warn('Category not found', { categoryName });
+          return true;
+        }
+
+        const subcategoriesResult = await shopService.getSubcategories(category._id);
+        if (!subcategoriesResult.success || subcategoriesResult.subcategories.length === 0) {
+          logger.warn('Could not get subcategories for navigation');
+          return true;
+        }
+
+        // Use first subcategory (this matches the current behavior)
+        subcategoryId = subcategoriesResult.subcategories[0]._id.toString();
+      }
+
+      // Load products for new page
+      const productsResult = await shopService.getProducts(subcategoryId, newPage);
+      if (!productsResult.success) {
+        await interaction.editReply({
+          embeds: [{
+            title: '❌ Lỗi',
+            description: 'Không thể tải sản phẩm.',
+            color: 0xFF0000
+          }],
+          components: []
+        });
+        return;
+      }
+
+      const { products, totalPages: updatedTotalPages } = productsResult.data;
+
+      // Add versions to products
+      for (const product of products) {
+        if (product.hasVersions) {
+          const versionsResult = await shopService.getProductVersions(product._id);
+          if (versionsResult.success) {
+            product.versions = versionsResult.versions.map(v => v.versionName);
+          }
+        }
+      }
+
+      // Get category info for embed
+      const embedTitle = interaction.message.embeds[0]?.title || '';
+      const titleMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
+      const categoryName = titleMatch ? titleMatch[1] : 'MixxShop';
+
+      // Create updated embed
+      const embed = createShopEmbed(products, categoryName, 'Sản phẩm', newPage, updatedTotalPages);
+
+      // Create navigation components
+      const navigationButtons = updatedTotalPages > 1 ? this.createShopNavigationButtons(newPage, updatedTotalPages, subcategoryId) : [];
+
+      // Keep subcategory select if it exists in current components
+      const currentComponents = interaction.message.components || [];
+      const subcategorySelect = currentComponents.find(comp =>
+        comp.components?.[0]?.customId === 'shop_subcategory_select'
+      );
+
+      const components = [];
+      if (subcategorySelect) {
+        components.push(subcategorySelect);
+      }
+      components.push(...navigationButtons);
+
+      await interaction.editReply({
+        embeds: [embed],
+        components: components
+      });
+
+      logger.info('Shop navigation completed', {
         action,
+        subcategoryId,
+        fromPage: currentPage,
+        toPage: newPage,
+        totalPages: updatedTotalPages,
         userId: interaction.user.id,
         module: 'ShopHandler',
         function: 'handleShopNavigation'
-      });
-
-      // Update embed with new page
-      await interaction.editReply({
-        embeds: [{
-          title: '🏪 MixxShop',
-          description: 'Navigation feature coming soon!',
-          color: 0x00FF00
-        }],
-        components: []
       });
 
       return true;
@@ -274,7 +411,7 @@ class ShopHandler {
 
       // Create components: subcategory select + navigation buttons
       const subcategorySelect = this.createSubcategorySelect(subcategories, subcategoryId);
-      const navigationButtons = totalPages > 1 ? this.createShopNavigationButtons(1, totalPages) : [];
+      const navigationButtons = totalPages > 1 ? this.createShopNavigationButtons(1, totalPages, subcategoryId) : [];
 
       const components = [...subcategorySelect, ...navigationButtons];
 
@@ -534,16 +671,20 @@ class ShopHandler {
    * @param {number} totalPages - Total pages
    * @returns {Array} Action rows
    */
-  createShopNavigationButtons(currentPage, totalPages) {
+  createShopNavigationButtons(currentPage, totalPages, subcategoryId = null) {
     if (totalPages <= 1) return [];
 
     const components = [];
     const navButtons = [];
 
+    // Use old format with subcategoryId for compatibility
+    const prefix = subcategoryId ? `shop_` : 'shop_nav_';
+    const suffix = subcategoryId ? `_${subcategoryId}` : '';
+
     // First page button
     navButtons.push(
       new ButtonBuilder()
-        .setCustomId('shop_nav_first')
+        .setCustomId(`${prefix}first${suffix}`)
         .setLabel('⏪ Đầu')
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(currentPage === 1)
@@ -552,7 +693,7 @@ class ShopHandler {
     // Previous page button
     navButtons.push(
       new ButtonBuilder()
-        .setCustomId('shop_nav_prev')
+        .setCustomId(`${prefix}prev${suffix}`)
         .setLabel('⬅️ Trước')
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(currentPage === 1)
@@ -561,7 +702,7 @@ class ShopHandler {
     // Next page button
     navButtons.push(
       new ButtonBuilder()
-        .setCustomId('shop_nav_next')
+        .setCustomId(`${prefix}next${suffix}`)
         .setLabel('Tiếp ➡️')
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(currentPage === totalPages)
@@ -570,7 +711,7 @@ class ShopHandler {
     // Last page button
     navButtons.push(
       new ButtonBuilder()
-        .setCustomId('shop_nav_last')
+        .setCustomId(`${prefix}last${suffix}`)
         .setLabel('Cuối ⏩')
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(currentPage === totalPages)

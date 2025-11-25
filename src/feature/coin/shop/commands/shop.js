@@ -174,7 +174,7 @@ async function showShopByCategoryName(message, categoryName) {
 
   // Create subcategory select menu and navigation components
   const subcategorySelect = shopHandler.createSubcategorySelect(subcategories, defaultSubcategory._id);
-  const navigationButtons = totalPages > 1 ? shopHandler.createShopNavigationButtons(1, totalPages) : [];
+  const navigationButtons = totalPages > 1 ? shopHandler.createShopNavigationButtons(1, totalPages, defaultSubcategory._id) : [];
 
   const components = [...subcategorySelect, ...navigationButtons];
 
