@@ -15,7 +15,6 @@ import { MIXXCOIN_EMOJI } from '../../../../shared/constants/emojis.js';
  */
 async function executeBaloCommand(message, args) {
   try {
-    const userId = message.author.id;
     const categoryName = args[0]?.toLowerCase();
 
     if (!categoryName) {
@@ -44,6 +43,8 @@ async function executeBaloCommand(message, args) {
  * @param {Message} message - Discord message
  */
 async function showBaloCategories(message) {
+  const userId = message.author.id;
+
   // Get user's inventory categories
   const categoriesResult = await shopService.getInventoryCategories(userId);
   if (!categoriesResult.success) {

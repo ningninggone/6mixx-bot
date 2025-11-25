@@ -165,28 +165,8 @@ class ShopHandler {
     try {
       const selectedValue = interaction.values[0];
 
-      if (selectedValue.startsWith('shop_select_subcategory_')) {
-        // Handle subcategory selection
-        const subcategoryId = selectedValue.replace('shop_select_subcategory_', '');
-        await this.handleSubcategorySelection(interaction, subcategoryId);
-      } else {
-        // Handle other selections (placeholder for now)
-        logger.info('Shop selection handled', {
-          selectedValue,
-          userId: interaction.user.id,
-          module: 'ShopHandler',
-          function: 'handleShopSelection'
-        });
-
-        await interaction.editReply({
-          embeds: [{
-            title: '🏪 MixxShop',
-            description: `Tính năng đang phát triển...`,
-            color: 0x00FF00
-          }],
-          components: []
-        });
-      }
+      // Handle subcategory selection (value is subcategoryId.toString())
+      await this.handleSubcategorySelection(interaction, selectedValue);
 
       return true;
     } catch (error) {
@@ -631,10 +611,20 @@ class ShopHandler {
     if (subcategories.length <= 1) return [];
 
     const options = subcategories.map(subcategory => {
-      return new StringSelectMenuOptionBuilder()
-        .setLabel(subcategory.name)
-        .setValue(`shop_select_subcategory_${subcategory._id}`)
-        .setDefault(subcategory._id === defaultSubcategoryId);
+      // Truncate name if too long for select option (max 100 chars)
+      const label = subcategory.name.length > 100 ? subcategory.name.substring(0, 97) + '...' : subcategory.name;
+      const value = subcategory._id.toString();
+      const isSelected = defaultSubcategoryId && value === defaultSubcategoryId.toString();
+
+      const option = new StringSelectMenuOptionBuilder()
+        .setLabel(label)
+        .setValue(value);
+
+      if (isSelected) {
+        option.setDefault(true);
+      }
+
+      return option;
     });
 
     const selectMenu = new StringSelectMenuBuilder()
