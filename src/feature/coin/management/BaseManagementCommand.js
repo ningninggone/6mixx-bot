@@ -160,7 +160,7 @@ export class BaseManagementCommand {
 
           const cancelEmbed = createErrorEmbed({
             title: 'Giao dịch đã bị hủy',
-            description: `Giao dịch ${this.operation === 'ADD' ? 'thêm' : 'bớt'} coin đã tự động hủy do không có phản hồi.`
+            description: `Giao dịch ${this.operation === 'ADD' ? 'cộng' : 'trừ'} tiền đã tự động hủy do không có phản hồi.`
           });
 
           await replyMessage.edit({
