@@ -5,6 +5,7 @@
 
 import { vipRepository } from './VipRepository.js';
 import { getVipLevelsForDisplay, getNextVipLevel } from '../../../database/data/vip.js';
+import { getVipLevelByUserLevel } from '../../../shared/constants/vip.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 /**
@@ -59,20 +60,28 @@ class VipService {
       const currentLevel = userInfo.vipLevel;
       const currentCoins = userInfo.coins;
 
-      // Get next VIP level info
-      const targetVip = getNextVipLevel(currentLevel);
+      // Determine target VIP level
+      let targetVip;
+      if (targetLevel === null) {
+        // Auto-upgrade to next level
+        targetVip = getNextVipLevel(currentLevel);
+      } else {
+        // Validate specific target level
+        targetVip = getVipLevelByUserLevel(targetLevel);
+        // Check if target level is valid next level
+        const nextVip = getNextVipLevel(currentLevel);
+        if (!targetVip || !nextVip || targetVip.level !== nextVip.level) {
+          return {
+            success: false,
+            error: 'INVALID_VIP_LEVEL'
+          };
+        }
+      }
 
       if (!targetVip) {
         return {
           success: false,
           error: 'ALREADY_MAX_LEVEL'
-        };
-      }
-
-      if (targetVip.level !== targetLevel) {
-        return {
-          success: false,
-          error: 'INVALID_VIP_LEVEL'
         };
       }
 
@@ -107,10 +116,10 @@ class VipService {
    * Process VIP upgrade
    * @param {string} userId - User ID
    * @param {number} targetLevel - Target VIP level
-   * @param {string} guildId - Guild ID for role management
+   * @param {Guild} guild - Discord guild object for role management
    * @returns {Promise<{success: boolean, newLevel?: number, cost?: number, newBalance?: number, transactionId?: string, error?: string}>}
    */
-  async processVipUpgrade(userId, targetLevel, guildId) {
+  async processVipUpgrade(userId, targetLevel, guild) {
     try {
       // Validate upgrade first
       const validation = await this.validateVipUpgrade(userId, targetLevel);
@@ -131,13 +140,13 @@ class VipService {
       }
 
       // Update Discord role (async, don't wait for completion)
-      vipRepository.updateUserVipRole(guildId, userId, targetLevel, currentLevel)
+      vipRepository.updateUserVipRole(guild, userId, targetLevel, currentLevel)
         .then(roleResult => {
           if (!roleResult.success) {
             logger.warn('VIP role update failed, but upgrade was successful', {
               userId,
               targetLevel,
-              guildId,
+              guildId: guild?.id,
               error: roleResult.error
             });
           }
@@ -146,7 +155,7 @@ class VipService {
           logger.warn('VIP role update threw exception', {
             userId,
             targetLevel,
-            guildId,
+            guildId: guild?.id,
             error: roleError.message
           });
         });
@@ -157,7 +166,7 @@ class VipService {
         upgradeCost,
         newBalance: upgradeResult.newBalance,
         transactionId: upgradeResult.transactionId,
-        guildId,
+        guildId: guild?.id,
         module: 'VipService',
         function: 'processVipUpgrade'
       });
@@ -173,7 +182,7 @@ class VipService {
       logger.error('Error processing VIP upgrade', error, {
         userId,
         targetLevel,
-        guildId,
+        guildId: guild?.id,
         module: 'VipService',
         function: 'processVipUpgrade'
       });

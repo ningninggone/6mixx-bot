@@ -206,7 +206,16 @@ class VipHandler {
    * @returns {Promise<boolean>}
    */
   async handleVipUpgradeRequest(interaction, customId) {
-    await interaction.deferUpdate();
+    try {
+      await interaction.deferUpdate();
+    } catch (deferError) {
+      logger.warn('Failed to defer update, interaction may be expired', {
+        customId,
+        userId: interaction.user?.id,
+        error: deferError.message
+      });
+      return true; // Don't process further if defer failed
+    }
 
     try {
       const parts = customId.split('_');
@@ -307,7 +316,16 @@ class VipHandler {
    * @returns {Promise<boolean>}
    */
   async handleVipUpgradeConfirmation(interaction, customId) {
-    await interaction.deferUpdate();
+    try {
+      await interaction.deferUpdate();
+    } catch (deferError) {
+      logger.warn('Failed to defer update, interaction may be expired', {
+        customId,
+        userId: interaction.user?.id,
+        error: deferError.message
+      });
+      return true; // Don't process further if defer failed
+    }
 
     try {
       const parts = customId.split('_');
@@ -328,8 +346,8 @@ class VipHandler {
       }
 
       // Process upgrade
-      const guildId = interaction.guild?.id || interaction.guildId;
-      const result = await vipService.processVipUpgrade(userId, targetLevel, guildId);
+      const guild = interaction.guild;
+      const result = await vipService.processVipUpgrade(userId, targetLevel, guild);
 
       if (result.success) {
         const successEmbed = createVipUpgradeSuccessEmbed({
@@ -370,7 +388,16 @@ class VipHandler {
    * @returns {Promise<boolean>}
    */
   async handleVipUpgradeCancellation(interaction, customId) {
-    await interaction.deferUpdate();
+    try {
+      await interaction.deferUpdate();
+    } catch (deferError) {
+      logger.warn('Failed to defer update, interaction may be expired', {
+        customId,
+        userId: interaction.user?.id,
+        error: deferError.message
+      });
+      return true; // Don't process further if defer failed
+    }
 
     try {
       const parts = customId.split('_');

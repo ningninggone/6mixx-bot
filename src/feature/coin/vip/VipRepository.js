@@ -124,16 +124,28 @@ class VipRepository {
 
   /**
    * Update user's Discord role based on VIP level
-   * @param {string} guildId - Guild ID
+   * @param {Guild} guild - Discord guild object
    * @param {string} userId - User ID
    * @param {number} newVipLevel - New VIP level
    * @param {number} oldVipLevel - Old VIP level (optional)
    * @returns {Promise<{success: boolean, error?: string}>}
    */
-  async updateUserVipRole(guildId, userId, newVipLevel, oldVipLevel = null) {
+  async updateUserVipRole(guild, userId, newVipLevel, oldVipLevel = null) {
     try {
+      // Check if guild is available
+      if (!guild) {
+        logger.warn('Guild not available for VIP role update', {
+          userId,
+          newVipLevel,
+          oldVipLevel,
+          module: 'VipRepository',
+          function: 'updateUserVipRole'
+        });
+        return { success: false, error: 'GUILD_NOT_AVAILABLE' };
+      }
+
       logger.info('VIP role update requested', {
-        guildId,
+        guildId: guild.id,
         userId,
         oldVipLevel,
         newVipLevel,
@@ -141,17 +153,18 @@ class VipRepository {
         function: 'updateUserVipRole'
       });
 
-      // Import Discord client dynamically
-      const { client } = await import('../../../index.js');
-
-      // Fetch guild and member
-      const guild = await client.guilds.fetch(guildId);
+      // Fetch member from guild
       const member = await guild.members.fetch(userId);
 
       // Get VIP level data
       const { getVipLevelByUserLevel } = await import('../../../shared/constants/vip.js');
       const newVipData = getVipLevelByUserLevel(newVipLevel);
       const oldVipData = oldVipLevel !== null ? getVipLevelByUserLevel(oldVipLevel) : null;
+
+      logger.info('VIP role data', {
+        newVipData: { level: newVipData?.level, roleId: newVipData?.roleId },
+        oldVipData: { level: oldVipData?.level, roleId: oldVipData?.roleId }
+      });
 
       // Remove old VIP role if exists
       if (oldVipData?.roleId) {
@@ -184,7 +197,7 @@ class VipRepository {
       return { success: true };
     } catch (error) {
       logger.error('Error updating VIP role', error, {
-        guildId,
+        guildId: guild?.id,
         userId,
         oldVipLevel,
         newVipLevel,
