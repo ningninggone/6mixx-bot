@@ -172,9 +172,9 @@ async function showShopByCategoryName(message, categoryName) {
   // Create embed using the old shop format
   const embed = createShopEmbed(products, category.name, defaultSubcategory.name, 1, totalPages);
 
-  // Create subcategory select menu and navigation components
+  // Create subcategory select menu and navigation components (always show navigation, just disable when needed)
   const subcategorySelect = shopHandler.createSubcategorySelect(subcategories, defaultSubcategory._id);
-  const navigationButtons = totalPages > 1 ? shopHandler.createShopNavigationButtons(1, totalPages, defaultSubcategory._id) : [];
+  const navigationButtons = shopHandler.createShopNavigationButtons(1, totalPages, defaultSubcategory._id);
 
   const components = [...subcategorySelect, ...navigationButtons];
 

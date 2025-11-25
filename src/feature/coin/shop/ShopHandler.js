@@ -237,8 +237,8 @@ class ShopHandler {
       // Create updated embed
       const embed = createShopEmbed(products, categoryName, 'Sản phẩm', newPage, updatedTotalPages);
 
-      // Create navigation components
-      const navigationButtons = updatedTotalPages > 1 ? this.createShopNavigationButtons(newPage, updatedTotalPages, subcategoryId) : [];
+      // Create navigation components (always show navigation, just disable when needed)
+      const navigationButtons = this.createShopNavigationButtons(newPage, updatedTotalPages, subcategoryId);
 
       // Keep subcategory select if it exists in current components
       const currentComponents = interaction.message.components || [];
@@ -409,9 +409,9 @@ class ShopHandler {
       // Create embed
       const embed = createShopEmbed(products, categoryName, subcategoryName, 1, totalPages);
 
-      // Create components: subcategory select + navigation buttons
+      // Create components: subcategory select + navigation buttons (always show navigation, just disable when needed)
       const subcategorySelect = this.createSubcategorySelect(subcategories, subcategoryId);
-      const navigationButtons = totalPages > 1 ? this.createShopNavigationButtons(1, totalPages, subcategoryId) : [];
+      const navigationButtons = this.createShopNavigationButtons(1, totalPages, subcategoryId);
 
       const components = [...subcategorySelect, ...navigationButtons];
 
@@ -672,8 +672,6 @@ class ShopHandler {
    * @returns {Array} Action rows
    */
   createShopNavigationButtons(currentPage, totalPages, subcategoryId = null) {
-    if (totalPages <= 1) return [];
-
     const components = [];
     const navButtons = [];
 
