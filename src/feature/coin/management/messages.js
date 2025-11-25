@@ -431,3 +431,131 @@ export function getRemoveErrorEmbed(errorType, context = {}) {
     fields: context.fields || []
   };
 }
+
+// ============================================
+// UNIFIED MESSAGE FUNCTIONS
+// ============================================
+
+/**
+ * Get unified confirm embed data for both ADD and REMOVE operations
+ * @param {string} operation - 'ADD' or 'REMOVE'
+ * @param {Object} params - Parameters
+ * @param {string} params.admin - Admin mention
+ * @param {string} params.target - Target user mention
+ * @param {number} params.amount - Amount
+ * @param {number} params.newBalance - New balance after operation
+ * @returns {Object} Embed data
+ */
+export function getUnifiedConfirmEmbed(operation, { admin, target, amount, newBalance }) {
+  const messages = operation === 'ADD' ? ADD_MESSAGES : REMOVE_MESSAGES;
+  const emoji = MIXXCOIN_EMOJI;
+
+  return {
+    title: messages.INFO.CONFIRM_ADD.title, // Same title for both
+    description: messages.INFO.CONFIRM_ADD.description,
+    fields: [
+      {
+        name: messages.SUCCESS.CONFIRM_ADMIN_FIELD.name,
+        value: messages.SUCCESS.CONFIRM_ADMIN_FIELD.getValue(admin),
+        inline: false
+      },
+      {
+        name: messages.SUCCESS.CONFIRM_TARGET_FIELD.name,
+        value: messages.SUCCESS.CONFIRM_TARGET_FIELD.getValue(target),
+        inline: false
+      },
+      {
+        name: messages.SUCCESS.CONFIRM_AMOUNT_FIELD.name,
+        value: messages.SUCCESS.CONFIRM_AMOUNT_FIELD.getValue(amount, emoji),
+        inline: false
+      },
+      {
+        name: messages.SUCCESS.CONFIRM_NEW_BALANCE_FIELD.name,
+        value: messages.SUCCESS.CONFIRM_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
+        inline: false
+      }
+    ]
+  };
+}
+
+/**
+ * Get unified success embed data for both ADD and REMOVE operations
+ * @param {string} operation - 'ADD' or 'REMOVE'
+ * @param {Object} params - Parameters
+ * @param {string} params.admin - Admin mention
+ * @param {string} params.target - Target user mention
+ * @param {number} params.amount - Amount
+ * @param {number} params.newBalance - New balance after operation
+ * @param {string} params.transactionId - Transaction ID
+ * @returns {Object} Embed data
+ */
+export function getUnifiedSuccessEmbed(operation, { admin, target, amount, newBalance, transactionId }) {
+  const messages = operation === 'ADD' ? ADD_MESSAGES : REMOVE_MESSAGES;
+  const emoji = MIXXCOIN_EMOJI;
+
+  return {
+    title: messages.SUCCESS.ADD_COMPLETED.title, // Same title structure
+    description: operation === 'ADD'
+      ? 'Đã thêm coin vào tài khoản thành công.'
+      : 'Đã bớt coin từ tài khoản thành công.',
+    fields: [
+      {
+        name: messages.SUCCESS.SUCCESS_ADMIN_FIELD.name,
+        value: messages.SUCCESS.SUCCESS_ADMIN_FIELD.getValue(admin),
+        inline: false
+      },
+      {
+        name: messages.SUCCESS.SUCCESS_TARGET_FIELD.name,
+        value: messages.SUCCESS.SUCCESS_TARGET_FIELD.getValue(target),
+        inline: false
+      },
+      {
+        name: messages.SUCCESS.SUCCESS_AMOUNT_FIELD.name,
+        value: messages.SUCCESS.SUCCESS_AMOUNT_FIELD.getValue(amount, emoji),
+        inline: false
+      },
+      {
+        name: messages.SUCCESS.SUCCESS_NEW_BALANCE_FIELD.name,
+        value: messages.SUCCESS.SUCCESS_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
+        inline: false
+      },
+      {
+        name: messages.SUCCESS.SUCCESS_TRANSACTION_FIELD.name,
+        value: messages.SUCCESS.SUCCESS_TRANSACTION_FIELD.getValue(transactionId),
+        inline: false
+      }
+    ]
+  };
+}
+
+/**
+ * Get unified error embed data for both ADD and REMOVE operations
+ * @param {string} operation - 'ADD' or 'REMOVE'
+ * @param {string} errorType - Error type key
+ * @param {Object} context - Additional context
+ * @returns {Object} Embed data
+ */
+export function getUnifiedErrorEmbed(operation, errorType, context = {}) {
+  const messages = operation === 'ADD' ? ADD_MESSAGES : REMOVE_MESSAGES;
+  const errorConfig = messages.ERRORS[errorType];
+
+  if (!errorConfig) {
+    return getUnifiedErrorEmbed(operation, 'UNKNOWN_ERROR');
+  }
+
+  let description = errorConfig.description;
+
+  // Handle dynamic descriptions
+  if (typeof errorConfig.getDescription === 'function') {
+    description = errorConfig.getDescription(
+      context.minAmount || context.maxAmount,
+      MIXXCOIN_EMOJI
+    );
+  }
+
+  return {
+    title: errorConfig.title,
+    description: description,
+    fields: context.fields || []
+  };
+}

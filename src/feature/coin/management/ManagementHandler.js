@@ -6,10 +6,8 @@
 import { logger } from '../../../shared/utils/logger.js';
 import { managementService } from './ManagementService.js';
 import {
-  getAddSuccessEmbed,
-  getAddErrorEmbed,
-  getRemoveSuccessEmbed,
-  getRemoveErrorEmbed
+  getUnifiedSuccessEmbed,
+  getUnifiedErrorEmbed
 } from './messages.js';
 import { createSuccessEmbed, createErrorEmbed } from '../../../shared/utils/embed.js';
 
@@ -30,44 +28,50 @@ class ManagementHandler {
 
     // Handle add operations
     if (customId.startsWith('add_confirm_')) {
-      await this.handleAddConfirm(interaction);
+      await this.handleGenericConfirm(interaction, 'ADD', 'thêm coin', ManagementHandler.addTimeouts);
       return true;
     }
 
     if (customId.startsWith('add_cancel_')) {
-      await this.handleAddCancel(interaction);
+      await this.handleGenericCancel(interaction, 'ADD', 'thêm coin', ManagementHandler.addTimeouts);
       return true;
     }
 
     // Handle remove operations
     if (customId.startsWith('remove_confirm_')) {
-      await this.handleRemoveConfirm(interaction);
+      await this.handleGenericConfirm(interaction, 'REMOVE', 'bớt coin', ManagementHandler.removeTimeouts);
       return true;
     }
 
     if (customId.startsWith('remove_cancel_')) {
-      await this.handleRemoveCancel(interaction);
+      await this.handleGenericCancel(interaction, 'REMOVE', 'bớt coin', ManagementHandler.removeTimeouts);
       return true;
     }
 
     return false;
   }
 
+
+
   /**
-   * Handle add confirmation
-   * @param {ButtonInteraction} interaction - Button interaction
+   * Generic confirm handler for both ADD and REMOVE operations
+   * @param {ButtonInteraction} interaction - Discord button interaction
+   * @param {string} operation - 'ADD' or 'REMOVE'
+   * @param {string} operationName - Display name for operation
+   * @param {Map} timeoutMap - Timeout map to use
    */
-  async handleAddConfirm(interaction) {
+  async handleGenericConfirm(interaction, operation, operationName, timeoutMap) {
     await interaction.deferUpdate();
 
     try {
       const parts = interaction.customId.split('_');
       if (parts.length !== 5) {
-        logger.warn('Invalid add confirm customId format', {
+        logger.warn(`Invalid ${operation.toLowerCase()} confirm customId format`, {
           customId: interaction.customId,
           parts: parts.length,
-          module: 'AddHandler',
-          function: 'handleAddConfirm'
+          operation,
+          module: 'ManagementHandler',
+          function: 'handleGenericConfirm'
         });
         return;
       }
@@ -77,69 +81,72 @@ class ManagementHandler {
 
       // Security check: only initiator can confirm
       if (interaction.user.id !== adminId) {
-        logger.warn('Non-admin tried to confirm add', {
+        logger.warn(`Non-admin tried to confirm ${operation.toLowerCase()}`, {
           adminId,
           targetUserId,
           amount,
           unauthorizedUserId: interaction.user.id,
-          module: 'AddHandler',
-          function: 'handleAddConfirm'
+          operation,
+          module: 'ManagementHandler',
+          function: 'handleGenericConfirm'
         });
-
         // Silently ignore
         return;
       }
 
-      logger.info('Processing add confirmation', {
+      logger.info(`Processing ${operation.toLowerCase()} confirmation`, {
         adminId,
         targetUserId,
         amount,
         messageId: interaction.message.id,
-        module: 'AddHandler',
-        function: 'handleAddConfirm'
+        operation,
+        module: 'ManagementHandler',
+        function: 'handleGenericConfirm'
       });
 
       // Clear auto-cancel timeout
-      const timeoutId = ManagementHandler.addTimeouts?.get(interaction.message.id);
+      const timeoutId = timeoutMap.get(interaction.message.id);
       if (timeoutId) {
         clearTimeout(timeoutId);
-        ManagementHandler.addTimeouts.delete(interaction.message.id);
+        timeoutMap.delete(interaction.message.id);
 
-        logger.info('Cleared auto-cancel timeout', {
+        logger.info(`Cleared auto-cancel timeout for ${operation.toLowerCase()}`, {
           messageId: interaction.message.id,
-          module: 'AddHandler',
-          function: 'handleAddConfirm'
+          operation,
+          module: 'ManagementHandler',
+          function: 'handleGenericConfirm'
         });
       }
 
-      // Execute add operation
+      // Execute operation
       const result = await managementService.confirmManagementOperation(
         adminId,
         targetUserId,
         amount,
-        'ADD'
+        operation
       );
 
       if (result.success) {
         const { transactionId, newBalance } = result.data;
 
-        logger.info('Add operation successful', {
+        logger.info(`${operation} operation successful`, {
           adminId,
           targetUserId,
           amount,
           newBalance,
           transactionId,
-          module: 'AddHandler',
-          function: 'handleAddConfirm'
+          operation,
+          module: 'ManagementHandler',
+          function: 'handleGenericConfirm'
         });
 
         // Update with success embed
         const successEmbed = createSuccessEmbed(
-          getAddSuccessEmbed({
+          getUnifiedSuccessEmbed(operation, {
             admin: `<@${adminId}>`,
             target: `<@${targetUserId}>`,
-            amount,
-            newBalance,
+            amount: amount,
+            newBalance: newBalance,
             transactionId
           })
         );
@@ -149,23 +156,24 @@ class ManagementHandler {
           components: []
         });
       } else {
-        logger.error('Add operation failed', result.error, {
+        logger.error(`${operation} operation failed`, result.error, {
           adminId,
           targetUserId,
           amount,
-          module: 'AddHandler',
-          function: 'handleAddConfirm',
-          errorType: result.error
+          operation,
+          module: 'ManagementHandler',
+          function: 'handleGenericConfirm',
+          errorType: `${operation}_EXECUTION_ERROR`
         });
 
         // Update with error embed
         let errorEmbed;
         switch (result.error) {
-          case 'ADD_OPERATION_ERROR':
-            errorEmbed = createErrorEmbed(getAddErrorEmbed('TRANSACTION_FAILED'));
+          case `${operation}_OPERATION_ERROR`:
+            errorEmbed = createErrorEmbed(getUnifiedErrorEmbed(operation, 'TRANSACTION_FAILED'));
             break;
           default:
-            errorEmbed = createErrorEmbed(getAddErrorEmbed('UNKNOWN_ERROR'));
+            errorEmbed = createErrorEmbed(getUnifiedErrorEmbed(operation, 'UNKNOWN_ERROR'));
         }
 
         if (interaction.deferred) {
@@ -181,16 +189,17 @@ class ManagementHandler {
         }
       }
     } catch (error) {
-      logger.error('Error handling add confirmation', error, {
+      logger.error(`Error handling ${operation.toLowerCase()} confirmation`, error, {
         customId: interaction.customId,
         userId: interaction.user.id,
-        module: 'AddHandler',
-        function: 'handleAddConfirm',
+        operation,
+        module: 'ManagementHandler',
+        function: 'handleGenericConfirm',
         errorType: 'CONFIRMATION_ERROR'
       });
 
       try {
-        const errorEmbed = createErrorEmbed(getAddErrorEmbed('UNKNOWN_ERROR'));
+        const errorEmbed = createErrorEmbed(getUnifiedErrorEmbed(operation, 'UNKNOWN_ERROR'));
 
         if (interaction.deferred) {
           await interaction.editReply({
@@ -204,30 +213,35 @@ class ManagementHandler {
           });
         }
       } catch (updateError) {
-        logger.error('Failed to update interaction after error', updateError, {
+        logger.error(`Failed to update interaction after ${operation.toLowerCase()} error`, updateError, {
           customId: interaction.customId,
-          module: 'AddHandler',
-          function: 'handleAddConfirm'
+          operation,
+          module: 'ManagementHandler',
+          function: 'handleGenericConfirm'
         });
       }
     }
   }
 
   /**
-   * Handle add cancellation
-   * @param {ButtonInteraction} interaction - Button interaction
+   * Generic cancel handler for both ADD and REMOVE operations
+   * @param {ButtonInteraction} interaction - Discord button interaction
+   * @param {string} operation - 'ADD' or 'REMOVE'
+   * @param {string} operationName - Display name for operation
+   * @param {Map} timeoutMap - Timeout map to use
    */
-  async handleAddCancel(interaction) {
+  async handleGenericCancel(interaction, operation, operationName, timeoutMap) {
     await interaction.deferUpdate();
 
     try {
       const parts = interaction.customId.split('_');
       if (parts.length !== 3) {
-        logger.warn('Invalid add cancel customId format', {
+        logger.warn(`Invalid ${operation.toLowerCase()} cancel customId format`, {
           customId: interaction.customId,
           parts: parts.length,
-          module: 'AddHandler',
-          function: 'handleAddCancel'
+          operation,
+          module: 'ManagementHandler',
+          function: 'handleGenericCancel'
         });
         return;
       }
@@ -236,35 +250,36 @@ class ManagementHandler {
 
       // Security check: only initiator can cancel
       if (interaction.user.id !== adminId) {
-        logger.warn('Non-admin tried to cancel add', {
+        logger.warn(`Non-admin tried to cancel ${operation.toLowerCase()}`, {
           adminId,
           unauthorizedUserId: interaction.user.id,
-          module: 'AddHandler',
-          function: 'handleAddCancel'
+          operation,
+          module: 'ManagementHandler',
+          function: 'handleGenericCancel'
         });
-
         // Silently ignore
         return;
       }
 
-      logger.info('Processing add cancellation', {
+      logger.info(`Processing ${operation.toLowerCase()} cancellation`, {
         adminId,
         messageId: interaction.message.id,
-        module: 'AddHandler',
-        function: 'handleAddCancel'
+        operation,
+        module: 'ManagementHandler',
+        function: 'handleGenericCancel'
       });
 
       // Clear auto-cancel timeout
-      const timeoutId = ManagementHandler.addTimeouts?.get(interaction.message.id);
+      const timeoutId = timeoutMap.get(interaction.message.id);
       if (timeoutId) {
         clearTimeout(timeoutId);
-        ManagementHandler.addTimeouts.delete(interaction.message.id);
+        timeoutMap.delete(interaction.message.id);
       }
 
       // Update with cancel embed
       const cancelEmbed = createErrorEmbed({
         title: 'Giao dịch đã bị hủy',
-        description: 'Giao dịch thêm coin đã được hủy bởi người thực hiện.'
+        description: `Giao dịch ${operationName} đã được hủy bởi người thực hiện.`
       });
 
       await interaction.editReply({
@@ -272,164 +287,20 @@ class ManagementHandler {
         components: []
       });
     } catch (error) {
-      logger.error('Error handling add cancellation', error, {
+      logger.error(`Error handling ${operation.toLowerCase()} cancellation`, error, {
         customId: interaction.customId,
         userId: interaction.user.id,
-        module: 'AddHandler',
-        function: 'handleAddCancel',
+        operation,
+        module: 'ManagementHandler',
+        function: 'handleGenericCancel',
         errorType: 'CANCELLATION_ERROR'
       });
 
       try {
-        const errorEmbed = createErrorEmbed(getAddErrorEmbed('UNKNOWN_ERROR'));
-
-        if (interaction.deferred) {
-          await interaction.editReply({
-            embeds: [errorEmbed],
-            components: []
-          });
-        }
-      } catch (updateError) {
-        logger.error('Failed to update interaction after cancel error', updateError, {
-          customId: interaction.customId,
-          module: 'AddHandler',
-          function: 'handleAddCancel'
-        });
-      }
-    }
-  }
-
-  /**
-   * Handle remove confirmation
-   * @param {ButtonInteraction} interaction - Button interaction
-   */
-  async handleRemoveConfirm(interaction) {
-    await interaction.deferUpdate();
-
-    try {
-      const parts = interaction.customId.split('_');
-      if (parts.length !== 5) {
-        logger.warn('Invalid remove confirm customId format', {
-          customId: interaction.customId,
-          module: 'AdminHandler',
-          function: 'handleRemoveConfirm'
-        });
-        return;
-      }
-
-      const [, , adminId, targetUserId, amountStr] = parts;
-
-      // Validate parameters
-      if (adminId !== interaction.user.id) {
-        logger.warn('Unauthorized remove confirmation attempt', {
-          customId: interaction.customId,
-          attemptingUser: interaction.user.id,
-          authorizedUser: adminId,
-          module: 'AdminHandler',
-          function: 'handleRemoveConfirm'
-        });
-
-        const errorEmbed = createErrorEmbed(getRemoveErrorEmbed('NO_PERMISSION'));
-        await interaction.editReply({
-          embeds: [errorEmbed],
-          components: []
-        });
-        return;
-      }
-
-      const amount = parseInt(amountStr);
-      if (isNaN(amount) || amount <= 0) {
-        logger.warn('Invalid amount in remove confirmation', {
-          customId: interaction.customId,
-          amount: amountStr,
-          module: 'AdminHandler',
-          function: 'handleRemoveConfirm'
-        });
-
-        const errorEmbed = createErrorEmbed(getRemoveErrorEmbed('INVALID_AMOUNT'));
-        await interaction.editReply({
-          embeds: [errorEmbed],
-          components: []
-        });
-        return;
-      }
-
-      // Execute remove
-      const result = await managementService.confirmManagementOperation(
-        adminId,
-        targetUserId,
-        amount,
-        'REMOVE'
-      );
-
-      if (!result.success) {
-        logger.error('Remove operation failed', {
-          adminId,
-          targetUserId,
-          amount,
-          error: result.error,
-          module: 'AdminHandler',
-          function: 'handleRemoveConfirm'
-        });
-
         const errorEmbed = createErrorEmbed({
-          title: 'Lỗi giao dịch',
-          description: result.error || 'Không thể hoàn tất giao dịch bớt coin.'
+          title: 'Lỗi không xác định',
+          description: 'Có lỗi không xác định xảy ra. Vui lòng thử lại.'
         });
-
-        await interaction.editReply({
-          embeds: [errorEmbed],
-          components: []
-        });
-        return;
-      }
-
-      // Clear auto-cancel timeout
-      const timeoutId = ManagementHandler.removeTimeouts?.get(interaction.message.id);
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-        ManagementHandler.removeTimeouts.delete(interaction.message.id);
-      }
-
-      // Update with success embed
-      const adminMention = `<@${adminId}>`;
-      const targetMention = `<@${targetUserId}>`;
-
-      const successEmbed = createSuccessEmbed(
-        getRemoveSuccessEmbed({
-          admin: adminMention,
-          target: targetMention,
-          amount: amount,
-          newBalance: result.data.newBalance,
-          transactionId: result.data.transactionId
-        })
-      );
-
-      await interaction.editReply({
-        embeds: [successEmbed],
-        components: []
-      });
-
-      logger.info('Remove operation completed successfully via button', {
-        adminId,
-        targetUserId,
-        amount,
-        newBalance: result.data.newBalance,
-        transactionId: result.data.transactionId,
-        module: 'AdminHandler',
-        function: 'handleRemoveConfirm'
-      });
-    } catch (error) {
-      logger.error('Error handling remove confirmation', error, {
-        customId: interaction.customId,
-        userId: interaction.user.id,
-        module: 'AdminHandler',
-        function: 'handleRemoveConfirm',
-        errorType: 'CONFIRMATION_ERROR'
-      });
-
-      try {
-        const errorEmbed = createErrorEmbed(getRemoveErrorEmbed('UNKNOWN_ERROR'));
 
         if (interaction.deferred) {
           await interaction.editReply({
@@ -438,94 +309,11 @@ class ManagementHandler {
           });
         }
       } catch (updateError) {
-        logger.error('Failed to update interaction after confirm error', updateError, {
+        logger.error(`Failed to update interaction after ${operation.toLowerCase()} cancel error`, updateError, {
           customId: interaction.customId,
-          module: 'AdminHandler',
-          function: 'handleRemoveConfirm'
-        });
-      }
-    }
-  }
-
-  /**
-   * Handle remove cancellation
-   * @param {ButtonInteraction} interaction - Button interaction
-   */
-  async handleRemoveCancel(interaction) {
-    await interaction.deferUpdate();
-
-    try {
-      const parts = interaction.customId.split('_');
-      if (parts.length !== 3) {
-        logger.warn('Invalid remove cancel customId format', {
-          customId: interaction.customId,
-          module: 'AdminHandler',
-          function: 'handleRemoveCancel'
-        });
-        return;
-      }
-
-      const [, , adminId] = parts;
-
-      // Validate authorization
-      if (adminId !== interaction.user.id) {
-        logger.warn('Unauthorized remove cancellation attempt', {
-          customId: interaction.customId,
-          attemptingUser: interaction.user.id,
-          authorizedUser: adminId,
-          module: 'AdminHandler',
-          function: 'handleRemoveCancel'
-        });
-        return;
-      }
-
-      logger.info('Remove operation cancelled by user', {
-        adminId,
-        customId: interaction.customId,
-        module: 'AdminHandler',
-        function: 'handleRemoveCancel'
-      });
-
-      // Clear auto-cancel timeout
-      const timeoutId = ManagementHandler.removeTimeouts?.get(interaction.message.id);
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-        ManagementHandler.removeTimeouts.delete(interaction.message.id);
-      }
-
-      // Update with cancel embed
-      const cancelEmbed = createErrorEmbed({
-        title: 'Giao dịch đã bị hủy',
-        description: 'Giao dịch bớt coin đã được hủy bởi người thực hiện.'
-      });
-
-      await interaction.editReply({
-        embeds: [cancelEmbed],
-        components: []
-      });
-    } catch (error) {
-      logger.error('Error handling remove cancellation', error, {
-        customId: interaction.customId,
-        userId: interaction.user.id,
-        module: 'AdminHandler',
-        function: 'handleRemoveCancel',
-        errorType: 'CANCELLATION_ERROR'
-      });
-
-      try {
-        const errorEmbed = createErrorEmbed(getRemoveErrorEmbed('UNKNOWN_ERROR'));
-
-        if (interaction.deferred) {
-          await interaction.editReply({
-            embeds: [errorEmbed],
-            components: []
-          });
-        }
-      } catch (updateError) {
-        logger.error('Failed to update interaction after cancel error', updateError, {
-          customId: interaction.customId,
-          module: 'AdminHandler',
-          function: 'handleRemoveCancel'
+          operation,
+          module: 'ManagementHandler',
+          function: 'handleGenericCancel'
         });
       }
     }

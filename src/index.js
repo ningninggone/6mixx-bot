@@ -2,7 +2,6 @@ import { Client, GatewayIntentBits, Collection } from 'discord.js';
 import dotenv from 'dotenv';
 import express from 'express';
 import { connectDatabase } from './database/connection.js';
-import { loadCommands } from './commands/index.js';
 import { loadFeatureCommands } from './feature/index.js';
 import { loadEvents } from './events/index.js';
 import { logger } from './utils/logger.js';
