@@ -154,7 +154,6 @@ export function getAddSuccessEmbed({ admin, target, amount, newBalance, transact
 
   return {
     title: message.ADD_COMPLETED.title,
-    description: 'Đã thêm xu vào tài khoản thành công.',
     fields: [
       {
         name: message.SUCCESS_ADMIN_FIELD.name,
@@ -353,7 +352,6 @@ export function getRemoveSuccessEmbed({ admin, target, amount, newBalance, trans
 
   return {
     title: message.REMOVE_COMPLETED.title,
-    description: 'Đã bớt xu từ tài khoản thành công.',
     fields: [
       {
         name: message.SUCCESS_ADMIN_FIELD.name,
@@ -477,7 +475,6 @@ export function getUnifiedSuccessEmbed(operation, { admin, target, amount, newBa
 
   return {
     title: messages.SUCCESS.ADD_COMPLETED.title, // Same title structure
-    description: 'Đã ' + (operation === 'ADD' ? 'cộng' : 'trừ') + ' xu thành công.',
     fields: [
       {
         name: messages.SUCCESS.SUCCESS_ADMIN_FIELD.name,

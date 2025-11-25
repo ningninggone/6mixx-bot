@@ -177,7 +177,6 @@ export function getTransferSuccessEmbed({
 
   return {
     title: message.TRANSFER_COMPLETED.title,
-    description: 'Giao dịch đã được xử lý thành công.',
     fields: [
       {
         name: message.CONFIRM_SENDER_FIELD.name,
