@@ -72,7 +72,7 @@ class TransferService {
       }
 
       // Execute the transfer
-      const transferResult = await transferRepository.transferCoins(fromUserId, toUserId, amount);
+      const transferResult = await transferRepository.transferCoins(fromUserId, toUserId, amount, transferFee);
 
       if (!transferResult.success) {
         return transferResult;

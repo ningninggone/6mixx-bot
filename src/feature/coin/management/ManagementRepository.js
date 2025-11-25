@@ -113,25 +113,18 @@ class ManagementRepository {
 
         // Create transaction record
         const transaction = new CoinTransaction({
-          transactionId,
           fromUserId: operationType === 'admin_remove' ? userId : null,
           toUserId: operationType === 'admin_add' ? userId : null,
-          amount: amount,
+          amount: Math.abs(amount), // Always positive
           type: operationType,
-          description:
-            operationType === 'admin_add'
-              ? `${amount}`
-              : `${Math.abs(amount)}`,
-          timestamp: new Date(),
-          fee: 0,
-          status: 'COMPLETED'
+          description: operationType === 'admin_add' ? `${amount}` : `${Math.abs(amount)}`
         });
 
         await transaction.save({ session });
 
         return {
           newBalance: updateResult.coins,
-          transactionId: transaction.transactionId
+          transactionId: transaction._id.toString()
         };
       });
 

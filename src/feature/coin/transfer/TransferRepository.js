@@ -15,10 +15,11 @@ class TransferRepository {
    * @param {string} fromUserId - Sender user ID
    * @param {string} toUserId - Receiver user ID
    * @param {number} amount - Amount to transfer
+   * @param {number} fee - Transfer fee
    * @param {string} adminId - Admin performing transfer (optional)
    * @returns {Promise<{success: boolean, data?: object, error?: string}>}
    */
-  async transferCoins(fromUserId, toUserId, amount, adminId = null) {
+  async transferCoins(fromUserId, toUserId, amount, fee = 0, adminId = null) {
     const session = await mongoose.startSession();
     session.startTransaction({ maxTimeMS: TRANSFER_CONFIG.TRANSFER_TRANSACTION_TIMEOUT });
 
@@ -73,7 +74,7 @@ class TransferRepository {
             toUserId: toUserId,
             amount: amount,
             type: adminId ? 'admin_transfer' : 'transfer',
-            description: adminId ? `Admin transfer by ${adminId}` : 'User transfer'
+            description: `${amount}|${fee}`
           }
         ],
         { session }
