@@ -12,6 +12,7 @@ import { shopCache } from '../utils/shopCache.js';
 import { User } from '../database/models/User.js';
 import { transferHandler } from '../feature/coin/transfer/index.js';
 import { managementHandler } from '../feature/coin/management/index.js';
+import { vipHandler } from '../feature/coin/vip/index.js';
 
 /**
  * Event: interactionCreate
@@ -435,6 +436,14 @@ export default {
       // ============================================
       if (customId.startsWith('add_') || customId.startsWith('remove_')) {
         const handled = await managementHandler.handleInteraction(interaction);
+        if (handled) return;
+      }
+
+      // ============================================
+      // VIP BUTTONS
+      // ============================================
+      if (customId.startsWith('vip_')) {
+        const handled = await vipHandler.handleInteraction(interaction);
         if (handled) return;
       }
 

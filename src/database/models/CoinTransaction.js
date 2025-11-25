@@ -26,14 +26,14 @@ const coinTransactionSchema = new mongoose.Schema(
         'transfer',
         'admin_add',
         'admin_remove',
+        'vip_upgrade',
         'wordchain',
         'confession_approve',
         'shop_purchase',
         'giftcode',
         'baucua',
         'blackjack',
-        'coinflip',
-        'vip_upgrade'
+        'coinflip'
       ],
       index: true
     },
