@@ -286,7 +286,7 @@ export const REMOVE_MESSAGES = {
     },
     INSUFFICIENT_BALANCE: {
       title: 'Không đủ xu',
-      description: 'Người dùng không đủ xu để trừ khoản xu này.'
+      description: 'Số dư của người dùng này không đủ để trừ.'
     },
     UNKNOWN_ERROR: {
       title: 'Lỗi không xác định',
