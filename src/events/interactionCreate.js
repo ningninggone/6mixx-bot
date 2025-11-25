@@ -434,7 +434,7 @@ export default {
       // ADD COIN BUTTONS
       // ============================================
       if (customId.startsWith('add_')) {
-        const handled = await adminHandler.handleInteraction(interaction);
+        const handled = await managementHandler.handleInteraction(interaction);
         if (handled) return;
       }
 

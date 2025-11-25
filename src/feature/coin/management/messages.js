@@ -324,14 +324,33 @@ export const REMOVE_MESSAGES = {
  * @returns {Object} Embed data
  */
 export function getRemoveConfirmEmbed({ admin, target, amount, newBalance }) {
+  const message = REMOVE_MESSAGES.SUCCESS;
+  const emoji = MIXXCOIN_EMOJI;
+
   return {
     title: REMOVE_MESSAGES.INFO.CONFIRM_REMOVE.title,
     description: REMOVE_MESSAGES.INFO.CONFIRM_REMOVE.description,
     fields: [
-      REMOVE_MESSAGES.SUCCESS.CONFIRM_ADMIN_FIELD.getValue(admin),
-      REMOVE_MESSAGES.SUCCESS.CONFIRM_TARGET_FIELD.getValue(target),
-      REMOVE_MESSAGES.SUCCESS.CONFIRM_AMOUNT_FIELD.getValue(amount),
-      REMOVE_MESSAGES.SUCCESS.CONFIRM_NEW_BALANCE_FIELD.getValue(newBalance)
+      {
+        name: message.CONFIRM_ADMIN_FIELD.name,
+        value: message.CONFIRM_ADMIN_FIELD.getValue(admin),
+        inline: false
+      },
+      {
+        name: message.CONFIRM_TARGET_FIELD.name,
+        value: message.CONFIRM_TARGET_FIELD.getValue(target),
+        inline: false
+      },
+      {
+        name: message.CONFIRM_AMOUNT_FIELD.name,
+        value: message.CONFIRM_AMOUNT_FIELD.getValue(amount, emoji),
+        inline: false
+      },
+      {
+        name: message.CONFIRM_NEW_BALANCE_FIELD.name,
+        value: message.CONFIRM_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
+        inline: false
+      }
     ]
   };
 }
@@ -347,15 +366,38 @@ export function getRemoveConfirmEmbed({ admin, target, amount, newBalance }) {
  * @returns {Object} Embed data
  */
 export function getRemoveSuccessEmbed({ admin, target, amount, newBalance, transactionId }) {
+  const message = REMOVE_MESSAGES.SUCCESS;
+  const emoji = MIXXCOIN_EMOJI;
+
   return {
-    title: REMOVE_MESSAGES.SUCCESS.REMOVE_COMPLETED.title,
+    title: message.REMOVE_COMPLETED.title,
     description: 'Đã bớt coin từ tài khoản thành công.',
     fields: [
-      REMOVE_MESSAGES.SUCCESS.SUCCESS_ADMIN_FIELD.getValue(admin),
-      REMOVE_MESSAGES.SUCCESS.SUCCESS_TARGET_FIELD.getValue(target),
-      REMOVE_MESSAGES.SUCCESS.SUCCESS_AMOUNT_FIELD.getValue(amount),
-      REMOVE_MESSAGES.SUCCESS.SUCCESS_NEW_BALANCE_FIELD.getValue(newBalance),
-      REMOVE_MESSAGES.SUCCESS.SUCCESS_TRANSACTION_FIELD.getValue(transactionId)
+      {
+        name: message.SUCCESS_ADMIN_FIELD.name,
+        value: message.SUCCESS_ADMIN_FIELD.getValue(admin),
+        inline: false
+      },
+      {
+        name: message.SUCCESS_TARGET_FIELD.name,
+        value: message.SUCCESS_TARGET_FIELD.getValue(target),
+        inline: false
+      },
+      {
+        name: message.SUCCESS_AMOUNT_FIELD.name,
+        value: message.SUCCESS_AMOUNT_FIELD.getValue(amount, emoji),
+        inline: false
+      },
+      {
+        name: message.SUCCESS_NEW_BALANCE_FIELD.name,
+        value: message.SUCCESS_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
+        inline: false
+      },
+      {
+        name: message.SUCCESS_TRANSACTION_FIELD.name,
+        value: message.SUCCESS_TRANSACTION_FIELD.getValue(transactionId),
+        inline: false
+      }
     ]
   };
 }

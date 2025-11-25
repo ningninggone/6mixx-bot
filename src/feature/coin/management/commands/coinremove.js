@@ -178,10 +178,8 @@ export default {
       }, 30000);
 
       // Store timeout for cleanup
-      if (!global.removeTimeouts) {
-        global.removeTimeouts = new Map();
-      }
-      global.removeTimeouts.set(replyMessage.id, timeoutId);
+      const { ManagementHandler } = await import('../ManagementHandler.js');
+      ManagementHandler.removeTimeouts.set(replyMessage.id, timeoutId);
     } catch (error) {
       logger.error('Critical error in coinremove command', error, {
         adminId: message.author?.id,

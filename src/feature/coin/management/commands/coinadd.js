@@ -173,10 +173,8 @@ export default {
       }, 30000);
 
       // Store timeout for cleanup
-      if (!global.addTimeouts) {
-        global.addTimeouts = new Map();
-      }
-      global.addTimeouts.set(replyMessage.id, timeoutId);
+      const { ManagementHandler } = await import('../ManagementHandler.js');
+      ManagementHandler.addTimeouts.set(replyMessage.id, timeoutId);
     } catch (error) {
       logger.error('Critical error in coinadd command', error, {
         adminId: message.author?.id,

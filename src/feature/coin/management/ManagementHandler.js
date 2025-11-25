@@ -14,10 +14,9 @@ import {
 import { createSuccessEmbed, createErrorEmbed } from '../../../shared/utils/embed.js';
 
 class ManagementHandler {
-  constructor() {
-    this.addTimeouts = new Map();
-    this.removeTimeouts = new Map();
-  }
+  // Static Maps to manage timeout IDs for auto-cancel cleanup
+  static addTimeouts = new Map();
+  static removeTimeouts = new Map();
 
   /**
    * Handle admin-related interactions (add and remove)
@@ -101,10 +100,10 @@ class ManagementHandler {
       });
 
       // Clear auto-cancel timeout
-      const timeoutId = global.addTimeouts?.get(interaction.message.id);
+      const timeoutId = ManagementHandler.addTimeouts?.get(interaction.message.id);
       if (timeoutId) {
         clearTimeout(timeoutId);
-        global.addTimeouts.delete(interaction.message.id);
+        ManagementHandler.addTimeouts.delete(interaction.message.id);
 
         logger.info('Cleared auto-cancel timeout', {
           messageId: interaction.message.id,
@@ -256,10 +255,10 @@ class ManagementHandler {
       });
 
       // Clear auto-cancel timeout
-      const timeoutId = global.addTimeouts?.get(interaction.message.id);
+      const timeoutId = ManagementHandler.addTimeouts?.get(interaction.message.id);
       if (timeoutId) {
         clearTimeout(timeoutId);
-        global.addTimeouts.delete(interaction.message.id);
+        ManagementHandler.addTimeouts.delete(interaction.message.id);
       }
 
       // Update with cancel embed
@@ -386,10 +385,10 @@ class ManagementHandler {
       }
 
       // Clear auto-cancel timeout
-      const timeoutId = global.removeTimeouts?.get(interaction.message.id);
+      const timeoutId = ManagementHandler.removeTimeouts?.get(interaction.message.id);
       if (timeoutId) {
         clearTimeout(timeoutId);
-        global.removeTimeouts.delete(interaction.message.id);
+        ManagementHandler.removeTimeouts.delete(interaction.message.id);
       }
 
       // Update with success embed
@@ -488,10 +487,10 @@ class ManagementHandler {
       });
 
       // Clear auto-cancel timeout
-      const timeoutId = global.removeTimeouts?.get(interaction.message.id);
+      const timeoutId = ManagementHandler.removeTimeouts?.get(interaction.message.id);
       if (timeoutId) {
         clearTimeout(timeoutId);
-        global.removeTimeouts.delete(interaction.message.id);
+        ManagementHandler.removeTimeouts.delete(interaction.message.id);
       }
 
       // Update with cancel embed
