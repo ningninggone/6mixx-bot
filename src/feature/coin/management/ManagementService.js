@@ -183,7 +183,7 @@ class ManagementService {
           ? generateAddTransactionId(adminId, targetUserId, amount)
           : generateRemoveTransactionId(adminId, targetUserId, amount);
 
-      const operationType = operation === 'ADD' ? 'ADMIN_ADD' : 'ADMIN_REMOVE';
+      const operationType = operation === 'ADD' ? 'admin_add' : 'admin_remove';
       const modifyAmount = operation === 'ADD' ? amount : -amount;
 
       logger.info(`Confirming ${operation.toLowerCase()} operation`, {

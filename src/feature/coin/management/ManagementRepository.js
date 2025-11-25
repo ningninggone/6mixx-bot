@@ -57,7 +57,7 @@ class ManagementRepository {
    * Modify user coins (add or remove)
    * @param {string} userId - Target user ID
    * @param {number} amount - Amount to modify (+ for add, - for remove)
-   * @param {string} operationType - 'ADMIN_ADD' or 'ADMIN_REMOVE'
+   * @param {string} operationType - 'admin_add' or 'admin_remove'
    * @param {string} adminId - Admin performing the operation
    * @param {string} transactionId - Unique transaction ID
    * @returns {Promise<{success: boolean, data?: object, error?: string}>}
@@ -78,7 +78,7 @@ class ManagementRepository {
 
       const result = await session.withTransaction(async () => {
         // For remove operations, check user exists first
-        if (operationType === 'ADMIN_REMOVE') {
+        if (operationType === 'admin_remove') {
           const user = await User.findOne({ userId }).session(session);
           if (!user) {
             throw new Error('User not found');
@@ -94,11 +94,11 @@ class ManagementRepository {
           { userId },
           { $inc: { coins: amount } },
           {
-            upsert: operationType === 'ADMIN_ADD', // Only upsert for add operations
+            upsert: operationType === 'admin_add', // Only upsert for add operations
             session,
             new: true,
             setDefaultsOnInsert:
-              operationType === 'ADMIN_ADD'
+              operationType === 'admin_add'
                 ? {
                     vipLevel: 0,
                     lastCoinAwardAt: new Date(),
@@ -114,12 +114,12 @@ class ManagementRepository {
         // Create transaction record
         const transaction = new CoinTransaction({
           transactionId,
-          fromUserId: operationType === 'ADMIN_REMOVE' ? userId : null,
-          toUserId: operationType === 'ADMIN_ADD' ? userId : null,
+          fromUserId: operationType === 'admin_remove' ? userId : null,
+          toUserId: operationType === 'admin_add' ? userId : null,
           amount: amount,
           type: operationType,
           description:
-            operationType === 'ADMIN_ADD'
+            operationType === 'admin_add'
               ? `Admin added ${amount} coins`
               : `Admin removed ${Math.abs(amount)} coins`,
           timestamp: new Date(),
