@@ -46,10 +46,6 @@ export const ADD_MESSAGES = {
     SUCCESS_NEW_BALANCE_FIELD: {
       name: 'Số dư hiện tại',
       getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
-    },
-    SUCCESS_TRANSACTION_FIELD: {
-      name: 'Mã giao dịch',
-      getValue: transactionId => `\`${transactionId}\``
     }
   },
 
@@ -145,10 +141,9 @@ export function getAddConfirmEmbed({ admin, target, amount, newBalance }) {
  * @param {string} params.target - Target user mention
  * @param {number} params.amount - Amount added
  * @param {number} params.newBalance - New balance after add
- * @param {string} params.transactionId - Transaction ID
  * @returns {Object} Embed data
  */
-export function getAddSuccessEmbed({ admin, target, amount, newBalance, transactionId }) {
+export function getAddSuccessEmbed({ admin, target, amount, newBalance }) {
   const message = ADD_MESSAGES.SUCCESS;
   const emoji = MIXXCOIN_EMOJI;
 
@@ -173,11 +168,6 @@ export function getAddSuccessEmbed({ admin, target, amount, newBalance, transact
       {
         name: message.SUCCESS_NEW_BALANCE_FIELD.name,
         value: message.SUCCESS_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
-        inline: false
-      },
-      {
-        name: message.SUCCESS_TRANSACTION_FIELD.name,
-        value: message.SUCCESS_TRANSACTION_FIELD.getValue(transactionId),
         inline: false
       }
     ]
@@ -255,10 +245,6 @@ export const REMOVE_MESSAGES = {
     SUCCESS_NEW_BALANCE_FIELD: {
       name: 'Số dư hiện tại',
       getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
-    },
-    SUCCESS_TRANSACTION_FIELD: {
-      name: 'Mã giao dịch',
-      getValue: transactionId => `\`${transactionId}\``
     }
   },
 
@@ -343,10 +329,9 @@ export function getRemoveConfirmEmbed({ admin, target, amount, newBalance }) {
  * @param {string} params.target - Target user mention
  * @param {number} params.amount - Amount removed
  * @param {number} params.newBalance - New balance after removal
- * @param {string} params.transactionId - Transaction ID
  * @returns {Object} Embed data
  */
-export function getRemoveSuccessEmbed({ admin, target, amount, newBalance, transactionId }) {
+export function getRemoveSuccessEmbed({ admin, target, amount, newBalance }) {
   const message = REMOVE_MESSAGES.SUCCESS;
   const emoji = MIXXCOIN_EMOJI;
 
@@ -371,11 +356,6 @@ export function getRemoveSuccessEmbed({ admin, target, amount, newBalance, trans
       {
         name: message.SUCCESS_NEW_BALANCE_FIELD.name,
         value: message.SUCCESS_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
-        inline: false
-      },
-      {
-        name: message.SUCCESS_TRANSACTION_FIELD.name,
-        value: message.SUCCESS_TRANSACTION_FIELD.getValue(transactionId),
         inline: false
       }
     ]
@@ -466,10 +446,9 @@ export function getUnifiedConfirmEmbed(operation, { admin, target, amount, newBa
  * @param {string} params.target - Target user mention
  * @param {number} params.amount - Amount
  * @param {number} params.newBalance - New balance after operation
- * @param {string} params.transactionId - Transaction ID
  * @returns {Object} Embed data
  */
-export function getUnifiedSuccessEmbed(operation, { admin, target, amount, newBalance, transactionId }) {
+export function getUnifiedSuccessEmbed(operation, { admin, target, amount, newBalance }) {
   const messages = operation === 'ADD' ? ADD_MESSAGES : REMOVE_MESSAGES;
   const emoji = MIXXCOIN_EMOJI;
 
@@ -494,11 +473,6 @@ export function getUnifiedSuccessEmbed(operation, { admin, target, amount, newBa
       {
         name: messages.SUCCESS.SUCCESS_NEW_BALANCE_FIELD.name,
         value: messages.SUCCESS.SUCCESS_NEW_BALANCE_FIELD.getValue(newBalance, emoji),
-        inline: false
-      },
-      {
-        name: messages.SUCCESS.SUCCESS_TRANSACTION_FIELD.name,
-        value: messages.SUCCESS.SUCCESS_TRANSACTION_FIELD.getValue(transactionId),
         inline: false
       }
     ]

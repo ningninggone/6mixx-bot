@@ -127,14 +127,13 @@ class ManagementHandler {
       );
 
       if (result.success) {
-        const { transactionId, newBalance } = result.data;
+        const { newBalance } = result.data;
 
         logger.info(`${operation} operation successful`, {
           adminId,
           targetUserId,
           amount,
           newBalance,
-          transactionId,
           operation,
           module: 'ManagementHandler',
           function: 'handleGenericConfirm'
@@ -146,8 +145,7 @@ class ManagementHandler {
             admin: `<@${adminId}>`,
             target: `<@${targetUserId}>`,
             amount: amount,
-            newBalance: newBalance,
-            transactionId
+            newBalance: newBalance
           })
         );
 

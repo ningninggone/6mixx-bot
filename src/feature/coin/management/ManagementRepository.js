@@ -120,8 +120,8 @@ class ManagementRepository {
           type: operationType,
           description:
             operationType === 'admin_add'
-              ? `Admin added ${amount} coins`
-              : `Admin removed ${Math.abs(amount)} coins`,
+              ? `${amount}`
+              : `${Math.abs(amount)}`,
           timestamp: new Date(),
           fee: 0,
           status: 'COMPLETED'
