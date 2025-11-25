@@ -3,7 +3,7 @@
  * UI messages and embed generation for coin add operations
  */
 
-import { MIXXMONEY_EMOJI } from '../../../shared/constants/emojis.js';
+import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
 
 export const ADD_MESSAGES = {
   // Success Messages
@@ -23,11 +23,11 @@ export const ADD_MESSAGES = {
     },
     CONFIRM_AMOUNT_FIELD: {
       name: 'Số xu đã cộng',
-      getValue: (amount, emoji = MIXXMONEY_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
+      getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     CONFIRM_NEW_BALANCE_FIELD: {
       name: 'Số dư sau khi cộng',
-      getValue: (balance, emoji = MIXXMONEY_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
     },
 
     // Success embed fields
@@ -41,11 +41,11 @@ export const ADD_MESSAGES = {
     },
     SUCCESS_AMOUNT_FIELD: {
       name: 'Số xu đã cộng',
-      getValue: (amount, emoji = MIXXMONEY_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
+      getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     SUCCESS_NEW_BALANCE_FIELD: {
       name: 'Số dư hiện tại',
-      getValue: (balance, emoji = MIXXMONEY_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
     },
     SUCCESS_TRANSACTION_FIELD: {
       name: 'Mã giao dịch',
@@ -108,7 +108,7 @@ export const ADD_MESSAGES = {
  */
 export function getAddConfirmEmbed({ admin, target, amount, newBalance }) {
   const message = ADD_MESSAGES.SUCCESS;
-  const emoji = MIXXMONEY_EMOJI;
+  const emoji = MIXXCOIN_EMOJI;
 
   return {
     title: ADD_MESSAGES.INFO.CONFIRM_ADD.title,
@@ -150,7 +150,7 @@ export function getAddConfirmEmbed({ admin, target, amount, newBalance }) {
  */
 export function getAddSuccessEmbed({ admin, target, amount, newBalance, transactionId }) {
   const message = ADD_MESSAGES.SUCCESS;
-  const emoji = MIXXMONEY_EMOJI;
+  const emoji = MIXXCOIN_EMOJI;
 
   return {
     title: message.ADD_COMPLETED.title,
@@ -203,7 +203,7 @@ export function getAddErrorEmbed(errorType, context = {}) {
   if (typeof errorConfig.getDescription === 'function') {
     description = errorConfig.getDescription(
       context.minAmount || context.maxAmount,
-      MIXXMONEY_EMOJI
+      MIXXCOIN_EMOJI
     );
   }
 
@@ -232,11 +232,11 @@ export const REMOVE_MESSAGES = {
     },
     CONFIRM_AMOUNT_FIELD: {
       name: 'Số xu đã trừ',
-      getValue: (amount, emoji = MIXXMONEY_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
+      getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     CONFIRM_NEW_BALANCE_FIELD: {
       name: 'Số dư sau khi trừ',
-      getValue: (balance, emoji = MIXXMONEY_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
     },
 
     // Success embed fields
@@ -250,11 +250,11 @@ export const REMOVE_MESSAGES = {
     },
     SUCCESS_AMOUNT_FIELD: {
       name: 'Số xu đã trừ',
-      getValue: (amount, emoji = MIXXMONEY_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
+      getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     SUCCESS_NEW_BALANCE_FIELD: {
       name: 'Số dư hiện tại',
-      getValue: (balance, emoji = MIXXMONEY_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
+      getValue: (balance, emoji = MIXXCOIN_EMOJI) => `**${balance.toLocaleString()}** ${emoji}`
     },
     SUCCESS_TRANSACTION_FIELD: {
       name: 'Mã giao dịch',
@@ -306,7 +306,7 @@ export const REMOVE_MESSAGES = {
  */
 export function getRemoveConfirmEmbed({ admin, target, amount, newBalance }) {
   const message = REMOVE_MESSAGES.SUCCESS;
-  const emoji = MIXXMONEY_EMOJI;
+  const emoji = MIXXCOIN_EMOJI;
 
   return {
     title: REMOVE_MESSAGES.INFO.CONFIRM_REMOVE.title,
@@ -348,7 +348,7 @@ export function getRemoveConfirmEmbed({ admin, target, amount, newBalance }) {
  */
 export function getRemoveSuccessEmbed({ admin, target, amount, newBalance, transactionId }) {
   const message = REMOVE_MESSAGES.SUCCESS;
-  const emoji = MIXXMONEY_EMOJI;
+  const emoji = MIXXCOIN_EMOJI;
 
   return {
     title: message.REMOVE_COMPLETED.title,
@@ -401,7 +401,7 @@ export function getRemoveErrorEmbed(errorType, context = {}) {
   if (typeof errorConfig.getDescription === 'function') {
     description = errorConfig.getDescription(
       context.minAmount || context.maxAmount,
-      MIXXMONEY_EMOJI
+      MIXXCOIN_EMOJI
     );
   }
 
@@ -428,7 +428,7 @@ export function getRemoveErrorEmbed(errorType, context = {}) {
  */
 export function getUnifiedConfirmEmbed(operation, { admin, target, amount, newBalance }) {
   const messages = operation === 'ADD' ? ADD_MESSAGES : REMOVE_MESSAGES;
-  const emoji = MIXXMONEY_EMOJI;
+  const emoji = MIXXCOIN_EMOJI;
 
   return {
     title: messages.INFO.CONFIRM_ADD.title, // Same title for both
@@ -471,7 +471,7 @@ export function getUnifiedConfirmEmbed(operation, { admin, target, amount, newBa
  */
 export function getUnifiedSuccessEmbed(operation, { admin, target, amount, newBalance, transactionId }) {
   const messages = operation === 'ADD' ? ADD_MESSAGES : REMOVE_MESSAGES;
-  const emoji = MIXXMONEY_EMOJI;
+  const emoji = MIXXCOIN_EMOJI;
 
   return {
     title: messages.SUCCESS.ADD_COMPLETED.title, // Same title structure
@@ -526,7 +526,7 @@ export function getUnifiedErrorEmbed(operation, errorType, context = {}) {
   if (typeof errorConfig.getDescription === 'function') {
     description = errorConfig.getDescription(
       context.minAmount || context.maxAmount,
-      MIXXMONEY_EMOJI
+      MIXXCOIN_EMOJI
     );
   }
 
