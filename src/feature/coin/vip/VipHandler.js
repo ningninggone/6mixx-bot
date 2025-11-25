@@ -465,48 +465,43 @@ class VipHandler {
    * @param {Array} availableUpgrades - Available upgrades
    * @returns {Array} Action rows
    */
+  /**
+   * Create navigation button
+   * @param {string} direction - Navigation direction
+   * @param {string} userId - User ID
+   * @param {boolean} disabled - Whether button is disabled
+   * @returns {ButtonBuilder} Navigation button
+   */
+  createNavButton(direction, userId, disabled) {
+    const navConfig = {
+      first: { label: '⏪ Đầu', emoji: '⏪' },
+      prev: { label: '⬅️ Trước', emoji: '⬅️' },
+      next: { label: 'Tiếp ➡️', emoji: '➡️' },
+      last: { label: 'Cuối ⏩', emoji: '⏩' }
+    };
+
+    const config = navConfig[direction];
+    return new ButtonBuilder()
+      .setCustomId(`vip_nav_${direction}_${userId}`)
+      .setLabel(config.label)
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled);
+  }
+
   createVipComponents(pagination, userId, availableUpgrades) {
     const components = [];
 
     // Navigation buttons if multiple pages
     if (pagination.totalPages > 1) {
-      const navButtons = [];
+      const isFirstPage = pagination.currentPage === 1;
+      const isLastPage = pagination.currentPage === pagination.totalPages;
 
-      // First page button - always show, disable if on first page
-      navButtons.push(
-        new ButtonBuilder()
-          .setCustomId(`vip_nav_first_${userId}`)
-          .setLabel('⏪ Đầu')
-          .setStyle(ButtonStyle.Secondary)
-          .setDisabled(pagination.currentPage === 1)
-      );
-
-      // Previous page button - always show, disable if on first page
-      navButtons.push(
-        new ButtonBuilder()
-          .setCustomId(`vip_nav_prev_${userId}`)
-          .setLabel('⬅️ Trước')
-          .setStyle(ButtonStyle.Secondary)
-          .setDisabled(pagination.currentPage === 1)
-      );
-
-      // Next page button - always show, disable if on last page
-      navButtons.push(
-        new ButtonBuilder()
-          .setCustomId(`vip_nav_next_${userId}`)
-          .setLabel('Tiếp ➡️')
-          .setStyle(ButtonStyle.Secondary)
-          .setDisabled(pagination.currentPage === pagination.totalPages)
-      );
-
-      // Last page button - always show, disable if on last page
-      navButtons.push(
-        new ButtonBuilder()
-          .setCustomId(`vip_nav_last_${userId}`)
-          .setLabel('Cuối ⏩')
-          .setStyle(ButtonStyle.Secondary)
-          .setDisabled(pagination.currentPage === pagination.totalPages)
-      );
+      const navButtons = [
+        this.createNavButton('first', userId, isFirstPage),
+        this.createNavButton('prev', userId, isFirstPage),
+        this.createNavButton('next', userId, isLastPage),
+        this.createNavButton('last', userId, isLastPage)
+      ];
 
       components.push(new ActionRowBuilder().addComponents(navButtons));
     }

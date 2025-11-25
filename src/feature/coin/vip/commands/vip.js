@@ -10,6 +10,17 @@ import { VIP_CONFIG } from '../config.js';
 import { logger } from '../../../../shared/utils/logger.js';
 
 /**
+ * Create error embed
+ * @param {string} description - Error description
+ * @returns {Object} Error embed
+ */
+const createErrorEmbed = (description) => ({
+  title: 'Lỗi hệ thống',
+  description,
+  color: 0xFF0000
+});
+
+/**
  * Execute VIP command
  * @param {Message} message - Discord message
  */
@@ -20,13 +31,7 @@ async function executeVipCommand(message) {
     // Get VIP upgrade info
     const vipInfo = await vipService.getVipUpgradeInfo(userId);
     if (!vipInfo.success) {
-      const errorEmbed = {
-        title: 'Lỗi hệ thống',
-        description: 'Có lỗi xảy ra khi tải thông tin VIP!',
-        color: 0xFF0000
-      };
-
-      await message.reply({ embeds: [errorEmbed] });
+      await message.reply({ embeds: [createErrorEmbed('Có lỗi xảy ra khi tải thông tin VIP!')] });
       return;
     }
 
@@ -38,13 +43,7 @@ async function executeVipCommand(message) {
     );
 
     if (!paginatedData.success) {
-      const errorEmbed = {
-        title: 'Lỗi hệ thống',
-        description: 'Có lỗi xảy ra khi tải danh sách VIP!',
-        color: 0xFF0000
-      };
-
-      await message.reply({ embeds: [errorEmbed] });
+      await message.reply({ embeds: [createErrorEmbed('Có lỗi xảy ra khi tải danh sách VIP!')] });
       return;
     }
 
@@ -73,13 +72,7 @@ async function executeVipCommand(message) {
       function: 'executeVipCommand'
     });
 
-    const errorEmbed = {
-      title: 'Lỗi hệ thống',
-      description: 'Có lỗi xảy ra khi tải thông tin VIP!',
-      color: 0xFF0000
-    };
-
-    await message.reply({ embeds: [errorEmbed] }).catch(() => {});
+    await message.reply({ embeds: [createErrorEmbed('Có lỗi xảy ra khi tải thông tin VIP!')] }).catch(() => {});
   }
 }
 

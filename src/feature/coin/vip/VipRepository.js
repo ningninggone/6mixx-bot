@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 import { User } from '../../../database/models/User.js';
 import { CoinTransaction } from '../../../database/models/CoinTransaction.js';
 import { VIP_CONFIG } from './config.js';
+import { getVipLevelByUserLevel } from '../../../shared/constants/vip.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 /**
@@ -157,14 +158,16 @@ class VipRepository {
       const member = await guild.members.fetch(userId);
 
       // Get VIP level data
-      const { getVipLevelByUserLevel } = await import('../../../shared/constants/vip.js');
       const newVipData = getVipLevelByUserLevel(newVipLevel);
       const oldVipData = oldVipLevel !== null ? getVipLevelByUserLevel(oldVipLevel) : null;
 
-      logger.info('VIP role data', {
-        newVipData: { level: newVipData?.level, roleId: newVipData?.roleId },
-        oldVipData: { level: oldVipData?.level, roleId: oldVipData?.roleId }
-      });
+      // Log role data for debugging
+      if (logger.level === 'debug') {
+        logger.debug('VIP role data', {
+          newVipData: { level: newVipData?.level, roleId: newVipData?.roleId },
+          oldVipData: { level: oldVipData?.level, roleId: oldVipData?.roleId }
+        });
+      }
 
       // Remove old VIP role if exists
       if (oldVipData?.roleId) {

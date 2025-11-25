@@ -5,7 +5,6 @@
 
 import { vipRepository } from './VipRepository.js';
 import { getVipLevelsForDisplay, getNextVipLevel } from '../../../database/data/vip.js';
-import { getVipLevelByUserLevel } from '../../../shared/constants/vip.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 /**
@@ -60,28 +59,21 @@ class VipService {
       const currentLevel = userInfo.vipLevel;
       const currentCoins = userInfo.coins;
 
-      // Determine target VIP level
-      let targetVip;
-      if (targetLevel === null) {
-        // Auto-upgrade to next level
-        targetVip = getNextVipLevel(currentLevel);
-      } else {
-        // Validate specific target level
-        targetVip = getVipLevelByUserLevel(targetLevel);
-        // Check if target level is valid next level
-        const nextVip = getNextVipLevel(currentLevel);
-        if (!targetVip || !nextVip || targetVip.level !== nextVip.level) {
-          return {
-            success: false,
-            error: 'INVALID_VIP_LEVEL'
-          };
-        }
-      }
+      // Get target VIP level (always next level for auto-upgrade)
+      const targetVip = getNextVipLevel(currentLevel);
 
       if (!targetVip) {
         return {
           success: false,
           error: 'ALREADY_MAX_LEVEL'
+        };
+      }
+
+      // Validate target level if specified
+      if (targetLevel !== null && targetVip.level !== targetLevel) {
+        return {
+          success: false,
+          error: 'INVALID_VIP_LEVEL'
         };
       }
 
