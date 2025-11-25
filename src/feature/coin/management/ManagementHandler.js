@@ -28,23 +28,23 @@ class ManagementHandler {
 
     // Handle add operations
     if (customId.startsWith('add_confirm_')) {
-      await this.handleGenericConfirm(interaction, 'ADD', 'cộng tiền', ManagementHandler.addTimeouts);
+      await this.handleGenericConfirm(interaction, 'ADD', 'cộng xu', ManagementHandler.addTimeouts);
       return true;
     }
 
     if (customId.startsWith('add_cancel_')) {
-      await this.handleGenericCancel(interaction, 'ADD', 'cộng tiền', ManagementHandler.addTimeouts);
+      await this.handleGenericCancel(interaction, 'ADD', 'cộng xu', ManagementHandler.addTimeouts);
       return true;
     }
 
     // Handle remove operations
     if (customId.startsWith('remove_confirm_')) {
-      await this.handleGenericConfirm(interaction, 'REMOVE', 'trừ tiền', ManagementHandler.removeTimeouts);
+      await this.handleGenericConfirm(interaction, 'REMOVE', 'trừ xu', ManagementHandler.removeTimeouts);
       return true;
     }
 
     if (customId.startsWith('remove_cancel_')) {
-      await this.handleGenericCancel(interaction, 'REMOVE', 'trừ tiền', ManagementHandler.removeTimeouts);
+      await this.handleGenericCancel(interaction, 'REMOVE', 'trừ xu', ManagementHandler.removeTimeouts);
       return true;
     }
 

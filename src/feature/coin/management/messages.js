@@ -9,7 +9,7 @@ export const ADD_MESSAGES = {
   // Success Messages
   SUCCESS: {
     ADD_COMPLETED: {
-      title: 'Cộng tiền thành công'
+      title: 'Cộng xu thành công'
     },
 
     // Field definitions for embeds
@@ -22,7 +22,7 @@ export const ADD_MESSAGES = {
       getValue: target => target
     },
     CONFIRM_AMOUNT_FIELD: {
-      name: 'Số tiền đã cộng',
+      name: 'Số xu đã cộng',
       getValue: (amount, emoji = MIXXMONEY_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     CONFIRM_NEW_BALANCE_FIELD: {
@@ -40,7 +40,7 @@ export const ADD_MESSAGES = {
       getValue: target => target
     },
     SUCCESS_AMOUNT_FIELD: {
-      name: 'Số tiền đã cộng',
+      name: 'Số xu đã cộng',
       getValue: (amount, emoji = MIXXMONEY_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     SUCCESS_NEW_BALANCE_FIELD: {
@@ -56,7 +56,7 @@ export const ADD_MESSAGES = {
   // Info Messages
   INFO: {
     CONFIRM_ADD: {
-      title: 'Xác nhận cộng tiền',
+      title: 'Xác nhận cộng xu',
       description: 'Vui lòng kiểm tra thông tin trước khi tiếp tục.'
     }
   },
@@ -75,8 +75,8 @@ export const ADD_MESSAGES = {
       description: 'Không thể tìm thấy người dùng này.'
     },
     INVALID_AMOUNT: {
-      title: 'Số tiền không hợp lệ',
-      description: 'Số tiền phải là số dương.'
+      title: 'Số xu không hợp lệ',
+      description: 'Số xu phải là số dương.'
     },
 
     // Database Errors
@@ -86,7 +86,7 @@ export const ADD_MESSAGES = {
     },
     TRANSACTION_FAILED: {
       title: 'Giao dịch thất bại',
-      description: 'Không thể hoàn thành thao tác thêm coin. Vui lòng thử lại.'
+      description: 'Không thể hoàn thành thao tác thêm xu. Vui lòng thử lại.'
     },
 
     // Generic Errors
@@ -154,7 +154,7 @@ export function getAddSuccessEmbed({ admin, target, amount, newBalance, transact
 
   return {
     title: message.ADD_COMPLETED.title,
-    description: 'Đã thêm coin vào tài khoản thành công.',
+    description: 'Đã thêm xu vào tài khoản thành công.',
     fields: [
       {
         name: message.SUCCESS_ADMIN_FIELD.name,
@@ -219,7 +219,7 @@ export const REMOVE_MESSAGES = {
   // Success Messages
   SUCCESS: {
     REMOVE_COMPLETED: {
-      title: 'Trừ tiền thành công'
+      title: 'Trừ xu thành công'
     },
 
     // Field definitions for embeds
@@ -232,7 +232,7 @@ export const REMOVE_MESSAGES = {
       getValue: target => target
     },
     CONFIRM_AMOUNT_FIELD: {
-      name: 'Số tiền đã trừ',
+      name: 'Số xu đã trừ',
       getValue: (amount, emoji = MIXXMONEY_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     CONFIRM_NEW_BALANCE_FIELD: {
@@ -250,7 +250,7 @@ export const REMOVE_MESSAGES = {
       getValue: target => target
     },
     SUCCESS_AMOUNT_FIELD: {
-      name: 'Số tiền đã trừ',
+      name: 'Số xu đã trừ',
       getValue: (amount, emoji = MIXXMONEY_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     SUCCESS_NEW_BALANCE_FIELD: {
@@ -266,7 +266,7 @@ export const REMOVE_MESSAGES = {
   // Info Messages
   INFO: {
     CONFIRM_REMOVE: {
-      title: 'Xác nhận trừ tiền',
+      title: 'Xác nhận trừ xu',
       description: 'Vui lòng kiểm tra thông tin trước khi tiếp tục.'
     }
   },
@@ -283,11 +283,11 @@ export const REMOVE_MESSAGES = {
     },
     INVALID_AMOUNT: {
       title: 'Số lượng không hợp lệ',
-      description: 'Số lượng coin phải là một số dương hợp lệ.'
+      description: 'Số lượng xu phải là một số dương hợp lệ.'
     },
     INSUFFICIENT_BALANCE: {
-      title: 'Không đủ tiền',
-      description: 'Người dùng không đủ tiền để trừ khoản tiền này.'
+      title: 'Không đủ xu',
+      description: 'Người dùng không đủ xu để trừ khoản xu này.'
     },
     UNKNOWN_ERROR: {
       title: 'Lỗi không xác định',
@@ -353,7 +353,7 @@ export function getRemoveSuccessEmbed({ admin, target, amount, newBalance, trans
 
   return {
     title: message.REMOVE_COMPLETED.title,
-    description: 'Đã bớt coin từ tài khoản thành công.',
+    description: 'Đã bớt xu từ tài khoản thành công.',
     fields: [
       {
         name: message.SUCCESS_ADMIN_FIELD.name,
@@ -477,7 +477,7 @@ export function getUnifiedSuccessEmbed(operation, { admin, target, amount, newBa
 
   return {
     title: messages.SUCCESS.ADD_COMPLETED.title, // Same title structure
-    description: 'Đã ' + (operation === 'ADD' ? 'cộng' : 'trừ') + ' tiền thành công.',
+    description: 'Đã ' + (operation === 'ADD' ? 'cộng' : 'trừ') + ' xu thành công.',
     fields: [
       {
         name: messages.SUCCESS.SUCCESS_ADMIN_FIELD.name,

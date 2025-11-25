@@ -13,7 +13,7 @@ import { transferHandler } from '../TransferHandler.js';
 export default {
   name: 'cointransfer',
   aliases: ['ck', 'chuyenkhoan', 'gui'],
-  description: 'Chuyển coin cho người khác',
+  description: 'Chuyển xu cho người khác',
 
   async execute(message, args) {
     try {
@@ -22,7 +22,7 @@ export default {
         const embed = createErrorEmbed({
           title: 'Yêu cầu không hợp lệ',
           description:
-            '**Cách dùng:** `.cointransfer @user <số_coin>`\n**Các lệnh tương đương:** `.ck`, `.chuyenkhoan`, `.gui`\n\n**Ví dụ:** `.ck @Mon Mon 100`'
+            '**Cách dùng:** `.cointransfer @user <số_xu>`\n**Các lệnh tương đương:** `.ck`, `.chuyenkhoan`, `.gui`\n\n**Ví dụ:** `.ck @Mon Mon 100`'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -33,7 +33,7 @@ export default {
         const embed = createErrorEmbed({
           title: 'Yêu cầu không hợp lệ',
           description:
-            '**Cách dùng:** `.cointransfer @user <số_coin>`\n**Các lệnh tương đương:** `.ck`, `.chuyenkhoan`, `.gui`\n\n**Ví dụ:** `.ck @Mon Mon 100`'
+            '**Cách dùng:** `.cointransfer @user <số_xu>`\n**Các lệnh tương đương:** `.ck`, `.chuyenkhoan`, `.gui`\n\n**Ví dụ:** `.ck @Mon Mon 100`'
         });
         return message.reply({ embeds: [embed] });
       }
@@ -149,7 +149,7 @@ export default {
       // Store timeout ID for cleanup when user clicks button
       transferHandler.constructor.transferTimeouts.set(replyMessage.id, timeoutId);
     } catch (error) {
-      logger.error('Critical error in coin transfer command', error, {
+      logger.error('Critical error in xu transfer command', error, {
         module: 'TransferCommand',
         function: 'execute',
         user: message.author?.id,

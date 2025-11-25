@@ -33,7 +33,7 @@ export function formatPercentage(value, total) {
  */
 export function validateAddAmount(amount) {
   if (typeof amount !== 'number' || isNaN(amount)) {
-    return { success: false, error: 'Số lượng coin phải là số hợp lệ' };
+    return { success: false, error: 'Số lượng xu phải là số hợp lệ' };
   }
 
 
@@ -59,7 +59,7 @@ export function generateAddTransactionId(adminId, targetId, amount) {
  */
 export function validateRemoveAmount(amount) {
   if (typeof amount !== 'number' || isNaN(amount)) {
-    return { success: false, error: 'Số lượng coin phải là số hợp lệ' };
+    return { success: false, error: 'Số lượng xu phải là số hợp lệ' };
   }
 
 

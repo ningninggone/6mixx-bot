@@ -21,7 +21,7 @@ export const TRANSFER_MESSAGES = {
       getValue: receiver => receiver
     },
     CONFIRM_AMOUNT_FIELD: {
-      name: 'Số tiền',
+      name: 'Số xu',
       getValue: (amount, emoji = MIXXCOIN_EMOJI) => `**${amount.toLocaleString()}** ${emoji}`
     },
     CONFIRM_FEE_FIELD: {
@@ -51,7 +51,7 @@ export const TRANSFER_MESSAGES = {
       description: 'Không thể thực hiện giao dịch đến chính tài khoản của bạn.'
     },
     INVALID_AMOUNT: {
-      title: 'Số tiền không hợp lệ',
+      title: 'Số xu không hợp lệ',
       description: `Giá trị ${MIXXCOIN_EMOJI} phải là số lớn hơn 0.`
     },
 
@@ -64,7 +64,7 @@ export const TRANSFER_MESSAGES = {
     DAILY_LIMIT_EXCEEDED: {
       title: 'Hạn mức giao dịch vượt giới hạn',
       getDescription: (limit, remaining, emoji = MIXXCOIN_EMOJI) =>
-        `Giới hạn chuyển tối đa mỗi ngày là **${limit.toLocaleString()}** ${emoji}.\n\nSố coin còn lại có thể chuyển hôm nay: **${remaining.toLocaleString()}** ${emoji}.`
+        `Giới hạn chuyển tối đa mỗi ngày là **${limit.toLocaleString()}** ${emoji}.\n\nSố xu còn lại có thể chuyển hôm nay: **${remaining.toLocaleString()}** ${emoji}.`
     },
 
     // System Errors

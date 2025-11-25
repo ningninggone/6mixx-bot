@@ -107,7 +107,7 @@ class ManagementService {
 
           return {
             success: false,
-            error: 'Người dùng không đủ coin để bớt'
+            error: 'Người dùng không đủ xu để bớt'
           };
         }
       }

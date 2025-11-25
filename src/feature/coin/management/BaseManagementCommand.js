@@ -101,7 +101,7 @@ export class BaseManagementCommand {
 
         let embed;
         switch (validation.error) {
-          case 'Người dùng không đủ coin để bớt':
+          case 'Người dùng không đủ xu để bớt':
             embed = createErrorEmbed(getUnifiedErrorEmbed(this.operation, 'INSUFFICIENT_BALANCE'));
             break;
           default:
@@ -157,7 +157,7 @@ export class BaseManagementCommand {
 
           const cancelEmbed = createErrorEmbed({
             title: 'Giao dịch đã bị hủy',
-            description: `Giao dịch ${this.operation === 'ADD' ? 'cộng' : 'trừ'} tiền đã tự động hủy do không có phản hồi.`
+            description: `Giao dịch ${this.operation === 'ADD' ? 'cộng' : 'trừ'} xu đã tự động hủy do không có phản hồi.`
           });
 
           await replyMessage.edit({
