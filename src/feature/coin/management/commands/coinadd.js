@@ -4,7 +4,7 @@
  */
 
 import { BaseManagementCommand } from '../BaseManagementCommand.js';
-import { ManagementHandler } from '../ManagementHandler.js';
+import { managementHandler } from '../ManagementHandler.js';
 
 const COMMAND_NAME = 'coinadd';
 const COMMAND_ALIASES = ['themcoin'];
@@ -18,7 +18,7 @@ class CoinAddCommand extends BaseManagementCommand {
       'Hủy',
       'add_confirm',
       'add_cancel',
-      ManagementHandler.addTimeouts
+      managementHandler.addTimeouts
     );
 
     this.getCommandSyntax = () => 'Cú pháp: `!coinadd @user <amount>`';

@@ -4,7 +4,7 @@
  */
 
 import { BaseManagementCommand } from '../BaseManagementCommand.js';
-import { ManagementHandler } from '../ManagementHandler.js';
+import { managementHandler } from '../ManagementHandler.js';
 
 const COMMAND_NAME = 'coinremove';
 const COMMAND_ALIASES = ['botcoin'];
@@ -18,7 +18,7 @@ class CoinRemoveCommand extends BaseManagementCommand {
       'Hủy',
       'remove_confirm',
       'remove_cancel',
-      ManagementHandler.removeTimeouts
+      managementHandler.removeTimeouts
     );
 
     this.getCommandSyntax = () => 'Cú pháp: `!coinremove @user <amount>`';
