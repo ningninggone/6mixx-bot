@@ -320,4 +320,5 @@ class ManagementHandler {
   }
 }
 
+export { ManagementHandler };
 export const managementHandler = new ManagementHandler();
