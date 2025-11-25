@@ -161,12 +161,12 @@ async function showShopByCategoryName(message, categoryName) {
 
   // Add versions to products if they have versions
   for (const product of products) {
-    if (product.hasVersions) {
-      const versionsResult = await shopService.getProductVersions(product._id);
-      if (versionsResult.success) {
-        product.versions = versionsResult.versions.map(v => v.name);
-      }
-    }
+        if (product.hasVersions) {
+          const versionsResult = await shopService.getProductVersions(product._id);
+          if (versionsResult.success) {
+            product.versions = versionsResult.versions.map(v => v.versionName);
+          }
+        }
   }
 
   // Create embed using the old shop format

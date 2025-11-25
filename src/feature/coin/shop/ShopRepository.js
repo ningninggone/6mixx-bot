@@ -86,7 +86,7 @@ class ShopRepository {
 
       const [products, totalCount] = await Promise.all([
         ShopProduct.find({ subcategoryId })
-          .select('name code price description imageUrl inStock')
+          .select('name code price description imageUrl inStock dailyIncome hasVersions')
           .sort({ name: 1 })
           .skip(skip)
           .limit(limit)
@@ -167,8 +167,8 @@ class ShopRepository {
   async getProductVersions(productId) {
     try {
       const versions = await ShopProductVersion.find({ productId })
-        .select('name priceModifier')
-        .sort({ name: 1 })
+        .select('versionName')
+        .sort({ versionName: 1 })
         .lean();
 
       logger.info(`Retrieved ${versions.length} versions for product ${productId}`, {

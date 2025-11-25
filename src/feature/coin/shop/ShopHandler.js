@@ -231,7 +231,7 @@ class ShopHandler {
         if (product.hasVersions) {
           const versionsResult = await shopService.getProductVersions(product._id);
           if (versionsResult.success) {
-            product.versions = versionsResult.versions.map(v => v.name);
+            product.versions = versionsResult.versions.map(v => v.versionName);
           }
         }
       }

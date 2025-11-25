@@ -148,7 +148,7 @@ export function createShopEmbed(products, categoryName, subcategoryName, current
     value += `- Giá sản phẩm: **${product.price?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}\n`;
 
     // Add daily income if available (placeholder for now)
-    value += `- Thu nhập hàng ngày: **${product.dailyIncome?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}`;
+    value += `- Thu nhập hàng ngày: **${(product.dailyIncome || 0).toLocaleString()}** ${MIXXCOIN_EMOJI}`;
 
     // Add versions if available
     if (product.hasVersions && product.versions && product.versions.length > 0) {
