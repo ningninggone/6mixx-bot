@@ -325,7 +325,7 @@ class ShopService {
       }
 
       // Execute purchase transaction
-      const purchaseResult = await shopRepository.executePurchase(userId, product, quantity, totalCost);
+      const purchaseResult = await shopRepository.executePurchase(userId, product, quantity, totalCost, allVersions);
       if (!purchaseResult.success) {
         return purchaseResult;
       }
@@ -349,6 +349,7 @@ class ShopService {
           quantity,
           totalCost,
           transactionId: purchaseResult.transactionId,
+          purchaseId: purchaseResult.purchaseId,
           newBalance: purchaseResult.newBalance,
           allVersions,
           dailyIncomeIncrease: purchaseResult.dailyIncomeIncrease || 0,

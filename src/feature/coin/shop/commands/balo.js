@@ -6,7 +6,6 @@
 import { shopService } from '../ShopService.js';
 import { shopHandler } from '../ShopHandler.js';
 import {
-  createInventoryCategoriesEmbed,
   createInventorySubcategoryEmbed,
   createInventoryProductEmbed,
   createEmptyBaloEmbed,

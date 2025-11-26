@@ -10,6 +10,7 @@ import { ShopCategory } from '../../../database/models/ShopCategory.js';
 import { ShopSubcategory } from '../../../database/models/ShopSubcategory.js';
 import { ShopProduct } from '../../../database/models/ShopProduct.js';
 import { ShopProductVersion } from '../../../database/models/ShopProductVersion.js';
+import { ShopPurchase } from '../../../database/models/ShopPurchase.js';
 import { ShopPurchaseItem } from '../../../database/models/ShopPurchaseItem.js';
 import { SHOP_CONFIG } from './config.js';
 import { logger } from '../../../shared/utils/logger.js';
@@ -248,9 +249,10 @@ class ShopRepository {
    * @param {Object} product - Product data
    * @param {number} quantity - Purchase quantity
    * @param {number} totalCost - Total cost
+   * @param {Array} allVersions - All available versions for the product
    * @returns {Promise<{success: boolean, transactionId?: string, error?: string}>}
    */
-  async executePurchase(userId, product, quantity, totalCost) {
+  async executePurchase(userId, product, quantity, totalCost, allVersions = []) {
     const session = await mongoose.startSession();
 
     try {
@@ -292,7 +294,7 @@ class ShopRepository {
           throw new Error('INSUFFICIENT_BALANCE');
         }
 
-        // Log transaction (matching old buy behavior - no inventory tracking)
+        // Create coin transaction
         const transaction = await CoinTransaction.create([{
           fromUserId: userId,
           toUserId: null,
@@ -303,8 +305,49 @@ class ShopRepository {
             .replace('${quantity}', quantity)
         }], { session });
 
+        // Create shop purchase record
+        const shopPurchase = await ShopPurchase.create([{
+          userId,
+          totalAmount: totalCost
+        }], { session });
+
+        // Create shop purchase items (grouped by version)
+        const versionCounts = new Map();
+
+        // Generate random versions and count them
+        for (let i = 0; i < quantity; i++) {
+          let productVersionId = null;
+
+          // If product has versions, assign a random version
+          if (product.hasVersions && allVersions.length > 0) {
+            const randomVersion = allVersions[Math.floor(Math.random() * allVersions.length)];
+            productVersionId = randomVersion._id.toString();
+          }
+
+          const key = productVersionId || 'no_version';
+          versionCounts.set(key, (versionCounts.get(key) || 0) + 1);
+        }
+
+        // Create purchase items grouped by version
+        const purchaseItemPromises = [];
+        for (const [versionId, count] of versionCounts) {
+          const productVersionId = versionId === 'no_version' ? null : versionId;
+
+          purchaseItemPromises.push(
+            ShopPurchaseItem.create([{
+              purchaseId: shopPurchase[0]._id,
+              productId: product._id,
+              productVersionId,
+              quantity: count
+            }], { session })
+          );
+        }
+
+        await Promise.all(purchaseItemPromises);
+
         result = {
           transactionId: transaction[0]._id.toString(),
+          purchaseId: shopPurchase[0]._id.toString(),
           newBalance: userUpdate.coins,
           dailyIncomeIncrease,
           newDailyIncome: userUpdate.dailyIncome
