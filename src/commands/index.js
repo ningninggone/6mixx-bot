@@ -2,7 +2,6 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname, join } from 'path';
 import { readdirSync } from 'fs';
 import { logger } from '../utils/logger.js';
-import { loadShopCommands } from '../feature/coin/shop/loadCommands.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -36,23 +35,12 @@ export async function loadCommands(client) {
       if (!entry.name.endsWith('.js')) continue;
       // Bỏ qua chính file index.js để tránh tự import
       if (absPath === join(__dirname, 'index.js')) continue;
-      // Bỏ qua shop commands cũ đã được refactor vào feature
-      const fileName = entry.name;
-      if (['shop.js', 'buy.js', 'balo.js'].includes(fileName) ||
-          absPath.includes(join(__dirname, 'coin', 'commands', 'shop.js')) ||
-          absPath.includes(join(__dirname, 'coin', 'commands', 'buy.js')) ||
-          absPath.includes(join(__dirname, 'coin', 'commands', 'balo.js'))) {
-        continue;
-      }
 
       collectedFiles.push({ absPath, relPath });
     }
   };
 
   collectJsFiles(__dirname);
-
-  // Load shop commands from feature
-  await loadShopCommands(client, client.commands);
 
   for (const { absPath, relPath } of collectedFiles) {
     try {
