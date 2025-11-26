@@ -265,20 +265,9 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
 
   let description = SHOP_MESSAGES.BUY.SUCCESS_DESCRIPTION(product.name, quantity, totalCost, emoji);
 
-  const fields = [
-    {
-      name: 'Phí mua hàng',
-      value: `**${totalCost.toLocaleString()}** ${emoji}`,
-      inline: false
-    },
-    {
-      name: 'Số dư hiện tại',
-      value: `**${newBalance.toLocaleString()}** ${emoji}`,
-      inline: false
-    }
-  ];
+  const fields = [];
 
-  // Add version field if product has versions
+  // Add version field first if product has versions
   if (selectedVersion) {
     // Legacy single version display (for backward compatibility)
     fields.push({
@@ -298,6 +287,20 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
       inline: false
     });
   }
+
+  // Add other fields
+  fields.push(
+    {
+      name: 'Phí mua hàng',
+      value: `**${totalCost.toLocaleString()}** ${emoji}`,
+      inline: false
+    },
+    {
+      name: 'Số dư hiện tại',
+      value: `**${newBalance.toLocaleString()}** ${emoji}`,
+      inline: false
+    }
+  );
 
   return {
     title: SHOP_MESSAGES.BUY.SUCCESS_TITLE,
