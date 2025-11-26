@@ -47,9 +47,10 @@ async function executeBuyCommand(message, args) {
 
     const { product, totalCost, userBalance } = validation.data;
     const newBalance = userBalance - totalCost;
+    const dailyIncomeIncrease = (product.dailyIncome || 0) * quantity;
 
     // Create confirmation embed
-    const confirmEmbed = createBuyConfirmEmbed(product, quantity, totalCost, userBalance, newBalance);
+    const confirmEmbed = createBuyConfirmEmbed(product, quantity, totalCost, userBalance, newBalance, dailyIncomeIncrease);
 
     // Create confirmation buttons
     const components = shopHandler.createBuyConfirmationButtons(userId, productCode, quantity);
