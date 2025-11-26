@@ -37,7 +37,6 @@ export const SHOP_CONFIG = {
 
     // Shop feature-specific colors
     PRIMARY: 0xFF6B9D,
-    BUY_SUCCESS: 0x00FF00,
     SHOP_EMBED: 0xFF6B9D,
     BALO_EMBED: 0x0099FF
   }
