@@ -870,7 +870,7 @@ class ShopHandler {
             cat.subcategories.some(sub => sub._id.toString() === selectedValue)
           );
           if (category && category.subcategories.length > 1) {
-            subcategorySelect = this.createInventorySubcategorySelect(category.subcategories);
+            subcategorySelect = this.createInventorySubcategorySelect(category.subcategories, selectedValue);
           }
         }
 
