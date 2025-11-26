@@ -12,6 +12,7 @@ export { default as baloCommand } from './commands/balo.js';
 export { shopService } from './ShopService.js';
 export { shopRepository } from './ShopRepository.js';
 export { shopHandler } from './ShopHandler.js';
+export { shopCache } from './ShopCache.js';
 
 // Configuration and messages
 export { SHOP_CONFIG } from './config.js';

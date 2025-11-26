@@ -4,6 +4,7 @@
  */
 
 import { shopRepository } from './ShopRepository.js';
+import { shopCache } from './ShopCache.js';
 import { SHOP_CONFIG } from './config.js';
 import { logger } from '../../../shared/utils/logger.js';
 
@@ -17,7 +18,23 @@ class ShopService {
    */
   async getCategories() {
     try {
-      const categories = await shopRepository.getCategories();
+      const cacheKey = 'shop_categories';
+      let categories = shopCache.get(cacheKey);
+
+      if (!categories) {
+        categories = await shopRepository.getCategories();
+        shopCache.set(cacheKey, categories);
+
+        logger.info(`Fetched ${categories.length} categories from database`, {
+          module: 'ShopService',
+          function: 'getCategories'
+        });
+      } else {
+        logger.info(`Retrieved ${categories.length} categories from cache`, {
+          module: 'ShopService',
+          function: 'getCategories'
+        });
+      }
 
       return {
         success: true,
@@ -44,7 +61,25 @@ class ShopService {
         return { success: false, error: 'INVALID_CATEGORY_ID' };
       }
 
-      const subcategories = await shopRepository.getSubcategories(categoryId);
+      const cacheKey = `shop_subcategories_${categoryId}`;
+      let subcategories = shopCache.get(cacheKey);
+
+      if (!subcategories) {
+        subcategories = await shopRepository.getSubcategories(categoryId);
+        shopCache.set(cacheKey, subcategories);
+
+        logger.info(`Fetched ${subcategories.length} subcategories from database`, {
+          module: 'ShopService',
+          function: 'getSubcategories',
+          categoryId
+        });
+      } else {
+        logger.info(`Retrieved ${subcategories.length} subcategories from cache`, {
+          module: 'ShopService',
+          function: 'getSubcategories',
+          categoryId
+        });
+      }
 
       return {
         success: true,
@@ -73,11 +108,32 @@ class ShopService {
         return { success: false, error: 'INVALID_SUBCATEGORY_ID' };
       }
 
-      const result = await shopRepository.getProductsBySubcategory(
-        subcategoryId,
-        page,
-        SHOP_CONFIG.PRODUCTS_PER_PAGE
-      );
+      const cacheKey = `shop_products_${subcategoryId}_${page}`;
+      let result = shopCache.get(cacheKey);
+
+      if (!result) {
+        result = await shopRepository.getProductsBySubcategory(
+          subcategoryId,
+          page,
+          SHOP_CONFIG.PRODUCTS_PER_PAGE
+        );
+        // Products change more frequently, use shorter TTL (5 minutes)
+        shopCache.set(cacheKey, result, 5 * 60 * 1000);
+
+        logger.info(`Fetched products page ${page} from database`, {
+          module: 'ShopService',
+          function: 'getProducts',
+          subcategoryId,
+          productsCount: result.products?.length || 0
+        });
+      } else {
+        logger.info(`Retrieved products page ${page} from cache`, {
+          module: 'ShopService',
+          function: 'getProducts',
+          subcategoryId,
+          productsCount: result.products?.length || 0
+        });
+      }
 
       return {
         success: true,
@@ -93,6 +149,37 @@ class ShopService {
 
       return { success: false, error: 'DATABASE_ERROR' };
     }
+  }
+
+  /**
+   * Invalidate cache by pattern
+   * @param {string} pattern - Pattern to match
+   */
+  invalidateCache(pattern) {
+    shopCache.invalidate(pattern);
+    logger.info(`Invalidated shop cache with pattern: ${pattern}`, {
+      module: 'ShopService',
+      function: 'invalidateCache'
+    });
+  }
+
+  /**
+   * Clear all shop cache
+   */
+  clearCache() {
+    shopCache.clear();
+    logger.info('Cleared all shop cache', {
+      module: 'ShopService',
+      function: 'clearCache'
+    });
+  }
+
+  /**
+   * Get cache statistics
+   * @returns {Object} Cache stats
+   */
+  getCacheStats() {
+    return shopCache.getStats();
   }
 
   /**
