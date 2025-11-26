@@ -138,20 +138,29 @@ class UtilitiesRepository {
   }
 
   /**
-   * Get user rank by balance
+   * Get user rank by VIP level first, then by balance
    * @param {string} userId - User ID
    * @returns {Promise<number>}
    */
   async getUserRank(userId) {
     try {
-      const user = await User.findOne({ userId }).select('coins').lean();
+      const user = await User.findOne({ userId }).select('vipLevel coins').lean();
       if (!user) {
         throw new Error('User not found');
       }
 
-      const rank = await User.countDocuments({
-        coins: { $gt: user.coins }
-      }) + 1;
+      // Count users with higher VIP level
+      const higherVipUsers = await User.countDocuments({
+        vipLevel: { $gt: user.vipLevel || 0 }
+      });
+
+      // Count users with same VIP level but higher coins
+      const sameVipHigherCoinsUsers = await User.countDocuments({
+        vipLevel: user.vipLevel || 0,
+        coins: { $gt: user.coins || 0 }
+      });
+
+      const rank = higherVipUsers + sameVipHigherCoinsUsers + 1;
 
       return rank;
     } catch (error) {
