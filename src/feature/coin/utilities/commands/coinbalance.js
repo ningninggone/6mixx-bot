@@ -1,14 +1,9 @@
-import {
-  createSuccessEmbed,
-  createErrorEmbed,
-  createWarningEmbed
-} from '../../../utils/createEmbed.js';
-import { createErrorEmbed as createStandardErrorEmbed } from '../utils/errorHandler.js';
-import { COIN_CONFIG } from '../utils/config.js';
-import { coinService } from '../services/index.js';
-import { User } from '../../../database/models/User.js';
-import { hasAdministratorPermission } from '../../../utils/checkPermissions.js';
-import { logger } from '../../../utils/logger.js';
+import { createSuccessEmbed, createErrorEmbed } from '../../../../utils/createEmbed.js';
+import { UTILITIES_MESSAGES } from '../messages.js';
+import { utilitiesService } from '../UtilitiesService.js';
+import { User } from '../../../../database/models/User.js';
+import { hasAdministratorPermission } from '../../../../utils/checkPermissions.js';
+import { logger } from '../../../../shared/utils/logger.js';
 
 export default {
   name: 'coinbalance',
@@ -21,12 +16,9 @@ export default {
       const targetUser = message.mentions.users.first();
       const isAdmin = hasAdministratorPermission(message.member);
 
-      // Nếu không phải admin mà lại mention người khác -> chỉ cho xem coin của chính mình
+      // Nếu không phải admin mà lại mention người khác -> từ chối
       if (targetUser && targetUser.id !== message.author.id && !isAdmin) {
-        const embed = createWarningEmbed({
-          title: 'Không đủ quyền',
-          description: 'Chỉ Quản trị viên mới có thể xem coin của người khác.'
-        });
+        const embed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.PERMISSION_DENIED);
         return message.reply({ embeds: [embed] });
       }
 
@@ -34,7 +26,8 @@ export default {
       const userToCheck = targetUser || message.author;
 
       // Lấy balance
-      const balance = await coinService.getUserBalance(userToCheck.id);
+      const balanceResult = await utilitiesService.getUserBalance(userToCheck.id);
+      const balance = balanceResult.success ? balanceResult.balance : 0;
 
       // Get user data for VIP level and daily income
       const userDoc = await User.findOne({ userId: userToCheck.id }).select('vipLevel dailyIncome').lean();
@@ -42,7 +35,7 @@ export default {
       const dailyIncome = userDoc?.dailyIncome || 0;
 
       // Get VIP data for multiplier and daily reward
-      const { getVipLevel } = await import('../../../database/data/vip.js');
+      const { getVipLevel } = await import('../../../../database/data/vip.js');
       const vipData = getVipLevel(vipLevel);
       const vipMultiplier = vipData?.multiplier || 1.0;
       const vipDailyReward = vipData?.dailyReward || 0;
@@ -50,9 +43,9 @@ export default {
       // Calculate total daily income: (dailyIncome + vipDailyReward) * vipMultiplier
       const totalDailyIncome = Math.floor((dailyIncome + vipDailyReward) * vipMultiplier);
 
-      // Reply với mention + embed để có tag clickable
+      // Tạo embed với thông tin chi tiết
       const embed = createSuccessEmbed({
-        title: 'Thông tin tài khoản',
+        title: UTILITIES_MESSAGES.BALANCE.SUCCESS_TITLE,
         fields: [
           {
             name: 'Họ và tên:',
@@ -61,7 +54,7 @@ export default {
           },
           {
             name: 'Số dư hiện tại:',
-            value: `**${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            value: `**${balance.toLocaleString()}** 💰`,
             inline: false
           },
           {
@@ -71,12 +64,12 @@ export default {
           },
           {
             name: 'Thu nhập hàng ngày',
-            value: `**${totalDailyIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            value: `**${totalDailyIncome.toLocaleString()}** 💰`,
             inline: false
           },
           {
             name: 'Hạn mức chuyển khoản',
-            value: `**${vipData?.dailyTransferLimit.toLocaleString() || 0}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+            value: `**${vipData?.dailyTransferLimit?.toLocaleString() || 0}** 💰`,
             inline: false
           },
           {
@@ -87,16 +80,23 @@ export default {
         ]
       });
 
-      await message.reply({
-        embeds: [embed]
+      await message.reply({ embeds: [embed] });
+
+      logger.info('Coin balance displayed', {
+        userId: message.author.id,
+        targetUserId: userToCheck.id,
+        balance,
+        vipLevel,
+        module: 'CoinBalanceCommand'
       });
+
     } catch (error) {
-      logger.error('Lỗi lệnh coinbalance', error, {
-        module: 'CoinBalanceCommand',
-        function: 'execute',
-        user: message.author?.id
+      logger.error('Error in coinbalance command', error, {
+        userId: message.author.id,
+        module: 'CoinBalanceCommand'
       });
-      const errorEmbed = createErrorEmbed(createStandardErrorEmbed());
+
+      const errorEmbed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.DATABASE_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }
   }

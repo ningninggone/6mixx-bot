@@ -1,13 +1,13 @@
-import { createSuccessEmbed, createErrorEmbed } from '../../../utils/createEmbed.js';
-import { User } from '../../../database/models/User.js';
-import { getVipLevelByUserLevel } from '../../../database/data/vip.js';
-import { transactionService } from '../services/index.js';
-import { COIN_CONFIG } from '../utils/config.js';
-import { logger } from '../../../utils/logger.js';
+import { createSuccessEmbed, createErrorEmbed } from '../../../../utils/createEmbed.js';
+import { UTILITIES_MESSAGES } from '../messages.js';
+import { User } from '../../../../database/models/User.js';
+import { getVipLevelByUserLevel } from '../../../../database/data/vip.js';
+import { utilitiesService } from '../UtilitiesService.js';
+import { logger } from '../../../../shared/utils/logger.js';
 
-// ===============================
+// ==============================
 //   UTILITIES: VIETNAM TIMEZONE
-// ===============================
+// ==============================
 
 /**
  * Format date theo giờ Việt Nam (UTC+7)
@@ -55,13 +55,17 @@ function getNextClaimTimestamp() {
   return Math.floor(nextVN.getTime() / 1000);
 }
 
-// ===============================
+// ==============================
 //         DAILY EXECUTION
-// ===============================
+// ==============================
 async function executeDaily(message) {
   try {
     const userId = message.author.id;
-    logger.info(`Daily command started for user ${userId}`);
+
+    logger.info('Daily command started', {
+      userId,
+      module: 'DailyCommand'
+    });
 
     // Get user data
     const userData = await User.findOne({ userId })
@@ -69,30 +73,23 @@ async function executeDaily(message) {
       .lean();
 
     if (!userData) {
-      return message.reply({
-        embeds: [
-          createErrorEmbed({
-            title: 'Lỗi',
-            description: 'Không tìm thấy thông tin người dùng!'
-          })
-        ]
-      });
+      const embed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.USER_NOT_FOUND);
+      return message.reply({ embeds: [embed] });
     }
 
     // ======================
     // CHECK DAILY VN TIME
     // ======================
     if (!canClaimDaily(userData.lastDailyClaimAt)) {
-      return message.reply({
-        embeds: [
-          createErrorEmbed({
-            title: '⏰ Chưa đến giờ claim',
-            description:
-              `Bạn đã claim daily hôm nay rồi!\n\n` +
-              `Thời gian claim tiếp theo: **<t:${getNextClaimTimestamp()}:R>**`
-          })
-        ]
+      const nextClaim = getNextClaimTimestamp();
+      const embed = createErrorEmbed({
+        title: UTILITIES_MESSAGES.DAILY.ALREADY_CLAIMED_TITLE,
+        description: UTILITIES_MESSAGES.DAILY.ALREADY_CLAIMED_DESCRIPTION(
+          Math.floor((nextClaim * 1000 - Date.now()) / (1000 * 60 * 60)),
+          Math.floor(((nextClaim * 1000 - Date.now()) % (1000 * 60 * 60)) / (1000 * 60))
+        )
       });
+      return message.reply({ embeds: [embed] });
     }
 
     // VIP info
@@ -100,45 +97,43 @@ async function executeDaily(message) {
     const vipData = getVipLevelByUserLevel(vipLevel);
 
     if (!vipData) {
-      return message.reply({
-        embeds: [
-          createErrorEmbed({
-            title: 'Lỗi hệ thống',
-            description: 'Không tìm thấy thông tin VIP!'
-          })
-        ]
-      });
+      const embed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.DATABASE_ERROR);
+      return message.reply({ embeds: [embed] });
     }
 
-    // Rewards
+    // Calculate rewards
     const baseDailyReward = vipData.dailyReward;
     const shopIncome = userData.dailyIncome || 0;
     const totalBaseReward = baseDailyReward + shopIncome;
-
     const finalReward = Math.round(totalBaseReward * vipData.multiplier);
 
     // Update DB
     const now = new Date();
-    await User.findOneAndUpdate(
-      { userId },
-      {
-        $inc: { coins: finalReward },
-        $set: { lastDailyClaimAt: now }
-      }
-    );
+    await utilitiesService.updateUserBalance(userId, finalReward);
+    await utilitiesService.updateLastDailyClaim(userId, now);
 
-    // Log transaction
-    await transactionService.logTransaction({
-      toUserId: userId,
-      amount: finalReward,
-      type: 'daily',
-      description: `Daily reward VIP ${vipLevel} (${vipData.multiplier}x)`
-    });
+    // Log transaction (non-critical, continue even if fails)
+    try {
+      await utilitiesService.logTransaction({
+        toUserId: userId,
+        amount: finalReward,
+        type: 'daily',
+        description: finalReward.toString()
+      });
+    } catch (transactionError) {
+      logger.warn('Failed to log daily transaction, but reward was granted', {
+        userId,
+        amount: finalReward,
+        error: transactionError.message,
+        module: 'DailyCommand'
+      });
+      // Continue execution - transaction logging failure shouldn't prevent reward
+    }
 
     // Send success embed
     const embed = createSuccessEmbed({
-      title: '🎁 Daily Reward!',
-      description: `Chúc mừng! Bạn đã nhận được **${finalReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN} từ daily reward.`,
+      title: UTILITIES_MESSAGES.DAILY.SUCCESS_TITLE,
+      description: UTILITIES_MESSAGES.DAILY.SUCCESS_DESCRIPTION(finalReward, 1, finalReward + Math.round(vipData.multiplier * 100)),
       fields: [
         {
           name: 'Thông tin VIP',
@@ -147,22 +142,22 @@ async function executeDaily(message) {
         },
         {
           name: 'Phần thưởng cơ bản',
-          value: `**${baseDailyReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+          value: `**${baseDailyReward.toLocaleString()}** 💰`,
           inline: true
         },
         {
           name: '🏪 Thu nhập từ shop',
-          value: `**${shopIncome.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+          value: `**${shopIncome.toLocaleString()}** 💰`,
           inline: true
         },
         {
           name: 'Tổng trước nhân',
-          value: `**${totalBaseReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+          value: `**${totalBaseReward.toLocaleString()}** 💰`,
           inline: true
         },
         {
           name: '🚀 Sau khi nhân VIP',
-          value: `**${finalReward.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+          value: `**${finalReward.toLocaleString()}** 💰`,
           inline: true
         },
         {
@@ -170,28 +165,32 @@ async function executeDaily(message) {
           value: `<t:${getNextClaimTimestamp()}:R>`,
           inline: true
         }
-      ],
-      color: '#FFD700'
+      ]
     });
 
     await message.reply({ embeds: [embed] });
-  } catch (error) {
-    logger.error('Daily command error', error);
 
-    return message.reply({
-      embeds: [
-        createErrorEmbed({
-          title: 'Lỗi hệ thống',
-          description: 'Có lỗi xảy ra khi claim daily reward!'
-        })
-      ]
+    logger.info('Daily reward claimed successfully', {
+      userId,
+      vipLevel,
+      finalReward,
+      module: 'DailyCommand'
     });
+
+  } catch (error) {
+    logger.error('Daily command error', error, {
+      userId: message.author?.id,
+      module: 'DailyCommand'
+    });
+
+    const errorEmbed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.DATABASE_ERROR);
+    return message.reply({ embeds: [errorEmbed] });
   }
 }
 
-// ===============================
+// ==============================
 //       EXPORT COMMAND
-// ===============================
+// ==============================
 export default {
   name: 'daily',
   aliases: ['d'],

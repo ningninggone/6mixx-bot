@@ -1,0 +1,168 @@
+/**
+ * Coin Utilities Repository
+ * Database operations for coin utilities
+ */
+
+import { User } from '../../../database/models/User.js';
+import { CoinTransaction } from '../../../database/models/CoinTransaction.js';
+import { logger } from '../../../shared/utils/logger.js';
+
+class UtilitiesRepository {
+  /**
+   * Get user by ID
+   * @param {string} userId - User ID
+   * @returns {Promise<User|null>}
+   */
+  async getUserById(userId) {
+    try {
+      const user = await User.findOne({ userId }).lean();
+      return user;
+    } catch (error) {
+      logger.error('Error getting user by ID', error, {
+        userId,
+        module: 'UtilitiesRepository',
+        function: 'getUserById'
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Update user balance
+   * @param {string} userId - User ID
+   * @param {number} amount - Amount to add (can be negative)
+   * @returns {Promise<User>}
+   */
+  async updateUserBalance(userId, amount) {
+    try {
+      const user = await User.findOneAndUpdate(
+        { userId },
+        { $inc: { coins: amount } },
+        { new: true, upsert: false }
+      );
+
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      logger.info('User balance updated', {
+        userId,
+        amount,
+        newBalance: user.coins,
+        module: 'UtilitiesRepository',
+        function: 'updateUserBalance'
+      });
+
+      return user;
+    } catch (error) {
+      logger.error('Error updating user balance', error, {
+        userId,
+        amount,
+        module: 'UtilitiesRepository',
+        function: 'updateUserBalance'
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Update user last daily claim
+   * @param {string} userId - User ID
+   * @param {Date} claimDate - Claim date
+   * @returns {Promise<User>}
+   */
+  async updateLastDailyClaim(userId, claimDate) {
+    try {
+      const user = await User.findOneAndUpdate(
+        { userId },
+        { $set: { lastDailyClaimAt: claimDate } },
+        { new: true, upsert: false }
+      );
+
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      logger.info('User last daily claim updated', {
+        userId,
+        claimDate,
+        module: 'UtilitiesRepository',
+        function: 'updateLastDailyClaim'
+      });
+
+      return user;
+    } catch (error) {
+      logger.error('Error updating last daily claim', error, {
+        userId,
+        claimDate,
+        module: 'UtilitiesRepository',
+        function: 'updateLastDailyClaim'
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Create transaction record
+   * @param {Object} transactionData - Transaction data
+   * @returns {Promise<Transaction>}
+   */
+  async createTransaction(transactionData) {
+    try {
+      const transaction = new CoinTransaction({
+        ...transactionData,
+        timestamp: new Date()
+      });
+
+      await transaction.save();
+
+      logger.info('Transaction created', {
+        transactionId: transaction._id,
+        toUserId: transactionData.toUserId,
+        fromUserId: transactionData.fromUserId,
+        amount: transactionData.amount,
+        type: transactionData.type,
+        module: 'UtilitiesRepository',
+        function: 'createTransaction'
+      });
+
+      return transaction;
+    } catch (error) {
+      logger.error('Error creating transaction', error, {
+        transactionData,
+        module: 'UtilitiesRepository',
+        function: 'createTransaction'
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Get user rank by balance
+   * @param {string} userId - User ID
+   * @returns {Promise<number>}
+   */
+  async getUserRank(userId) {
+    try {
+      const user = await User.findOne({ userId }).select('coins').lean();
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      const rank = await User.countDocuments({
+        coins: { $gt: user.coins }
+      }) + 1;
+
+      return rank;
+    } catch (error) {
+      logger.error('Error getting user rank', error, {
+        userId,
+        module: 'UtilitiesRepository',
+        function: 'getUserRank'
+      });
+      throw error;
+    }
+  }
+}
+
+export const utilitiesRepository = new UtilitiesRepository();
