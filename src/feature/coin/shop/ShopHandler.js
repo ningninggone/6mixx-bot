@@ -490,7 +490,7 @@ class ShopHandler {
         // If product has versions, reveal them one by one like old buy system
         if (allVersions && allVersions.length > 0) {
           const revealedVersions = [];
-          const finalVersions = allVersions.map(v => `★ ${v.versionName}`);
+          const finalVersions = allVersions.map(v => `★ ${v.versionName} (x${qty})`);
 
           // Reveal versions one by one with delay
           for (let i = 0; i < finalVersions.length; i++) {

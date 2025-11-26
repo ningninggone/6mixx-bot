@@ -272,7 +272,7 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
     // Legacy single version display (for backward compatibility)
     fields.push({
       name: 'Phiên bản nhận được',
-      value: selectedVersion.versionName,
+      value: `${selectedVersion.versionName} (x${quantity})`,
       inline: false
     });
   } else if (revealedVersions && revealedVersions.length > 0) {
