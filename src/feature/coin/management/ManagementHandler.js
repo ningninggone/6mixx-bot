@@ -187,6 +187,10 @@ class ManagementHandler {
         }
       }
     } catch (error) {
+      // Silently ignore interaction errors (expired, already acknowledged, etc.)
+      if (error.code === 10062 || error.code === 40060) {
+        return;
+      }
       logger.error(`Error handling ${operation.toLowerCase()} confirmation`, error, {
         customId: interaction.customId,
         userId: interaction.user.id,
@@ -210,13 +214,8 @@ class ManagementHandler {
             components: []
           });
         }
-      } catch (updateError) {
-        logger.error(`Failed to update interaction after ${operation.toLowerCase()} error`, updateError, {
-          customId: interaction.customId,
-          operation,
-          module: 'ManagementHandler',
-          function: 'handleGenericConfirm'
-        });
+      } catch {
+        // Silently ignore reply errors (interaction already acknowledged, expired, etc.)
       }
     }
   }

@@ -74,6 +74,10 @@ class ShopHandler {
 
       return false;
     } catch (error) {
+      // Silently ignore interaction errors (expired, already acknowledged, etc.)
+      if (error.code === 10062 || error.code === 40060) {
+        return false;
+      }
       logger.error('Error handling shop interaction', error, {
         customId,
         userId: interaction.user?.id,
@@ -89,11 +93,8 @@ class ShopHandler {
             ephemeral: true
           });
         }
-      } catch (replyError) {
-        logger.error('Failed to send error response', replyError, {
-          customId,
-          userId: interaction.user?.id
-        });
+      } catch {
+        // Silently ignore reply errors (interaction already acknowledged, expired, etc.)
       }
 
       return true;
