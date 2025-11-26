@@ -28,7 +28,7 @@ class ShopService {
 
       if (!product?.subcategoryId?.categoryId) {
         throw new Error(`Product ${purchaseItem.productId} category info missing`);
-      }
+        }
 
       // Generate random versions and count them
       const versionCounts = new Map();

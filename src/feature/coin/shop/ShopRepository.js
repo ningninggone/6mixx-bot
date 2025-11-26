@@ -345,18 +345,38 @@ class ShopRepository {
         }
 
         // Create shop order with denormalized data
-        const shopOrder = await ShopOrder.create({
-          userId,
-          categoryId: populatedProduct.subcategoryId.categoryId._id,
-          subcategoryId: populatedProduct.subcategoryId._id,
-          productId: product._id,
-          versions: orderVersions,
-          totalAmount: totalCost
-        }, { session });
+        let shopOrder;
+        try {
+          shopOrder = await ShopOrder.create([{
+            userId,
+            categoryId: populatedProduct.subcategoryId.categoryId._id,
+            subcategoryId: populatedProduct.subcategoryId._id,
+            productId: product._id,
+            versions: orderVersions,
+            totalAmount: totalCost
+          }], { session });
+
+          logger.info('ShopOrder created successfully', {
+            orderId: shopOrder[0]._id.toString(),
+            userId,
+            productId: product._id,
+            totalCost
+          });
+        } catch (createError) {
+          logger.error('Failed to create ShopOrder', createError, {
+            userId,
+            productId: product._id,
+            categoryId: populatedProduct?.subcategoryId?.categoryId?._id,
+            subcategoryId: populatedProduct?.subcategoryId?._id,
+            totalCost,
+            versions: orderVersions
+          });
+          throw createError;
+        }
 
         result = {
           transactionId: transaction[0]._id.toString(),
-          orderId: shopOrder._id.toString(),
+          orderId: shopOrder[0]._id.toString(),
           newBalance: userUpdate.coins,
           dailyIncomeIncrease,
           newDailyIncome: userUpdate.dailyIncome
