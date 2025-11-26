@@ -549,7 +549,7 @@ class ShopService {
    * @param {number} limit - Items per page
    * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
    */
-  async getInventoryProductsByCategory(userId, categoryId, page = 1, limit = 10) {
+  async getInventoryProductsByCategory(userId, categoryId, page = 1, limit = SHOP_CONFIG.PRODUCTS_PER_PAGE) {
     try {
       if (!userId || !categoryId) {
         return { success: false, error: 'INVALID_PARAMETERS' };

@@ -160,7 +160,7 @@ async function showBaloByCategoryName(message, categoryName) {
 
   // Show products directly like shop command
   // Get all products from this category (across all subcategories)
-  const productsResult = await shopService.getInventoryProductsByCategory(userId, category._id, 1);
+  const productsResult = await shopService.getInventoryProductsByCategory(userId, category._id, 1, SHOP_CONFIG.PRODUCTS_PER_PAGE);
 
   if (!productsResult.success || productsResult.data.products.length === 0) {
     // No products in this category

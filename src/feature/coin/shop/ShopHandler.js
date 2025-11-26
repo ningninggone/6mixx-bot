@@ -624,6 +624,22 @@ class ShopHandler {
         userId: interaction.user?.id,
         error: deferError.message
       });
+
+      // Try to edit reply with error message instead of just returning
+      try {
+        await interaction.editReply({
+          embeds: [getShopErrorEmbed('UNKNOWN_ERROR')],
+          components: []
+        });
+      } catch (editError) {
+        logger.error('Failed to edit reply after defer failed', {
+          customId,
+          userId: interaction.user?.id,
+          deferError: deferError.message,
+          editError: editError.message
+        });
+      }
+
       return true;
     }
 
@@ -642,9 +658,11 @@ class ShopHandler {
         return true;
       }
 
-      // Parse current page from title
-      const titleMatch = embed.title.match(/(\d+)\/(\d+)$/);
-      if (!titleMatch) {
+      // Parse current page from embed footer (like shop)
+      const embedFooter = embed.footer?.text || '';
+      const pageMatch = embedFooter.match(/Trang (\d+)\/(\d+)/);
+      if (!pageMatch) {
+        logger.warn('Could not parse current page from embed footer', { embedFooter });
         await interaction.editReply({
           embeds: [getShopErrorEmbed('DATABASE_ERROR')],
           components: []
@@ -652,8 +670,8 @@ class ShopHandler {
         return true;
       }
 
-      const currentPage = parseInt(titleMatch[1]);
-      const totalPages = parseInt(titleMatch[2]);
+      const currentPage = parseInt(pageMatch[1]);
+      const totalPages = parseInt(pageMatch[2]);
 
       // Calculate new page
       let newPage;
@@ -673,6 +691,7 @@ class ShopHandler {
         default:
           newPage = currentPage;
       }
+
 
       if (newPage === currentPage) {
         // No change needed, just update button states
@@ -750,12 +769,80 @@ class ShopHandler {
         });
 
       } else {
-        // Products view - need to extract subcategory info
-        // Similar limitation as above - need subcategoryId
-        // For now, we'll implement a basic version
+        // Products view - extract category from title
+        const title = embed.title;
+        let categoryName = '';
+
+        // Extract category name from title like "Balo của bạn - Merch"
+        if (title.includes('Balo của bạn - ')) {
+          categoryName = title.replace('Balo của bạn - ', '').trim();
+        } else if (title.startsWith('Cửa hàng MixxShop - ')) {
+          categoryName = title.replace('Cửa hàng MixxShop - ', '').trim();
+        }
+
+        if (!categoryName) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        // Get category ID from category name
+        const categoriesResult = await shopService.getCategories();
+        if (!categoriesResult.success) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        const category = categoriesResult.categories.find(cat => cat.name === categoryName);
+        if (!category) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        // Get products for this category with new page
+        const productsResult = await shopService.getInventoryProductsByCategory(userId, category._id, newPage, SHOP_CONFIG.PRODUCTS_PER_PAGE);
+        if (!productsResult.success) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        const { products, totalPages: newTotalPages } = productsResult.data;
+
+        // Create embed and components
+        const embedData = createInventoryProductEmbed(categoryName, products, newPage, newTotalPages);
+        const navigationButtons = this.createInventoryNavigationButtons(newPage, newTotalPages);
+
+        // Get subcategories for select menu
+        const inventoryResult = await shopService.getInventoryCategoriesWithSubcategories(userId);
+        if (!inventoryResult.success) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        const inventoryCategory = inventoryResult.categories.find(cat => cat.name === categoryName);
+        const subcategorySelect = inventoryCategory && inventoryCategory.subcategories.length > 0
+          ? this.createInventorySubcategorySelect(inventoryCategory.subcategories, inventoryCategory.subcategories[0]?._id?.toString())
+          : [];
+
+        const components = [...navigationButtons, ...subcategorySelect];
+
         await interaction.editReply({
-          embeds: [getShopErrorEmbed('DATABASE_ERROR')],
-          components: []
+          embeds: [embedData],
+          components
         });
       }
 
