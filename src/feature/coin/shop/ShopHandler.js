@@ -878,8 +878,7 @@ class ShopHandler {
           return true;
         }
 
-        const { products: rawProducts, totalPages } = productsResult.data;
-        const products = await this.prepareProductsWithVersions(rawProducts);
+        const { products, totalPages } = productsResult.data;
 
         // Get subcategory and category info for embed
         const categoriesResult = await shopService.getInventoryCategoriesWithSubcategories(userId);

@@ -517,7 +517,7 @@ export function createInventoryProductEmbed(categoryName, products, currentPage,
         name: `${index + 1}. ${product.name}`,
         value: `- Mã sản phẩm: **${product.code}**\n- Số lượng: **${product.totalQuantity}**\n- Tổng giá trị: **${(product.totalQuantity * (product.price || 0)).toLocaleString()}** ${MIXXCOIN_EMOJI}\n- Tổng thu nhập hàng ngày: **${(product.totalQuantity * product.dailyIncome).toLocaleString()}** ${MIXXCOIN_EMOJI}${
           product.hasVersions && product.versions && product.versions.length > 0
-            ? `\n- Các phiên bản:\n${product.versions.map(v => `★ *${v.versionName || 'No version'} (x${v.quantity})*`).join('\n')}`
+            ? `\n- Các phiên bản:\n${product.versions.map(v => `★ *${v.versionName || 'Không xác định'} (x${v.quantity || 0})*`).join('\n')}`
             : ''
         }`,
         inline: false
