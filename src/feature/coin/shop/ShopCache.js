@@ -189,7 +189,7 @@ class ShopCache {
       activeEntries,
       expiredEntries: this.cache.size - activeEntries,
       totalSizeBytes: totalSize,
-      hitRate: 0 // TODO: Implement hit/miss tracking
+      hitRate: 0
     };
   }
 

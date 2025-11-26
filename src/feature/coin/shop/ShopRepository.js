@@ -347,15 +347,6 @@ class ShopRepository {
             .replace('${quantity}', quantity)
         }], { session });
 
-        // Debug: Log product info
-        logger.info('Purchase product info', {
-          productId: product._id,
-          productName: product.name,
-          productCode: product.code,
-          hasSubcategoryId: !!product.subcategoryId,
-          module: 'ShopRepository',
-          function: 'executePurchase'
-        });
 
         // Get category and subcategory info
         const populatedProduct = await ShopProduct.findById(product._id)
@@ -726,11 +717,6 @@ class ShopRepository {
       const skip = (page - 1) * limit;
 
       // Query from ShopOrder with pagination (much simpler!)
-      console.log('DEBUG getInventoryProducts:', {
-        userId,
-        subcategoryId,
-        subcategoryIdType: typeof subcategoryId
-      });
 
       // Get all orders for this subcategory (both with and without versions)
       const orders = await ShopOrder.find({
@@ -738,7 +724,6 @@ class ShopRepository {
         subcategoryId: new mongoose.Types.ObjectId(subcategoryId)
       }).populate('productId').sort({ createdAt: -1 }).lean();
 
-      console.log('DEBUG orders found for subcategory:', orders.length);
 
       // Process orders to create product entries
       const productMap = new Map();
@@ -812,11 +797,6 @@ class ShopRepository {
       const totalPages = Math.ceil(totalProducts / limit);
       const paginatedProducts = productsWithVersions.slice(skip, skip + limit);
 
-      console.log('DEBUG getInventoryProducts result:', {
-        foundProducts: totalProducts,
-        subcategoryId,
-        userId
-      });
 
       return {
         products: paginatedProducts,
@@ -862,7 +842,6 @@ class ShopRepository {
         categoryId: new mongoose.Types.ObjectId(categoryId)
       }).populate('productId').sort({ createdAt: -1 }).lean();
 
-      console.log(`DEBUG getInventoryProductsByCategory: Found ${orders.length} orders for category`);
 
       // Process orders to create product entries
       const productMap = new Map();
@@ -936,7 +915,6 @@ class ShopRepository {
       const totalPages = Math.ceil(totalProducts / limit);
       const paginatedProducts = productsWithVersions.slice(skip, skip + limit);
 
-      console.log(`DEBUG getInventoryProductsByCategory result: ${totalProducts} products, page ${page}/${totalPages}`);
 
       return {
         products: paginatedProducts,

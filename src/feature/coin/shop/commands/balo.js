@@ -190,24 +190,12 @@ async function showBaloByCategoryName(message, categoryName) {
   const defaultSubcategory = inventoryCategory.subcategories.find(sub => sub.productCount > 0) || inventoryCategory.subcategories[0];
   const subcategorySelect = shopHandler.createInventorySubcategorySelect(inventoryCategory.subcategories, defaultSubcategory?._id?.toString());
 
-  console.log('DEBUG raw components:', {
-    navigationButtons,
-    subcategorySelect,
-    navType: typeof navigationButtons[0],
-    selectType: typeof subcategorySelect[0]
-  });
 
   // Combine components, filter out empty arrays and invalid objects
   const components = [...navigationButtons, ...subcategorySelect].filter(comp =>
     comp && comp.components && comp.components.length > 0
   );
 
-  console.log('DEBUG balo components:', {
-    navigationButtonsLength: navigationButtons.length,
-    subcategorySelectLength: subcategorySelect.length,
-    combinedComponentsLength: components.length,
-    components: components.map(c => c.components?.[0]?.data?.custom_id)
-  });
 
   await message.reply({
     embeds: [embedData],

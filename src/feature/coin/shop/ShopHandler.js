@@ -33,7 +33,6 @@ class ShopHandler {
     if (!interaction.isButton() && !interaction.isStringSelectMenu()) return false;
 
     const { customId } = interaction;
-    console.log('DEBUG handleInteraction called:', { customId, type: interaction.isButton() ? 'button' : 'select' });
 
     try {
       // Handle shop navigation
@@ -59,13 +58,11 @@ class ShopHandler {
 
       // Handle inventory navigation
       if (customId.startsWith('inv_') && (customId.includes('_first_') || customId.includes('_prev_') || customId.includes('_next_') || customId.includes('_last_'))) {
-        console.log('DEBUG routing to handleInventoryNavigation');
         return await this.handleInventoryNavigation(interaction, customId);
       }
 
       // Handle inventory selection
       if (customId.startsWith('inv_select_')) {
-        console.log('DEBUG routing to handleInventorySelection');
         return await this.handleInventorySelection(interaction, customId);
       }
 
@@ -492,13 +489,6 @@ class ShopHandler {
         const shopOrder = await ShopOrder.findById(orderId).populate('versions.versionId', 'versionName');
         const purchasedVersions = shopOrder.versions;
 
-        console.log('DEBUG ShopHandler - received:', {
-          productName: product.name,
-          quantity: qty,
-          dailyIncomeIncrease,
-          newDailyIncome,
-          purchasedVersionsCount: purchasedVersions?.length
-        });
 
         // If product has versions, start with "Đang mở túi mù..." field
         let initialRevealedVersions = [];
@@ -828,11 +818,9 @@ class ShopHandler {
     }
 
     try {
-      console.log('DEBUG handleInventorySelection called:', { customId });
 
       const userId = interaction.user.id;
       const selectedValue = interaction.values[0];
-      console.log('DEBUG userId and selectedValue:', { userId, selectedValue });
 
       if (customId === 'inv_category_select') {
         // Category selected - show subcategories
@@ -864,11 +852,8 @@ class ShopHandler {
       }
 
       if (customId === 'inv_select_subcategory') {
-        console.log('DEBUG handling inv_select_subcategory');
         // Subcategory selected in balo - show products of selected subcategory
-        console.log('DEBUG calling getInventoryProducts...');
         const productsResult = await shopService.getInventoryProducts(userId, selectedValue, 1);
-        console.log('DEBUG getInventoryProducts result:', { success: productsResult.success, productCount: productsResult.data?.products?.length });
 
         if (!productsResult.success || productsResult.data.products.length === 0) {
           await interaction.editReply({
@@ -925,10 +910,13 @@ class ShopHandler {
           return true;
         }
 
-        // Get subcategory name
-        const subcategoriesResult = await shopService.getSubcategories(
-          interaction.message.embeds[0]?.footer?.text || '' // This is a hack, need better way
-        );
+        // Get subcategory name - extract category name from embed title
+        // Format: "Balo của bạn - [Category Name]"
+        const embedTitle = interaction.message.embeds[0]?.title || '';
+        const categoryNameMatch = embedTitle.match(/Balo của bạn - (.+)/);
+        const categoryName = categoryNameMatch ? categoryNameMatch[1] : '';
+
+        const subcategoriesResult = await shopService.getSubcategories(categoryName);
         const subcategory = subcategoriesResult.success ?
           subcategoriesResult.subcategories.find(sub => sub._id.toString() === selectedValue) : null;
         const subcategoryName = subcategory ? subcategory.name : 'Tiểu mục';
