@@ -10,7 +10,6 @@ import { ShopCategory } from '../../../database/models/ShopCategory.js';
 import { ShopSubcategory } from '../../../database/models/ShopSubcategory.js';
 import { ShopProduct } from '../../../database/models/ShopProduct.js';
 import { ShopProductVersion } from '../../../database/models/ShopProductVersion.js';
-import { ShopPurchaseItem } from '../../../database/models/ShopPurchaseItem.js';
 import { SHOP_CONFIG } from './config.js';
 import { logger } from '../../../shared/utils/logger.js';
 
@@ -86,7 +85,7 @@ class ShopRepository {
 
       const [products, totalCount] = await Promise.all([
         ShopProduct.find({ subcategoryId })
-          .select('name code price description imageUrl inStock dailyIncome hasVersions')
+          .select('name code price description imageUrl dailyIncome hasVersions')
           .sort({ name: 1 })
           .skip(skip)
           .limit(limit)
@@ -130,7 +129,7 @@ class ShopRepository {
   async getProductByCode(productCode) {
     try {
       const product = await ShopProduct.findOne({ code: productCode })
-        .select('name code price description imageUrl inStock hasVersions subcategoryId')
+        .select('name code price description imageUrl hasVersions subcategoryId')
         .lean();
 
       if (product) {
@@ -251,18 +250,7 @@ class ShopRepository {
           throw new Error('INSUFFICIENT_BALANCE');
         }
 
-        // Add item to user's inventory
-        await ShopPurchaseItem.create([{
-          userId,
-          productId: product._id,
-          productName: product.name,
-          productCode: product.code,
-          quantity,
-          totalCost,
-          purchaseDate: new Date()
-        }], { session });
-
-        // Log transaction
+        // Log transaction (matching old buy behavior - no inventory tracking)
         const transaction = await CoinTransaction.create([{
           fromUserId: userId,
           toUserId: null,
@@ -314,170 +302,6 @@ class ShopRepository {
     }
   }
 
-  /**
-   * Get user's inventory categories
-   * @param {string} userId - User ID
-   * @returns {Promise<Array>} Array of categories with item counts
-   */
-  async getInventoryCategories(userId) {
-    try {
-      const categories = await ShopPurchaseItem.aggregate([
-        { $match: { userId } },
-        {
-          $lookup: {
-            from: 'shopproducts',
-            localField: 'productId',
-            foreignField: '_id',
-            as: 'product'
-          }
-        },
-        { $unwind: '$product' },
-        {
-          $lookup: {
-            from: 'shopsubcategories',
-            localField: 'product.subcategoryId',
-            foreignField: '_id',
-            as: 'subcategory'
-          }
-        },
-        { $unwind: '$subcategory' },
-        {
-          $lookup: {
-            from: 'shopcategories',
-            localField: 'subcategory.categoryId',
-            foreignField: '_id',
-            as: 'category'
-          }
-        },
-        { $unwind: '$category' },
-        {
-          $group: {
-            _id: '$category._id',
-            name: { $first: '$category.name' },
-            position: { $first: '$category.position' },
-            totalItems: { $sum: '$quantity' },
-            totalValue: { $sum: { $multiply: ['$quantity', '$totalCost'] } }
-          }
-        },
-        { $sort: { position: 1, name: 1 } }
-      ]);
-
-      logger.info(`Retrieved ${categories.length} inventory categories for user ${userId}`, {
-        module: 'ShopRepository',
-        function: 'getInventoryCategories',
-        userId
-      });
-
-      return categories;
-    } catch (error) {
-      logger.error('Error getting inventory categories', error, {
-        module: 'ShopRepository',
-        function: 'getInventoryCategories',
-        userId
-      });
-      throw error;
-    }
-  }
-
-  /**
-   * Get user's inventory by category
-   * @param {string} userId - User ID
-   * @param {string} categoryId - Category ID
-   * @param {number} page - Page number (1-based)
-   * @param {number} limit - Items per page
-   * @returns {Promise<{items: Array, totalPages: number, totalItems: number}>}
-   */
-  async getInventoryByCategory(userId, categoryId, page = 1, limit = SHOP_CONFIG.INVENTORY_ITEMS_PER_PAGE) {
-    try {
-      const skip = (page - 1) * limit;
-
-      const [items, totalCount] = await Promise.all([
-        ShopPurchaseItem.aggregate([
-          { $match: { userId } },
-          {
-            $lookup: {
-              from: 'shopproducts',
-              localField: 'productId',
-              foreignField: '_id',
-              as: 'product'
-            }
-          },
-          { $unwind: '$product' },
-          {
-            $lookup: {
-              from: 'shopsubcategories',
-              localField: 'product.subcategoryId',
-              foreignField: '_id',
-              as: 'subcategory'
-            }
-          },
-          { $unwind: '$subcategory' },
-          { $match: { 'subcategory.categoryId': mongoose.Types.ObjectId(categoryId) } },
-          { $sort: { purchaseDate: -1 } },
-          { $skip: skip },
-          { $limit: limit },
-          {
-            $project: {
-              productName: '$product.name',
-              productCode: '$product.code',
-              quantity: 1,
-              totalCost: 1,
-              purchaseDate: 1
-            }
-          }
-        ]),
-        ShopPurchaseItem.aggregate([
-          { $match: { userId } },
-          {
-            $lookup: {
-              from: 'shopproducts',
-              localField: 'productId',
-              foreignField: '_id',
-              as: 'product'
-            }
-          },
-          { $unwind: '$product' },
-          {
-            $lookup: {
-              from: 'shopsubcategories',
-              localField: 'product.subcategoryId',
-              foreignField: '_id',
-              as: 'subcategory'
-            }
-          },
-          { $unwind: '$subcategory' },
-          { $match: { 'subcategory.categoryId': mongoose.Types.ObjectId(categoryId) } },
-          { $count: 'total' }
-        ]).then(result => result[0]?.total || 0)
-      ]);
-
-      const totalPages = Math.ceil(totalCount / limit);
-
-      logger.info(`Retrieved ${items.length} inventory items for user ${userId} in category ${categoryId} (page ${page}/${totalPages})`, {
-        module: 'ShopRepository',
-        function: 'getInventoryByCategory',
-        userId,
-        categoryId,
-        page,
-        totalItems: totalCount
-      });
-
-      return {
-        items,
-        totalPages,
-        totalItems: totalCount,
-        currentPage: page
-      };
-    } catch (error) {
-      logger.error('Error getting inventory by category', error, {
-        module: 'ShopRepository',
-        function: 'getInventoryByCategory',
-        userId,
-        categoryId
-      });
-      throw error;
-    }
-  }
 }
 
 export const shopRepository = new ShopRepository();

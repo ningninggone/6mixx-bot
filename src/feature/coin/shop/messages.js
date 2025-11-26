@@ -188,11 +188,6 @@ export function createShopProductEmbed(product, versions = []) {
       name: '💰 Giá',
       value: `**${product.price?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}`,
       inline: true
-    },
-    {
-      name: '📦 Tình trạng',
-      value: product.inStock ? '✅ Còn hàng' : '❌ Hết hàng',
-      inline: true
     }
   ];
 

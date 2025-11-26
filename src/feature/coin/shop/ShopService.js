@@ -160,10 +160,7 @@ class ShopService {
 
       const product = productResult.product;
 
-      // Check stock
-      if (!product.inStock) {
-        return { success: false, error: 'OUT_OF_STOCK' };
-      }
+      // Note: Shop products have unlimited stock, no stock check needed
 
       // Calculate costs
       const price = product.price || 0;
@@ -267,70 +264,6 @@ class ShopService {
     }
   }
 
-  /**
-   * Get user's inventory categories
-   * @param {string} userId - User ID
-   * @returns {Promise<{success: boolean, categories?: Array, error?: string}>}
-   */
-  async getInventoryCategories(userId) {
-    try {
-      if (!userId) {
-        return { success: false, error: 'INVALID_USER_ID' };
-      }
-
-      const categories = await shopRepository.getInventoryCategories(userId);
-
-      return {
-        success: true,
-        categories
-      };
-    } catch (error) {
-      logger.error('Error in getInventoryCategories service', error, {
-        module: 'ShopService',
-        function: 'getInventoryCategories',
-        userId
-      });
-
-      return { success: false, error: 'DATABASE_ERROR' };
-    }
-  }
-
-  /**
-   * Get user's inventory by category
-   * @param {string} userId - User ID
-   * @param {string} categoryId - Category ID
-   * @param {number} page - Page number (1-based)
-   * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
-   */
-  async getInventoryByCategory(userId, categoryId, page = 1) {
-    try {
-      if (!userId || !categoryId) {
-        return { success: false, error: 'INVALID_INPUT' };
-      }
-
-      const result = await shopRepository.getInventoryByCategory(
-        userId,
-        categoryId,
-        page,
-        SHOP_CONFIG.INVENTORY_ITEMS_PER_PAGE
-      );
-
-      return {
-        success: true,
-        data: result
-      };
-    } catch (error) {
-      logger.error('Error in getInventoryByCategory service', error, {
-        module: 'ShopService',
-        function: 'getInventoryByCategory',
-        userId,
-        categoryId,
-        page
-      });
-
-      return { success: false, error: 'DATABASE_ERROR' };
-    }
-  }
 
   /**
    * Get product versions
