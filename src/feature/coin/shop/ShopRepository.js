@@ -200,11 +200,8 @@ class ShopRepository {
         .sort({ versionName: 1 })
         .lean();
 
-      logger.info(`Retrieved ${versions.length} versions for product ${productId}`, {
-        module: 'ShopRepository',
-        function: 'getProductVersions',
-        productId
-      });
+      // Reduced logging for product versions to avoid spam
+      // logger.info(`Retrieved ${versions.length} versions for product ${productId}`);
 
       return versions;
     } catch (error) {

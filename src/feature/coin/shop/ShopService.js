@@ -25,15 +25,9 @@ class ShopService {
         categories = await shopRepository.getCategories();
         shopCache.set(cacheKey, categories);
 
-        logger.info(`Fetched ${categories.length} categories from database`, {
-          module: 'ShopService',
-          function: 'getCategories'
-        });
+        // Cache miss - categories fetched from database
       } else {
-        logger.info(`Retrieved ${categories.length} categories from cache`, {
-          module: 'ShopService',
-          function: 'getCategories'
-        });
+        // Cache hit - categories served from cache
       }
 
       return {
@@ -68,17 +62,9 @@ class ShopService {
         subcategories = await shopRepository.getSubcategories(categoryId);
         shopCache.set(cacheKey, subcategories);
 
-        logger.info(`Fetched ${subcategories.length} subcategories from database`, {
-          module: 'ShopService',
-          function: 'getSubcategories',
-          categoryId
-        });
+        // Cache miss - subcategories fetched from database
       } else {
-        logger.info(`Retrieved ${subcategories.length} subcategories from cache`, {
-          module: 'ShopService',
-          function: 'getSubcategories',
-          categoryId
-        });
+        // Cache hit - subcategories served from cache
       }
 
       return {
@@ -120,19 +106,9 @@ class ShopService {
         // Products change more frequently, use shorter TTL (5 minutes)
         shopCache.set(cacheKey, result, 5 * 60 * 1000);
 
-        logger.info(`Fetched products page ${page} from database`, {
-          module: 'ShopService',
-          function: 'getProducts',
-          subcategoryId,
-          productsCount: result.products?.length || 0
-        });
+        // Cache miss - products fetched from database
       } else {
-        logger.info(`Retrieved products page ${page} from cache`, {
-          module: 'ShopService',
-          function: 'getProducts',
-          subcategoryId,
-          productsCount: result.products?.length || 0
-        });
+        // Cache hit - products served from cache
       }
 
       return {

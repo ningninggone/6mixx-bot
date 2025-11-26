@@ -61,11 +61,7 @@ class ShopCache {
       ttl
     });
 
-    logger.info(`Cached data for key: ${key}`, {
-      dataSize: JSON.stringify(data).length,
-      module: 'ShopCache',
-      function: 'set'
-    });
+    // Data cached successfully
   }
 
   /**

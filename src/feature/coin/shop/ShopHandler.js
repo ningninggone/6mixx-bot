@@ -257,16 +257,7 @@ class ShopHandler {
         components: components
       });
 
-      logger.info('Shop navigation completed', {
-        action,
-        subcategoryId,
-        fromPage: currentPage,
-        toPage: newPage,
-        totalPages: updatedTotalPages,
-        userId: interaction.user.id,
-        module: 'ShopHandler',
-        function: 'handleShopNavigation'
-      });
+      // Shop navigation completed successfully
 
       return true;
     } catch (error) {
@@ -420,13 +411,7 @@ class ShopHandler {
         components: components
       });
 
-      logger.info('Subcategory selection handled', {
-        subcategoryId,
-        productsCount: products.length,
-        userId: interaction.user.id,
-        module: 'ShopHandler',
-        function: 'handleSubcategorySelection'
-      });
+      // Subcategory selection handled successfully
 
     } catch (error) {
       logger.error('Error handling subcategory selection', error, {
