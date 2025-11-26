@@ -24,17 +24,24 @@ const shopOrderSchema = new mongoose.Schema(
       required: true
     },
     // Versions with quantities
-    versions: [{
-      versionId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'ShopProductVersion'
-      },
-      quantity: {
-        type: Number,
-        default: 1,
-        min: 1
+    versions: [
+      {
+        versionId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'ShopProductVersion'
+        },
+        quantity: {
+          type: Number,
+          default: 1,
+          min: 1
+        }
       }
-    }],
+    ],
+    totalQuantity: {
+      type: Number,
+      required: true,
+      min: 1
+    },
     totalAmount: {
       type: Number,
       required: true,

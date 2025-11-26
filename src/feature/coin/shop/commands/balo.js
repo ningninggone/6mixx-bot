@@ -50,8 +50,8 @@ async function executeBaloCommand(message, args) {
 async function showBaloCategories(message) {
   const userId = message.author.id;
 
-  // Get user's inventory categories
-  const result = await shopService.getInventoryCategories(userId);
+  // Get user's inventory categories with detailed subcategories
+  const result = await shopService.getInventoryCategoriesWithSubcategories(userId);
 
   if (!result.success) {
     const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');
@@ -76,12 +76,18 @@ async function showBaloCategories(message) {
     return;
   }
 
-  // Show inventory categories like shop command (no select dropdown)
-  const fields = result.categories.map(category => ({
-    name: category.name,
-    value: `${category.productCount} sản phẩm trong ${category.subcategoryCount} tiểu mục`,
-    inline: true
-  }));
+  // Show inventory categories with detailed subcategories
+  const fields = result.categories.map(category => {
+    const subcategoryLines = category.subcategories
+      .sort((a, b) => a.position - b.position)
+      .map((subcat, index) => `${index + 1}. ${subcat.name} (${subcat.productCount} sản phẩm)`);
+
+    return {
+      name: category.name,
+      value: subcategoryLines.join('\n'),
+      inline: false
+    };
+  });
 
   const embed = {
     title: 'Balo của bạn',
@@ -95,7 +101,7 @@ async function showBaloCategories(message) {
   logger.info('Balo categories displayed', {
     userId,
     categoryCount: result.categories.length,
-    totalProducts: result.categories.reduce((sum, cat) => sum + cat.productCount, 0),
+    totalProducts: result.categories.reduce((sum, cat) => sum + cat.subcategories.reduce((subSum, sub) => subSum + sub.productCount, 0), 0),
     module: 'BaloCommand',
     function: 'showBaloCategories'
   });

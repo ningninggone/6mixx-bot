@@ -347,12 +347,17 @@ class ShopRepository {
         // Create shop order with denormalized data
         let shopOrder;
         try {
+          // For shop purchase, totalQuantity is always the quantity parameter
+          // regardless of whether versions are generated or not
+          const totalQuantity = quantity;
+
           shopOrder = await ShopOrder.create([{
             userId,
             categoryId: populatedProduct.subcategoryId.categoryId._id,
             subcategoryId: populatedProduct.subcategoryId._id,
             productId: product._id,
             versions: orderVersions,
+            totalQuantity: totalQuantity,
             totalAmount: Math.round(totalCost)
           }], { session });
 
@@ -488,6 +493,88 @@ class ShopRepository {
       logger.error('Error getting inventory categories', error, {
         module: 'ShopRepository',
         function: 'getInventoryCategories',
+        userId
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Get inventory categories with detailed subcategories for overview display
+   * @param {string} userId - User ID
+   * @returns {Promise<Array>} Categories with subcategories
+   */
+  async getInventoryCategoriesWithSubcategories(userId) {
+    try {
+      if (!userId) {
+        throw new Error('User ID is required');
+      }
+
+      // Get all user's orders with populated data
+      const orders = await ShopOrder.find({ userId })
+        .populate('categoryId', 'name position')
+        .populate('subcategoryId', 'name position')
+        .lean();
+
+      logger.info(`Found ${orders.length} orders for inventory`, { userId });
+
+      // Group by category and subcategory
+      const categoryMap = new Map();
+
+      for (const order of orders) {
+        const categoryId = order.categoryId._id.toString();
+        const subcategoryId = order.subcategoryId._id.toString();
+
+        logger.info(`Processing order: category=${order.categoryId.name}, subcategory=${order.subcategoryId.name}, versions=${order.versions.length}`, {
+          categoryId,
+          subcategoryId,
+          totalQuantity: order.versions.reduce((sum, version) => sum + version.quantity, 0)
+        });
+
+        if (!categoryMap.has(categoryId)) {
+          categoryMap.set(categoryId, {
+            _id: order.categoryId._id,
+            name: order.categoryId.name,
+            position: order.categoryId.position,
+            subcategories: new Map()
+          });
+        }
+
+        const category = categoryMap.get(categoryId);
+        const subcategoryKey = subcategoryId;
+
+        if (!category.subcategories.has(subcategoryKey)) {
+          category.subcategories.set(subcategoryKey, {
+            _id: order.subcategoryId._id,
+            name: order.subcategoryId.name,
+            position: order.subcategoryId.position,
+            productCount: 0
+          });
+          logger.info(`Created new subcategory entry: ${order.subcategoryId.name}`);
+        }
+
+        // Count total products in this subcategory
+        const subcategory = category.subcategories.get(subcategoryKey);
+        subcategory.productCount += order.totalQuantity;
+        logger.info(`Updated ${order.subcategoryId.name} count: +${order.totalQuantity} = ${subcategory.productCount}`);
+      }
+
+      // Convert to array format and filter out empty subcategories
+      const categories = Array.from(categoryMap.values())
+        .map(category => ({
+          ...category,
+          subcategories: Array.from(category.subcategories.values())
+            .filter(subcategory => subcategory.productCount > 0) // Only show subcategories with products
+            .sort((a, b) => a.position - b.position)
+        }))
+        .filter(category => category.subcategories.length > 0) // Only show categories with subcategories
+        .sort((a, b) => a.position - b.position);
+
+      return categories;
+    } catch (error) {
+      logger.error('Error getting inventory categories with subcategories', error, {
+        module: 'ShopRepository',
+        function: 'getInventoryCategoriesWithSubcategories',
         userId
       });
       throw error;

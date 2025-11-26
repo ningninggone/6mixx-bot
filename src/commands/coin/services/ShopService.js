@@ -28,10 +28,19 @@ class ShopService {
 
       if (!product?.subcategoryId?.categoryId) {
         throw new Error(`Product ${purchaseItem.productId} category info missing`);
-        }
+      }
+
+      console.log('DEBUG ShopService - Product info:', {
+        productId: purchaseItem.productId,
+        productName: product.name,
+        hasVersions: product.hasVersions,
+        versionsCount: product.versions?.length || 0,
+        quantity: purchaseItem.quantity
+      });
 
       // Generate random versions and count them
       const versionCounts = new Map();
+      console.log('DEBUG ShopService - Starting version generation for quantity:', purchaseItem.quantity);
       for (let i = 0; i < purchaseItem.quantity; i++) {
         let versionId = null;
 
@@ -45,16 +54,28 @@ class ShopService {
         versionCounts.set(key, (versionCounts.get(key) || 0) + 1);
       }
 
-      // Create versions array
+      // Create versions array - include even if no versions (for products without versions)
       const versions = [];
+      console.log('DEBUG ShopService - versionCounts map:', Object.fromEntries(versionCounts));
       for (const [versionId, count] of versionCounts) {
         if (versionId !== 'no_version') {
           versions.push({
             versionId: versionId,
             quantity: count
           });
+        } else {
+          // For products without versions, still add a version entry with quantity
+          versions.push({
+            versionId: null,
+            quantity: count
+          });
         }
       }
+      console.log('DEBUG ShopService - Final versions array:', versions);
+
+      // For single product purchase, totalQuantity is always purchaseItem.quantity
+      // regardless of whether versions are generated or not
+      const totalQuantity = purchaseItem.quantity;
 
       // Create single ShopOrder
       const order = await ShopOrder.create({
@@ -63,6 +84,7 @@ class ShopService {
         subcategoryId: product.subcategoryId._id,
         productId: purchaseItem.productId,
         versions: versions,
+        totalQuantity: totalQuantity,
         totalAmount: Math.round(product.price * purchaseItem.quantity)
       }, { session });
 

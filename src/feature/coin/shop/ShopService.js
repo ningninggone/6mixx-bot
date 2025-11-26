@@ -447,6 +447,34 @@ class ShopService {
   }
 
   /**
+   * Get inventory categories with detailed subcategories
+   * @param {string} userId - User ID
+   * @returns {Promise<{success: boolean, categories?: Array, error?: string}>}
+   */
+  async getInventoryCategoriesWithSubcategories(userId) {
+    try {
+      if (!userId) {
+        return { success: false, error: 'INVALID_USER_ID' };
+      }
+
+      const categories = await shopRepository.getInventoryCategoriesWithSubcategories(userId);
+
+      return {
+        success: true,
+        categories
+      };
+    } catch (error) {
+      logger.error('Error in getInventoryCategoriesWithSubcategories service', error, {
+        module: 'ShopService',
+        function: 'getInventoryCategoriesWithSubcategories',
+        userId
+      });
+
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
    * Get inventory subcategories for user in category
    * @param {string} userId - User ID
    * @param {string} categoryId - Category ID
