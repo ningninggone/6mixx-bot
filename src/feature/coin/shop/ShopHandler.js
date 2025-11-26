@@ -8,6 +8,9 @@ import { shopService } from './ShopService.js';
 import {
   createBuySuccessEmbed,
   createShopEmbed,
+  createInventoryCategoriesEmbed,
+  createInventorySubcategoryEmbed,
+  createInventoryProductEmbed,
   getShopErrorEmbed
 } from './messages.js';
 import { logger } from '../../../shared/utils/logger.js';
@@ -598,103 +601,255 @@ class ShopHandler {
   }
 
   /**
-   * Handle inventory navigation
-   * @param {Interaction} interaction - Button interaction
-   * @param {string} customId - Custom ID
-   * @returns {Promise<boolean>}
+   * Handle inventory navigation buttons
+   * @param {Interaction} interaction - Discord interaction
+   * @param {string} customId - Custom ID of the button
+   * @returns {Promise<boolean>} - True if handled
    */
   async handleInventoryNavigation(interaction, customId) {
     try {
       await interaction.deferUpdate();
-    } catch (deferError) {
-      logger.warn('Failed to defer update, interaction may be expired', {
-        customId,
-        userId: interaction.user?.id,
-        error: deferError.message
-      });
-      return true;
-    }
 
-    try {
+      const userId = interaction.user.id;
       const parts = customId.split('_');
-      const action = parts[2]; // nav action
+      const action = parts[1]; // nav, first, prev, next, last
 
-      logger.info('Inventory navigation handled', {
-        action,
-        userId: interaction.user.id,
-        module: 'ShopHandler',
-        function: 'handleInventoryNavigation'
-      });
+      // Extract context from message embed
+      const embed = interaction.message.embeds[0];
+      if (!embed) {
+        await interaction.editReply({
+          embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+          components: []
+        });
+        return true;
+      }
 
-      // Update embed with new page
-      await interaction.editReply({
-        embeds: [{
-          title: '🎒 Balo',
-          description: 'Inventory navigation feature coming soon!',
-          color: 0x0099FF
-        }],
-        components: []
-      });
+      // Parse current page from title
+      const titleMatch = embed.title.match(/(\d+)\/(\d+)$/);
+      if (!titleMatch) {
+        await interaction.editReply({
+          embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+          components: []
+        });
+        return true;
+      }
+
+      const currentPage = parseInt(titleMatch[1]);
+      const totalPages = parseInt(titleMatch[2]);
+
+      // Calculate new page
+      let newPage;
+      switch (action) {
+        case 'first':
+          newPage = 1;
+          break;
+        case 'prev':
+          newPage = Math.max(1, currentPage - 1);
+          break;
+        case 'next':
+          newPage = Math.min(totalPages, currentPage + 1);
+          break;
+        case 'last':
+          newPage = totalPages;
+          break;
+        default:
+          newPage = currentPage;
+      }
+
+      if (newPage === currentPage) {
+        // No change needed, just update button states
+        const navigationButtons = this.createInventoryNavigationButtons(currentPage, totalPages);
+        await interaction.editReply({ components: navigationButtons });
+        return true;
+      }
+
+      // Determine context type from embed description or fields
+      const description = embed.description || '';
+      const fields = embed.fields || [];
+
+      // Check if this is categories view
+      if (description.includes('danh mục') && fields.some(field => field.value.includes('sản phẩm'))) {
+        // Categories view
+        const result = await shopService.getInventoryCategories(userId);
+        if (!result.success) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        const embedData = createInventoryCategoriesEmbed(result.categories, newPage, 1);
+        const navigationButtons = this.createInventoryNavigationButtons(newPage, 1);
+        const components = [...navigationButtons];
+
+        await interaction.editReply({
+          embeds: [embedData],
+          components
+        });
+
+      } else if (description.includes('tiểu mục')) {
+        // Subcategories view - need to extract category from title or context
+        const categoryName = embed.title.split(' ')[0]; // Assume first word is category name
+
+        // For now, we need to get category ID from category name
+        // This is a limitation - we might need to store categoryId in customId or embed footer
+        const categoriesResult = await shopService.getCategories();
+        if (!categoriesResult.success) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        const category = categoriesResult.categories.find(cat => cat.name === categoryName);
+        if (!category) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        const result = await shopService.getInventorySubcategories(userId, category._id);
+        if (!result.success) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        const embedData = createInventorySubcategoryEmbed(categoryName, result.subcategories, newPage, 1);
+        const navigationButtons = this.createInventoryNavigationButtons(newPage, 1);
+        const subcategorySelect = this.createInventorySubcategorySelect(result.subcategories);
+        const components = [...navigationButtons, ...subcategorySelect];
+
+        await interaction.editReply({
+          embeds: [embedData],
+          components
+        });
+
+      } else {
+        // Products view - need to extract subcategory info
+        // Similar limitation as above - need subcategoryId
+        // For now, we'll implement a basic version
+        await interaction.editReply({
+          embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+          components: []
+        });
+      }
 
       return true;
     } catch (error) {
-      logger.error('Error handling inventory navigation', error, {
+      logger.error('Error in handleInventoryNavigation', error, {
         customId,
         userId: interaction.user?.id,
         module: 'ShopHandler',
         function: 'handleInventoryNavigation'
       });
+
+      try {
+        await interaction.editReply({
+          embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+          components: []
+        });
+      } catch (editError) {
+        logger.error('Failed to edit reply in handleInventoryNavigation', editError);
+      }
 
       return true;
     }
   }
 
   /**
-   * Handle inventory selection
-   * @param {Interaction} interaction - Select menu interaction
-   * @param {string} customId - Custom ID
-   * @returns {Promise<boolean>}
+   * Handle inventory selection from dropdowns
+   * @param {Interaction} interaction - Discord interaction
+   * @param {string} customId - Custom ID of the select menu
+   * @returns {Promise<boolean>} - True if handled
    */
   async handleInventorySelection(interaction, customId) {
     try {
       await interaction.deferUpdate();
-    } catch (deferError) {
-      logger.warn('Failed to defer update, interaction may be expired', {
-        customId,
-        userId: interaction.user?.id,
-        error: deferError.message
-      });
-      return true;
-    }
 
-    try {
+      const userId = interaction.user.id;
       const selectedValue = interaction.values[0];
 
-      logger.info('Inventory selection handled', {
-        selectedValue,
-        userId: interaction.user.id,
-        module: 'ShopHandler',
-        function: 'handleInventorySelection'
-      });
+      if (customId === 'inv_category_select') {
+        // Category selected - show subcategories
+        const result = await shopService.getInventorySubcategories(userId, selectedValue);
+        if (!result.success) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
 
-      // Update embed based on selection
-      await interaction.editReply({
-        embeds: [{
-          title: '🎒 Balo',
-          description: `Selected category: ${selectedValue}`,
-          color: 0x0099FF
-        }],
-        components: []
-      });
+        // Get category name
+        const categoriesResult = await shopService.getCategories();
+        const category = categoriesResult.success ?
+          categoriesResult.categories.find(cat => cat._id.toString() === selectedValue) : null;
+        const categoryName = category ? category.name : 'Danh mục';
+
+        const embedData = createInventorySubcategoryEmbed(categoryName, result.subcategories, 1, 1);
+        const navigationButtons = this.createInventoryNavigationButtons(1, 1);
+        const subcategorySelect = this.createInventorySubcategorySelect(result.subcategories);
+        const components = [...navigationButtons, ...subcategorySelect];
+
+        await interaction.editReply({
+          embeds: [embedData],
+          components
+        });
+
+      } else if (customId === 'inv_subcategory_select') {
+        // Subcategory selected - show products
+        const result = await shopService.getInventoryProducts(userId, selectedValue, 1);
+        if (!result.success) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+            components: []
+          });
+          return true;
+        }
+
+        // Get subcategory name
+        const subcategoriesResult = await shopService.getSubcategories(
+          interaction.message.embeds[0]?.footer?.text || '' // This is a hack, need better way
+        );
+        const subcategory = subcategoriesResult.success ?
+          subcategoriesResult.subcategories.find(sub => sub._id.toString() === selectedValue) : null;
+        const subcategoryName = subcategory ? subcategory.name : 'Tiểu mục';
+
+        const embedData = createInventoryProductEmbed(subcategoryName, result.data.products, 1, 1);
+        const navigationButtons = this.createInventoryNavigationButtons(1, 1);
+        const components = [...navigationButtons];
+
+        await interaction.editReply({
+          embeds: [embedData],
+          components
+        });
+      }
 
       return true;
     } catch (error) {
-      logger.error('Error handling inventory selection', error, {
+      logger.error('Error in handleInventorySelection', error, {
         customId,
+        selectedValue: interaction.values?.[0],
         userId: interaction.user?.id,
         module: 'ShopHandler',
         function: 'handleInventorySelection'
       });
+
+      try {
+        await interaction.editReply({
+          embeds: [getShopErrorEmbed('DATABASE_ERROR')],
+          components: []
+        });
+      } catch (editError) {
+        logger.error('Failed to edit reply in handleInventorySelection', editError);
+      }
 
       return true;
     }
@@ -804,6 +959,114 @@ class ShopHandler {
     const selectMenu = new StringSelectMenuBuilder()
       .setCustomId('shop_subcategory_select')
       .setPlaceholder('Chọn danh mục con')
+      .addOptions(options);
+
+    return [new ActionRowBuilder().addComponents(selectMenu)];
+  }
+
+
+  /**
+   * Create inventory navigation buttons
+   * @param {number} currentPage - Current page
+   * @param {number} totalPages - Total pages
+   * @returns {Array} Action rows with navigation buttons
+   */
+  createInventoryNavigationButtons(currentPage, totalPages) {
+    const buttons = [];
+
+    // Always create all 4 navigation buttons
+    buttons.push(
+      new ButtonBuilder()
+        .setCustomId('inv_first_1')
+        .setLabel('⏪ Đầu')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(currentPage === 1),
+
+      new ButtonBuilder()
+        .setCustomId('inv_prev_1')
+        .setLabel('⬅️ Trước')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(currentPage === 1),
+
+      new ButtonBuilder()
+        .setCustomId('inv_next_1')
+        .setLabel('Tiếp ➡️')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(currentPage === totalPages),
+
+      new ButtonBuilder()
+        .setCustomId('inv_last_1')
+        .setLabel('Cuối ⏩')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(currentPage === totalPages)
+    );
+
+    return [new ActionRowBuilder().addComponents(buttons)];
+  }
+
+  /**
+   * Create inventory category select dropdown
+   * @param {Array} categories - Category list
+   * @param {string} defaultCategoryId - Default selected category ID
+   * @returns {Array} Action rows
+   */
+  createInventoryCategorySelect(categories, defaultCategoryId = null) {
+    if (categories.length <= 1) return [];
+
+    const options = categories.map(category => {
+      const label = category.name.length > 100 ? category.name.substring(0, 97) + '...' : category.name;
+      const value = category._id.toString();
+      const isSelected = defaultCategoryId && value === defaultCategoryId.toString();
+
+      const option = new StringSelectMenuOptionBuilder()
+        .setLabel(label)
+        .setValue(value)
+        .setDescription(`${category.productCount} sản phẩm`);
+
+      if (isSelected) {
+        option.setDefault(true);
+      }
+
+      return option;
+    });
+
+    const selectMenu = new StringSelectMenuBuilder()
+      .setCustomId('inv_category_select')
+      .setPlaceholder('Chọn danh mục')
+      .addOptions(options);
+
+    return [new ActionRowBuilder().addComponents(selectMenu)];
+  }
+
+  /**
+   * Create inventory subcategory select dropdown
+   * @param {Array} subcategories - Subcategory list
+   * @param {string} defaultSubcategoryId - Default selected subcategory ID
+   * @returns {Array} Action rows
+   */
+  createInventorySubcategorySelect(subcategories, defaultSubcategoryId = null) {
+    if (subcategories.length <= 1) return [];
+
+    const options = subcategories.map(subcategory => {
+      const label = subcategory.name.length > 100 ? subcategory.name.substring(0, 97) + '...' : subcategory.name;
+      const value = subcategory._id.toString();
+      const isSelected = defaultSubcategoryId && value === defaultSubcategoryId.toString();
+
+      const option = new StringSelectMenuOptionBuilder()
+        .setLabel(label)
+        .setValue(value)
+        .setDescription(`${subcategory.productCount} sản phẩm`);
+
+      if (isSelected) {
+        option.setDefault(true);
+      }
+
+      return option;
+    });
+
+    const selectMenu = new StringSelectMenuBuilder()
+      .setCustomId('inv_subcategory_select')
+      .setPlaceholder('Chọn tiểu mục')
       .addOptions(options);
 
     return [new ActionRowBuilder().addComponents(selectMenu)];

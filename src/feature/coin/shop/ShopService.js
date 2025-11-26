@@ -416,6 +416,101 @@ class ShopService {
       return { success: false, error: 'BALANCE_CHECK_ERROR' };
     }
   }
+
+  /**
+   * Get inventory categories for user
+   * @param {string} userId - User ID
+   * @returns {Promise<{success: boolean, categories?: Array, error?: string}>}
+   */
+  async getInventoryCategories(userId) {
+    try {
+      if (!userId) {
+        return { success: false, error: 'INVALID_USER_ID' };
+      }
+
+      const categories = await shopRepository.getInventoryCategories(userId);
+
+      return {
+        success: true,
+        categories
+      };
+    } catch (error) {
+      logger.error('Error in getInventoryCategories service', error, {
+        module: 'ShopService',
+        function: 'getInventoryCategories',
+        userId
+      });
+
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Get inventory subcategories for user in category
+   * @param {string} userId - User ID
+   * @param {string} categoryId - Category ID
+   * @returns {Promise<{success: boolean, subcategories?: Array, error?: string}>}
+   */
+  async getInventorySubcategories(userId, categoryId) {
+    try {
+      if (!userId || !categoryId) {
+        return { success: false, error: 'INVALID_INPUT' };
+      }
+
+      const subcategories = await shopRepository.getInventorySubcategories(userId, categoryId);
+
+      return {
+        success: true,
+        subcategories
+      };
+    } catch (error) {
+      logger.error('Error in getInventorySubcategories service', error, {
+        module: 'ShopService',
+        function: 'getInventorySubcategories',
+        userId,
+        categoryId
+      });
+
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
+
+  /**
+   * Get inventory products for user in subcategory with pagination
+   * @param {string} userId - User ID
+   * @param {string} subcategoryId - Subcategory ID
+   * @param {number} page - Page number (1-based)
+   * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
+   */
+  async getInventoryProducts(userId, subcategoryId, page = 1) {
+    try {
+      if (!userId || !subcategoryId) {
+        return { success: false, error: 'INVALID_INPUT' };
+      }
+
+      const result = await shopRepository.getInventoryProducts(
+        userId,
+        subcategoryId,
+        page,
+        SHOP_CONFIG.PRODUCTS_PER_PAGE
+      );
+
+      return {
+        success: true,
+        data: result
+      };
+    } catch (error) {
+      logger.error('Error in getInventoryProducts service', error, {
+        module: 'ShopService',
+        function: 'getInventoryProducts',
+        userId,
+        subcategoryId,
+        page
+      });
+
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
 }
 
 export const shopService = new ShopService();

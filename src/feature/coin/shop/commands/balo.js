@@ -1,12 +1,18 @@
 /**
  * Balo Command
- * Command for displaying user's inventory/balo (matching old format)
+ * Command for displaying user's inventory/balo
  */
 
 import { shopService } from '../ShopService.js';
-import { getShopErrorEmbed } from '../messages.js';
+import { shopHandler } from '../ShopHandler.js';
+import {
+  createInventoryCategoriesEmbed,
+  createInventorySubcategoryEmbed,
+  createInventoryProductEmbed,
+  createEmptyBaloEmbed,
+  getShopErrorEmbed
+} from '../messages.js';
 import { logger } from '../../../../shared/utils/logger.js';
-import { MIXXCOIN_EMOJI } from '../../../../shared/constants/emojis.js';
 
 /**
  * Execute balo command
@@ -15,8 +21,15 @@ import { MIXXCOIN_EMOJI } from '../../../../shared/constants/emojis.js';
  */
 async function executeBaloCommand(message, args) {
   try {
-    // Shop không tracking inventory, luôn hiển thị empty
-    await showBaloCategories(message);
+    const categoryName = args[0]?.toLowerCase();
+
+    if (categoryName) {
+      // Show specific category
+      await showBaloByCategoryName(message, categoryName);
+    } else {
+      // Show categories overview
+      await showBaloCategories(message);
+    }
 
   } catch (error) {
     logger.error('Critical error in balo command', error, {
@@ -38,34 +51,175 @@ async function executeBaloCommand(message, args) {
 async function showBaloCategories(message) {
   const userId = message.author.id;
 
-  // Shop không tracking inventory, luôn hiển thị empty
-  const balanceResult = await shopService.getUserBalance(userId);
-  const balance = balanceResult.success ? balanceResult.balance : 0;
+  // Get user's inventory categories
+  const result = await shopService.getInventoryCategories(userId);
 
-  const embed = createEmptyBaloEmbed(balance);
+  if (!result.success) {
+    const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');
+    await message.reply({ embeds: [errorEmbed] });
+    return;
+  }
+
+  if (result.categories.length === 0) {
+    // No inventory - show empty balo
+    const balanceResult = await shopService.getUserBalance(userId);
+    const balance = balanceResult.success ? balanceResult.balance : 0;
+
+    const embed = createEmptyBaloEmbed(balance);
+    await message.reply({ embeds: [embed] });
+
+    logger.info('Empty balo displayed', {
+      userId,
+      balance,
+      module: 'BaloCommand',
+      function: 'showBaloCategories'
+    });
+    return;
+  }
+
+  // Show inventory categories like shop command (no select dropdown)
+  const fields = result.categories.map(category => ({
+    name: category.name,
+    value: `${category.productCount} sản phẩm trong ${category.subcategoryCount} tiểu mục`,
+    inline: true
+  }));
+
+  const embed = {
+    title: 'Balo của bạn',
+    description: 'Cách sử dụng: `.balo <tên danh mục>`\nVí dụ: `.balo merch`',
+    fields: fields,
+    color: 0x0099FF
+  };
+
   await message.reply({ embeds: [embed] });
 
-  logger.info('Balo displayed (no inventory tracking)', {
+  logger.info('Balo categories displayed', {
     userId,
-    balance,
+    categoryCount: result.categories.length,
+    totalProducts: result.categories.reduce((sum, cat) => sum + cat.productCount, 0),
     module: 'BaloCommand',
     function: 'showBaloCategories'
   });
 }
 
+/**
+ * Show balo by category name
+ * @param {Message} message - Discord message
+ * @param {string} categoryName - Category name to show
+ */
+async function showBaloByCategoryName(message, categoryName) {
+  const userId = message.author.id;
+
+  // Get all categories to find the matching one
+  const categoriesResult = await shopService.getCategories();
+  if (!categoriesResult.success) {
+    const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');
+    await message.reply({ embeds: [errorEmbed] });
+    return;
+  }
+
+  // Find category by name (case insensitive)
+  const category = categoriesResult.categories.find(cat =>
+    cat.name.toLowerCase() === categoryName.toLowerCase()
+  );
+
+  if (!category) {
+    const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');
+    await message.reply({ embeds: [errorEmbed] });
+    return;
+  }
+
+  // Get subcategories for this category that user has products in
+  const subcategoriesResult = await shopService.getInventorySubcategories(userId, category._id);
+
+  if (!subcategoriesResult.success) {
+    const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');
+    await message.reply({ embeds: [errorEmbed] });
+    return;
+  }
+
+  if (subcategoriesResult.subcategories.length === 0) {
+    // No products in this category
+    const balanceResult = await shopService.getUserBalance(userId);
+    const balance = balanceResult.success ? balanceResult.balance : 0;
+
+    const embed = createEmptyBaloEmbed(balance);
+    await message.reply({ embeds: [embed] });
+
+    logger.info('Empty balo category displayed', {
+      userId,
+      categoryName,
+      balance,
+      module: 'BaloCommand',
+      function: 'showBaloByCategoryName'
+    });
+    return;
+  }
+
+  if (subcategoriesResult.subcategories.length === 1) {
+    // Only one subcategory - show products directly
+    const subcategory = subcategoriesResult.subcategories[0];
+    await showBaloSubcategory(message, category.name, subcategory);
+  } else {
+    // Multiple subcategories - show subcategory selection
+    const embedData = createInventorySubcategoryEmbed(category.name, subcategoriesResult.subcategories, 1, 1);
+    const navigationButtons = shopHandler.createInventoryNavigationButtons(1, 1);
+    const subcategorySelect = shopHandler.createInventorySubcategorySelect(subcategoriesResult.subcategories);
+
+    await message.reply({
+      embeds: [embedData],
+      components: [...navigationButtons, ...subcategorySelect]
+    });
+
+    logger.info('Balo subcategories displayed', {
+      userId,
+      categoryName,
+      subcategoryCount: subcategoriesResult.subcategories.length,
+      totalProducts: subcategoriesResult.subcategories.reduce((sum, sub) => sum + sub.productCount, 0),
+      module: 'BaloCommand',
+      function: 'showBaloByCategoryName'
+    });
+  }
+}
 
 /**
- * Create empty balo embed (matching old format)
- * @param {number} balance - User balance
- * @returns {Object} Embed data
+ * Show balo subcategory products
+ * @param {Message} message - Discord message
+ * @param {string} categoryName - Category name
+ * @param {Object} subcategory - Subcategory object
  */
-function createEmptyBaloEmbed(balance) {
-  return {
-    title: '🎒 Balo trống',
-    description: `Bạn chưa có sản phẩm nào trong balo!\n\n💰 Số dư hiện tại: **${balance.toLocaleString()}** ${MIXXCOIN_EMOJI}\n\nSử dụng lệnh \`.shop\` để mua sản phẩm.`,
-    color: 0xFFA500
-  };
+async function showBaloSubcategory(message, categoryName, subcategory) {
+  const userId = message.author.id;
+
+  // Get products in this subcategory
+  const productsResult = await shopService.getInventoryProducts(userId, subcategory._id, 1);
+
+  if (!productsResult.success) {
+    const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');
+    await message.reply({ embeds: [errorEmbed] });
+    return;
+  }
+
+  const embedData = createInventoryProductEmbed(subcategory.name, productsResult.data.products, 1, 1);
+  const navigationButtons = shopHandler.createInventoryNavigationButtons(1, 1);
+
+  await message.reply({
+    embeds: [embedData],
+    components: [...navigationButtons]
+  });
+
+  logger.info('Balo products displayed', {
+    userId,
+    categoryName,
+    subcategoryName: subcategory.name,
+    productCount: productsResult.data.products.length,
+    totalQuantity: productsResult.data.products.reduce((sum, prod) => sum + prod.totalQuantity, 0),
+    module: 'BaloCommand',
+    function: 'showBaloSubcategory'
+  });
 }
+
+
 
 // Export command
 export default {

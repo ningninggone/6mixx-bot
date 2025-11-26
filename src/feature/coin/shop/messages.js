@@ -8,9 +8,11 @@ import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
 export const SHOP_MESSAGES = {
   // Shop Display Messages
   SHOP: {
-    CATEGORIES_TITLE: (page, totalPages) => `🏪 MixxShop - Danh mục ${page}/${totalPages}`,
-    CATEGORY_TITLE: (categoryName, page, totalPages) => `🏪 ${categoryName} ${page}/${totalPages}`,
-    PRODUCT_TITLE: (productName) => `🏪 ${productName}`,
+    CATEGORIES_TITLE: `MixxShop`,
+    CATEGORIES_DESCRIPTION: 'Cách sử dụng: `.shop <tên danh mục>`\nVí dụ: `.shop merch`',
+    CATEGORIES_TITLE_PAGED: (page, totalPages) => `MixxShop - Danh mục ${page}/${totalPages}`,
+    CATEGORY_TITLE: (categoryName, page, totalPages) => `${categoryName} ${page}/${totalPages}`,
+    PRODUCT_TITLE: (productName) => `${productName}`,
     EMPTY_CATEGORY: 'Danh mục này chưa có sản phẩm nào.',
     LOADING: 'Đang tải danh sách sản phẩm...',
     SELECT_CATEGORY: 'Chọn danh mục để xem sản phẩm:',
@@ -30,13 +32,13 @@ export const SHOP_MESSAGES = {
 
   // Inventory/Balo Messages
   INVENTORY: {
-    TITLE: (page, totalPages) => `🎒 Balo của bạn ${page}/${totalPages}`,
-    EMPTY_TITLE: '🎒 Balo trống',
+    TITLE: (page, totalPages) => `Balo của bạn ${page}/${totalPages}`,
+    EMPTY_TITLE: 'Balo trống',
     EMPTY_DESCRIPTION: (balance, emoji = MIXXCOIN_EMOJI) =>
       `Bạn chưa có sản phẩm nào trong balo!\n\n` +
-      `💰 Số dư hiện tại: **${balance.toLocaleString()}** ${emoji}\n\n` +
+      `Số dư hiện tại: **${balance.toLocaleString()}** ${emoji}\n\n` +
       `Sử dụng lệnh \`.shop\` để mua sản phẩm.`,
-    CATEGORY_TITLE: (categoryName, page, totalPages) => `🎒 ${categoryName} ${page}/${totalPages}`,
+    CATEGORY_TITLE: (categoryName, page, totalPages) => `${categoryName} ${page}/${totalPages}`,
     SELECT_CATEGORY: 'Chọn danh mục để xem sản phẩm trong balo:'
   },
 
@@ -109,6 +111,27 @@ export function createShopCategoryEmbed(categories, currentPage, totalPages) {
 }
 
 /**
+ * Create shop categories overview embed
+ * @param {Array} categories - Categories array
+ * @returns {Object} Embed data
+ */
+export function createShopCategoriesEmbed(categories) {
+  const fields = categories.map(category => ({
+    name: category.name,
+    value: category.name,
+    inline: true
+  }));
+
+  return {
+    title: SHOP_MESSAGES.SHOP.CATEGORIES_TITLE,
+    description: SHOP_MESSAGES.SHOP.CATEGORIES_DESCRIPTION,
+    fields: fields,
+    color: 0xFF6B9D,
+    timestamp: new Date()
+  };
+}
+
+/**
  * Create shop subcategory embed
  * @param {string} categoryName - Category name
  * @param {Array} subcategories - Subcategory list
@@ -165,15 +188,15 @@ export function createShopEmbed(products, categoryName, subcategoryName, current
     };
   });
 
-  return {
-    title: `Cửa hàng MixxShop - ${categoryName}`,
-    fields: fields,
-    footer: {
-      text: `Trang ${currentPage}/${totalPages}`
-    },
-    color: 0xFF6B9D, // Custom color for shop matching old style
-    timestamp: new Date()
-  };
+    return {
+      title: `Cửa hàng MixxShop - ${categoryName}`,
+      fields: fields,
+      footer: {
+        text: `Trang ${currentPage}/${totalPages}`
+      },
+      color: 0xFF6B9D,
+      timestamp: new Date()
+    };
 }
 
 /**
@@ -183,21 +206,21 @@ export function createShopEmbed(products, categoryName, subcategoryName, current
  * @returns {Object} Embed data
  */
 export function createShopProductEmbed(product, versions = []) {
-  const fields = [
-    {
-      name: '💰 Giá',
-      value: `**${product.price?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}`,
-      inline: true
-    }
-  ];
+    const fields = [
+      {
+        name: 'Giá',
+        value: `**${product.price?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}`,
+        inline: true
+      }
+    ];
 
-  if (versions.length > 0) {
-    fields.push({
-      name: '🎨 Phiên bản',
-      value: versions.map(v => v.name).join(', '),
-      inline: false
-    });
-  }
+    if (versions.length > 0) {
+      fields.push({
+        name: 'Phiên bản',
+        value: versions.map(v => v.name).join(', '),
+        inline: false
+      });
+    }
 
   return {
     title: SHOP_MESSAGES.SHOP.PRODUCT_TITLE(product.name),
@@ -353,8 +376,50 @@ export function createInventoryEmbed(items, currentPage, totalPages) {
 export function createEmptyInventoryEmbed(balance) {
   return {
     title: SHOP_MESSAGES.INVENTORY.EMPTY_TITLE,
-    description: SHOP_MESSAGES.INVENTORY.EMPTY_DESCRIPTION(balance),
+    description: SHOP_MESSAGES.INVENTORY.EMPTY_DESCRIPTION(balance, MIXXCOIN_EMOJI),
     color: 0xFFA500
+  };
+}
+
+// Alias for backward compatibility
+export const createEmptyBaloEmbed = createEmptyInventoryEmbed;
+
+/**
+ * Create error embed
+ * @param {string} title - Error title
+ * @param {string} description - Error description
+ * @returns {Object} Embed data
+ */
+export function createErrorEmbed(title, description) {
+  return {
+    title: title || 'Lỗi',
+    description: description || 'Có lỗi xảy ra.',
+    color: 0xFF0000
+  };
+}
+
+/**
+ * Create balo coming soon embed
+ * @returns {Object} Embed data
+ */
+export function createBaloComingSoonEmbed() {
+  return {
+    title: 'Balo',
+    description: 'Inventory navigation feature coming soon!',
+    color: 0x0099FF
+  };
+}
+
+/**
+ * Create balo category selection embed
+ * @param {string} selectedCategory - Selected category name
+ * @returns {Object} Embed data
+ */
+export function createBaloCategoryEmbed(selectedCategory) {
+  return {
+    title: 'Balo',
+    description: `Selected category: ${selectedCategory}`,
+    color: 0x0099FF
   };
 }
 
@@ -380,5 +445,100 @@ export function getShopErrorEmbed(errorType, context = {}) {
     title: errorConfig.title,
     description: description,
     color: 0xFF0000
+  };
+}
+
+/**
+ * Create inventory categories overview embed
+ * @param {Array} categories - Categories with product counts
+ * @param {number} currentPage - Current page
+ * @param {number} totalPages - Total pages
+ * @returns {Object} Embed data
+ */
+export function createInventoryCategoriesEmbed(categories, currentPage, totalPages) {
+  const description = categories.length > 0
+    ? `Bạn có sản phẩm trong ${categories.length} danh mục. Chọn danh mục để xem chi tiết:`
+    : 'Bạn chưa có sản phẩm nào trong balo!';
+
+  const fields = categories.map(category => ({
+    name: category.name,
+    value: `${category.productCount} sản phẩm trong ${category.subcategoryCount} tiểu mục`,
+    inline: true
+  }));
+
+  return {
+    title: SHOP_MESSAGES.INVENTORY.TITLE(currentPage, totalPages),
+    description: description,
+    fields: fields,
+    color: 0x0099FF
+  };
+}
+
+/**
+ * Create inventory subcategory embed
+ * @param {string} categoryName - Category name
+ * @param {Array} subcategories - Subcategories with product counts
+ * @param {number} currentPage - Current page
+ * @param {number} totalPages - Total pages
+ * @returns {Object} Embed data
+ */
+export function createInventorySubcategoryEmbed(categoryName, subcategories, currentPage, totalPages) {
+  const description = subcategories.length > 0
+    ? `Chọn tiểu mục để xem sản phẩm trong balo:`
+    : 'Không có sản phẩm nào trong danh mục này.';
+
+  const fields = subcategories.map(subcategory => ({
+    name: subcategory.name,
+    value: `${subcategory.productCount} sản phẩm`,
+    inline: true
+  }));
+
+  return {
+    title: SHOP_MESSAGES.INVENTORY.CATEGORY_TITLE(categoryName, currentPage, totalPages),
+    description: description,
+    fields: fields,
+    color: 0x0099FF
+  };
+}
+
+/**
+ * Create inventory product embed
+ * @param {string} subcategoryName - Subcategory name
+ * @param {Array} products - Products with versions and quantities
+ * @param {number} currentPage - Current page
+ * @param {number} totalPages - Total pages
+ * @returns {Object} Embed data
+ */
+export function createInventoryProductEmbed(subcategoryName, products, currentPage, totalPages) {
+  const description = products.length > 0
+    ? `Danh sách sản phẩm trong ${subcategoryName}:`
+    : `Không có sản phẩm nào trong ${subcategoryName}.`;
+
+  const fields = products.map(product => {
+    let value = `Mã sản phẩm: ${product.code}\n`;
+    value += `Số lượng: ${product.totalQuantity}\n`;
+    value += `Thu nhập hàng ngày: ${product.dailyIncome.toLocaleString()} ${MIXXCOIN_EMOJI}\n`;
+
+    if (product.hasVersions && product.versions && product.versions.length > 0) {
+      value += `Các phiên bản:\n`;
+      product.versions.forEach(version => {
+        value += `• ${version.versionName} (x${version.quantity})\n`;
+      });
+    } else if (product.hasVersions) {
+      value += `Các phiên bản:\n• Không có phiên bản cụ thể\n`;
+    }
+
+    return {
+      name: product.name,
+      value: value.trim(),
+      inline: false
+    };
+  });
+
+  return {
+    title: `${subcategoryName} ${currentPage}/${totalPages}`,
+    description: description,
+    fields: fields,
+    color: 0x0099FF
   };
 }
