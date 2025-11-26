@@ -7,6 +7,7 @@ import { shopService } from '../ShopService.js';
 import { createShopSubcategoryEmbed, createShopEmbed, getShopErrorEmbed } from '../messages.js';
 import { shopHandler } from '../ShopHandler.js';
 import { logger } from '../../../../shared/utils/logger.js';
+import { SHOP_CONFIG } from '../config.js';
 
 /**
  * Execute shop command
@@ -57,7 +58,7 @@ async function showShopCategories(message) {
     const errorEmbed = {
       title: 'Cửa hàng trống',
       description: 'Không có danh mục nào trong cửa hàng!',
-      color: 0xFFA500
+      color: SHOP_CONFIG.COLORS.WARNING
     };
     await message.reply({ embeds: [errorEmbed] });
     return;
@@ -88,7 +89,7 @@ async function showShopCategories(message) {
     title: 'Cửa hàng MixxShop',
     description: 'Cách sử dụng: `.shop <tên danh mục>`\nVí dụ: `.shop merch`',
     fields: fields,
-    color: 0xFF6B9D, 
+    color: SHOP_CONFIG.COLORS.PRIMARY, 
   };
 
   await message.reply({ embeds: [embed] });
@@ -126,7 +127,7 @@ async function showShopByCategoryName(message, categoryName) {
     const errorEmbed = {
       title: 'Cửa hàng MixxShop',
       description: `Không tìm thấy danh mục "${categoryName}".\n\n**Danh mục có sẵn:** ${categories.map(c => c.name).join(', ')}`,
-      color: 0xFFA500
+      color: SHOP_CONFIG.COLORS.WARNING
     };
     await message.reply({ embeds: [errorEmbed] });
     return;

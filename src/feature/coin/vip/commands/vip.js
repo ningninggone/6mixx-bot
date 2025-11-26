@@ -7,6 +7,7 @@ import { vipService } from '../VipService.js';
 import { createVipListEmbed } from '../messages.js';
 import { vipHandler } from '../VipHandler.js';
 import { VIP_CONFIG } from '../config.js';
+import { EMBED_COLOR } from '../../../../shared/constants/colors.js';
 import { logger } from '../../../../shared/utils/logger.js';
 
 /**
@@ -17,7 +18,7 @@ import { logger } from '../../../../shared/utils/logger.js';
 const createErrorEmbed = (description) => ({
   title: 'Lỗi hệ thống',
   description,
-  color: 0xFF0000
+  color: EMBED_COLOR.ERROR
 });
 
 /**

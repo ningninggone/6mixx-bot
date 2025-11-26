@@ -11,6 +11,7 @@ import {
   getShopErrorEmbed
 } from '../messages.js';
 import { logger } from '../../../../shared/utils/logger.js';
+import { SHOP_CONFIG } from '../config.js';
 
 /**
  * Execute balo command
@@ -92,7 +93,7 @@ async function showBaloCategories(message) {
     title: 'Balo của bạn',
     description: 'Cách sử dụng: `.balo <tên danh mục>`\nVí dụ: `.balo merch`',
     fields: fields,
-    color: 0x0099FF
+    color: SHOP_CONFIG.COLORS.BALO_EMBED
   };
 
   await message.reply({ embeds: [embed] });

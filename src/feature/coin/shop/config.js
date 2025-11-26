@@ -3,6 +3,8 @@
  * Constants for shop operations
  */
 
+import { EMBED_COLOR } from '../../../shared/constants/colors.js';
+
 export const SHOP_CONFIG = {
   // UI Configuration
   PRODUCTS_PER_PAGE: 5, // Products per page (shop & inventory)
@@ -28,12 +30,12 @@ export const SHOP_CONFIG = {
   MAX_SELECT_LABEL_LENGTH: 100, // Maximum length for select menu labels
   SELECT_LABEL_TRUNCATE_LENGTH: 97, // Truncate to this length + '...'
 
-  // Colors
+  // Colors - Common colors from shared constants, feature-specific colors here
   COLORS: {
-    SUCCESS: 0x00FF00,
-    ERROR: 0xFF0000,
-    WARNING: 0xFFA500,
-    INFO: 0x0099FF,
+    // Common colors (used across features)
+    ...EMBED_COLOR,
+
+    // Shop feature-specific colors
     PRIMARY: 0xFF6B9D,
     BUY_SUCCESS: 0x00FF00,
     SHOP_EMBED: 0xFF6B9D,

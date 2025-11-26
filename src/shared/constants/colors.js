@@ -1,10 +1,7 @@
-export const EMBED_COLOR= {
-    SUCCESS: 0x00FF00,
-    ERROR: 0xFF0000,
-    WARNING: 0xFFA500,
-    INFO: 0x0099FF,
-    PRIMARY: 0xFF6B9D,
-    BUY_SUCCESS: 0x00FF00,
-    SHOP_EMBED: 0xFF6B9D,
-    BALO_EMBED: 0x0099FF
-  }
+// Common embed colors used across all features
+export const EMBED_COLOR = {
+  SUCCESS: 0x00FF00,
+  ERROR: 0xFF0000,
+  WARNING: 0xFFA500,
+  INFO: 0x0099FF
+};

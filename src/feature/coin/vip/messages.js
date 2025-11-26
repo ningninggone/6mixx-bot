@@ -4,6 +4,8 @@
  */
 
 import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
+import { EMBED_COLOR } from '../../../shared/constants/colors.js';
+import { VIP_CONFIG } from './config.js';
 
 export const VIP_MESSAGES = {
   // Success Messages
@@ -64,7 +66,7 @@ export function createVipListEmbed(vipFields, currentPage, totalPages) {
     title: VIP_MESSAGES.INFO.VIP_LIST.getTitle(currentPage, totalPages),
     description: VIP_MESSAGES.INFO.VIP_LIST.getDescription(),
     fields: vipFields,
-    color: 0xFFD700 // Gold color for VIP
+    color: VIP_CONFIG.COLORS.VIP_GOLD // VIP gold color
   };
 }
 
@@ -103,7 +105,7 @@ export function createVipUpgradeConfirmEmbed({ cost, targetLevel, currentBalance
         inline: false
       }
     ],
-    color: 0xFFD700
+    color: VIP_CONFIG.COLORS.VIP_GOLD
   };
 }
 
@@ -137,7 +139,7 @@ export function createVipUpgradeSuccessEmbed({ newLevel, cost, newBalance }) {
         inline: false
       }
     ],
-    color: 0x00FF00
+    color: EMBED_COLOR.SUCCESS
   };
 }
 
@@ -165,6 +167,6 @@ export function getVipErrorEmbed(errorType, context = {}) {
   return {
     title: errorConfig.title,
     description: description,
-    color: 0xFF0000
+    color: EMBED_COLOR.ERROR
   };
 }

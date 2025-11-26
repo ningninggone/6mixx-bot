@@ -67,7 +67,7 @@ async function executeBuyCommand(message, args) {
         const timeoutEmbed = {
           title: '⏰ Hết thời gian',
           description: 'Đơn hàng đã tự động hủy do không xác nhận trong thời gian quy định.',
-          color: 0xFFA500
+          color: SHOP_CONFIG.COLORS.WARNING
         };
 
         await replyMessage.edit({
