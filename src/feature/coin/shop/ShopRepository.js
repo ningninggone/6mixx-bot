@@ -12,6 +12,7 @@ import { ShopProduct } from '../../../database/models/ShopProduct.js';
 import { ShopProductVersion } from '../../../database/models/ShopProductVersion.js';
 import { ShopOrder } from '../../../database/models/ShopOrder.js';
 import { SHOP_CONFIG } from './config.js';
+import { shopCache } from './ShopCache.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 /**
@@ -24,10 +25,24 @@ class ShopRepository {
    */
   async getCategories() {
     try {
+      // Check cache first (categories rarely change)
+      const cacheKey = 'shop_categories';
+      const cached = shopCache.get(cacheKey);
+      if (cached) {
+        logger.debug('Categories served from cache', {
+          module: 'ShopRepository',
+          function: 'getCategories'
+        });
+        return { success: true, categories: cached };
+      }
+
       const categories = await ShopCategory.find({})
-        .select('name position')
+        .select('name position _id')
         .sort({ position: 1, name: 1 })
         .lean();
+
+      // Cache for 30 minutes (categories don't change often)
+      shopCache.set(cacheKey, categories, 30 * 60 * 1000);
 
       logger.info(`Retrieved ${categories.length} shop categories`, {
         module: 'ShopRepository',
@@ -51,10 +66,25 @@ class ShopRepository {
    */
   async getSubcategories(categoryId) {
     try {
+      // Check cache first
+      const cacheKey = `shop_subcategories_${categoryId}`;
+      const cached = shopCache.get(cacheKey);
+      if (cached) {
+        logger.debug('Subcategories served from cache', {
+          module: 'ShopRepository',
+          function: 'getSubcategories',
+          categoryId
+        });
+        return { success: true, subcategories: cached };
+      }
+
       const subcategories = await ShopSubcategory.find({ categoryId })
-        .select('name position')
+        .select('name position _id')
         .sort({ position: 1, name: 1 })
         .lean();
+
+      // Cache for 15 minutes
+      shopCache.set(cacheKey, subcategories, 15 * 60 * 1000);
 
       logger.info(`Retrieved ${subcategories.length} subcategories for category ${categoryId}`, {
         module: 'ShopRepository',
@@ -159,9 +189,26 @@ class ShopRepository {
    */
   async getProductByCode(productCode) {
     try {
+      // Check cache first (products may be frequently accessed)
+      const cacheKey = `shop_product_${productCode}`;
+      const cached = shopCache.get(cacheKey);
+      if (cached) {
+        logger.debug('Product served from cache', {
+          module: 'ShopRepository',
+          function: 'getProductByCode',
+          productCode
+        });
+        return { success: true, product: cached };
+      }
+
       const product = await ShopProduct.findOne({ code: productCode })
         .select('name code price dailyIncome hasVersions subcategoryId')
         .lean();
+
+      if (product) {
+        // Cache for 10 minutes
+        shopCache.set(cacheKey, product, 10 * 60 * 1000);
+      }
 
       if (product) {
         logger.info(`Found product ${productCode}`, {
@@ -196,13 +243,23 @@ class ShopRepository {
    */
   async getProductVersions(productId) {
     try {
+      // Check cache first
+      const cacheKey = `shop_versions_${productId}`;
+      const cached = shopCache.get(cacheKey);
+      if (cached) {
+        // Reduced logging for cache hits to avoid spam
+        return { success: true, versions: cached };
+      }
+
       const versions = await ShopProductVersion.find({ productId })
         .select('versionName')
         .sort({ versionName: 1 })
         .lean();
 
-      // Reduced logging for product versions to avoid spam
-      // logger.info(`Retrieved ${versions.length} versions for product ${productId}`);
+      if (versions.length > 0) {
+        // Cache for 20 minutes (versions don't change often)
+        shopCache.set(cacheKey, versions, 20 * 60 * 1000);
+      }
 
       return versions;
     } catch (error) {

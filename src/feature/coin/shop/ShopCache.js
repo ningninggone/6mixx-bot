@@ -125,33 +125,6 @@ class ShopCache {
     return regex.test(key);
   }
 
-  /**
-   * Get cache statistics
-   * @returns {Object} Cache stats
-   */
-  getStats() {
-    const now = Date.now();
-    let validEntries = 0;
-    let expiredEntries = 0;
-    let totalSize = 0;
-
-    for (const [, item] of this.cache.entries()) {
-      if (now - item.timestamp > item.ttl) {
-        expiredEntries++;
-      } else {
-        validEntries++;
-        totalSize += JSON.stringify(item.data).length;
-      }
-    }
-
-    return {
-      totalEntries: this.cache.size,
-      validEntries,
-      expiredEntries,
-      totalSizeBytes: totalSize,
-      ttlMinutes: SHOP_CONFIG.CACHE_TTL_MINUTES
-    };
-  }
 
   /**
    * Cleanup expired entries
@@ -178,6 +151,54 @@ class ShopCache {
   /**
    * Destroy cache and cleanup interval
    */
+  /**
+   * Invalidate cache entries matching a pattern
+   * @param {string} pattern - Pattern to match (e.g., 'shop_categories', 'shop_product_*')
+   */
+  invalidatePattern(pattern) {
+    let invalidated = 0;
+    for (const key of this.cache.keys()) {
+      if (key.includes(pattern)) {
+        this.cache.delete(key);
+        invalidated++;
+      }
+    }
+
+    if (invalidated > 0) {
+      logger.info(`Invalidated ${invalidated} cache entries matching pattern: ${pattern}`, {
+        module: 'ShopCache',
+        function: 'invalidatePattern',
+        pattern,
+        invalidatedCount: invalidated
+      });
+    }
+  }
+
+  /**
+   * Get cache statistics
+   * @returns {Object} Cache stats
+   */
+  getStats() {
+    const now = Date.now();
+    let activeEntries = 0;
+    let totalSize = 0;
+
+    for (const [, entry] of this.cache.entries()) {
+      if (entry.expires > now) {
+        activeEntries++;
+        totalSize += JSON.stringify(entry.value).length;
+      }
+    }
+
+    return {
+      totalEntries: this.cache.size,
+      activeEntries,
+      expiredEntries: this.cache.size - activeEntries,
+      totalSizeBytes: totalSize,
+      hitRate: 0 // TODO: Implement hit/miss tracking
+    };
+  }
+
   destroy() {
     if (this.cleanupInterval) {
       clearInterval(this.cleanupInterval);
