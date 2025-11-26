@@ -590,7 +590,7 @@ export default {
             const quantity = parseInt(parts[4]);
 
             // Import required models
-            const { ShopProduct, ShopProductVersion, ShopOrder, User } = await import(
+            const { ShopProduct, ShopProductVersion, User } = await import(
               '../database/models/index.js'
             );
             const mongoose = (await import('mongoose')).default;
