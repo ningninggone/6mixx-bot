@@ -97,7 +97,7 @@ async function executeDaily(message) {
     const vipData = getVipLevelByUserLevel(vipLevel);
 
     if (!vipData) {
-      const embed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.DATABASE_ERROR);
+      const embed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.UNKNOWN_ERROR);
       return message.reply({ embeds: [embed] });
     }
 
@@ -183,7 +183,7 @@ async function executeDaily(message) {
       module: 'DailyCommand'
     });
 
-    const errorEmbed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.DATABASE_ERROR);
+    const errorEmbed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.UNKNOWN_ERROR);
     return message.reply({ embeds: [errorEmbed] });
   }
 }

@@ -96,7 +96,7 @@ export default {
         module: 'CoinBalanceCommand'
       });
 
-      const errorEmbed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.DATABASE_ERROR);
+      const errorEmbed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.UNKNOWN_ERROR);
       await message.reply({ embeds: [errorEmbed] });
     }
   }

@@ -35,7 +35,7 @@ class UtilitiesService {
         function: 'getUserBalance'
       });
 
-      return { success: false, error: 'DATABASE_ERROR' };
+      return { success: false, error: 'UNKNOWN_ERROR' };
     }
   }
 
@@ -65,7 +65,7 @@ class UtilitiesService {
         function: 'updateUserBalance'
       });
 
-      return { success: false, error: 'DATABASE_ERROR' };
+      return { success: false, error: 'UNKNOWN_ERROR' };
     }
   }
 
@@ -95,7 +95,7 @@ class UtilitiesService {
         function: 'updateLastDailyClaim'
       });
 
-      return { success: false, error: 'DATABASE_ERROR' };
+      return { success: false, error: 'UNKNOWN_ERROR' };
     }
   }
 
@@ -137,7 +137,7 @@ class UtilitiesService {
         function: 'logTransaction'
       });
 
-      return { success: false, error: 'DATABASE_ERROR' };
+      return { success: false, error: 'UNKNOWN_ERROR' };
     }
   }
 
@@ -165,7 +165,7 @@ class UtilitiesService {
         function: 'getUserRank'
       });
 
-      return { success: false, error: 'DATABASE_ERROR' };
+      return { success: false, error: 'UNKNOWN_ERROR' };
     }
   }
 }

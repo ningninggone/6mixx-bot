@@ -68,7 +68,7 @@ class UtilitiesHandler {
 
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({
-          embeds: [createErrorEmbed(UTILITIES_MESSAGES.ERRORS.DATABASE_ERROR)],
+          embeds: [createErrorEmbed(UTILITIES_MESSAGES.ERRORS.UNKNOWN_ERROR)],
           flags: 64 // Ephemeral
         });
       }

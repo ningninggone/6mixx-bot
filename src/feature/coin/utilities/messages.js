@@ -33,9 +33,9 @@ export const UTILITIES_MESSAGES = {
 
   // Error Messages
   ERRORS: {
-    DATABASE_ERROR: {
-      title: 'Lỗi hệ thống',
-      description: 'Có lỗi xảy ra khi xử lý dữ liệu. Vui lòng thử lại sau.'
+    UNKNOWN_ERROR: {
+      title: 'Lỗi không xác định',
+      description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
     },
 
     PERMISSION_DENIED: {
