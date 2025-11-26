@@ -497,17 +497,28 @@ class ShopHandler {
 
         // If product has versions, reveal them one by one like old buy system
         if (allVersions && allVersions.length > 0) {
-          const revealedVersions = [];
-          const finalVersions = allVersions.map(v => `★ ${v.versionName} (x${qty})`);
+          const versionCounts = new Map();
 
-          // Reveal versions one by one with delay
-          for (let i = 0; i < finalVersions.length; i++) {
+          // Reveal quantity number of versions (each reveal = 1 version)
+          for (let i = 0; i < qty; i++) {
             await new Promise(resolve => setTimeout(resolve, 800)); // 0.8s delay between reveals
 
-            revealedVersions.push(finalVersions[i]);
+            // Random select a version from available versions
+            const randomIndex = Math.floor(Math.random() * allVersions.length);
+            const selectedVersion = allVersions[randomIndex];
+
+            // Update count for this version
+            const currentCount = versionCounts.get(selectedVersion.versionName) || 0;
+            versionCounts.set(selectedVersion.versionName, currentCount + 1);
+
+            // Build revealed versions display
+            const revealedVersions = [];
+            for (const [versionName, count] of versionCounts.entries()) {
+              revealedVersions.push(`★ ${versionName} (x${count})`);
+            }
 
             // Update embed with revealed versions
-            const updatedEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, revealedVersions, i < finalVersions.length - 1);
+            const updatedEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, revealedVersions, i < qty - 1);
 
             await interaction.editReply({
               embeds: [updatedEmbed],

@@ -366,7 +366,7 @@ export default {
       if (customId.startsWith('vip_')) {
         const handled = await vipHandler.handleInteraction(interaction);
         if (handled) return;
-      }
+          }
 
       // ============================================
       // SHOP & BALO BUTTONS

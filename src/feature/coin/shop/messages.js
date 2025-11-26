@@ -269,7 +269,7 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
 
   // Add version field first if product has versions
   if (selectedVersion) {
-    // Legacy single version display (for backward compatibility)
+    // Legacy single version display (for backward compatibility) - show quantity
     fields.push({
       name: 'Phiên bản nhận được',
       value: `${selectedVersion.versionName} (x${quantity})`,
