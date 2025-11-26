@@ -6,7 +6,6 @@
 import mongoose from 'mongoose';
 import { User } from '../../../database/models/User.js';
 import { CoinTransaction } from '../../../database/models/CoinTransaction.js';
-import { VIP_CONFIG } from './config.js';
 import { getVipLevelByUserLevel } from '../../../shared/constants/vip.js';
 import { logger } from '../../../shared/utils/logger.js';
 
@@ -83,8 +82,8 @@ class VipRepository {
         const transaction = await CoinTransaction.create([{
           fromUserId: userId, // Người nâng cấp (sender)
           amount: upgradeCost,
-          type: VIP_CONFIG.VIP_UPGRADE_TRANSACTION_TYPE,
-          description: VIP_CONFIG.TRANSACTION_DESCRIPTION_FORMAT.replace('${level}', targetLevel)
+          type: 'vip_upgrade',
+          description: targetLevel.toString()
         }], { session });
 
         result = {

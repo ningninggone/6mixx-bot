@@ -249,26 +249,46 @@ export function formatTransactionDescription(transaction, userId) {
   const isIncoming = transaction.toUserId === userId;
   const amount = Math.abs(transaction.amount);
   const emoji = UTILITIES_CONFIG.EMOJIS.MIXX_COIN;
+  const description = transaction.description || '';
 
-  let typeText = '';
   switch (transaction.type) {
     case 'transfer': {
-      typeText = isIncoming ? 'Nhận từ' : 'Chuyển cho';
       const otherUser = isIncoming ? transaction.fromUserId : transaction.toUserId;
-      return `${isIncoming ? '📥' : '📤'} ${typeText} <@${otherUser}> — **${amount.toLocaleString()}** ${emoji}`;
+      if (isIncoming) {
+        return `Nhận xu từ <@${otherUser}>`;
+      } else {
+        return `Gửi xu tới <@${otherUser}>`;
+      }
     }
-    case 'admin_add':
-      return `➕ Admin cộng — **${amount.toLocaleString()}** ${emoji}`;
-    case 'admin_remove':
-      return `➖ Admin trừ — **${amount.toLocaleString()}** ${emoji}`;
-    case 'vip_upgrade':
-      return `💎 Nâng cấp VIP — **${amount.toLocaleString()}** ${emoji}`;
+    case 'admin_add': {
+      // Description chứa admin ID hoặc 'Admin'
+      const adminId = description && description !== 'Admin' ? description : 'admin';
+      return `Quản trị viên <@${adminId}> cộng xu`;
+    }
+    case 'admin_remove': {
+      // Description chứa admin ID hoặc 'Admin'
+      const adminId2 = description && description !== 'Admin' ? description : 'admin';
+      return `Quản trị viên <@${adminId2}> trừ xu`;
+    }
+    case 'vip_upgrade': {
+      // Description chứa level (ví dụ: "14")
+      const level = description || 'unknown';
+      return `Nâng cấp lên VIP ${level}`;
+    }
+    case 'shop_purchase': {
+      // Description format: "productName|quantity"
+      const parts = description.split('|');
+      if (parts.length >= 2) {
+        const productName = parts[0];
+        const quantity = parseInt(parts[1]) || 1;
+        return `Mua ${quantity} cái ${productName}`;
+      }
+      return `Mua hàng`;
+    }
     case 'daily':
-      return `🎁 Thưởng hàng ngày — **${amount.toLocaleString()}** ${emoji}`;
-    case 'shop_purchase':
-      return `🛒 Mua hàng — **${amount.toLocaleString()}** ${emoji}`;
+      return `Thu nhập hàng ngày`;
     default:
-      return `🔄 ${transaction.type} — **${amount.toLocaleString()}** ${emoji}`;
+      return `${transaction.type} — **${amount.toLocaleString()}** ${emoji}`;
   }
 }
 

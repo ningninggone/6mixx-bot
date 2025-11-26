@@ -10,8 +10,7 @@ export const VIP_CONFIG = {
   ITEMS_PER_PAGE: 5, // VIP levels per page
 
   // Transaction Configuration
-  VIP_UPGRADE_TRANSACTION_TYPE: 'vip_upgrade',
-  TRANSACTION_DESCRIPTION_FORMAT: 'VIP ${level}',
+  // Transaction type and description are now hardcoded in repository
 
   // Auto-cancel timeout for confirmations
   AUTO_CANCEL_TIMEOUT: 30000,
