@@ -1,6 +1,10 @@
 /**
  * Coin Utilities Repository
  * Database operations for coin utilities
+ *
+ * IMPORTANT: This feature must remain completely independent and not use
+ * any code, functions, or constants from src/commands/ directory.
+ * All functionality must be self-contained within the feature.
  */
 
 import { User } from '../../../database/models/User.js';

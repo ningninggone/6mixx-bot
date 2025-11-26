@@ -1,6 +1,10 @@
 /**
  * Coin Utilities Feature Messages
  * UI messages and embed generation for coin utilities operations
+ *
+ * IMPORTANT: This feature must remain completely independent and not use
+ * any code, functions, or constants from src/commands/ directory.
+ * All functionality must be self-contained within the feature.
  */
 
 import { UTILITIES_CONFIG } from './config.js';
@@ -250,7 +254,7 @@ export function formatTransactionDescription(transaction, userId) {
   const amount = Math.abs(transaction.amount);
   const emoji = UTILITIES_CONFIG.EMOJIS.MIXX_COIN;
   const description = transaction.description || '';
-  const amountLine = `\nSố tiền: ${amount.toLocaleString()} ${emoji}`;
+  const amountLine = `\n**Số tiền:** **${amount.toLocaleString()}** ${emoji}`;
 
   let mainDescription = '';
 
@@ -258,26 +262,26 @@ export function formatTransactionDescription(transaction, userId) {
     case 'transfer': {
       const otherUser = isIncoming ? transaction.fromUserId : transaction.toUserId;
       mainDescription = isIncoming
-        ? `📈 Nhận xu từ <@${otherUser}>`
-        : `📉 Gửi xu tới <@${otherUser}>`;
+        ? `Nhận xu từ <@${otherUser}>`
+        : `Gửi xu tới <@${otherUser}>`;
       break;
     }
     case 'admin_add': {
       // Description chứa admin ID hoặc 'Admin'
       const adminId = description && description !== 'Admin' ? description : 'admin';
-      mainDescription = `📈 Quản trị viên <@${adminId}> cộng xu`;
+      mainDescription = `Quản trị viên <@${adminId}> cộng xu`;
       break;
     }
     case 'admin_remove': {
       // Description chứa admin ID hoặc 'Admin'
       const adminId2 = description && description !== 'Admin' ? description : 'admin';
-      mainDescription = `📉 Quản trị viên <@${adminId2}> trừ xu`;
+      mainDescription = `Quản trị viên <@${adminId2}> trừ xu`;
       break;
     }
     case 'vip_upgrade': {
       // Description chứa level (ví dụ: "14")
       const level = description || 'unknown';
-      mainDescription = `📉 Nâng cấp lên VIP ${level}`;
+      mainDescription = `Nâng cấp lên **VIP ${level}**`;
       break;
     }
     case 'shop_purchase': {
@@ -286,14 +290,14 @@ export function formatTransactionDescription(transaction, userId) {
       if (parts.length >= 2) {
         const productName = parts[0];
         const quantity = parseInt(parts[1]) || 1;
-        mainDescription = `📉 Mua ${quantity} cái ${productName}`;
+        mainDescription = `Mua **${quantity}** cái **${productName}**`;
       } else {
-        mainDescription = '📉 Mua hàng';
+        mainDescription = 'Mua hàng';
       }
       break;
     }
     case 'daily':
-      mainDescription = '📈 Thu nhập hàng ngày';
+      mainDescription = 'Thu nhập hàng ngày';
       break;
     default:
       mainDescription = transaction.type;
@@ -331,17 +335,16 @@ export function createTransactionField(transaction, userId) {
  * @param {number} params.totalTransactions - Total transactions
  * @returns {Object} Embed data
  */
-export function createTransactionHistoryEmbed({ username, transactions, filter, currentPage, totalPages, totalTransactions }) {
+export function createTransactionHistoryEmbed({ username, transactions, filter, currentPage, totalPages, totalTransactions, targetUserId }) {
   const filterText = filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
 
   return {
-    title: `Lịch sử giao dịch ${username}`,
-    fields: transactions.map(tx => createTransactionField(tx, '')),
+    title: `Lịch sử giao dịch của ${username}`,
+    fields: transactions.map(tx => createTransactionField(tx, targetUserId || '')),
     footer: {
       text: `Trang ${currentPage}/${totalPages} | Bộ lọc: ${filterText} | Tổng: ${totalTransactions} giao dịch`
     },
-    color: UTILITIES_CONFIG.COLORS.INFO,
-    timestamp: new Date()
+    color: UTILITIES_CONFIG.COLORS.INFO
   };
 }
 

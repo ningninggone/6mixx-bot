@@ -1,3 +1,7 @@
+// IMPORTANT: This feature must remain completely independent and not use
+// any code, functions, or constants from src/commands/ directory.
+// All functionality must be self-contained within the feature.
+
 import { createEmbed } from '../../../../utils/createEmbed.js';
 import { UTILITIES_CONFIG } from '../config.js';
 import {
@@ -110,7 +114,8 @@ export default {
         filter,
         currentPage: result.currentPage,
         totalPages: result.totalPages,
-        totalTransactions: result.totalTransactions
+        totalTransactions: result.totalTransactions,
+        targetUserId: targetUserId
       }));
 
       // Tạo buttons

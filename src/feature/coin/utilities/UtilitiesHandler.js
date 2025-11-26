@@ -1,6 +1,10 @@
 /**
  * Coin Utilities Handler
  * Handles UI interactions for coin utilities
+ *
+ * IMPORTANT: This feature must remain completely independent and not use
+ * any code, functions, or constants from src/commands/ directory.
+ * All functionality must be self-contained within the feature.
  */
 
 import { getUtilitiesErrorEmbed } from './messages.js';
@@ -317,7 +321,8 @@ class UtilitiesHandler {
         filter,
         currentPage: result.currentPage,
         totalPages: result.totalPages,
-        totalTransactions: result.totalTransactions
+        totalTransactions: result.totalTransactions,
+        targetUserId: targetUserId
       }));
 
       // Create buttons

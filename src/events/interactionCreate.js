@@ -357,12 +357,12 @@ export default {
       }
 
       // ============================================
-      // COIN LOG BUTTONS
+      // COIN LOG BUTTONS - DISABLED: Now handled by utilities feature
       // ============================================
-      if (customId.startsWith('coinlog_')) {
-        const handled = await coinHandler.handleLogButton(interaction);
-        if (handled) return;
-      }
+      // if (customId.startsWith('coinlog_')) {
+      //   const handled = await coinHandler.handleLogButton(interaction);
+      //   if (handled) return;
+      // }
 
       // ============================================
       // TRANSFER BUTTONS
@@ -410,7 +410,6 @@ export default {
       if (customId.startsWith('leaderboard_') || customId.startsWith('coinlog_')) {
         console.log('DEBUG interactionCreate routing to utilitiesHandler:', { customId, type: interaction.isButton() ? 'button' : 'select' });
         try {
-          await interaction.deferUpdate();
           await utilitiesHandler.handleInteraction(interaction);
           return;
         } catch (error) {
