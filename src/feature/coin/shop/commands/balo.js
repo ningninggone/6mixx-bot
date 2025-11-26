@@ -183,12 +183,28 @@ async function showBaloByCategoryName(message, categoryName) {
   // Create embed like shop command
   const embedData = createInventoryProductEmbed(category.name, products, 1, totalPages);
 
-  // Add navigation if needed
-  let components = [];
-  if (totalPages > 1) {
-    const navigationButtons = shopHandler.createInventoryNavigationButtons(1, totalPages);
-    components = navigationButtons;
-  }
+  // Always show navigation buttons (disable when not applicable)
+  const navigationButtons = shopHandler.createInventoryNavigationButtons(1, totalPages);
+  const subcategorySelect = shopHandler.createInventorySubcategorySelect(inventoryCategory.subcategories);
+
+  console.log('DEBUG raw components:', {
+    navigationButtons,
+    subcategorySelect,
+    navType: typeof navigationButtons[0],
+    selectType: typeof subcategorySelect[0]
+  });
+
+  // Combine components, filter out empty arrays and invalid objects
+  const components = [...navigationButtons, ...subcategorySelect].filter(comp =>
+    comp && comp.components && comp.components.length > 0
+  );
+
+  console.log('DEBUG balo components:', {
+    navigationButtonsLength: navigationButtons.length,
+    subcategorySelectLength: subcategorySelect.length,
+    combinedComponentsLength: components.length,
+    components: components.map(c => c.components?.[0]?.data?.custom_id)
+  });
 
   await message.reply({
     embeds: [embedData],

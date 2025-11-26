@@ -23,6 +23,12 @@ export default {
   name: 'interactionCreate',
 
   async execute(interaction, client) {
+    console.log('DEBUG interactionCreate received:', {
+      type: interaction.isCommand() ? 'command' : interaction.isButton() ? 'button' : 'select',
+      customId: interaction.customId,
+      userId: interaction.user?.id
+    });
+
     try {
       // ============================================
       // SLASH COMMAND INTERACTIONS
@@ -286,6 +292,19 @@ export default {
           return;
         }
 
+        // Handle inventory subcategory select menu (new format)
+        if (customId === 'inv_select_subcategory') {
+          console.log('DEBUG routing inv_select_subcategory to shopHandler');
+          try {
+            const handled = await shopHandler.handleInteraction(interaction);
+            console.log('DEBUG shopHandler.handleInteraction returned:', handled);
+            if (handled) return;
+          } catch (error) {
+            console.error('DEBUG shopHandler.handleInteraction threw error:', error);
+            return; // Don't continue processing if handler fails
+          }
+        }
+
         return; // Ignore other select menus
       }
 
@@ -372,8 +391,15 @@ export default {
       // SHOP & BALO BUTTONS
       // ============================================
       if (customId.startsWith('shop_') || customId.startsWith('balo_') || customId.startsWith('inv_')) {
-        const handled = await shopHandler.handleInteraction(interaction);
-        if (handled) return;
+        console.log('DEBUG interactionCreate routing to shopHandler:', { customId, type: interaction.isButton() ? 'button' : 'select' });
+        try {
+          const handled = await shopHandler.handleInteraction(interaction);
+          console.log('DEBUG shopHandler.handleInteraction returned:', handled);
+          if (handled) return;
+        } catch (error) {
+          console.error('DEBUG shopHandler.handleInteraction threw error:', error);
+          return; // Don't continue processing if handler fails
+        }
       }
 
 
@@ -762,8 +788,8 @@ export default {
             try {
               // Create purchase item for single product
               const purchaseItem = {
-                productId: product._id,
-                quantity: quantity
+                    productId: product._id,
+                  quantity: quantity
               };
 
               // If has versions, add selected versions info (ShopService will handle random assignment)

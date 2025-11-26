@@ -33,6 +33,7 @@ class ShopHandler {
     if (!interaction.isButton() && !interaction.isStringSelectMenu()) return false;
 
     const { customId } = interaction;
+    console.log('DEBUG handleInteraction called:', { customId, type: interaction.isButton() ? 'button' : 'select' });
 
     try {
       // Handle shop navigation
@@ -57,12 +58,14 @@ class ShopHandler {
       }
 
       // Handle inventory navigation
-      if (customId.startsWith('inv_nav_')) {
+      if (customId.startsWith('inv_') && (customId.includes('_first_') || customId.includes('_prev_') || customId.includes('_next_') || customId.includes('_last_'))) {
+        console.log('DEBUG routing to handleInventoryNavigation');
         return await this.handleInventoryNavigation(interaction, customId);
       }
 
       // Handle inventory selection
       if (customId.startsWith('inv_select_')) {
+        console.log('DEBUG routing to handleInventorySelection');
         return await this.handleInventorySelection(interaction, customId);
       }
 
@@ -787,11 +790,15 @@ class ShopHandler {
    * @returns {Promise<boolean>} - True if handled
    */
   async handleInventorySelection(interaction, customId) {
+    console.log('DEBUG handleInventorySelection called:', { customId });
     try {
+      console.log('DEBUG deferring update...');
       await interaction.deferUpdate();
+      console.log('DEBUG defer successful');
 
       const userId = interaction.user.id;
       const selectedValue = interaction.values[0];
+      console.log('DEBUG userId and selectedValue:', { userId, selectedValue });
 
       if (customId === 'inv_category_select') {
         // Category selected - show subcategories
@@ -813,6 +820,60 @@ class ShopHandler {
         const embedData = createInventorySubcategoryEmbed(categoryName, result.subcategories, 1, 1);
         const navigationButtons = this.createInventoryNavigationButtons(1, 1);
         const subcategorySelect = this.createInventorySubcategorySelect(result.subcategories);
+        const components = [...navigationButtons, ...subcategorySelect];
+
+        await interaction.editReply({
+          embeds: [embedData],
+          components
+        });
+        return true;
+      }
+
+      if (customId === 'inv_select_subcategory') {
+        console.log('DEBUG handling inv_select_subcategory');
+        // Subcategory selected in balo - show products of selected subcategory
+        console.log('DEBUG calling getInventoryProducts...');
+        const productsResult = await shopService.getInventoryProducts(userId, selectedValue, 1);
+        console.log('DEBUG getInventoryProducts result:', { success: productsResult.success, productCount: productsResult.data?.products?.length });
+
+        if (!productsResult.success || productsResult.data.products.length === 0) {
+          await interaction.editReply({
+            embeds: [getShopErrorEmbed('Không có sản phẩm nào trong tiểu mục này.')],
+            components: []
+          });
+          return true;
+        }
+
+        const { products, totalPages } = productsResult.data;
+
+        // Get subcategory and category info for embed
+        const categoriesResult = await shopService.getInventoryCategoriesWithSubcategories(userId);
+        let subcategoryName = 'Sản phẩm';
+
+        if (categoriesResult.success) {
+          for (const category of categoriesResult.categories) {
+            const subcategory = category.subcategories.find(sub => sub._id.toString() === selectedValue);
+            if (subcategory) {
+              subcategoryName = subcategory.name;
+              break;
+            }
+          }
+        }
+
+        const embedData = createInventoryProductEmbed(subcategoryName, products, 1, totalPages);
+        const navigationButtons = this.createInventoryNavigationButtons(1, totalPages);
+
+        // Create subcategory select menu (only if there are multiple subcategories)
+        let subcategorySelect = [];
+        if (categoriesResult.success) {
+          const category = categoriesResult.categories.find(cat =>
+            cat.subcategories.some(sub => sub._id.toString() === selectedValue)
+          );
+          if (category && category.subcategories.length > 1) {
+            subcategorySelect = this.createInventorySubcategorySelect(category.subcategories);
+          }
+        }
+
         const components = [...navigationButtons, ...subcategorySelect];
 
         await interaction.editReply({
@@ -1082,7 +1143,7 @@ class ShopHandler {
     });
 
     const selectMenu = new StringSelectMenuBuilder()
-      .setCustomId('inv_subcategory_select')
+      .setCustomId('inv_select_subcategory')
       .setPlaceholder('Chọn tiểu mục')
       .addOptions(options);
 
