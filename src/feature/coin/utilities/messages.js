@@ -250,30 +250,35 @@ export function formatTransactionDescription(transaction, userId) {
   const amount = Math.abs(transaction.amount);
   const emoji = UTILITIES_CONFIG.EMOJIS.MIXX_COIN;
   const description = transaction.description || '';
+  const amountLine = `\nSố tiền: ${amount.toLocaleString()} ${emoji}`;
+
+  let mainDescription = '';
 
   switch (transaction.type) {
     case 'transfer': {
       const otherUser = isIncoming ? transaction.fromUserId : transaction.toUserId;
-      if (isIncoming) {
-        return `Nhận xu từ <@${otherUser}>`;
-      } else {
-        return `Gửi xu tới <@${otherUser}>`;
-      }
+      mainDescription = isIncoming
+        ? `📈 Nhận xu từ <@${otherUser}>`
+        : `📉 Gửi xu tới <@${otherUser}>`;
+      break;
     }
     case 'admin_add': {
       // Description chứa admin ID hoặc 'Admin'
       const adminId = description && description !== 'Admin' ? description : 'admin';
-      return `Quản trị viên <@${adminId}> cộng xu`;
+      mainDescription = `📈 Quản trị viên <@${adminId}> cộng xu`;
+      break;
     }
     case 'admin_remove': {
       // Description chứa admin ID hoặc 'Admin'
       const adminId2 = description && description !== 'Admin' ? description : 'admin';
-      return `Quản trị viên <@${adminId2}> trừ xu`;
+      mainDescription = `📉 Quản trị viên <@${adminId2}> trừ xu`;
+      break;
     }
     case 'vip_upgrade': {
       // Description chứa level (ví dụ: "14")
       const level = description || 'unknown';
-      return `Nâng cấp lên VIP ${level}`;
+      mainDescription = `📉 Nâng cấp lên VIP ${level}`;
+      break;
     }
     case 'shop_purchase': {
       // Description format: "productName|quantity"
@@ -281,15 +286,21 @@ export function formatTransactionDescription(transaction, userId) {
       if (parts.length >= 2) {
         const productName = parts[0];
         const quantity = parseInt(parts[1]) || 1;
-        return `Mua ${quantity} cái ${productName}`;
+        mainDescription = `📉 Mua ${quantity} cái ${productName}`;
+      } else {
+        mainDescription = '📉 Mua hàng';
       }
-      return `Mua hàng`;
+      break;
     }
     case 'daily':
-      return `Thu nhập hàng ngày`;
+      mainDescription = '📈 Thu nhập hàng ngày';
+      break;
     default:
-      return `${transaction.type} — **${amount.toLocaleString()}** ${emoji}`;
+      mainDescription = transaction.type;
+      break;
   }
+
+  return mainDescription + amountLine;
 }
 
 /**
