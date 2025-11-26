@@ -260,24 +260,49 @@ export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalan
  * @param {number} newBalance - Balance after purchase
  * @returns {Object} Embed data
  */
-export function createBuySuccessEmbed(product, quantity, totalCost, newBalance) {
+export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, selectedVersion = null, revealedVersions = [], isRevealing = false) {
   const emoji = MIXXCOIN_EMOJI;
+
+  let description = SHOP_MESSAGES.BUY.SUCCESS_DESCRIPTION(product.name, quantity, totalCost, emoji);
+
+  const fields = [
+    {
+      name: 'Phí mua hàng',
+      value: `**${totalCost.toLocaleString()}** ${emoji}`,
+      inline: false
+    },
+    {
+      name: 'Số dư hiện tại',
+      value: `**${newBalance.toLocaleString()}** ${emoji}`,
+      inline: false
+    }
+  ];
+
+  // Add version field if product has versions
+  if (selectedVersion) {
+    // Legacy single version display (for backward compatibility)
+    fields.push({
+      name: 'Phiên bản nhận được',
+      value: selectedVersion.versionName,
+      inline: false
+    });
+  } else if (revealedVersions && revealedVersions.length > 0) {
+    // New sequential reveal display (like old buy system)
+    let versionValue = revealedVersions.join('\n');
+    if (isRevealing) {
+      versionValue += '\n*Đang mở túi mù...*';
+    }
+    fields.push({
+      name: 'Phiên bản nhận được',
+      value: versionValue,
+      inline: false
+    });
+  }
 
   return {
     title: SHOP_MESSAGES.BUY.SUCCESS_TITLE,
-    description: SHOP_MESSAGES.BUY.SUCCESS_DESCRIPTION(product.name, quantity, totalCost, emoji),
-    fields: [
-      {
-        name: 'Phí mua hàng',
-        value: `**${totalCost.toLocaleString()}** ${emoji}`,
-        inline: false
-      },
-      {
-        name: 'Số dư hiện tại',
-        value: `**${newBalance.toLocaleString()}** ${emoji}`,
-        inline: false
-      }
-    ],
+    description: description,
+    fields: fields,
     color: 0x00FF00
   };
 }

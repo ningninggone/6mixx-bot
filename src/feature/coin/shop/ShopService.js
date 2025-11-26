@@ -224,6 +224,15 @@ class ShopService {
 
       const { product, totalCost } = validation.data;
 
+      // Get all versions for reveal animation (if product has versions)
+      let allVersions = [];
+      if (product.hasVersions) {
+        const versionsResult = await this.getProductVersions(product._id);
+        if (versionsResult.success && versionsResult.versions.length > 0) {
+          allVersions = versionsResult.versions;
+        }
+      }
+
       // Execute purchase transaction
       const purchaseResult = await shopRepository.executePurchase(userId, product, quantity, totalCost);
       if (!purchaseResult.success) {
@@ -236,6 +245,7 @@ class ShopService {
         productName: product.name,
         quantity,
         totalCost,
+        versionsCount: allVersions.length,
         transactionId: purchaseResult.transactionId,
         module: 'ShopService',
         function: 'executePurchase'
@@ -248,7 +258,8 @@ class ShopService {
           quantity,
           totalCost,
           transactionId: purchaseResult.transactionId,
-          newBalance: purchaseResult.newBalance
+          newBalance: purchaseResult.newBalance,
+          allVersions
         }
       };
     } catch (error) {

@@ -477,13 +477,38 @@ class ShopHandler {
       const result = await shopService.executePurchase(userId, productCode, quantity);
 
       if (result.success) {
-        const { product, quantity: qty, totalCost, newBalance } = result.data;
-        const successEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance);
+        const { product, quantity: qty, totalCost, newBalance, allVersions } = result.data;
+
+        // Create initial success embed without versions
+        const initialSuccessEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, []);
 
         await interaction.editReply({
-          embeds: [successEmbed],
+          embeds: [initialSuccessEmbed],
           components: []
         });
+
+        // If product has versions, reveal them one by one like old buy system
+        if (allVersions && allVersions.length > 0) {
+          const revealedVersions = [];
+          const finalVersions = allVersions.map(v => `★ ${v.versionName}`);
+
+          // Reveal versions one by one with delay
+          for (let i = 0; i < finalVersions.length; i++) {
+            await new Promise(resolve => setTimeout(resolve, 800)); // 0.8s delay between reveals
+
+            revealedVersions.push(finalVersions[i]);
+
+            // Version display will be built in createBuySuccessEmbed
+
+            // Update embed with revealed versions
+            const updatedEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, revealedVersions, i < finalVersions.length - 1);
+
+            await interaction.editReply({
+              embeds: [updatedEmbed],
+              components: []
+            });
+          }
+        }
       } else {
         const errorEmbed = getShopErrorEmbed(result.error, result.data);
         await interaction.editReply({
