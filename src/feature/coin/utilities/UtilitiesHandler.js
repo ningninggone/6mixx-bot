@@ -358,7 +358,7 @@ class UtilitiesHandler {
         function: 'handleCoinlogInteraction'
       });
 
-      // Try to respond with error
+      // Try to respond with error (silently ignore if already acknowledged)
       try {
         if (!interaction.replied && !interaction.deferred) {
           await interaction.reply({
@@ -371,11 +371,8 @@ class UtilitiesHandler {
             components: []
           });
         }
-      } catch (replyError) {
-        logger.error('Failed to send error response for coinlog', replyError, {
-          module: 'UtilitiesHandler',
-          function: 'handleCoinlogInteraction'
-        });
+      } catch {
+        // Silently ignore reply errors (interaction already acknowledged, expired, etc.)
       }
     }
   }
