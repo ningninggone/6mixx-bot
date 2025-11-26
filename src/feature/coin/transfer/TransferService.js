@@ -5,7 +5,7 @@
 
 import { transferRepository } from './TransferRepository.js';
 import { getVietnamDate } from './utils.js';
-import { logger } from '../../../../shared/utils/logger.js';
+import { logger } from '../../../../../src/shared/utils/logger.js';
 
 class TransferService {
   /**

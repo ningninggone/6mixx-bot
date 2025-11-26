@@ -3,10 +3,10 @@
  * Handles button clicks, form submissions, and other UI interactions for transfers
  */
 
-import { logger } from '../../../shared/utils/logger.js';
+import { logger } from '../../../../shared/utils/logger.js';
 import { transferService } from './TransferService.js';
 import { getTransferSuccessEmbed, getTransferErrorEmbed } from './messages.js';
-import { createSuccessEmbed, createErrorEmbed } from '../../../shared/utils/embed.js';
+import { createSuccessEmbed, createErrorEmbed } from '../../../../shared/utils/embed.js';
 
 class TransferHandler {
   // Static Map to manage transfer timeout IDs for auto-cancel cleanup
