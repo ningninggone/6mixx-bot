@@ -21,7 +21,7 @@ export const SHOP_MESSAGES = {
   BUY: {
     SUCCESS_TITLE: 'Mua hàng thành công',
     SUCCESS_DESCRIPTION: (productName, quantity, totalCost, emoji = MIXXCOIN_EMOJI) =>
-      `Bạn đã mua thành công **${productName}** x${quantity} với giá **${totalCost.toLocaleString()}** ${emoji}!`,
+      `Bạn đã mua thành công ${quantity} cái **${productName}** với giá **${totalCost.toLocaleString()}** ${emoji}.`,
 
     CONFIRM_TITLE: 'Xác nhận mua hàng',
     CONFIRM_DESCRIPTION: (productName) =>
@@ -277,19 +277,15 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
     });
   } else if (revealedVersions || isRevealing) {
     // New sequential reveal display (like old buy system)
+    const fieldName = isRevealing ? 'Đang bóc túi mù...' : 'Các phiên bản nhận được';
     let versionValue = '';
+
     if (revealedVersions && revealedVersions.length > 0) {
       versionValue = revealedVersions.join('\n');
     }
-    if (isRevealing) {
-      if (versionValue) {
-        versionValue += '\n*Đang mở túi mù...*';
-      } else {
-        versionValue = '*Đang mở túi mù...*';
-      }
-    }
+
     fields.push({
-      name: 'Phiên bản nhận được',
+      name: fieldName,
       value: versionValue,
       inline: false
     });
