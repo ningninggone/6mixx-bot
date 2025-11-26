@@ -58,11 +58,10 @@ async function executeVip(message) {
 
     // Create upgrade button row (only if not max level)
     if (vipLevelsToShow.length > 1) {
-      const upgradeButton = new ButtonBuilder()
+      const upgradeButton =       new ButtonBuilder()
         .setCustomId(`vip_upgrade_${userId}`)
         .setLabel('Nâng cấp')
-        .setStyle(ButtonStyle.Primary)
-        .setEmoji('⬆️');
+        .setStyle(ButtonStyle.Primary);
 
       const upgradeRow = new ActionRowBuilder().addComponents(upgradeButton);
       components.push(upgradeRow);
@@ -433,11 +432,10 @@ async function updateVipEmbed(userId, page = 1) {
 
   // Create upgrade button row (only if not max level)
   if (vipLevelsToShow.length > 1) {
-    const upgradeButton = new ButtonBuilder()
-      .setCustomId(`vip_upgrade_${userId}`)
-      .setLabel('Nâng cấp')
-      .setStyle(ButtonStyle.Primary)
-      .setEmoji('⬆️');
+    const upgradeButton =       new ButtonBuilder()
+        .setCustomId(`vip_upgrade_${userId}`)
+        .setLabel('Nâng cấp')
+        .setStyle(ButtonStyle.Primary);
 
     const upgradeRow = new ActionRowBuilder().addComponents(upgradeButton);
     components.push(upgradeRow);

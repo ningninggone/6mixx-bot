@@ -511,8 +511,7 @@ class VipHandler {
       const upgradeButton = new ButtonBuilder()
         .setCustomId(`vip_upgrade_${userId}`)
         .setLabel('Nâng cấp')
-        .setStyle(ButtonStyle.Primary)
-        .setEmoji('⬆️');
+        .setStyle(ButtonStyle.Primary);
 
       components.push(new ActionRowBuilder().addComponents(upgradeButton));
     }
