@@ -139,8 +139,7 @@ async function executeDaily(message) {
       vipData,
       baseDailyReward,
       shopIncome,
-      totalBaseReward,
-      nextClaimTimestamp: getNextClaimTimestamp()
+      totalBaseReward
     }));
 
     await message.reply({ embeds: [embed] });

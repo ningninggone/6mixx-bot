@@ -10,26 +10,14 @@ export const UTILITIES_MESSAGES = {
   // Balance Messages
   BALANCE: {
     SUCCESS_TITLE: 'Thông tin tài khoản',
-    SUCCESS_DESCRIPTION: (balance, rank) =>
-      `Số dư hiện tại: **${balance.toLocaleString()}** ${MIXXCOIN_EMOJI}\nXếp hạng: **#${rank}**`,
-    ADMIN_VIEW_TITLE: 'Thông tin tài khoản',
-    ADMIN_VIEW_DESCRIPTION: (user, balance, rank) =>
-      `Người dùng: ${user}\nSố dư: **${balance.toLocaleString()}** ${MIXXCOIN_EMOJI}\nXếp hạng: **#${rank}**`
   },
 
   // Daily Messages
   DAILY: {
-    SUCCESS_TITLE: 'Nhận thưởng hàng ngày',
-    SUCCESS_DESCRIPTION: (reward) =>
-      `Bạn đã nhận **${reward.toLocaleString()}** ${MIXXCOIN_EMOJI}!`,
-
     ALREADY_CLAIMED_TITLE: 'Đã nhận thưởng hôm nay',
     ALREADY_CLAIMED_DESCRIPTION: (hours, minutes) =>
       `Bạn đã nhận thưởng hôm nay rồi!\n\nThời gian còn lại: **${hours}h ${minutes}m**`,
 
-    FIRST_TIME_TITLE: 'Chào mừng đến với hệ thống thưởng hàng ngày!',
-    FIRST_TIME_DESCRIPTION: (reward) =>
-      `Đây là lần đầu tiên bạn nhận thưởng!\n\nBạn đã nhận **${reward.toLocaleString()}** ${MIXXCOIN_EMOJI}`
   },
 
   // Error Messages
@@ -123,44 +111,38 @@ export function createDailySuccessEmbed({
   vipData,
   baseDailyReward,
   shopIncome,
-  totalBaseReward,
-  nextClaimTimestamp
+  totalBaseReward
 }) {
   const emoji = MIXXCOIN_EMOJI;
 
   return {
-    title: UTILITIES_MESSAGES.DAILY.SUCCESS_TITLE,
-    description: UTILITIES_MESSAGES.DAILY.SUCCESS_DESCRIPTION(finalReward),
+    title: 'Thu nhập hàng ngày',
+    description: `Hôm nay, bạn nhận được **${finalReward.toLocaleString()}** ${emoji}.`,
     fields: [
       {
         name: 'Thông tin VIP',
         value: `**VIP ${vipLevel}** (${vipData.multiplier}x multiplier)`,
-        inline: true
+        inline: false
       },
       {
-        name: 'Phần thưởng cơ bản',
+        name: 'Thu nhập từ VIP',
         value: `**${baseDailyReward.toLocaleString()}** ${emoji}`,
-        inline: true
+        inline: false
       },
       {
-        name: '🏪 Thu nhập từ shop',
+        name: 'Thu nhập từ vật phẩm',
         value: `**${shopIncome.toLocaleString()}** ${emoji}`,
-        inline: true
+        inline: false
       },
       {
-        name: 'Tổng trước nhân',
+        name: 'Tổng thu nhập',
         value: `**${totalBaseReward.toLocaleString()}** ${emoji}`,
-        inline: true
+        inline: false
       },
       {
-        name: '🚀 Sau khi nhân VIP',
+        name: 'Thu nhập sau khi nhân hệ số',
         value: `**${finalReward.toLocaleString()}** ${emoji}`,
-        inline: true
-      },
-      {
-        name: '⏰ Thời gian claim tiếp theo',
-        value: `<t:${nextClaimTimestamp}:R>`,
-        inline: true
+        inline: false
       }
     ],
     color: EMBED_COLOR.SUCCESS
