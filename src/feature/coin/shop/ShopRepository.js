@@ -248,7 +248,7 @@ class ShopRepository {
       const cached = shopCache.get(cacheKey);
       if (cached) {
         // Reduced logging for cache hits to avoid spam
-        return { success: true, versions: cached };
+        return cached;
       }
 
       const versions = await ShopProductVersion.find({ productId })

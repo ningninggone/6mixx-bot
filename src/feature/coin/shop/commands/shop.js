@@ -124,7 +124,7 @@ async function showShopByCategoryName(message, categoryName) {
 
   if (!category) {
     const errorEmbed = {
-      title: '🏪 MixxShop',
+      title: 'Cửa hàng MixxShop',
       description: `Không tìm thấy danh mục "${categoryName}".\n\n**Danh mục có sẵn:** ${categories.map(c => c.name).join(', ')}`,
       color: 0xFFA500
     };

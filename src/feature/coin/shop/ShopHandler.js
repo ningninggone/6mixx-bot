@@ -328,8 +328,10 @@ class ShopHandler {
 
       if (preparedProduct.hasVersions) {
         const versionsResult = await shopService.getProductVersions(preparedProduct._id);
-        if (versionsResult.success) {
+        if (versionsResult.success && versionsResult.versions && Array.isArray(versionsResult.versions)) {
           preparedProduct.versions = versionsResult.versions.map(v => v.versionName);
+        } else {
+          preparedProduct.versions = [];
         }
       }
 
