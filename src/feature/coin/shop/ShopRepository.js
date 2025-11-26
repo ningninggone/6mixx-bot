@@ -38,7 +38,7 @@ class ShopRepository {
         .lean();
 
       // Cache for 30 minutes (categories don't change often)
-      shopCache.set(cacheKey, categories, 30 * 60 * 1000);
+      shopCache.set(cacheKey, categories, SHOP_CONFIG.CACHE_TTL.CATEGORIES_MS);
 
       logger.info(`Retrieved ${categories.length} shop categories`, {
         module: 'ShopRepository',
@@ -75,7 +75,7 @@ class ShopRepository {
         .lean();
 
       // Cache for 15 minutes
-      shopCache.set(cacheKey, subcategories, 15 * 60 * 1000);
+      shopCache.set(cacheKey, subcategories, SHOP_CONFIG.CACHE_TTL.SUBCATEGORIES_MS);
 
       logger.info(`Retrieved ${subcategories.length} subcategories for category ${categoryId}`, {
         module: 'ShopRepository',
@@ -193,7 +193,7 @@ class ShopRepository {
 
       if (product) {
         // Cache for 10 minutes
-        shopCache.set(cacheKey, product, 10 * 60 * 1000);
+        shopCache.set(cacheKey, product, SHOP_CONFIG.CACHE_TTL.PRODUCTS_MS);
       }
 
       if (product) {
@@ -244,7 +244,7 @@ class ShopRepository {
 
       if (versions.length > 0) {
         // Cache for 20 minutes (versions don't change often)
-        shopCache.set(cacheKey, versions, 20 * 60 * 1000);
+        shopCache.set(cacheKey, versions, SHOP_CONFIG.CACHE_TTL.VERSIONS_MS);
       }
 
       return versions;
@@ -341,10 +341,8 @@ class ShopRepository {
           fromUserId: userId,
           toUserId: null,
           amount: totalCost,
-          type: SHOP_CONFIG.PURCHASE_TRANSACTION_TYPE,
-          description: SHOP_CONFIG.TRANSACTION_DESCRIPTION_FORMAT
-            .replace('${productName}', product.name)
-            .replace('${quantity}', quantity)
+          type: 'shop_purchase',
+          description: `${product.name}|${quantity}`
         }], { session });
 
 
@@ -708,7 +706,7 @@ class ShopRepository {
    * @param {number} limit - Items per page
    * @returns {Promise<Object>} Paginated result with products, total count, total pages
    */
-  async getInventoryProducts(userId, subcategoryId, page = 1, limit = 10) {
+  async getInventoryProducts(userId, subcategoryId, page = 1, limit = SHOP_CONFIG.PRODUCTS_PER_PAGE) {
     try {
       if (!userId || !subcategoryId) {
         throw new Error('User ID and Subcategory ID are required');
@@ -828,7 +826,7 @@ class ShopRepository {
    * @param {number} limit - Items per page
    * @returns {Promise<Object>} Paginated products result
    */
-  async getInventoryProductsByCategory(userId, categoryId, page = 1, limit = 10) {
+  async getInventoryProductsByCategory(userId, categoryId, page = 1, limit = SHOP_CONFIG.PRODUCTS_PER_PAGE) {
     try {
       if (!userId || !categoryId) {
         throw new Error('User ID and Category ID are required');

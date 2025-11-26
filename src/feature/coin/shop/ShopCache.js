@@ -9,7 +9,7 @@ import { logger } from '../../../shared/utils/logger.js';
 class ShopCache {
   constructor() {
     this.cache = new Map();
-    this.ttl = SHOP_CONFIG.CACHE_TTL_MINUTES * 60 * 1000; // Convert to milliseconds
+    this.ttl = SHOP_CONFIG.CACHE_TTL.PRODUCTS_MS; // Default TTL
 
     // Auto cleanup expired entries
     this.cleanupInterval = setInterval(() => {
@@ -17,7 +17,7 @@ class ShopCache {
     }, SHOP_CONFIG.CACHE_CLEANUP_INTERVAL_MINUTES * 60 * 1000);
 
     logger.info('ShopCache initialized', {
-      ttlMinutes: SHOP_CONFIG.CACHE_TTL_MINUTES,
+      defaultTtlMinutes: SHOP_CONFIG.CACHE_TTL.PRODUCTS_MS / 1000 / 60,
       cleanupIntervalMinutes: SHOP_CONFIG.CACHE_CLEANUP_INTERVAL_MINUTES,
       module: 'ShopCache',
       function: 'constructor'

@@ -5,20 +5,28 @@
 
 export const SHOP_CONFIG = {
   // UI Configuration
-  PRODUCTS_PER_PAGE: 5, // Shop products per page
-  CATEGORIES_PER_PAGE: 5, // Categories per page in navigation
-  INVENTORY_ITEMS_PER_PAGE: 5, // Inventory items per page
+  PRODUCTS_PER_PAGE: 5, // Products per page (shop & inventory)
 
   // Cache Configuration
-  CACHE_TTL_MINUTES: 10, // Cache TTL
   CACHE_CLEANUP_INTERVAL_MINUTES: 5, // Cleanup interval
+
+  // Cache TTL for specific data types (in milliseconds)
+  CACHE_TTL: {
+    CATEGORIES_MS: 30 * 60 * 1000, // 30 minutes
+    SUBCATEGORIES_MS: 15 * 60 * 1000, // 15 minutes
+    PRODUCTS_MS: 10 * 60 * 1000, // 10 minutes
+    VERSIONS_MS: 20 * 60 * 1000 // 20 minutes
+  },
 
   // Navigation Configuration
   AUTO_CANCEL_TIMEOUT: 30000, // 30 seconds for confirmations
 
-  // Transaction Types
-  PURCHASE_TRANSACTION_TYPE: 'shop_purchase',
-  TRANSACTION_DESCRIPTION_FORMAT: 'Mua ${productName} x${quantity}',
+  // Animation Configuration
+  VERSION_REVEAL_DELAY_MS: 500, // 0.5 seconds between version reveals
+
+  // UI Limits
+  MAX_SELECT_LABEL_LENGTH: 100, // Maximum length for select menu labels
+  SELECT_LABEL_TRUNCATE_LENGTH: 97, // Truncate to this length + '...'
 
   // Colors
   COLORS: {

@@ -13,6 +13,7 @@ import {
   createInventoryProductEmbed,
   getShopErrorEmbed
 } from './messages.js';
+import { SHOP_CONFIG } from './config.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 /**
@@ -213,7 +214,7 @@ class ShopHandler {
           embeds: [{
             title: '❌ Lỗi',
             description: 'Không thể tải sản phẩm.',
-            color: 0xFF0000
+            color: SHOP_CONFIG.COLORS.ERROR
           }],
           components: []
         });
@@ -354,7 +355,7 @@ class ShopHandler {
           embeds: [{
             title: '❌ Lỗi',
             description: 'Không thể tải sản phẩm.',
-            color: 0xFF0000
+            color: SHOP_CONFIG.COLORS.ERROR
           }],
           components: []
         });
@@ -376,7 +377,7 @@ class ShopHandler {
           embeds: [{
             title: '❌ Lỗi',
             description: 'Không thể tải danh mục.',
-            color: 0xFF0000
+            color: SHOP_CONFIG.COLORS.ERROR
           }],
           components: []
         });
@@ -392,7 +393,7 @@ class ShopHandler {
           embeds: [{
             title: '❌ Lỗi',
             description: 'Không tìm thấy danh mục.',
-            color: 0xFF0000
+            color: SHOP_CONFIG.COLORS.ERROR
           }],
           components: []
         });
@@ -406,7 +407,7 @@ class ShopHandler {
           embeds: [{
             title: '❌ Lỗi',
             description: 'Không thể tải danh mục con.',
-            color: 0xFF0000
+            color: SHOP_CONFIG.COLORS.ERROR
           }],
           components: []
         });
@@ -512,7 +513,7 @@ class ShopHandler {
 
           // Reveal versions from purchased order (each reveal = 1 version)
           for (let i = 0; i < qty; i++) {
-            await new Promise(resolve => setTimeout(resolve, 800)); // 0.8s delay between reveals
+            await new Promise(resolve => setTimeout(resolve, SHOP_CONFIG.VERSION_REVEAL_DELAY_MS));
 
             // Find the version at this index in purchasedVersions
             let versionFound = false;
@@ -606,7 +607,7 @@ class ShopHandler {
       const cancelEmbed = {
         title: '❌ Đã hủy',
         description: 'Đơn hàng đã được hủy.',
-        color: 0xFFA500
+        color: SHOP_CONFIG.COLORS.WARNING
       };
 
       await interaction.editReply({
@@ -1039,8 +1040,10 @@ class ShopHandler {
     if (subcategories.length <= 1) return [];
 
     const options = subcategories.map(subcategory => {
-      // Truncate name if too long for select option (max 100 chars)
-      const label = subcategory.name.length > 100 ? subcategory.name.substring(0, 97) + '...' : subcategory.name;
+      // Truncate name if too long for select option
+      const label = subcategory.name.length > SHOP_CONFIG.MAX_SELECT_LABEL_LENGTH
+        ? subcategory.name.substring(0, SHOP_CONFIG.SELECT_LABEL_TRUNCATE_LENGTH) + '...'
+        : subcategory.name;
       const value = subcategory._id.toString();
       const isSelected = defaultSubcategoryId && value === defaultSubcategoryId.toString();
 
@@ -1113,7 +1116,9 @@ class ShopHandler {
     if (categories.length <= 1) return [];
 
     const options = categories.map(category => {
-      const label = category.name.length > 100 ? category.name.substring(0, 97) + '...' : category.name;
+      const label = category.name.length > SHOP_CONFIG.MAX_SELECT_LABEL_LENGTH
+        ? category.name.substring(0, SHOP_CONFIG.SELECT_LABEL_TRUNCATE_LENGTH) + '...'
+        : category.name;
       const value = category._id.toString();
       const isSelected = defaultCategoryId && value === defaultCategoryId.toString();
 
@@ -1147,7 +1152,9 @@ class ShopHandler {
     if (subcategories.length <= 1) return [];
 
     const options = subcategories.map(subcategory => {
-      const label = subcategory.name.length > 100 ? subcategory.name.substring(0, 97) + '...' : subcategory.name;
+      const label = subcategory.name.length > SHOP_CONFIG.MAX_SELECT_LABEL_LENGTH
+        ? subcategory.name.substring(0, SHOP_CONFIG.SELECT_LABEL_TRUNCATE_LENGTH) + '...'
+        : subcategory.name;
       const value = subcategory._id.toString();
       const isSelected = defaultSubcategoryId && value === defaultSubcategoryId.toString();
 

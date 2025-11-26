@@ -165,7 +165,7 @@ export function createShopSubcategoryEmbed(categoryName, subcategories, currentP
 export function createShopEmbed(products, categoryName, subcategoryName, currentPage, totalPages) {
   const fields = products.map((product, index) => {
     // Calculate product number based on current page and position
-    const itemsPerPage = 5; // SHOP_CONFIG.PRODUCTS_PER_PAGE
+    const itemsPerPage = SHOP_CONFIG.PRODUCTS_PER_PAGE;
     const productNumber = (currentPage - 1) * itemsPerPage + index + 1;
 
     let value = `- Mã sản phẩm: **${product.code || 'N/A'}**\n`;
