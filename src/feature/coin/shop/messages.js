@@ -11,11 +11,9 @@ export const SHOP_MESSAGES = {
   SHOP: {
     CATEGORIES_TITLE: `MixxShop`,
     CATEGORIES_DESCRIPTION: 'Cách sử dụng: `.shop <tên danh mục>`\nVí dụ: `.shop merch`',
-    CATEGORIES_TITLE_PAGED: (page, totalPages) => `MixxShop - Danh mục ${page}/${totalPages}`,
     CATEGORY_TITLE: (categoryName, page, totalPages) => `${categoryName} ${page}/${totalPages}`,
     PRODUCT_TITLE: (productName) => `${productName}`,
     EMPTY_CATEGORY: 'Danh mục này chưa có sản phẩm nào.',
-    LOADING: 'Đang tải danh sách sản phẩm...',
     SELECT_CATEGORY: 'Chọn danh mục để xem sản phẩm:',
     SELECT_PRODUCT: 'Chọn sản phẩm để xem chi tiết:'
   },
@@ -35,9 +33,8 @@ export const SHOP_MESSAGES = {
   INVENTORY: {
     TITLE: (page, totalPages) => `Balo của bạn ${page}/${totalPages}`,
     EMPTY_TITLE: 'Balo trống',
-    EMPTY_DESCRIPTION: (balance, emoji = MIXXCOIN_EMOJI) =>
+    EMPTY_DESCRIPTION: () =>
       `Bạn chưa có sản phẩm nào trong balo!\n\n` +
-      `Số dư hiện tại: **${balance.toLocaleString()}** ${emoji}\n\n` +
       `Sử dụng lệnh \`.shop\` để mua sản phẩm.`,
     CATEGORY_TITLE: (categoryName, page, totalPages) => `${categoryName} ${page}/${totalPages}`,
     SELECT_CATEGORY: 'Chọn danh mục để xem sản phẩm trong balo:'
@@ -67,53 +64,20 @@ export const SHOP_MESSAGES = {
       description: 'Vui lòng cung cấp mã sản phẩm!\n\n**Cách sử dụng:** `.buy <mã sản phẩm> [số lượng]`\n**Ví dụ:** `.buy MV001` hoặc `.buy MV001 2`'
     },
 
-    OUT_OF_STOCK: {
-      title: 'Hết hàng',
-      description: 'Sản phẩm này hiện đã hết hàng.'
-    },
-
-    DATABASE_ERROR: {
-      title: 'Lỗi hệ thống',
-      description: 'Có lỗi xảy ra khi xử lý giao dịch. Vui lòng thử lại sau.'
-    },
-
-    PURCHASE_FAILED: {
-      title: 'Mua hàng thất bại',
-      description: 'Có lỗi xảy ra khi xử lý đơn hàng. Vui lòng thử lại sau.'
+    // System Errors - Consolidated
+    UNKNOWN_ERROR: {
+      title: 'Lỗi không xác định',
+      description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
     }
   },
 
-  // Navigation Messages
-  NAVIGATION: {
-    BACK_TO_SHOP: '⬅️ Quay lại cửa hàng',
-    BACK_TO_CATEGORIES: '⬅️ Danh mục',
-    REFRESH: '🔄 Làm mới'
-  },
 
   // Additional error messages for handlers
-  PRODUCTS_LOAD_ERROR: {
-    title: 'Lỗi hệ thống',
-    description: 'Không thể tải danh sách sản phẩm. Vui lòng thử lại hoặc liên hệ Quản trị viên để được hỗ trợ.'
-  },
-
-  CATEGORIES_LOAD_ERROR: {
-    title: 'Lỗi hệ thống',
-    description: 'Không thể tải danh mục. Vui lòng thử lại hoặc liên hệ Quản trị viên để được hỗ trợ.'
-  },
-
-  CATEGORY_NOT_FOUND: {
-    title: 'Lỗi hệ thống',
-    description: 'Không tìm thấy danh mục. Vui lòng thử lại hoặc liên hệ Quản trị viên để được hỗ trợ.'
-  },
-
-  SUBCATEGORIES_LOAD_ERROR: {
-    title: 'Lỗi hệ thống',
-    description: 'Không thể tải danh mục con. Vui lòng thử lại hoặc liên hệ Quản trị viên để được hỗ trợ.'
-  },
+  // System Errors - All consolidated into UNKNOWN_ERROR in ERRORS object
 
   BUY_CANCELLED: {
-    title: 'Đã hủy đơn hàng',
-    description: 'Đơn hàng đã được hủy thành công.'
+    title: 'Đã hủy lệnh mua',
+    description: 'Lệnh mua sản phẩm này đã bị hủy bởi bạn.'
   }
 };
 
@@ -397,13 +361,12 @@ export function createInventoryEmbed(items, currentPage, totalPages) {
 
 /**
  * Create empty inventory embed
- * @param {number} balance - User balance
  * @returns {Object} Embed data
  */
-export function createEmptyInventoryEmbed(balance) {
+export function createEmptyInventoryEmbed() {
   return {
     title: SHOP_MESSAGES.INVENTORY.EMPTY_TITLE,
-    description: SHOP_MESSAGES.INVENTORY.EMPTY_DESCRIPTION(balance, MIXXCOIN_EMOJI),
+    description: SHOP_MESSAGES.INVENTORY.EMPTY_DESCRIPTION(),
     color: SHOP_CONFIG.COLORS.WARNING
   };
 }
@@ -419,7 +382,7 @@ export const createEmptyBaloEmbed = createEmptyInventoryEmbed;
  */
 export function createErrorEmbed(title, description) {
   return {
-    title: title || SHOP_MESSAGES.TITLES.ERROR_LOADING_PRODUCTS,
+    title: title || SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
     description: description || 'Có lỗi xảy ra.',
     color: SHOP_CONFIG.COLORS.ERROR
   };
@@ -430,7 +393,7 @@ export function createErrorEmbed(title, description) {
  * @returns {Object} Embed data
  */
 export function createProductLoadErrorEmbed() {
-  const message = SHOP_MESSAGES.PRODUCTS_LOAD_ERROR;
+  const message = SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR;
   return {
     title: message.title,
     description: message.description,
@@ -443,7 +406,7 @@ export function createProductLoadErrorEmbed() {
  * @returns {Object} Embed data
  */
 export function createCategoryLoadErrorEmbed() {
-  const message = SHOP_MESSAGES.CATEGORIES_LOAD_ERROR;
+  const message = SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR;
   return {
     title: message.title,
     description: message.description,
@@ -456,7 +419,7 @@ export function createCategoryLoadErrorEmbed() {
  * @returns {Object} Embed data
  */
 export function createSubcategoryLoadErrorEmbed() {
-  const message = SHOP_MESSAGES.SUBCATEGORIES_LOAD_ERROR;
+  const message = SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR;
   return {
     title: message.title,
     description: message.description,
@@ -469,7 +432,7 @@ export function createSubcategoryLoadErrorEmbed() {
  * @returns {Object} Embed data
  */
 export function createCategoryNotFoundErrorEmbed() {
-  const message = SHOP_MESSAGES.CATEGORY_NOT_FOUND;
+  const message = SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR;
   return {
     title: message.title,
     description: message.description,
@@ -525,7 +488,7 @@ export function getShopErrorEmbed(errorType, context = {}) {
   const errorConfig = SHOP_MESSAGES.ERRORS[errorType];
 
   if (!errorConfig) {
-    return getShopErrorEmbed('DATABASE_ERROR');
+    return getShopErrorEmbed('UNKNOWN_ERROR');
   }
 
   let description = errorConfig.description;

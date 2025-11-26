@@ -61,15 +61,11 @@ async function showBaloCategories(message) {
 
   if (result.categories.length === 0) {
     // No inventory - show empty balo
-    const balanceResult = await shopService.getUserBalance(userId);
-    const balance = balanceResult.success ? balanceResult.balance : 0;
-
-    const embed = createEmptyBaloEmbed(balance);
+    const embed = createEmptyBaloEmbed();
     await message.reply({ embeds: [embed] });
 
     logger.info('Empty balo displayed', {
       userId,
-      balance,
       module: 'BaloCommand',
       function: 'showBaloCategories'
     });
@@ -150,16 +146,12 @@ async function showBaloByCategoryName(message, categoryName) {
 
   if (!inventoryCategory || inventoryCategory.subcategories.length === 0) {
     // No products in this category
-    const balanceResult = await shopService.getUserBalance(userId);
-    const balance = balanceResult.success ? balanceResult.balance : 0;
-
-    const embed = createEmptyBaloEmbed(balance);
+    const embed = createEmptyBaloEmbed();
     await message.reply({ embeds: [embed] });
 
     logger.info('Empty balo category displayed', {
       userId,
       categoryName,
-      balance,
       module: 'BaloCommand',
       function: 'showBaloByCategoryName'
     });
@@ -172,9 +164,7 @@ async function showBaloByCategoryName(message, categoryName) {
 
   if (!productsResult.success || productsResult.data.products.length === 0) {
     // No products in this category
-    const balanceResult = await shopService.getUserBalance(userId);
-    const balance = balanceResult.success ? balanceResult.balance : 0;
-    const embed = createEmptyBaloEmbed(balance);
+    const embed = createEmptyBaloEmbed();
     await message.reply({ embeds: [embed] });
     return;
   }

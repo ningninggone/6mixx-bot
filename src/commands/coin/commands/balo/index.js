@@ -5,7 +5,6 @@
 import { createErrorEmbed } from '../../../../utils/createEmbed.js';
 import { createNavigationButtons } from '../../utils/uiHelpers.js';
 import { createErrorEmbed as createStandardErrorEmbed } from '../../utils/errorHandler.js';
-import { coinService } from '../../services/index.js';
 import { ShopCategory } from '../../../../database/models/index.js';
 import { logger } from '../../../../utils/logger.js';
 
@@ -27,8 +26,7 @@ async function showBaloCategories(message) {
     const categories = await getInventoryCategories(userId);
 
     if (categories.length === 0) {
-      const balance = await coinService.getUserBalance(userId);
-      const embed = createEmptyBaloEmbed(balance);
+      const embed = createEmptyBaloEmbed();
       return message.reply({ embeds: [embed] });
     }
 

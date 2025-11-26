@@ -365,7 +365,7 @@ class ShopService {
         quantity
       });
 
-      return { success: false, error: 'PURCHASE_FAILED' };
+      return { success: false, error: 'UNKNOWN_ERROR' };
     }
   }
 

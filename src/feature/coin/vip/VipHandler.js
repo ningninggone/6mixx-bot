@@ -417,8 +417,8 @@ class VipHandler {
       }
 
       const cancelEmbed = createErrorEmbed({
-        title: 'Đã hủy',
-        description: 'Yêu cầu nâng cấp VIP đã được hủy.'
+        title: 'Đã hủy lệnh nâng cấp',
+        description: 'Lệnh nâng cấp VIP đã được hủy bởi bạn.'
       });
 
       await interaction.editReply({

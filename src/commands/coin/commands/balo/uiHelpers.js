@@ -121,13 +121,12 @@ export function createCategoriesOverviewEmbed(categories) {
 
 /**
  * Create empty balo embed
- * @param {number} balance - User balance
  * @returns {Object} Discord embed object
  */
-export function createEmptyBaloEmbed(balance) {
+export function createEmptyBaloEmbed() {
   return createInfoEmbed({
-    title: 'Balo trong',
-    description: `Bạn chưa sở hữu sản phẩm nào trong cửa hàng!\n\nSố dư hiện tại: **${balance.toLocaleString()}** ${COIN_CONFIG.EMOJI_MIXX_COIN}`,
+    title: 'Balo trống',
+    description: `Bạn chưa sở hữu sản phẩm nào trong cửa hàng!\n\nSử dụng lệnh \`.shop\` để xem và mua sản phẩm.`,
     fields: [
       {
         name: 'Mẹo',
