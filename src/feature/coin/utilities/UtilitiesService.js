@@ -209,6 +209,54 @@ class UtilitiesService {
       return { success: false, error: 'UNKNOWN_ERROR' };
     }
   }
+
+  /**
+   * Get transaction history for user with pagination and filtering
+   * @param {string} userId - User ID
+   * @param {string} filter - Filter type: 'all', 'incoming', 'outgoing'
+   * @param {number} page - Page number (1-based)
+   * @param {number} limit - Items per page
+   * @returns {Promise<{success: boolean, transactions?: Array, totalTransactions?: number, totalPages?: number, currentPage?: number, error?: string}>}
+   */
+  async getTransactionHistory(userId, filter = 'all', page = 1, limit = 10) {
+    try {
+      if (!userId || page < 1 || limit < 1) {
+        return { success: false, error: 'INVALID_PARAMETERS' };
+      }
+
+      const skip = (page - 1) * limit;
+
+      // Get transactions with filtering and pagination
+      const result = await utilitiesRepository.getTransactionHistory(userId, filter, skip, limit);
+
+      if (!result) {
+        return { success: false, error: 'UNKNOWN_ERROR' };
+      }
+
+      const totalPages = Math.ceil(result.totalTransactions / limit);
+
+      return {
+        success: true,
+        transactions: result.transactions,
+        totalTransactions: result.totalTransactions,
+        totalPages,
+        currentPage: page,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1
+      };
+    } catch (error) {
+      logger.error('Error getting transaction history', error, {
+        userId,
+        filter,
+        page,
+        limit,
+        module: 'UtilitiesService',
+        function: 'getTransactionHistory'
+      });
+
+      return { success: false, error: 'UNKNOWN_ERROR' };
+    }
+  }
 }
 
 export const utilitiesService = new UtilitiesService();

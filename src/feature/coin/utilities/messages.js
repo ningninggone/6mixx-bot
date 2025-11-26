@@ -222,6 +222,169 @@ export async function createLeaderboardNavigation(currentPage, totalPages, userI
   return [navRow];
 }
 
+/**
+ * Format date for display
+ * @param {Date} date - Date to format
+ * @returns {string} Formatted date string
+ */
+export function formatDate(date) {
+  if (!date) return 'N/A';
+  return new Date(date).toLocaleString('vi-VN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+/**
+ * Format transaction description
+ * @param {Object} transaction - Transaction object
+ * @param {string} userId - Current user ID
+ * @returns {string} Formatted description
+ */
+export function formatTransactionDescription(transaction, userId) {
+  const isIncoming = transaction.toUserId === userId;
+  const amount = Math.abs(transaction.amount);
+  const emoji = UTILITIES_CONFIG.EMOJIS.MIXX_COIN;
+
+  let typeText = '';
+  switch (transaction.type) {
+    case 'transfer': {
+      typeText = isIncoming ? 'Nhận từ' : 'Chuyển cho';
+      const otherUser = isIncoming ? transaction.fromUserId : transaction.toUserId;
+      return `${isIncoming ? '📥' : '📤'} ${typeText} <@${otherUser}> — **${amount.toLocaleString()}** ${emoji}`;
+    }
+    case 'admin_add':
+      return `➕ Admin cộng — **${amount.toLocaleString()}** ${emoji}`;
+    case 'admin_remove':
+      return `➖ Admin trừ — **${amount.toLocaleString()}** ${emoji}`;
+    case 'vip_upgrade':
+      return `💎 Nâng cấp VIP — **${amount.toLocaleString()}** ${emoji}`;
+    case 'daily':
+      return `🎁 Thưởng hàng ngày — **${amount.toLocaleString()}** ${emoji}`;
+    case 'shop_purchase':
+      return `🛒 Mua hàng — **${amount.toLocaleString()}** ${emoji}`;
+    default:
+      return `🔄 ${transaction.type} — **${amount.toLocaleString()}** ${emoji}`;
+  }
+}
+
+/**
+ * Create transaction field for embed
+ * @param {Object} transaction - Transaction object
+ * @param {string} userId - Current user ID
+ * @returns {Object} Field object
+ */
+export function createTransactionField(transaction, userId) {
+  const timestamp = formatDate(transaction.timestamp || transaction.createdAt);
+  const description = formatTransactionDescription(transaction, userId);
+
+  return {
+    name: timestamp,
+    value: description,
+    inline: false
+  };
+}
+
+/**
+ * Create transaction history embed
+ * @param {Object} params - Parameters
+ * @param {string} params.username - Target username
+ * @param {Array} params.transactions - Array of transaction objects
+ * @param {string} params.filter - Current filter
+ * @param {number} params.currentPage - Current page
+ * @param {number} params.totalPages - Total pages
+ * @param {number} params.totalTransactions - Total transactions
+ * @returns {Object} Embed data
+ */
+export function createTransactionHistoryEmbed({ username, transactions, filter, currentPage, totalPages, totalTransactions }) {
+  const filterText = filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
+
+  return {
+    title: `Lịch sử giao dịch ${username}`,
+    fields: transactions.map(tx => createTransactionField(tx, '')),
+    footer: {
+      text: `Trang ${currentPage}/${totalPages} | Bộ lọc: ${filterText} | Tổng: ${totalTransactions} giao dịch`
+    },
+    color: UTILITIES_CONFIG.COLORS.INFO,
+    timestamp: new Date()
+  };
+}
+
+/**
+ * Create transaction navigation buttons
+ * @param {string} filter - Current filter
+ * @param {string} targetUserId - Target user ID
+ * @param {number} currentPage - Current page
+ * @param {number} totalPages - Total pages
+ * @returns {ActionRowBuilder} Navigation buttons row
+ */
+export async function createTransactionNavigation(filter, targetUserId, currentPage, totalPages) {
+  if (totalPages <= 1) {
+    return null;
+  }
+
+  const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = await import('discord.js');
+
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder({
+      customId: `coinlog_first_${filter}_${targetUserId}_${currentPage}`,
+      label: '⏪ Đầu',
+      style: ButtonStyle.Secondary,
+      disabled: currentPage === 1
+    }),
+    new ButtonBuilder({
+      customId: `coinlog_prev_${filter}_${targetUserId}_${currentPage}`,
+      label: '⬅️ Trước',
+      style: ButtonStyle.Secondary,
+      disabled: currentPage === 1
+    }),
+    new ButtonBuilder({
+      customId: `coinlog_next_${filter}_${targetUserId}_${currentPage}`,
+      label: 'Tiếp ➡️',
+      style: ButtonStyle.Secondary,
+      disabled: currentPage >= totalPages
+    }),
+    new ButtonBuilder({
+      customId: `coinlog_last_${filter}_${targetUserId}_${currentPage}`,
+      label: 'Cuối ⏩',
+      style: ButtonStyle.Secondary,
+      disabled: currentPage >= totalPages
+    })
+  );
+}
+
+/**
+ * Create transaction filter buttons
+ * @param {string} currentFilter - Current filter
+ * @param {string} targetUserId - Target user ID
+ * @returns {ActionRowBuilder} Filter buttons row
+ */
+export async function createTransactionFilterButtons(currentFilter, targetUserId) {
+  const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = await import('discord.js');
+
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder({
+      customId: `coinlog_filter_all_${targetUserId}`,
+      label: 'Tất cả',
+      style: currentFilter === 'all' ? ButtonStyle.Primary : ButtonStyle.Secondary
+    }),
+    new ButtonBuilder({
+      customId: `coinlog_filter_incoming_${targetUserId}`,
+      label: 'Nhận vào',
+      style: currentFilter === 'incoming' ? ButtonStyle.Primary : ButtonStyle.Secondary
+    }),
+    new ButtonBuilder({
+      customId: `coinlog_filter_outgoing_${targetUserId}`,
+      label: 'Chuyển đi',
+      style: currentFilter === 'outgoing' ? ButtonStyle.Primary : ButtonStyle.Secondary
+    })
+  );
+}
+
 export function getUtilitiesErrorEmbed(errorType) {
   const errorConfig = UTILITIES_MESSAGES.ERRORS[errorType];
 

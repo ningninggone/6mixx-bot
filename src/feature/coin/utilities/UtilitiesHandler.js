@@ -47,6 +47,12 @@ class UtilitiesHandler {
         return;
       }
 
+      // Handle coinlog buttons
+      if (customId.startsWith('coinlog_')) {
+        await this.handleCoinlogInteraction(interaction);
+        return;
+      }
+
       // For other utilities interactions
       logger.info('Utilities interaction received (no handler implemented)', {
         interactionType: interaction.type,
@@ -214,6 +220,158 @@ class UtilitiesHandler {
         module: 'UtilitiesHandler',
         function: 'handleLeaderboardNavigation'
       });
+    }
+  }
+
+  /**
+   * Handle coinlog navigation and filter button interactions
+   * @param {Interaction} interaction - Button interaction
+   */
+  async handleCoinlogInteraction(interaction) {
+    try {
+      const customId = interaction.customId;
+      const parts = customId.split('_');
+
+      if (parts.length < 4) {
+        throw new Error('Invalid coinlog customId format');
+      }
+
+      const action = parts[1]; // first, prev, next, last, filter
+      const targetUserId = parts[3]; // User ID whose log is being viewed
+
+      // Only allow the original command user to use these buttons
+      if (interaction.user.id !== targetUserId) {
+        // Silently ignore if not the original user
+        return;
+      }
+
+      // Defer update to prevent timeout
+      await interaction.deferUpdate();
+
+      const { utilitiesService } = await import('./UtilitiesService.js');
+      const { createTransactionHistoryEmbed, createTransactionNavigation, createTransactionFilterButtons } = await import('./messages.js');
+
+      let filter, currentPage;
+
+      let actualPage = 1;
+      let actualFilter = 'all';
+
+      if (action === 'filter') {
+        // Filter button: coinlog_filter_{type}_{targetUserId}
+        const newFilter = parts[2];
+        actualFilter = newFilter;
+        actualPage = 1; // Reset to first page when changing filter
+      } else {
+        // Navigation button: coinlog_{action}_{filter}_{targetUserId}_{currentPage}
+        actualFilter = parts[2];
+        const currentPageFromButton = parseInt(parts[4]);
+
+        // Get total pages for navigation calculation
+        const pageCheckResult = await utilitiesService.getTransactionHistory(targetUserId, actualFilter, 1, 1);
+        if (!pageCheckResult.success) {
+          throw new Error('Failed to get transaction data');
+        }
+
+        const totalPages = pageCheckResult.totalPages;
+
+        switch (action) {
+          case 'first':
+            actualPage = 1;
+            break;
+          case 'prev':
+            actualPage = Math.max(1, currentPageFromButton - 1);
+            break;
+          case 'next':
+            actualPage = Math.min(totalPages, currentPageFromButton + 1);
+            break;
+          case 'last':
+            actualPage = totalPages;
+            break;
+          default:
+            throw new Error(`Unknown action: ${action}`);
+        }
+      }
+
+      // Now get the actual data with correct page and filter
+      filter = actualFilter;
+      currentPage = actualPage;
+
+      // Get transaction data for the new page/filter
+      const result = await utilitiesService.getTransactionHistory(targetUserId, filter, currentPage, 10);
+
+      if (!result.success) {
+        throw new Error('Failed to get transaction history');
+      }
+
+      // Get target user info
+      const { User } = await import('../../../database/models/User.js');
+      const targetUser = await User.findOne({ userId: targetUserId }).select('userId').lean();
+      if (!targetUser) {
+        throw new Error('Target user not found');
+      }
+
+      // Create embed
+      const embed = createEmbed(createTransactionHistoryEmbed({
+        username: `<@${targetUserId}>`,
+        transactions: result.transactions,
+        filter,
+        currentPage: result.currentPage,
+        totalPages: result.totalPages,
+        totalTransactions: result.totalTransactions
+      }));
+
+      // Create buttons
+      const navRow = await createTransactionNavigation(filter, targetUserId, result.currentPage, result.totalPages);
+      const filterRow = await createTransactionFilterButtons(filter, targetUserId);
+
+      const components = [];
+      if (navRow) components.push(navRow);
+      components.push(filterRow);
+
+      // Update the message
+      await interaction.editReply({
+        embeds: [embed],
+        components
+      });
+
+      logger.info('Coinlog interaction handled', {
+        action,
+        filter,
+        targetUserId,
+        newPage: result.currentPage,
+        totalPages: result.totalPages,
+        userId: interaction.user.id,
+        module: 'UtilitiesHandler',
+        function: 'handleCoinlogInteraction'
+      });
+
+    } catch (error) {
+      logger.error('Error handling coinlog interaction', error, {
+        customId: interaction.customId,
+        userId: interaction.user.id,
+        module: 'UtilitiesHandler',
+        function: 'handleCoinlogInteraction'
+      });
+
+      // Try to respond with error
+      try {
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({
+            embeds: [createEmbed(getUtilitiesErrorEmbed('UNKNOWN_ERROR'))],
+            flags: 64 // Ephemeral
+          });
+        } else {
+          await interaction.editReply({
+            embeds: [createEmbed(getUtilitiesErrorEmbed('UNKNOWN_ERROR'))],
+            components: []
+          });
+        }
+      } catch (replyError) {
+        logger.error('Failed to send error response for coinlog', replyError, {
+          module: 'UtilitiesHandler',
+          function: 'handleCoinlogInteraction'
+        });
+      }
     }
   }
 }

@@ -407,7 +407,7 @@ export default {
       // ============================================
       // LEADERBOARD BUTTONS
       // ============================================
-      if (customId.startsWith('leaderboard_')) {
+      if (customId.startsWith('leaderboard_') || customId.startsWith('coinlog_')) {
         console.log('DEBUG interactionCreate routing to utilitiesHandler:', { customId, type: interaction.isButton() ? 'button' : 'select' });
         try {
           await interaction.deferUpdate();
@@ -416,7 +416,7 @@ export default {
         } catch (error) {
           // Silently ignore interaction errors (expired, already acknowledged, etc.)
           if (error.code === 10062 || error.code === 40060) {
-            console.log('DEBUG ignoring expired/acknowledged leaderboard interaction');
+            console.log('DEBUG ignoring expired/acknowledged utilities interaction');
             return;
           }
           console.error('DEBUG utilitiesHandler.handleInteraction threw error:', error);

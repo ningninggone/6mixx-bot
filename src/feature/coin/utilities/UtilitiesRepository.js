@@ -229,6 +229,62 @@ class UtilitiesRepository {
       throw error;
     }
   }
+
+  /**
+   * Get transaction history for user with filtering and pagination
+   * @param {string} userId - User ID
+   * @param {string} filter - Filter: 'all', 'incoming', 'outgoing'
+   * @param {number} skip - Number of documents to skip
+   * @param {number} limit - Number of documents to return
+   * @returns {Promise<{transactions: Array, totalTransactions: number}>}
+   */
+  async getTransactionHistory(userId, filter, skip, limit) {
+    try {
+      let query = {};
+
+      // Build query based on filter
+      switch (filter) {
+        case 'incoming':
+          query.toUserId = userId;
+          break;
+        case 'outgoing':
+          query.fromUserId = userId;
+          break;
+        case 'all':
+        default:
+          query.$or = [
+            { toUserId: userId },
+            { fromUserId: userId }
+          ];
+          break;
+      }
+
+      // Get transactions with pagination
+      const transactions = await CoinTransaction.find(query)
+        .sort({ timestamp: -1 }) // Newest first
+        .skip(skip)
+        .limit(limit)
+        .lean();
+
+      // Get total count
+      const totalTransactions = await CoinTransaction.countDocuments(query);
+
+      return {
+        transactions,
+        totalTransactions
+      };
+    } catch (error) {
+      logger.error('Error getting transaction history', error, {
+        userId,
+        filter,
+        skip,
+        limit,
+        module: 'UtilitiesRepository',
+        function: 'getTransactionHistory'
+      });
+      throw error;
+    }
+  }
 }
 
 export const utilitiesRepository = new UtilitiesRepository();
