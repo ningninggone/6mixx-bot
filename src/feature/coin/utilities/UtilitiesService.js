@@ -28,6 +28,13 @@ class UtilitiesService {
         return { success: false, error: 'USER_NOT_FOUND' };
       }
 
+      logger.info('User balance retrieved', {
+        userId,
+        balance: user.coins || 0,
+        module: 'UtilitiesService',
+        function: 'getUserBalance'
+      });
+
       return {
         success: true,
         balance: user.coins || 0
@@ -56,6 +63,14 @@ class UtilitiesService {
       }
 
       const user = await utilitiesRepository.updateUserBalance(userId, amount);
+
+      logger.info('User balance updated', {
+        userId,
+        amount,
+        newBalance: user.coins,
+        module: 'UtilitiesService',
+        function: 'updateUserBalance'
+      });
 
       return {
         success: true,
@@ -158,6 +173,13 @@ class UtilitiesService {
 
       const rank = await utilitiesRepository.getUserRank(userId);
 
+      logger.info('User rank retrieved', {
+        userId,
+        rank,
+        module: 'UtilitiesService',
+        function: 'getUserRank'
+      });
+
       return {
         success: true,
         rank
@@ -193,6 +215,15 @@ class UtilitiesService {
       // Get total count for pagination
       const totalUsers = await utilitiesRepository.getTotalUsers();
       const totalPages = Math.ceil(totalUsers / limit);
+
+      logger.info('Leaderboard retrieved', {
+        page,
+        limit,
+        totalUsers,
+        totalPages,
+        module: 'UtilitiesService',
+        function: 'getLeaderboard'
+      });
 
       return {
         success: true,
@@ -238,6 +269,17 @@ class UtilitiesService {
       }
 
       const totalPages = Math.ceil(result.totalTransactions / limit);
+
+      logger.info('Transaction history retrieved', {
+        userId,
+        filter,
+        page,
+        limit,
+        totalTransactions: result.totalTransactions,
+        totalPages,
+        module: 'UtilitiesService',
+        function: 'getTransactionHistory'
+      });
 
       return {
         success: true,

@@ -263,7 +263,16 @@ class ShopHandler {
         components: components
       });
 
-      // Shop navigation completed successfully
+      logger.info('Shop navigation handled successfully', {
+        userId: interaction.user.id,
+        action,
+        subcategoryId,
+        fromPage: currentPage,
+        toPage: newPage,
+        totalPages: updatedTotalPages,
+        module: 'ShopHandler',
+        function: 'handleShopNavigation'
+      });
 
       return true;
     } catch (error) {

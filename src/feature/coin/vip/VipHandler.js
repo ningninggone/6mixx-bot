@@ -187,6 +187,16 @@ class VipHandler {
         components: components
       });
 
+      logger.info('VIP navigation handled successfully', {
+        userId: interaction.user.id,
+        direction,
+        fromPage: currentPage,
+        toPage: newPage,
+        totalPages,
+        module: 'VipHandler',
+        function: 'handleVipNavigation'
+      });
+
       return true;
     } catch (error) {
       logger.error('Error handling VIP navigation', error, {
@@ -360,6 +370,16 @@ class VipHandler {
         await interaction.editReply({
           embeds: [successEmbed],
           components: []
+        });
+
+        logger.info('VIP upgrade completed successfully', {
+          userId: interaction.user.id,
+          targetLevel,
+          newLevel: result.newLevel,
+          cost: result.cost,
+          newBalance: result.newBalance,
+          module: 'VipHandler',
+          function: 'handleVipUpgradeConfirmation'
         });
       } else {
         const errorEmbed = getVipErrorEmbed(result.error || 'UNKNOWN_ERROR');
