@@ -85,7 +85,7 @@ class ShopRepository {
 
       const [products, totalCount] = await Promise.all([
         ShopProduct.find({ subcategoryId })
-          .select('name code price description imageUrl dailyIncome hasVersions')
+          .select('name code price dailyIncome hasVersions')
           .sort({ name: 1 })
           .skip(skip)
           .limit(limit)
@@ -129,7 +129,7 @@ class ShopRepository {
   async getProductByCode(productCode) {
     try {
       const product = await ShopProduct.findOne({ code: productCode })
-        .select('name code price description imageUrl dailyIncome hasVersions subcategoryId')
+        .select('name code price dailyIncome hasVersions subcategoryId')
         .lean();
 
       if (product) {
