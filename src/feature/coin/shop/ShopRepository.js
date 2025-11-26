@@ -305,7 +305,7 @@ class ShopRepository {
         }], { session });
 
         // Get category and subcategory info
-        const populatedProduct = await ShopProduct.findById(product._id)
+        const populatedProduct = await ShopProduct.findById(product._id).lean()
           .populate({
             path: 'subcategoryId',
             populate: {
@@ -511,7 +511,7 @@ class ShopRepository {
       }
 
       // Get all user's orders with populated data
-      const orders = await ShopOrder.find({ userId })
+      const orders = await ShopOrder.find({ userId }).lean()
         .populate('categoryId', 'name position')
         .populate('subcategoryId', 'name position')
         .lean();
@@ -675,7 +675,7 @@ class ShopRepository {
       const orders = await ShopOrder.find({
         userId,
         subcategoryId: new mongoose.Types.ObjectId(subcategoryId)
-      }).populate('productId').lean();
+      }).populate('productId').sort({ createdAt: -1 }).lean();
 
       console.log('DEBUG orders found for subcategory:', orders.length);
 
@@ -799,7 +799,7 @@ class ShopRepository {
       const orders = await ShopOrder.find({
         userId,
         categoryId: new mongoose.Types.ObjectId(categoryId)
-      }).populate('productId').lean();
+      }).populate('productId').sort({ createdAt: -1 }).lean();
 
       console.log(`DEBUG getInventoryProductsByCategory: Found ${orders.length} orders for category`);
 

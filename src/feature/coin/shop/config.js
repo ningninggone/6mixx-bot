@@ -18,5 +18,17 @@ export const SHOP_CONFIG = {
 
   // Transaction Types
   PURCHASE_TRANSACTION_TYPE: 'shop_purchase',
-  TRANSACTION_DESCRIPTION_FORMAT: 'Mua ${productName} x${quantity}'
+  TRANSACTION_DESCRIPTION_FORMAT: 'Mua ${productName} x${quantity}',
+
+  // Colors
+  COLORS: {
+    SUCCESS: 0x00FF00,
+    ERROR: 0xFF0000,
+    WARNING: 0xFFA500,
+    INFO: 0x0099FF,
+    PRIMARY: 0xFF6B9D,
+    BUY_SUCCESS: 0x00FF00,
+    SHOP_EMBED: 0xFF6B9D,
+    BALO_EMBED: 0x0099FF
+  }
 };

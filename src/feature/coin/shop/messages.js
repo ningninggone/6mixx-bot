@@ -4,6 +4,7 @@
  */
 
 import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
+import { SHOP_CONFIG } from './config.js';
 
 export const SHOP_MESSAGES = {
   // Shop Display Messages
@@ -106,7 +107,7 @@ export function createShopCategoryEmbed(categories, currentPage, totalPages) {
       value: `ID: ${category._id}`,
       inline: true
     })),
-    color: 0x00FF00
+    color: SHOP_CONFIG.COLORS.SUCCESS
   };
 }
 
@@ -126,7 +127,7 @@ export function createShopCategoriesEmbed(categories) {
     title: SHOP_MESSAGES.SHOP.CATEGORIES_TITLE,
     description: SHOP_MESSAGES.SHOP.CATEGORIES_DESCRIPTION,
     fields: fields,
-    color: 0xFF6B9D,
+    color: SHOP_CONFIG.COLORS.PRIMARY,
     timestamp: new Date()
   };
 }
@@ -148,7 +149,7 @@ export function createShopSubcategoryEmbed(categoryName, subcategories, currentP
       value: `ID: ${sub._id}`,
       inline: true
     })),
-    color: 0x00FF00
+    color: SHOP_CONFIG.COLORS.SUCCESS
   };
 }
 
@@ -194,7 +195,7 @@ export function createShopEmbed(products, categoryName, subcategoryName, current
       footer: {
         text: `Trang ${currentPage}/${totalPages}`
       },
-      color: 0xFF6B9D,
+      color: SHOP_CONFIG.COLORS.PRIMARY,
       timestamp: new Date()
     };
 }
@@ -226,7 +227,7 @@ export function createShopProductEmbed(product, versions = []) {
     title: SHOP_MESSAGES.SHOP.PRODUCT_TITLE(product.name),
     description: product.description || 'Không có mô tả.',
     fields,
-    color: 0x00FF00,
+    color: SHOP_CONFIG.COLORS.SUCCESS,
     image: product.imageUrl ? { url: product.imageUrl } : undefined
   };
 }
@@ -276,7 +277,7 @@ export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalan
     footer: {
       text: 'Nhấn "Thanh toán" để xác nhận mua hoặc "Hủy" để hủy giao dịch'
     },
-    color: 0x00FF00 // Matching old buy embed color
+    color: SHOP_CONFIG.COLORS.SUCCESS // Matching old buy embed color
   };
 }
 
@@ -344,7 +345,7 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
     title: SHOP_MESSAGES.BUY.SUCCESS_TITLE,
     description: description,
     fields: fields,
-    color: 0x00FF00
+    color: SHOP_CONFIG.COLORS.SUCCESS
   };
 }
 
@@ -364,7 +365,7 @@ export function createInventoryEmbed(items, currentPage, totalPages) {
       value: `Mua lúc: ${new Date(item.purchaseDate).toLocaleString('vi-VN')}`,
       inline: false
     })),
-    color: 0x0099FF
+    color: SHOP_CONFIG.COLORS.INFO
   };
 }
 
@@ -377,7 +378,7 @@ export function createEmptyInventoryEmbed(balance) {
   return {
     title: SHOP_MESSAGES.INVENTORY.EMPTY_TITLE,
     description: SHOP_MESSAGES.INVENTORY.EMPTY_DESCRIPTION(balance, MIXXCOIN_EMOJI),
-    color: 0xFFA500
+    color: SHOP_CONFIG.COLORS.WARNING
   };
 }
 
@@ -394,7 +395,7 @@ export function createErrorEmbed(title, description) {
   return {
     title: title || 'Lỗi',
     description: description || 'Có lỗi xảy ra.',
-    color: 0xFF0000
+    color: SHOP_CONFIG.COLORS.ERROR
   };
 }
 
@@ -406,7 +407,7 @@ export function createBaloComingSoonEmbed() {
   return {
     title: 'Balo',
     description: 'Inventory navigation feature coming soon!',
-    color: 0x0099FF
+    color: SHOP_CONFIG.COLORS.INFO
   };
 }
 
@@ -419,7 +420,7 @@ export function createBaloCategoryEmbed(selectedCategory) {
   return {
     title: 'Balo',
     description: `Selected category: ${selectedCategory}`,
-    color: 0x0099FF
+    color: SHOP_CONFIG.COLORS.INFO
   };
 }
 
@@ -444,7 +445,7 @@ export function getShopErrorEmbed(errorType, context = {}) {
   return {
     title: errorConfig.title,
     description: description,
-    color: 0xFF0000
+    color: SHOP_CONFIG.COLORS.ERROR
   };
 }
 
@@ -470,7 +471,7 @@ export function createInventoryCategoriesEmbed(categories, currentPage, totalPag
     title: SHOP_MESSAGES.INVENTORY.TITLE(currentPage, totalPages),
     description: description,
     fields: fields,
-    color: 0x0099FF
+    color: SHOP_CONFIG.COLORS.INFO
   };
 }
 
@@ -497,7 +498,7 @@ export function createInventorySubcategoryEmbed(categoryName, subcategories, cur
     title: SHOP_MESSAGES.INVENTORY.CATEGORY_TITLE(categoryName, currentPage, totalPages),
     description: description,
     fields: fields,
-    color: 0x0099FF
+    color: SHOP_CONFIG.COLORS.INFO
   };
 }
 
@@ -527,7 +528,7 @@ export function createInventoryProductEmbed(categoryName, products, currentPage,
   const embed = {
     title: `Balo của bạn - ${categoryName}`,
     fields: fields,
-    color: 0x0099FF
+    color: SHOP_CONFIG.COLORS.INFO
   };
 
   // Add footer if paginated

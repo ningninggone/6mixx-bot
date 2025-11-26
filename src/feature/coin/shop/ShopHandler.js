@@ -316,6 +316,30 @@ class ShopHandler {
   }
 
   /**
+   * Common helper to prepare products with versions for display
+   * @param {Array} products - Products array
+   * @returns {Promise<Array>} Products with versions populated
+   */
+  async prepareProductsWithVersions(products) {
+    const preparedProducts = [];
+
+    for (const product of products) {
+      const preparedProduct = { ...product };
+
+      if (preparedProduct.hasVersions) {
+        const versionsResult = await shopService.getProductVersions(preparedProduct._id);
+        if (versionsResult.success) {
+          preparedProduct.versions = versionsResult.versions.map(v => v.versionName);
+        }
+      }
+
+      preparedProducts.push(preparedProduct);
+    }
+
+    return preparedProducts;
+  }
+
+  /**
    * Handle subcategory selection
    * @param {Interaction} interaction - Select menu interaction
    * @param {string} subcategoryId - Selected subcategory ID
@@ -338,17 +362,8 @@ class ShopHandler {
         return;
       }
 
-      const { products, totalPages } = productsResult.data;
-
-      // Add versions to products if they have versions
-      for (const product of products) {
-        if (product.hasVersions) {
-          const versionsResult = await shopService.getProductVersions(product._id);
-          if (versionsResult.success) {
-            product.versions = versionsResult.versions.map(v => v.versionName);
-          }
-        }
-      }
+      const { products: rawProducts, totalPages } = productsResult.data;
+      const products = await this.prepareProductsWithVersions(rawProducts);
 
       // Parse category from embed title (format: "Cửa hàng MixxShop - [Category]")
       const embedTitle = interaction.message.embeds[0]?.title || '';
@@ -465,10 +480,10 @@ class ShopHandler {
       }
 
       // Execute purchase
-      const result = await shopService.executePurchase(userId, productCode, quantity);
+      const purchaseResult = await shopService.executePurchase(userId, productCode, quantity);
 
-      if (result.success) {
-        const { product, quantity: qty, totalCost, newBalance, orderId, dailyIncomeIncrease, newDailyIncome } = result.data;
+      if (purchaseResult.success) {
+        const { product, quantity: qty, totalCost, newBalance, orderId, dailyIncomeIncrease, newDailyIncome } = purchaseResult.data;
 
         // Get the actual purchased versions from ShopOrder
         const { ShopOrder } = await import('../../../database/models/index.js');
@@ -543,7 +558,7 @@ class ShopHandler {
           }
         }
       } else {
-        const errorEmbed = getShopErrorEmbed(result.error, result.data);
+        const errorEmbed = getShopErrorEmbed(purchaseResult.error, purchaseResult.data);
         await interaction.editReply({
           embeds: [errorEmbed],
           components: []
@@ -699,8 +714,8 @@ class ShopHandler {
       // Check if this is categories view
       if (description.includes('danh mục') && fields.some(field => field.value.includes('sản phẩm'))) {
         // Categories view
-        const result = await shopService.getInventoryCategories(userId);
-        if (!result.success) {
+        const categoriesResult = await shopService.getInventoryCategories(userId);
+        if (!categoriesResult.success) {
           await interaction.editReply({
             embeds: [getShopErrorEmbed('DATABASE_ERROR')],
             components: []
@@ -708,7 +723,7 @@ class ShopHandler {
           return true;
         }
 
-        const embedData = createInventoryCategoriesEmbed(result.categories, newPage, 1);
+        const embedData = createInventoryCategoriesEmbed(categoriesResult.categories, newPage, 1);
         const navigationButtons = this.createInventoryNavigationButtons(newPage, 1);
         const components = [...navigationButtons];
 
@@ -741,8 +756,8 @@ class ShopHandler {
           return true;
         }
 
-        const result = await shopService.getInventorySubcategories(userId, category._id);
-        if (!result.success) {
+        const subcategoriesResult = await shopService.getInventorySubcategories(userId, category._id);
+        if (!subcategoriesResult.success) {
           await interaction.editReply({
             embeds: [getShopErrorEmbed('DATABASE_ERROR')],
             components: []
@@ -750,9 +765,9 @@ class ShopHandler {
           return true;
         }
 
-        const embedData = createInventorySubcategoryEmbed(categoryName, result.subcategories, newPage, 1);
+        const embedData = createInventorySubcategoryEmbed(categoryName, subcategoriesResult.subcategories, newPage, 1);
         const navigationButtons = this.createInventoryNavigationButtons(newPage, 1);
-        const subcategorySelect = this.createInventorySubcategorySelect(result.subcategories);
+        const subcategorySelect = this.createInventorySubcategorySelect(subcategoriesResult.subcategories);
         const components = [...navigationButtons, ...subcategorySelect];
 
         await interaction.editReply({
@@ -819,8 +834,8 @@ class ShopHandler {
 
       if (customId === 'inv_category_select') {
         // Category selected - show subcategories
-        const result = await shopService.getInventorySubcategories(userId, selectedValue);
-        if (!result.success) {
+        const validationResult = await shopService.getInventorySubcategories(userId, selectedValue);
+        if (!validationResult.success) {
           await interaction.editReply({
             embeds: [getShopErrorEmbed('DATABASE_ERROR')],
             components: []
@@ -834,9 +849,9 @@ class ShopHandler {
           categoriesResult.categories.find(cat => cat._id.toString() === selectedValue) : null;
         const categoryName = category ? category.name : 'Danh mục';
 
-        const embedData = createInventorySubcategoryEmbed(categoryName, result.subcategories, 1, 1);
+        const embedData = createInventorySubcategoryEmbed(categoryName, validationResult.subcategories, 1, 1);
         const navigationButtons = this.createInventoryNavigationButtons(1, 1);
-        const subcategorySelect = this.createInventorySubcategorySelect(result.subcategories);
+        const subcategorySelect = this.createInventorySubcategorySelect(validationResult.subcategories);
         const components = [...navigationButtons, ...subcategorySelect];
 
         await interaction.editReply({
@@ -861,7 +876,8 @@ class ShopHandler {
           return true;
         }
 
-        const { products, totalPages } = productsResult.data;
+        const { products: rawProducts, totalPages } = productsResult.data;
+        const products = await this.prepareProductsWithVersions(rawProducts);
 
         // Get subcategory and category info for embed
         const categoriesResult = await shopService.getInventoryCategoriesWithSubcategories(userId);
@@ -899,8 +915,8 @@ class ShopHandler {
 
       } else if (customId === 'inv_subcategory_select') {
         // Subcategory selected - show products
-        const result = await shopService.getInventoryProducts(userId, selectedValue, 1);
-        if (!result.success) {
+        const productsResult = await shopService.getInventoryProducts(userId, selectedValue, 1);
+        if (!productsResult.success) {
           await interaction.editReply({
             embeds: [getShopErrorEmbed('DATABASE_ERROR')],
             components: []
@@ -916,7 +932,7 @@ class ShopHandler {
           subcategoriesResult.subcategories.find(sub => sub._id.toString() === selectedValue) : null;
         const subcategoryName = subcategory ? subcategory.name : 'Tiểu mục';
 
-        const embedData = createInventoryProductEmbed(subcategoryName, result.data.products, 1, 1);
+        const embedData = createInventoryProductEmbed(subcategoryName, productsResult.data.products, 1, 1);
         const navigationButtons = this.createInventoryNavigationButtons(1, 1);
         const components = [...navigationButtons];
 
