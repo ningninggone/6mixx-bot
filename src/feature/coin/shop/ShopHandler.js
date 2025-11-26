@@ -465,21 +465,26 @@ class ShopHandler {
       const result = await shopService.executePurchase(userId, productCode, quantity);
 
       if (result.success) {
-        const { product, quantity: qty, totalCost, newBalance, allVersions, dailyIncomeIncrease, newDailyIncome } = result.data;
+        const { product, quantity: qty, totalCost, newBalance, orderId, dailyIncomeIncrease, newDailyIncome } = result.data;
+
+        // Get the actual purchased versions from ShopOrder
+        const { ShopOrder } = await import('../../../database/models/index.js');
+        const shopOrder = await ShopOrder.findById(orderId).populate('versions.versionId', 'versionName');
+        const purchasedVersions = shopOrder.versions;
 
         console.log('DEBUG ShopHandler - received:', {
           productName: product.name,
           quantity: qty,
           dailyIncomeIncrease,
           newDailyIncome,
-          allVersionsCount: allVersions?.length
+          purchasedVersionsCount: purchasedVersions?.length
         });
 
         // If product has versions, start with "Đang mở túi mù..." field
         let initialRevealedVersions = [];
         let isInitialRevealing = false;
 
-        if (allVersions && allVersions.length > 0) {
+        if (purchasedVersions && purchasedVersions.length > 0) {
           isInitialRevealing = true;
         }
 
@@ -492,25 +497,37 @@ class ShopHandler {
         });
 
         // If product has versions, reveal them one by one like old buy system
-        if (allVersions && allVersions.length > 0) {
+        if (purchasedVersions && purchasedVersions.length > 0) {
           const versionCounts = new Map();
 
-          // Reveal quantity number of versions (each reveal = 1 version)
+          // Reveal versions from purchased order (each reveal = 1 version)
           for (let i = 0; i < qty; i++) {
             await new Promise(resolve => setTimeout(resolve, 800)); // 0.8s delay between reveals
 
-            // Random select a version from available versions
-            const randomIndex = Math.floor(Math.random() * allVersions.length);
-            const selectedVersion = allVersions[randomIndex];
+            // Find the version at this index in purchasedVersions
+            let versionFound = false;
+            for (const purchasedVersion of purchasedVersions) {
+              if (purchasedVersion.quantity > 0) {
+                const versionName = purchasedVersion.versionId.versionName;
 
-            // Update count for this version
-            const currentCount = versionCounts.get(selectedVersion.versionName) || 0;
-            versionCounts.set(selectedVersion.versionName, currentCount + 1);
+                // Update count for this version
+                const currentCount = versionCounts.get(versionName) || 0;
+                versionCounts.set(versionName, currentCount + 1);
+
+                // Decrease quantity in purchased version
+                purchasedVersion.quantity--;
+
+                versionFound = true;
+                break;
+              }
+            }
+
+            if (!versionFound) break; // No more versions to reveal
 
             // Build revealed versions display
             const revealedVersions = [];
             for (const [versionName, count] of versionCounts.entries()) {
-              revealedVersions.push(`★ ${versionName} (x${count})`);
+              revealedVersions.push(`${versionName} (x${count})`);
             }
 
             // Update embed with revealed versions
