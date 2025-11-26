@@ -275,11 +275,18 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
       value: `${selectedVersion.versionName} (x${quantity})`,
       inline: false
     });
-  } else if (revealedVersions && revealedVersions.length > 0) {
+  } else if (revealedVersions || isRevealing) {
     // New sequential reveal display (like old buy system)
-    let versionValue = revealedVersions.join('\n');
+    let versionValue = '';
+    if (revealedVersions && revealedVersions.length > 0) {
+      versionValue = revealedVersions.join('\n');
+    }
     if (isRevealing) {
-      versionValue += '\n*Đang mở túi mù...*';
+      if (versionValue) {
+        versionValue += '\n*Đang mở túi mù...*';
+      } else {
+        versionValue = '*Đang mở túi mù...*';
+      }
     }
     fields.push({
       name: 'Phiên bản nhận được',

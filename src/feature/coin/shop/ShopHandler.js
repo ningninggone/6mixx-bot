@@ -479,8 +479,16 @@ class ShopHandler {
       if (result.success) {
         const { product, quantity: qty, totalCost, newBalance, allVersions } = result.data;
 
-        // Create initial success embed without versions
-        const initialSuccessEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, []);
+        // If product has versions, start with "Đang mở túi mù..." field
+        let initialRevealedVersions = [];
+        let isInitialRevealing = false;
+
+        if (allVersions && allVersions.length > 0) {
+          isInitialRevealing = true;
+        }
+
+        // Create initial success embed with versions field if applicable
+        const initialSuccessEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, initialRevealedVersions, isInitialRevealing);
 
         await interaction.editReply({
           embeds: [initialSuccessEmbed],
@@ -497,8 +505,6 @@ class ShopHandler {
             await new Promise(resolve => setTimeout(resolve, 800)); // 0.8s delay between reveals
 
             revealedVersions.push(finalVersions[i]);
-
-            // Version display will be built in createBuySuccessEmbed
 
             // Update embed with revealed versions
             const updatedEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, revealedVersions, i < finalVersions.length - 1);
