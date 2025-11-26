@@ -81,8 +81,7 @@ class VipRepository {
 
         // Log transaction
         const transaction = await CoinTransaction.create([{
-          fromUserId: null,
-          toUserId: userId,
+          fromUserId: userId, // Người nâng cấp (sender)
           amount: upgradeCost,
           type: VIP_CONFIG.VIP_UPGRADE_TRANSACTION_TYPE,
           description: VIP_CONFIG.TRANSACTION_DESCRIPTION_FORMAT.replace('${level}', targetLevel)

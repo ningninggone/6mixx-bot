@@ -339,7 +339,6 @@ class ShopRepository {
         // Create coin transaction
         const transaction = await CoinTransaction.create([{
           fromUserId: userId,
-          toUserId: null,
           amount: totalCost,
           type: 'shop_purchase',
           description: `${product.name}|${quantity}`
