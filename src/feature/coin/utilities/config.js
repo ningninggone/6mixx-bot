@@ -4,6 +4,7 @@
  */
 
 import { EMBED_COLOR } from '../../../shared/constants/colors.js';
+import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
 
 export const UTILITIES_CONFIG = {
   // Timezone Configuration (for daily claims)
@@ -13,11 +14,19 @@ export const UTILITIES_CONFIG = {
   // Daily Reward Configuration
   // Rewards are now handled by VIP system
 
+  // Leaderboard Configuration
+  LEADERBOARD_PAGE_SIZE: 10,
+
   // UI/UX Configuration
   AUTO_CANCEL_TIMEOUT: 30000, // Auto-cancel timeout (30 seconds)
 
   // Colors - Common colors from shared constants
   COLORS: {
     ...EMBED_COLOR
+  },
+
+  // Emojis - From shared constants
+  EMOJIS: {
+    MIXX_COIN: MIXXCOIN_EMOJI
   }
 };

@@ -35,6 +35,8 @@ export async function loadCommands(client) {
       if (!entry.name.endsWith('.js')) continue;
       // Bỏ qua chính file index.js để tránh tự import
       if (absPath === join(__dirname, 'index.js')) continue;
+      // Bỏ qua commands đã được refactor vào utilities feature
+      if (entry.name === 'coinleaderboard.js') continue;
 
       collectedFiles.push({ absPath, relPath });
     }

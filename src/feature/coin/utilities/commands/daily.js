@@ -1,9 +1,9 @@
 import { createEmbed } from '../../../../utils/createEmbed.js';
-import { EMBED_COLOR } from '../../../../shared/constants/colors.js';
 import { UTILITIES_MESSAGES, createDailySuccessEmbed, getUtilitiesErrorEmbed } from '../messages.js';
+import { UTILITIES_CONFIG } from '../config.js';
 import { User } from '../../../../database/models/User.js';
 import { getVipLevelByUserLevel } from '../../../../database/data/vip.js';
-import { utilitiesService } from '../UtilitiesService.js';
+// import { utilitiesService } from '../UtilitiesService.js';
 import { logger } from '../../../../shared/utils/logger.js';
 
 // ==============================
@@ -89,7 +89,7 @@ async function executeDaily(message) {
           Math.floor((nextClaim * 1000 - Date.now()) / (1000 * 60 * 60)),
           Math.floor(((nextClaim * 1000 - Date.now()) % (1000 * 60 * 60)) / (1000 * 60))
         ),
-        color: EMBED_COLOR.ERROR
+        color: UTILITIES_CONFIG.COLORS.ERROR
       });
       return message.reply({ embeds: [embed] });
     }
@@ -111,11 +111,13 @@ async function executeDaily(message) {
 
     // Update DB
     const now = new Date();
+    const { utilitiesService } = await import('../UtilitiesService.js');
     await utilitiesService.updateUserBalance(userId, finalReward);
     await utilitiesService.updateLastDailyClaim(userId, now);
 
     // Log transaction (non-critical, continue even if fails)
     try {
+      const { utilitiesService } = await import('../UtilitiesService.js');
       await utilitiesService.logTransaction({
         toUserId: userId,
         amount: finalReward,

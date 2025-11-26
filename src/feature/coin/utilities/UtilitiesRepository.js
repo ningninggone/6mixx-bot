@@ -172,6 +172,63 @@ class UtilitiesRepository {
       throw error;
     }
   }
+
+  /**
+   * Get leaderboard with pagination (VIP level first, then coins)
+   * @param {number} skip - Number of documents to skip
+   * @param {number} limit - Number of documents to return
+   * @returns {Promise<Array>} Array of users with rank
+   */
+  async getLeaderboard(skip = 0, limit = 10) {
+    try {
+      // Get users sorted by VIP level desc, then coins desc
+      const users = await User.find({})
+        .select('userId vipLevel coins')
+        .sort({ vipLevel: -1, coins: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean();
+
+      // Add rank to each user
+      const rankedUsers = [];
+      for (let i = 0; i < users.length; i++) {
+        const user = users[i];
+        const rank = skip + i + 1; // Calculate rank based on position
+        rankedUsers.push({
+          userId: user.userId,
+          vipLevel: user.vipLevel || 0,
+          coins: user.coins || 0,
+          rank: rank
+        });
+      }
+
+      return rankedUsers;
+    } catch (error) {
+      logger.error('Error getting leaderboard', error, {
+        skip,
+        limit,
+        module: 'UtilitiesRepository',
+        function: 'getLeaderboard'
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Get total number of users
+   * @returns {Promise<number>}
+   */
+  async getTotalUsers() {
+    try {
+      return await User.countDocuments({});
+    } catch (error) {
+      logger.error('Error getting total users', error, {
+        module: 'UtilitiesRepository',
+        function: 'getTotalUsers'
+      });
+      throw error;
+    }
+  }
 }
 
 export const utilitiesRepository = new UtilitiesRepository();

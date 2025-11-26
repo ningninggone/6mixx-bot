@@ -3,8 +3,7 @@
  * UI messages and embed generation for coin utilities operations
  */
 
-import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
-import { EMBED_COLOR } from '../../../shared/constants/colors.js';
+import { UTILITIES_CONFIG } from './config.js';
 
 export const UTILITIES_MESSAGES = {
   // Balance Messages
@@ -50,7 +49,7 @@ export const UTILITIES_MESSAGES = {
  * @returns {Object} Embed data
  */
 export function createBalanceEmbed({ user, balance, vipLevel, dailyIncome, vipData }) {
-  const emoji = MIXXCOIN_EMOJI;
+  const emoji = UTILITIES_CONFIG.EMOJIS.MIXX_COIN;
   const vipMultiplier = vipData?.multiplier || 1.0;
   const vipDailyReward = vipData?.dailyReward || 0;
   const totalDailyIncome = Math.floor((dailyIncome + vipDailyReward) * vipMultiplier);
@@ -89,7 +88,7 @@ export function createBalanceEmbed({ user, balance, vipLevel, dailyIncome, vipDa
         inline: false
       }
     ],
-    color: EMBED_COLOR.SUCCESS
+    color: UTILITIES_CONFIG.COLORS.SUCCESS
   };
 }
 
@@ -113,7 +112,7 @@ export function createDailySuccessEmbed({
   shopIncome,
   totalBaseReward
 }) {
-  const emoji = MIXXCOIN_EMOJI;
+  const emoji = UTILITIES_CONFIG.EMOJIS.MIXX_COIN;
 
   return {
     title: 'Thu nhập hàng ngày',
@@ -145,7 +144,7 @@ export function createDailySuccessEmbed({
         inline: false
       }
     ],
-    color: EMBED_COLOR.SUCCESS
+    color: UTILITIES_CONFIG.COLORS.SUCCESS
   };
 }
 
@@ -165,6 +164,6 @@ export function getUtilitiesErrorEmbed(errorType) {
   return {
     title: errorConfig.title,
     description: errorConfig.description,
-    color: EMBED_COLOR.ERROR
+    color: UTILITIES_CONFIG.COLORS.ERROR
   };
 }

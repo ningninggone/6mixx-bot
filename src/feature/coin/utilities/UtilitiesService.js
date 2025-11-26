@@ -168,6 +168,47 @@ class UtilitiesService {
       return { success: false, error: 'UNKNOWN_ERROR' };
     }
   }
+
+  /**
+   * Get leaderboard with pagination (VIP level first, then coins)
+   * @param {number} page - Page number (1-based)
+   * @param {number} limit - Items per page
+   * @returns {Promise<{success: boolean, users?: Array, totalPages?: number, error?: string}>}
+   */
+  async getLeaderboard(page = 1, limit = 10) {
+    try {
+      if (page < 1 || limit < 1) {
+        return { success: false, error: 'INVALID_PARAMETERS' };
+      }
+
+      const skip = (page - 1) * limit;
+
+      // Get users sorted by VIP level desc, then coins desc
+      const users = await utilitiesRepository.getLeaderboard(skip, limit);
+
+      // Get total count for pagination
+      const totalUsers = await utilitiesRepository.getTotalUsers();
+      const totalPages = Math.ceil(totalUsers / limit);
+
+      return {
+        success: true,
+        users,
+        totalPages,
+        currentPage: page,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1
+      };
+    } catch (error) {
+      logger.error('Error getting leaderboard', error, {
+        page,
+        limit,
+        module: 'UtilitiesService',
+        function: 'getLeaderboard'
+      });
+
+      return { success: false, error: 'UNKNOWN_ERROR' };
+    }
+  }
 }
 
 export const utilitiesService = new UtilitiesService();

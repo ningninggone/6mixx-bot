@@ -1,6 +1,6 @@
 import { createEmbed } from '../../../../utils/createEmbed.js';
 import { createBalanceEmbed, getUtilitiesErrorEmbed } from '../messages.js';
-import { utilitiesService } from '../UtilitiesService.js';
+// import { utilitiesService } from '../UtilitiesService.js';
 import { User } from '../../../../database/models/User.js';
 import { hasAdministratorPermission } from '../../../../utils/checkPermissions.js';
 import { logger } from '../../../../shared/utils/logger.js';
@@ -26,6 +26,7 @@ export default {
       const userToCheck = targetUser || message.author;
 
       // Lấy balance
+      const { utilitiesService } = await import('../UtilitiesService.js');
       const balanceResult = await utilitiesService.getUserBalance(userToCheck.id);
       const balance = balanceResult.success ? balanceResult.balance : 0;
 
