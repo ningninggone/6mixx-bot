@@ -185,7 +185,10 @@ async function showBaloByCategoryName(message, categoryName) {
 
   // Always show navigation buttons (disable when not applicable)
   const navigationButtons = shopHandler.createInventoryNavigationButtons(1, totalPages);
-  const subcategorySelect = shopHandler.createInventorySubcategorySelect(inventoryCategory.subcategories);
+
+  // Set default subcategory (first one with products or first one)
+  const defaultSubcategory = inventoryCategory.subcategories.find(sub => sub.productCount > 0) || inventoryCategory.subcategories[0];
+  const subcategorySelect = shopHandler.createInventorySubcategorySelect(inventoryCategory.subcategories, defaultSubcategory?._id?.toString());
 
   console.log('DEBUG raw components:', {
     navigationButtons,
@@ -245,7 +248,7 @@ async function showBaloSubcategory(message, categoryName, subcategory) {
     return;
   }
 
-  const embedData = createInventoryProductEmbed(subcategory.name, productsResult.data.products, 1, 1);
+  const embedData = createInventoryProductEmbed(categoryName, productsResult.data.products, 1, 1);
   const navigationButtons = shopHandler.createInventoryNavigationButtons(1, 1);
 
   await message.reply({

@@ -629,7 +629,16 @@ class ShopHandler {
   async handleInventoryNavigation(interaction, customId) {
     try {
       await interaction.deferUpdate();
+    } catch (deferError) {
+      logger.warn('Failed to defer update, interaction may be expired', {
+        customId,
+        userId: interaction.user?.id,
+        error: deferError.message
+      });
+      return true;
+    }
 
+    try {
       const userId = interaction.user.id;
       const parts = customId.split('_');
       const action = parts[1]; // nav, first, prev, next, last
@@ -790,11 +799,19 @@ class ShopHandler {
    * @returns {Promise<boolean>} - True if handled
    */
   async handleInventorySelection(interaction, customId) {
-    console.log('DEBUG handleInventorySelection called:', { customId });
     try {
-      console.log('DEBUG deferring update...');
       await interaction.deferUpdate();
-      console.log('DEBUG defer successful');
+    } catch (deferError) {
+      logger.warn('Failed to defer update, interaction may be expired', {
+        customId,
+        userId: interaction.user?.id,
+        error: deferError.message
+      });
+      return true;
+    }
+
+    try {
+      console.log('DEBUG handleInventorySelection called:', { customId });
 
       const userId = interaction.user.id;
       const selectedValue = interaction.values[0];
@@ -848,19 +865,18 @@ class ShopHandler {
 
         // Get subcategory and category info for embed
         const categoriesResult = await shopService.getInventoryCategoriesWithSubcategories(userId);
-        let subcategoryName = 'Sản phẩm';
+        let categoryName = 'Balo của bạn';
 
         if (categoriesResult.success) {
-          for (const category of categoriesResult.categories) {
-            const subcategory = category.subcategories.find(sub => sub._id.toString() === selectedValue);
-            if (subcategory) {
-              subcategoryName = subcategory.name;
-              break;
-            }
+          const category = categoriesResult.categories.find(cat =>
+            cat.subcategories.some(sub => sub._id.toString() === selectedValue)
+          );
+          if (category) {
+            categoryName = category.name;
           }
         }
 
-        const embedData = createInventoryProductEmbed(subcategoryName, products, 1, totalPages);
+        const embedData = createInventoryProductEmbed(categoryName, products, 1, totalPages);
         const navigationButtons = this.createInventoryNavigationButtons(1, totalPages);
 
         // Create subcategory select menu (only if there are multiple subcategories)
