@@ -29,10 +29,6 @@ class ShopRepository {
       const cacheKey = 'shop_categories';
       const cached = shopCache.get(cacheKey);
       if (cached) {
-        logger.debug('Categories served from cache', {
-          module: 'ShopRepository',
-          function: 'getCategories'
-        });
         return { success: true, categories: cached };
       }
 
@@ -70,11 +66,6 @@ class ShopRepository {
       const cacheKey = `shop_subcategories_${categoryId}`;
       const cached = shopCache.get(cacheKey);
       if (cached) {
-        logger.debug('Subcategories served from cache', {
-          module: 'ShopRepository',
-          function: 'getSubcategories',
-          categoryId
-        });
         return { success: true, subcategories: cached };
       }
 
@@ -193,12 +184,7 @@ class ShopRepository {
       const cacheKey = `shop_product_${productCode}`;
       const cached = shopCache.get(cacheKey);
       if (cached) {
-        logger.debug('Product served from cache', {
-          module: 'ShopRepository',
-          function: 'getProductByCode',
-          productCode
-        });
-        return { success: true, product: cached };
+        return cached;
       }
 
       const product = await ShopProduct.findOne({ code: productCode })
@@ -361,8 +347,18 @@ class ShopRepository {
             .replace('${quantity}', quantity)
         }], { session });
 
+        // Debug: Log product info
+        logger.info('Purchase product info', {
+          productId: product._id,
+          productName: product.name,
+          productCode: product.code,
+          hasSubcategoryId: !!product.subcategoryId,
+          module: 'ShopRepository',
+          function: 'executePurchase'
+        });
+
         // Get category and subcategory info
-        const populatedProduct = await ShopProduct.findById(product._id).lean()
+        const populatedProduct = await ShopProduct.findById(product._id)
           .populate({
             path: 'subcategoryId',
             populate: {
@@ -371,8 +367,16 @@ class ShopRepository {
           })
           .lean();
 
-        if (!populatedProduct?.subcategoryId?.categoryId) {
-          throw new Error('Product category/subcategory not found');
+        if (!populatedProduct) {
+          throw new Error(`Product not found: ${product._id}`);
+        }
+
+        if (!populatedProduct.subcategoryId) {
+          throw new Error(`Product has no subcategory: ${product.name} (${product.code})`);
+        }
+
+        if (!populatedProduct.subcategoryId.categoryId) {
+          throw new Error(`Subcategory has no category: ${populatedProduct.subcategoryId.name}`);
         }
 
         // Generate random versions and count them

@@ -70,12 +70,6 @@ class ShopCache {
    */
   delete(key) {
     const deleted = this.cache.delete(key);
-    if (deleted) {
-      logger.debug(`Deleted cache key: ${key}`, {
-        module: 'ShopCache',
-        function: 'delete'
-      });
-    }
     return deleted;
   }
 
