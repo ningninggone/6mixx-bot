@@ -17,4 +17,7 @@ const shopCategorySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Index cho query sort theo position
+shopCategorySchema.index({ position: 1 });
+
 export const ShopCategory = mongoose.model('ShopCategory', shopCategorySchema);

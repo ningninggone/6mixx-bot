@@ -83,31 +83,61 @@ class ShopRepository {
     try {
       const skip = (page - 1) * limit;
 
-      const [products, totalCount] = await Promise.all([
-        ShopProduct.find({ subcategoryId })
-          .select('name code price dailyIncome hasVersions')
-          .sort({ name: 1 })
-          .skip(skip)
-          .limit(limit)
-          .lean(),
-        ShopProduct.countDocuments({ subcategoryId })
+      // Optimized: Single aggregation pipeline instead of 2 queries
+      const result = await ShopProduct.aggregate([
+        // Match products by subcategory
+        { $match: { subcategoryId: new mongoose.Types.ObjectId(subcategoryId) } },
+
+        // Facet to get both items and count in single query
+        {
+          $facet: {
+            // Get paginated items
+            items: [
+              { $sort: { name: 1 } },
+              { $skip: skip },
+              { $limit: limit },
+              {
+                $project: {
+                  name: 1,
+                  code: 1,
+                  price: 1,
+                  dailyIncome: 1,
+                  hasVersions: 1
+                }
+              }
+            ],
+            // Get total count
+            totalCount: [
+              { $count: "count" }
+            ]
+          }
+        },
+
+        // Extract results
+        {
+          $project: {
+            products: '$items',
+            totalItems: { $arrayElemAt: ['$totalCount.count', 0] }
+          }
+        }
       ]);
 
-      const totalPages = Math.ceil(totalCount / limit);
+      const data = result[0] || { products: [], totalItems: 0 };
+      const totalPages = Math.ceil(data.totalItems / limit);
 
-      logger.info(`Retrieved ${products.length} products for subcategory ${subcategoryId} (page ${page}/${totalPages})`, {
+      logger.info(`Retrieved ${data.products.length} products for subcategory ${subcategoryId} (page ${page}/${totalPages})`, {
         module: 'ShopRepository',
         function: 'getProductsBySubcategory',
         subcategoryId,
         page,
         limit,
-        totalItems: totalCount
+        totalItems: data.totalItems
       });
 
       return {
-        products,
+        products: data.products,
         totalPages,
-        totalItems: totalCount,
+        totalItems: data.totalItems,
         currentPage: page
       };
     } catch (error) {

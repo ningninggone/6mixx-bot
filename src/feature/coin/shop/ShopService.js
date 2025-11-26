@@ -175,6 +175,34 @@ class ShopService {
   }
 
   /**
+   * Warm up cache on startup (load frequently accessed data)
+   * @returns {Promise<void>}
+   */
+  async warmCache() {
+    try {
+      logger.info('Starting cache warm-up...', { module: 'ShopService', function: 'warmCache' });
+
+      // Warm categories (always needed)
+      await this.getCategories();
+
+      // Warm subcategories for all categories
+      const categoriesResult = await this.getCategories();
+      if (categoriesResult.success) {
+        for (const category of categoriesResult.categories) {
+          await this.getSubcategories(category._id);
+        }
+      }
+
+      // Warm first page of popular subcategories (optional - can be expensive)
+      // This could be configurable based on usage patterns
+
+      logger.info('Cache warm-up completed', { module: 'ShopService', function: 'warmCache' });
+    } catch (error) {
+      logger.error('Error during cache warm-up', error, { module: 'ShopService', function: 'warmCache' });
+    }
+  }
+
+  /**
    * Get cache statistics
    * @returns {Object} Cache stats
    */
