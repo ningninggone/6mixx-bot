@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { ShopPurchaseItem, ShopPurchase, ShopProduct } from '../../../database/models/index.js';
+import { ShopOrder, ShopProduct } from '../../../database/models/index.js';
 import { logger } from '../../../utils/logger.js';
 
 /**
@@ -8,57 +8,63 @@ import { logger } from '../../../utils/logger.js';
  */
 class ShopService {
   /**
-   * Create a purchase with proper item aggregation
+   * Create a purchase for single product
    * @param {string} userId - Discord user ID
-   * @param {Array} cartItems - Array of { productId, productVersionId?, quantity }
+   * @param {Object} purchaseItem - { productId, productVersionId?, quantity }
    * @returns {Promise<{success: boolean, purchase?: Object, error?: string}>}
    */
-  async createPurchase(userId, cartItems) {
+  async createPurchase(userId, purchaseItem) {
     const session = await mongoose.startSession();
     session.startTransaction();
 
     try {
-      // Calculate total amount
-      let totalAmount = 0;
-      for (const item of cartItems) {
-        const product = await ShopProduct.findById(item.productId);
-        if (!product) {
-          throw new Error(`Product ${item.productId} not found`);
+      // Get product with category/subcategory info
+      const product = await ShopProduct.findById(purchaseItem.productId)
+        .populate({
+          path: 'subcategoryId',
+          populate: { path: 'categoryId' }
+        })
+        .session(session);
+
+      if (!product?.subcategoryId?.categoryId) {
+        throw new Error(`Product ${purchaseItem.productId} category info missing`);
+      }
+
+      // Generate random versions and count them
+      const versionCounts = new Map();
+      for (let i = 0; i < purchaseItem.quantity; i++) {
+        let versionId = null;
+
+        // If product has versions, assign a random version
+        if (product.hasVersions && product.versions?.length > 0) {
+          const randomVersion = product.versions[Math.floor(Math.random() * product.versions.length)];
+          versionId = randomVersion._id.toString();
         }
-        totalAmount += product.price * item.quantity;
+
+        const key = versionId || 'no_version';
+        versionCounts.set(key, (versionCounts.get(key) || 0) + 1);
       }
 
-      // Create ShopPurchase record
-      const purchase = await ShopPurchase.create(
-        [
-          {
-            userId,
-            totalAmount
-          }
-        ],
-        { session }
-      );
-
-      // Group items by productId + productVersionId to aggregate quantities
-      const groupedItems = this.groupPurchaseItems(cartItems);
-
-      // Create ShopPurchaseItem records
-      const purchaseItems = [];
-      for (const item of groupedItems) {
-        const purchaseItem = await ShopPurchaseItem.create(
-          [
-            {
-              purchaseId: purchase[0]._id,
-              productId: item.productId,
-              productVersionId: item.productVersionId || null,
-              quantity: item.quantity
-            }
-          ],
-          { session }
-        );
-
-        purchaseItems.push(purchaseItem[0]);
+      // Create versions array
+      const versions = [];
+      for (const [versionId, count] of versionCounts) {
+        if (versionId !== 'no_version') {
+          versions.push({
+            versionId: versionId,
+            quantity: count
+          });
+        }
       }
+
+      // Create single ShopOrder
+      const order = await ShopOrder.create({
+        userId,
+        categoryId: product.subcategoryId.categoryId._id,
+        subcategoryId: product.subcategoryId._id,
+        productId: purchaseItem.productId,
+        versions: versions,
+        totalAmount: product.price * purchaseItem.quantity
+      }, { session });
 
       await session.commitTransaction();
 
@@ -66,16 +72,18 @@ class ShopService {
         module: 'ShopService',
         function: 'createPurchase',
         userId,
-        purchaseId: purchase[0]._id,
-        totalAmount,
-        itemCount: purchaseItems.length
+        productCode: product.code,
+        quantity: purchaseItem.quantity,
+        totalAmount: product.price * purchaseItem.quantity,
+        versionCount: versions.length
       });
 
       return {
         success: true,
         purchase: {
-          ...purchase[0].toObject(),
-          items: purchaseItems
+          id: order._id,
+          totalAmount: product.price * purchaseItem.quantity,
+          order: order
         }
       };
     } catch (error) {
@@ -133,66 +141,54 @@ class ShopService {
     try {
       logger.info('Getting user purchases', { userId });
 
-      // Get all purchase items for user with full details in single query
-      const purchaseItems = await ShopPurchaseItem.find()
+      // Get all orders for user with full details
+      const orders = await ShopOrder.find({ userId })
         .populate({
-          path: 'purchaseId',
-          match: { userId: userId },
-          select: 'createdAt'
+          path: 'categoryId',
+          select: 'name position'
+        })
+        .populate({
+          path: 'subcategoryId',
+          select: 'name position'
         })
         .populate({
           path: 'productId',
-          populate: {
-            path: 'subcategoryId',
-            select: 'name position',
-            populate: {
-              path: 'categoryId',
-              select: 'name position'
-            }
-          }
+          select: 'name code price'
         })
-        .populate('productVersionId', 'versionName')
-        .sort({ 'purchaseId.createdAt': -1 })
+        .populate('versions.versionId', 'versionName')
+        .sort({ createdAt: -1 })
         .lean();
 
-      logger.info(`Found ${purchaseItems.length} total purchase items`, { userId });
+      logger.info(`Found ${orders.length} orders for user`, { userId });
 
-      // Filter out items where purchase doesn't belong to user
-      const userPurchaseItems = purchaseItems.filter(item => item.purchaseId);
-
-      logger.info(`After filtering: ${userPurchaseItems.length} user purchase items`, { userId });
-
-      if (!userPurchaseItems || userPurchaseItems.length === 0) {
+      if (!orders || orders.length === 0) {
         logger.info('No purchases found for user', { userId });
         return { success: true, purchases: [] };
       }
 
-      // Process items efficiently without N+1 queries
-      const purchaseDetails = userPurchaseItems
-        .filter(item => item.productId && item.purchaseId)
-        .map(item => {
-          const product = item.productId;
-          const subcategory = product.subcategoryId;
-          const category = subcategory?.categoryId;
-
-          return {
-            purchaseId: item.purchaseId._id,
-            productId: product._id,
-            productCode: product.code,
-            productName: product.name,
-            category: category?.name || 'Unknown',
-            subcategory: subcategory?.name || 'Unknown',
-            categoryPosition: category?.position || 0,
-            subcategoryPosition: subcategory?.position || 0,
-            quantity: item.quantity,
-            price: product.price || 0,
-            totalPrice: (product.price || 0) * item.quantity,
-            versionId: item.productVersionId?._id,
-            versionName: item.productVersionId?.versionName || null,
-            purchasedAt: item.purchaseId.createdAt,
-            dailyIncome: product.dailyIncome
-          };
-        });
+      // Process orders to extract purchase details
+      const purchaseDetails = [];
+      for (const order of orders) {
+        for (const version of order.versions) {
+          purchaseDetails.push({
+            orderId: order._id,
+            productId: order.productId._id,
+            productCode: order.productId.code,
+            productName: order.productId.name,
+            category: order.categoryId?.name || 'Unknown',
+            subcategory: order.subcategoryId?.name || 'Unknown',
+            categoryPosition: order.categoryId?.position || 0,
+            subcategoryPosition: order.subcategoryId?.position || 0,
+            quantity: version.quantity,
+            price: order.productId.price || 0,
+            totalPrice: (order.productId.price || 0) * version.quantity,
+            versionId: version.versionId?._id,
+            versionName: version.versionId?.versionName || null,
+            purchasedAt: order.createdAt,
+            dailyIncome: order.productId.dailyIncome
+          });
+        }
+      }
 
       logger.info(`Returning ${purchaseDetails.length} purchase details`, { userId });
 

@@ -590,9 +590,10 @@ export default {
             const quantity = parseInt(parts[4]);
 
             // Import required models
-            const { ShopProduct, ShopProductVersion, ShopPurchase, User } = await import(
+            const { ShopProduct, ShopProductVersion, ShopOrder, User } = await import(
               '../database/models/index.js'
             );
+            const mongoose = (await import('mongoose')).default;
 
             // Get product
             const product = await ShopProduct.findOne({ code: productCode });
@@ -755,43 +756,29 @@ export default {
             }
 
             // Start transaction
-            const session = await ShopPurchase.startSession();
+            const session = await mongoose.startSession();
             session.startTransaction();
 
             try {
-              // Prepare cart items for proper aggregation
-              const cartItems = [];
+              // Create purchase item for single product
+              const purchaseItem = {
+                productId: product._id,
+                quantity: quantity
+              };
 
+              // If has versions, add selected versions info (ShopService will handle random assignment)
               if (hasVersions && selectedVersions.length > 0) {
-                // Group versions by versionId for quantity aggregation
-                const versionGroups = {};
-                selectedVersions.forEach(version => {
-                  const key = version._id.toString();
-                  versionGroups[key] = (versionGroups[key] || 0) + 1;
-                });
-
-                // Create cart items grouped by version
-                Object.entries(versionGroups).forEach(([versionId, qty]) => {
-                  cartItems.push({
-                    productId: product._id,
-                    productVersionId: versionId,
-                    quantity: qty
-                  });
-                });
-              } else {
-                // No versions, single cart item
-                cartItems.push({
-                  productId: product._id,
-                  productVersionId: null,
-                  quantity: quantity
-                });
+                // Just indicate that this product has selected versions
+                // ShopService.createPurchase will handle the random assignment based on available versions
+                purchaseItem.hasSelectedVersions = true;
+                purchaseItem.selectedVersionCount = selectedVersions.length;
               }
 
               // Create purchase using ShopService
               const { shopService } = await import('../commands/coin/services/index.js');
               const purchaseResult = await shopService.createPurchase(
                 interaction.user.id,
-                cartItems
+                purchaseItem
               );
 
               if (!purchaseResult.success) {

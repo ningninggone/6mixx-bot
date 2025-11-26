@@ -8,8 +8,7 @@ export { ShopCategory } from './ShopCategory.js';
 export { ShopSubcategory } from './ShopSubcategory.js';
 export { ShopProduct } from './ShopProduct.js';
 export { ShopProductVersion } from './ShopProductVersion.js';
-export { ShopPurchase } from './ShopPurchase.js';
-export { ShopPurchaseItem } from './ShopPurchaseItem.js';
+export { ShopOrder } from './ShopOrder.js';
 
 // Coin System Models
 export { CoinTransaction } from './CoinTransaction.js';

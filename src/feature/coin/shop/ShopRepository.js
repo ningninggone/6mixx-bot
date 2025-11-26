@@ -10,8 +10,7 @@ import { ShopCategory } from '../../../database/models/ShopCategory.js';
 import { ShopSubcategory } from '../../../database/models/ShopSubcategory.js';
 import { ShopProduct } from '../../../database/models/ShopProduct.js';
 import { ShopProductVersion } from '../../../database/models/ShopProductVersion.js';
-import { ShopPurchase } from '../../../database/models/ShopPurchase.js';
-import { ShopPurchaseItem } from '../../../database/models/ShopPurchaseItem.js';
+import { ShopOrder } from '../../../database/models/ShopOrder.js';
 import { SHOP_CONFIG } from './config.js';
 import { logger } from '../../../shared/utils/logger.js';
 
@@ -305,49 +304,59 @@ class ShopRepository {
             .replace('${quantity}', quantity)
         }], { session });
 
-        // Create shop purchase record
-        const shopPurchase = await ShopPurchase.create([{
-          userId,
-          totalAmount: totalCost
-        }], { session });
+        // Get category and subcategory info
+        const populatedProduct = await ShopProduct.findById(product._id)
+          .populate({
+            path: 'subcategoryId',
+            populate: {
+              path: 'categoryId'
+            }
+          })
+          .lean();
 
-        // Create shop purchase items (grouped by version)
-        const versionCounts = new Map();
+        if (!populatedProduct?.subcategoryId?.categoryId) {
+          throw new Error('Product category/subcategory not found');
+        }
 
         // Generate random versions and count them
+        const versionCounts = new Map();
         for (let i = 0; i < quantity; i++) {
-          let productVersionId = null;
+          let versionId = null;
 
           // If product has versions, assign a random version
           if (product.hasVersions && allVersions.length > 0) {
             const randomVersion = allVersions[Math.floor(Math.random() * allVersions.length)];
-            productVersionId = randomVersion._id.toString();
+            versionId = randomVersion._id.toString();
           }
 
-          const key = productVersionId || 'no_version';
+          const key = versionId || 'no_version';
           versionCounts.set(key, (versionCounts.get(key) || 0) + 1);
         }
 
-        // Create purchase items grouped by version
-        const purchaseItemPromises = [];
+        // Create versions array
+        const orderVersions = [];
         for (const [versionId, count] of versionCounts) {
-          const productVersionId = versionId === 'no_version' ? null : versionId;
-
-          purchaseItemPromises.push(
-            ShopPurchaseItem.create([{
-              purchaseId: shopPurchase[0]._id,
-              productId: product._id,
-              productVersionId,
+          if (versionId !== 'no_version') {
+            orderVersions.push({
+              versionId: versionId,
               quantity: count
-            }], { session })
-          );
+            });
+          }
         }
 
-        await Promise.all(purchaseItemPromises);
+        // Create shop order with denormalized data
+        const shopOrder = await ShopOrder.create({
+          userId,
+          categoryId: populatedProduct.subcategoryId.categoryId._id,
+          subcategoryId: populatedProduct.subcategoryId._id,
+          productId: product._id,
+          versions: orderVersions,
+          totalAmount: totalCost
+        }, { session });
 
         result = {
           transactionId: transaction[0]._id.toString(),
-          purchaseId: shopPurchase[0]._id.toString(),
+          orderId: shopOrder._id.toString(),
           newBalance: userUpdate.coins,
           dailyIncomeIncrease,
           newDailyIncome: userUpdate.dailyIncome
@@ -409,72 +418,44 @@ class ShopRepository {
         throw new Error('User ID is required');
       }
 
-      // Aggregate pipeline to get categories with user's products
-      const categories = await ShopPurchaseItem.aggregate([
-        // Match user's purchase items
+      // Query from ShopOrder (denormalized - no joins needed!)
+      const categories = await ShopOrder.aggregate([
+        // Match user's orders
+        { $match: { userId } },
+
+        // Unwind versions array to count quantities
+        { $unwind: '$versions' },
+
+        // Group by category
         {
-          $lookup: {
-            from: 'shoppurchases',
-            localField: 'purchaseId',
-            foreignField: '_id',
-            as: 'purchase'
+          $group: {
+            _id: '$categoryId',
+            name: { $first: '$categoryId' }, // Will be populated
+            position: { $first: '$categoryId' }, // Will be populated
+            productCount: { $sum: '$versions.quantity' },
+            subcategoryIds: { $addToSet: '$subcategoryId' }
           }
         },
-        { $unwind: '$purchase' },
-        { $match: { 'purchase.userId': userId } },
 
-        // Join with product to get subcategoryId
-        {
-          $lookup: {
-            from: 'shopproducts',
-            localField: 'productId',
-            foreignField: '_id',
-            as: 'product'
-          }
-        },
-        { $unwind: '$product' },
-
-        // Join with subcategory to get categoryId
-        {
-          $lookup: {
-            from: 'shopsubcategories',
-            localField: 'product.subcategoryId',
-            foreignField: '_id',
-            as: 'subcategory'
-          }
-        },
-        { $unwind: '$subcategory' },
-
-        // Join with category
+        // Populate category info
         {
           $lookup: {
             from: 'shopcategories',
-            localField: 'subcategory.categoryId',
+            localField: '_id',
             foreignField: '_id',
             as: 'category'
           }
         },
         { $unwind: '$category' },
 
-        // Group by category to count products
-        {
-          $group: {
-            _id: '$category._id',
-            name: { $first: '$category.name' },
-            position: { $first: '$category.position' },
-            productCount: { $sum: '$quantity' },
-            subcategoryCount: {
-              $addToSet: '$subcategory._id'
-            }
-          }
-        },
+        // Final projection
         {
           $project: {
-            _id: 1,
-            name: 1,
-            position: 1,
+            _id: '$category._id',
+            name: '$category.name',
+            position: '$category.position',
             productCount: 1,
-            subcategoryCount: { $size: '$subcategoryCount' }
+            subcategoryCount: { $size: '$subcategoryIds' }
           }
         },
 
@@ -505,52 +486,42 @@ class ShopRepository {
         throw new Error('User ID and Category ID are required');
       }
 
-      // Aggregate pipeline to get subcategories with user's products in category
-      const subcategories = await ShopPurchaseItem.aggregate([
-        // Match user's purchase items
+      // Query from ShopOrder (super fast - no joins!)
+      const subcategories = await ShopOrder.aggregate([
+        // Match user's orders in specific category
+        { $match: { userId, categoryId: new mongoose.Types.ObjectId(categoryId) } },
+
+        // Unwind versions to count quantities
+        { $unwind: '$versions' },
+
+        // Group by subcategory
         {
-          $lookup: {
-            from: 'shoppurchases',
-            localField: 'purchaseId',
-            foreignField: '_id',
-            as: 'purchase'
+          $group: {
+            _id: '$subcategoryId',
+            name: { $first: '$subcategoryId' }, // Will be populated
+            position: { $first: '$subcategoryId' }, // Will be populated
+            productCount: { $sum: '$versions.quantity' }
           }
         },
-        { $unwind: '$purchase' },
-        { $match: { 'purchase.userId': userId } },
 
-        // Join with product to get subcategoryId
-        {
-          $lookup: {
-            from: 'shopproducts',
-            localField: 'productId',
-            foreignField: '_id',
-            as: 'product'
-          }
-        },
-        { $unwind: '$product' },
-
-        // Join with subcategory
+        // Populate subcategory info
         {
           $lookup: {
             from: 'shopsubcategories',
-            localField: 'product.subcategoryId',
+            localField: '_id',
             foreignField: '_id',
             as: 'subcategory'
           }
         },
         { $unwind: '$subcategory' },
 
-        // Filter by categoryId
-        { $match: { 'subcategory.categoryId': new mongoose.Types.ObjectId(categoryId) } },
-
-        // Group by subcategory to count products
+        // Final projection
         {
-          $group: {
+          $project: {
             _id: '$subcategory._id',
-            name: { $first: '$subcategory.name' },
-            position: { $first: '$subcategory.position' },
-            productCount: { $sum: '$quantity' }
+            name: '$subcategory.name',
+            position: '$subcategory.position',
+            productCount: 1
           }
         },
 
@@ -586,80 +557,51 @@ class ShopRepository {
 
       const skip = (page - 1) * limit;
 
-      // First, get all user's products in this subcategory with version counts
-      const productsWithVersions = await ShopPurchaseItem.aggregate([
-        // Match user's purchase items
+      // Query from ShopOrder with pagination (much simpler!)
+      const productsWithVersions = await ShopOrder.aggregate([
+        // Match user's orders in specific subcategory
+        { $match: { userId, subcategoryId: new mongoose.Types.ObjectId(subcategoryId) } },
+
+        // Unwind versions
+        { $unwind: '$versions' },
+
+        // Group by product to collect versions
         {
-          $lookup: {
-            from: 'shoppurchases',
-            localField: 'purchaseId',
-            foreignField: '_id',
-            as: 'purchase'
+          $group: {
+            _id: '$productId',
+            product: { $first: '$productId' }, // Will be populated
+            versions: {
+              $push: {
+                versionId: '$versions.versionId',
+                quantity: '$versions.quantity'
+              }
+            },
+            totalQuantity: { $sum: '$versions.quantity' }
           }
         },
-        { $unwind: '$purchase' },
-        { $match: { 'purchase.userId': userId } },
 
-        // Join with product
+        // Populate product info
         {
           $lookup: {
             from: 'shopproducts',
-            localField: 'productId',
+            localField: '_id',
             foreignField: '_id',
             as: 'product'
           }
         },
         { $unwind: '$product' },
 
-        // Filter by subcategoryId
-        { $match: { 'product.subcategoryId': new mongoose.Types.ObjectId(subcategoryId) } },
-
-        // Optional: Join with product version to get version name
+        // Populate version info
         {
           $lookup: {
             from: 'shopproductversions',
-            localField: 'productVersionId',
+            localField: 'versions.versionId',
             foreignField: '_id',
-            as: 'version'
-          }
-        },
-        {
-          $unwind: {
-            path: '$version',
-            preserveNullAndEmptyArrays: true
+            as: 'versionDetails'
           }
         },
 
-        // Group by product and version to count quantities
-        {
-          $group: {
-            _id: {
-              productId: '$product._id',
-              productVersionId: '$productVersionId'
-            },
-            product: { $first: '$product' },
-            version: { $first: '$version' },
-            totalQuantity: { $sum: '$quantity' }
-          }
-        },
-
-        // Group by product to collect all versions
-        {
-          $group: {
-            _id: '$product._id',
-            product: { $first: '$product' },
-            versions: {
-              $push: {
-                versionId: '$_id.productVersionId',
-                versionName: '$version.versionName',
-                quantity: '$totalQuantity'
-              }
-            },
-            totalQuantity: { $sum: '$totalQuantity' }
-          }
-        },
-
-        // Add computed fields
+        // Merge version details
         {
           $project: {
             _id: '$product._id',
@@ -668,6 +610,35 @@ class ShopRepository {
             price: '$product.price',
             dailyIncome: '$product.dailyIncome',
             hasVersions: '$product.hasVersions',
+            versions: {
+              $map: {
+                input: '$versions',
+                as: 'v',
+                in: {
+                  versionId: '$$v.versionId',
+                  quantity: '$$v.quantity',
+                  versionName: {
+                    $arrayElemAt: [
+                      '$versionDetails.versionName',
+                      { $indexOfArray: ['$versionDetails._id', '$$v.versionId'] }
+                    ]
+                  }
+                }
+              }
+            },
+            totalQuantity: 1
+          }
+        },
+
+        // Filter out null versions if any
+        {
+          $project: {
+            _id: 1,
+            name: 1,
+            code: 1,
+            price: 1,
+            dailyIncome: 1,
+            hasVersions: 1,
             versions: {
               $filter: {
                 input: '$versions',

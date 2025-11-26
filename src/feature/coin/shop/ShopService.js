@@ -349,7 +349,7 @@ class ShopService {
           quantity,
           totalCost,
           transactionId: purchaseResult.transactionId,
-          purchaseId: purchaseResult.purchaseId,
+          orderId: purchaseResult.orderId,
           newBalance: purchaseResult.newBalance,
           allVersions,
           dailyIncomeIncrease: purchaseResult.dailyIncomeIncrease || 0,
