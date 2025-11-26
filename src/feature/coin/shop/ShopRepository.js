@@ -353,7 +353,7 @@ class ShopRepository {
             subcategoryId: populatedProduct.subcategoryId._id,
             productId: product._id,
             versions: orderVersions,
-            totalAmount: totalCost
+            totalAmount: Math.round(totalCost)
           }], { session });
 
           logger.info('ShopOrder created successfully', {

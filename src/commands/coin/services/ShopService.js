@@ -63,7 +63,7 @@ class ShopService {
         subcategoryId: product.subcategoryId._id,
         productId: purchaseItem.productId,
         versions: versions,
-        totalAmount: product.price * purchaseItem.quantity
+        totalAmount: Math.round(product.price * purchaseItem.quantity)
       }, { session });
 
       await session.commitTransaction();
@@ -74,7 +74,7 @@ class ShopService {
         userId,
         productCode: product.code,
         quantity: purchaseItem.quantity,
-        totalAmount: product.price * purchaseItem.quantity,
+        totalAmount: Math.round(product.price * purchaseItem.quantity),
         versionCount: versions.length
       });
 
@@ -82,7 +82,7 @@ class ShopService {
         success: true,
         purchase: {
           id: order._id,
-          totalAmount: product.price * purchaseItem.quantity,
+          totalAmount: Math.round(product.price * purchaseItem.quantity),
           order: order
         }
       };

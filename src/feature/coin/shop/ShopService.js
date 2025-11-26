@@ -255,7 +255,7 @@ class ShopService {
 
       // Calculate costs
       const price = product.price || 0;
-      const totalCost = price * quantity;
+      const totalCost = Math.round(price * quantity);
 
       // Get user balance
       const balanceResult = await shopRepository.getUserBalance(userId);
