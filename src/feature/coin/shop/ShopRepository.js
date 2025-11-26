@@ -129,7 +129,7 @@ class ShopRepository {
   async getProductByCode(productCode) {
     try {
       const product = await ShopProduct.findOne({ code: productCode })
-        .select('name code price description imageUrl hasVersions subcategoryId')
+        .select('name code price description imageUrl dailyIncome hasVersions subcategoryId')
         .lean();
 
       if (product) {
@@ -239,10 +239,24 @@ class ShopRepository {
       let result = null;
 
       await session.withTransaction(async () => {
-        // Deduct coins from user
+        // Get current user data
+        const currentUser = await User.findOne({ userId }).select('coins dailyIncome').lean();
+        if (!currentUser) {
+          throw new Error('USER_NOT_FOUND');
+        }
+
+        // Calculate daily income increase
+        const dailyIncomeIncrease = (product.dailyIncome || 0) * quantity;
+
+        // Deduct coins and add daily income from user
         const userUpdate = await User.findOneAndUpdate(
           { userId, coins: { $gte: totalCost } },
-          { $inc: { coins: -totalCost } },
+          {
+            $inc: {
+              coins: -totalCost,
+              dailyIncome: dailyIncomeIncrease
+            }
+          },
           { session, new: true }
         );
 
@@ -263,8 +277,19 @@ class ShopRepository {
 
         result = {
           transactionId: transaction[0]._id.toString(),
-          newBalance: userUpdate.coins
+          newBalance: userUpdate.coins,
+          dailyIncomeIncrease,
+          newDailyIncome: userUpdate.dailyIncome
         };
+
+        logger.info('Purchase result data', {
+          userId,
+          dailyIncomeIncrease,
+          newDailyIncome: userUpdate.dailyIncome,
+          currentUserDailyIncome: currentUser.dailyIncome,
+          module: 'ShopRepository',
+          function: 'executePurchase'
+        });
       });
 
       logger.info('Shop purchase transaction completed successfully', {

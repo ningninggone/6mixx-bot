@@ -259,7 +259,9 @@ class ShopService {
           totalCost,
           transactionId: purchaseResult.transactionId,
           newBalance: purchaseResult.newBalance,
-          allVersions
+          allVersions,
+          dailyIncomeIncrease: purchaseResult.dailyIncomeIncrease || 0,
+          newDailyIncome: purchaseResult.newDailyIncome || 0
         }
       };
     } catch (error) {

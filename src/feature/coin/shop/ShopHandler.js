@@ -477,7 +477,15 @@ class ShopHandler {
       const result = await shopService.executePurchase(userId, productCode, quantity);
 
       if (result.success) {
-        const { product, quantity: qty, totalCost, newBalance, allVersions } = result.data;
+        const { product, quantity: qty, totalCost, newBalance, allVersions, dailyIncomeIncrease, newDailyIncome } = result.data;
+
+        console.log('DEBUG ShopHandler - received:', {
+          productName: product.name,
+          quantity: qty,
+          dailyIncomeIncrease,
+          newDailyIncome,
+          allVersionsCount: allVersions?.length
+        });
 
         // If product has versions, start with "Đang mở túi mù..." field
         let initialRevealedVersions = [];
@@ -488,7 +496,7 @@ class ShopHandler {
         }
 
         // Create initial success embed with versions field if applicable
-        const initialSuccessEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, initialRevealedVersions, isInitialRevealing);
+        const initialSuccessEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, initialRevealedVersions, isInitialRevealing, dailyIncomeIncrease, newDailyIncome);
 
         await interaction.editReply({
           embeds: [initialSuccessEmbed],
@@ -518,7 +526,7 @@ class ShopHandler {
             }
 
             // Update embed with revealed versions
-            const updatedEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, revealedVersions, i < qty - 1);
+            const updatedEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, revealedVersions, i < qty - 1, dailyIncomeIncrease, newDailyIncome);
 
             await interaction.editReply({
               embeds: [updatedEmbed],

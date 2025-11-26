@@ -217,7 +217,7 @@ export function createShopProductEmbed(product, versions = []) {
  * @param {number} newBalance - Balance after purchase
  * @returns {Object} Embed data
  */
-export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalance, newBalance) {
+export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalance, newBalance, dailyIncomeIncrease = 0) {
   const emoji = MIXXCOIN_EMOJI;
 
   return {
@@ -232,6 +232,11 @@ export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalan
       {
         name: 'Thành tiền',
         value: `**${totalCost.toLocaleString()}** ${emoji}`,
+        inline: false
+      },
+      {
+        name: 'Thu nhập sẽ tăng thêm',
+        value: `**+${dailyIncomeIncrease.toLocaleString()}** ${emoji}`,
         inline: false
       },
       {
@@ -260,7 +265,7 @@ export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalan
  * @param {number} newBalance - Balance after purchase
  * @returns {Object} Embed data
  */
-export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, selectedVersion = null, revealedVersions = [], isRevealing = false) {
+export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, selectedVersion = null, revealedVersions = [], isRevealing = false, dailyIncomeIncrease = 0, newDailyIncome = 0) {
   const emoji = MIXXCOIN_EMOJI;
 
   let description = SHOP_MESSAGES.BUY.SUCCESS_DESCRIPTION(product.name, quantity, totalCost, emoji);
@@ -275,14 +280,10 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
       value: `${selectedVersion.versionName} (x${quantity})`,
       inline: false
     });
-  } else if (revealedVersions || isRevealing) {
+  } else if (revealedVersions && revealedVersions.length > 0) {
     // New sequential reveal display (like old buy system)
     const fieldName = isRevealing ? 'Đang bóc túi mù...' : 'Các phiên bản nhận được';
-    let versionValue = '';
-
-    if (revealedVersions && revealedVersions.length > 0) {
-      versionValue = revealedVersions.join('\n');
-    }
+    const versionValue = revealedVersions.join('\n');
 
     fields.push({
       name: fieldName,
@@ -292,18 +293,29 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
   }
 
   // Add other fields
-  fields.push(
-    {
-      name: 'Phí mua hàng',
-      value: `**${totalCost.toLocaleString()}** ${emoji}`,
-      inline: false
-    },
-    {
-      name: 'Số dư hiện tại',
-      value: `**${newBalance.toLocaleString()}** ${emoji}`,
-      inline: false
-    }
-  );
+    // Add common fields
+    fields.push(
+      {
+        name: 'Phí mua hàng',
+        value: `**${totalCost.toLocaleString()}** ${emoji}`,
+        inline: false
+      },
+      {
+        name: 'Số dư hiện tại',
+        value: `**${newBalance.toLocaleString()}** ${emoji}`,
+        inline: false
+      },
+      {
+        name: 'Thu nhập tăng thêm',
+        value: `**+${dailyIncomeIncrease.toLocaleString()}** ${emoji}`,
+        inline: false
+      },
+      {
+        name: 'Thu nhập hiện tại',
+        value: `**${newDailyIncome.toLocaleString()}** ${emoji}`,
+        inline: false
+      }
+    );
 
   return {
     title: SHOP_MESSAGES.BUY.SUCCESS_TITLE,
