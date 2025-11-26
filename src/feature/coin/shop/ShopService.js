@@ -540,6 +540,40 @@ class ShopService {
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
+
+  /**
+   * Get inventory products for user in category (across all subcategories)
+   * @param {string} userId - User ID
+   * @param {string} categoryId - Category ID
+   * @param {number} page - Page number
+   * @param {number} limit - Items per page
+   * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
+   */
+  async getInventoryProductsByCategory(userId, categoryId, page = 1, limit = 10) {
+    try {
+      if (!userId || !categoryId) {
+        return { success: false, error: 'INVALID_PARAMETERS' };
+      }
+
+      const result = await shopRepository.getInventoryProductsByCategory(userId, categoryId, page, limit);
+
+      return {
+        success: true,
+        data: result
+      };
+    } catch (error) {
+      logger.error('Error in getInventoryProductsByCategory service', error, {
+        module: 'ShopService',
+        function: 'getInventoryProductsByCategory',
+        userId,
+        categoryId,
+        page,
+        limit
+      });
+
+      return { success: false, error: 'DATABASE_ERROR' };
+    }
+  }
 }
 
 export const shopService = new ShopService();

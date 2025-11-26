@@ -665,106 +665,97 @@ class ShopRepository {
       const skip = (page - 1) * limit;
 
       // Query from ShopOrder with pagination (much simpler!)
-      const productsWithVersions = await ShopOrder.aggregate([
-        // Match user's orders in specific subcategory
-        { $match: { userId, subcategoryId: new mongoose.Types.ObjectId(subcategoryId) } },
+      console.log('DEBUG getInventoryProducts:', {
+        userId,
+        subcategoryId,
+        subcategoryIdType: typeof subcategoryId
+      });
 
-        // Unwind versions
-        { $unwind: '$versions' },
+      // Get all orders for this subcategory (both with and without versions)
+      const orders = await ShopOrder.find({
+        userId,
+        subcategoryId: new mongoose.Types.ObjectId(subcategoryId)
+      }).populate('productId').lean();
 
-        // Group by product to collect versions
-        {
-          $group: {
-            _id: '$productId',
-            product: { $first: '$productId' }, // Will be populated
-            versions: {
-              $push: {
-                versionId: '$versions.versionId',
-                quantity: '$versions.quantity'
-              }
-            },
-            totalQuantity: { $sum: '$versions.quantity' }
+      console.log('DEBUG orders found for subcategory:', orders.length);
+
+      // Process orders to create product entries
+      const productMap = new Map();
+
+      for (const order of orders) {
+        const productId = order.productId._id.toString();
+
+        if (!productMap.has(productId)) {
+          productMap.set(productId, {
+            _id: order.productId._id,
+            name: order.productId.name,
+            code: order.productId.code,
+            price: order.productId.price,
+            dailyIncome: order.productId.dailyIncome,
+            hasVersions: order.productId.hasVersions,
+            totalQuantity: 0,
+            versions: []
+          });
+        }
+
+        const product = productMap.get(productId);
+        product.totalQuantity += order.totalQuantity;
+
+        // Add versions from this order
+        if (order.versions && order.versions.length > 0) {
+          for (const version of order.versions) {
+            product.versions.push({
+              versionId: version.versionId,
+              quantity: version.quantity
+            });
           }
-        },
+        } else if (order.totalQuantity > 0) {
+          // For orders without versions, add a null version entry
+          product.versions.push({
+            versionId: null,
+            quantity: order.totalQuantity
+          });
+        }
+      }
 
-        // Populate product info
-        {
-          $lookup: {
-            from: 'shopproducts',
-            localField: '_id',
-            foreignField: '_id',
-            as: 'product'
+      // Convert to array and populate version names if needed
+      const productsWithVersions = Array.from(productMap.values());
+
+      // Populate version names for products that have versions
+      for (const product of productsWithVersions) {
+        if (product.hasVersions && product.versions.some(v => v.versionId)) {
+          const versionIds = product.versions
+            .filter(v => v.versionId)
+            .map(v => v.versionId);
+
+          if (versionIds.length > 0) {
+            const versionDocs = await ShopProductVersion.find({
+              _id: { $in: versionIds }
+            }).select('versionName').lean();
+
+            const versionMap = new Map(
+              versionDocs.map(v => [v._id.toString(), v.versionName])
+            );
+
+            // Update versions with names
+            product.versions = product.versions.map(v => ({
+              ...v,
+              versionName: v.versionId ? versionMap.get(v.versionId.toString()) : null
+            }));
           }
-        },
-        { $unwind: '$product' },
-
-        // Populate version info
-        {
-          $lookup: {
-            from: 'shopproductversions',
-            localField: 'versions.versionId',
-            foreignField: '_id',
-            as: 'versionDetails'
-          }
-        },
-
-        // Merge version details
-        {
-          $project: {
-            _id: '$product._id',
-            name: '$product.name',
-            code: '$product.code',
-            price: '$product.price',
-            dailyIncome: '$product.dailyIncome',
-            hasVersions: '$product.hasVersions',
-            versions: {
-              $map: {
-                input: '$versions',
-                as: 'v',
-                in: {
-                  versionId: '$$v.versionId',
-                  quantity: '$$v.quantity',
-                  versionName: {
-                    $arrayElemAt: [
-                      '$versionDetails.versionName',
-                      { $indexOfArray: ['$versionDetails._id', '$$v.versionId'] }
-                    ]
-                  }
-                }
-              }
-            },
-            totalQuantity: 1
-          }
-        },
-
-        // Filter out null versions if any
-        {
-          $project: {
-            _id: 1,
-            name: 1,
-            code: 1,
-            price: 1,
-            dailyIncome: 1,
-            hasVersions: 1,
-            versions: {
-              $filter: {
-                input: '$versions',
-                as: 'version',
-                cond: { $ne: ['$$version.versionId', null] }
-              }
-            },
-            totalQuantity: 1
-          }
-        },
-
-        // Sort by name
-        { $sort: { name: 1 } }
-      ]);
+        }
+      }
 
       // Apply pagination
       const totalProducts = productsWithVersions.length;
       const totalPages = Math.ceil(totalProducts / limit);
       const paginatedProducts = productsWithVersions.slice(skip, skip + limit);
+
+      console.log('DEBUG getInventoryProducts result:', {
+        foundProducts: totalProducts,
+        subcategoryId,
+        userId
+      });
 
       return {
         products: paginatedProducts,
@@ -788,6 +779,125 @@ class ShopRepository {
     }
   }
 
+  /**
+   * Get inventory products for user in category (across all subcategories)
+   * @param {string} userId - User ID
+   * @param {string} categoryId - Category ID
+   * @param {number} page - Page number
+   * @param {number} limit - Items per page
+   * @returns {Promise<Object>} Paginated products result
+   */
+  async getInventoryProductsByCategory(userId, categoryId, page = 1, limit = 10) {
+    try {
+      if (!userId || !categoryId) {
+        throw new Error('User ID and Category ID are required');
+      }
+
+      const skip = (page - 1) * limit;
+
+      // Get all orders for this category (across all subcategories)
+      const orders = await ShopOrder.find({
+        userId,
+        categoryId: new mongoose.Types.ObjectId(categoryId)
+      }).populate('productId').lean();
+
+      console.log(`DEBUG getInventoryProductsByCategory: Found ${orders.length} orders for category`);
+
+      // Process orders to create product entries
+      const productMap = new Map();
+
+      for (const order of orders) {
+        const productId = order.productId._id.toString();
+
+        if (!productMap.has(productId)) {
+          productMap.set(productId, {
+            _id: order.productId._id,
+            name: order.productId.name,
+            code: order.productId.code,
+            price: order.productId.price,
+            dailyIncome: order.productId.dailyIncome,
+            hasVersions: order.productId.hasVersions,
+            totalQuantity: 0,
+            versions: []
+          });
+        }
+
+        const product = productMap.get(productId);
+        product.totalQuantity += order.totalQuantity;
+
+        // Add versions from this order
+        if (order.versions && order.versions.length > 0) {
+          for (const version of order.versions) {
+            product.versions.push({
+              versionId: version.versionId,
+              quantity: version.quantity
+            });
+          }
+        } else if (order.totalQuantity > 0) {
+          // For orders without versions, add a null version entry
+          product.versions.push({
+            versionId: null,
+            quantity: order.totalQuantity
+          });
+        }
+      }
+
+      // Convert to array and populate version names if needed
+      const productsWithVersions = Array.from(productMap.values());
+
+      // Populate version names for products that have versions
+      for (const product of productsWithVersions) {
+        if (product.hasVersions && product.versions.some(v => v.versionId)) {
+          const versionIds = product.versions
+            .filter(v => v.versionId)
+            .map(v => v.versionId);
+
+          if (versionIds.length > 0) {
+            const versionDocs = await ShopProductVersion.find({
+              _id: { $in: versionIds }
+            }).select('versionName').lean();
+
+            const versionMap = new Map(
+              versionDocs.map(v => [v._id.toString(), v.versionName])
+            );
+
+            // Update versions with names
+            product.versions = product.versions.map(v => ({
+              ...v,
+              versionName: v.versionId ? versionMap.get(v.versionId.toString()) : null
+            }));
+          }
+        }
+      }
+
+      // Apply pagination
+      const totalProducts = productsWithVersions.length;
+      const totalPages = Math.ceil(totalProducts / limit);
+      const paginatedProducts = productsWithVersions.slice(skip, skip + limit);
+
+      console.log(`DEBUG getInventoryProductsByCategory result: ${totalProducts} products, page ${page}/${totalPages}`);
+
+      return {
+        products: paginatedProducts,
+        currentPage: page,
+        totalPages,
+        totalProducts,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1
+      };
+
+    } catch (error) {
+      logger.error('Error getting inventory products by category', error, {
+        module: 'ShopRepository',
+        function: 'getInventoryProductsByCategory',
+        userId,
+        categoryId,
+        page,
+        limit
+      });
+      throw error;
+    }
+  }
 }
 
 export const shopRepository = new ShopRepository();

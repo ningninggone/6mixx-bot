@@ -28,7 +28,7 @@ class ShopService {
 
       if (!product?.subcategoryId?.categoryId) {
         throw new Error(`Product ${purchaseItem.productId} category info missing`);
-      }
+        }
 
       console.log('DEBUG ShopService - Product info:', {
         productId: purchaseItem.productId,
@@ -54,23 +54,29 @@ class ShopService {
         versionCounts.set(key, (versionCounts.get(key) || 0) + 1);
       }
 
-      // Create versions array - include even if no versions (for products without versions)
+      // Create versions array - always include at least one entry
       const versions = [];
       console.log('DEBUG ShopService - versionCounts map:', Object.fromEntries(versionCounts));
+
+      let hasValidVersions = false;
       for (const [versionId, count] of versionCounts) {
         if (versionId !== 'no_version') {
           versions.push({
             versionId: versionId,
             quantity: count
           });
-        } else {
-          // For products without versions, still add a version entry with quantity
-          versions.push({
-            versionId: null,
-            quantity: count
-          });
+          hasValidVersions = true;
         }
       }
+
+      // If no valid versions but we have quantity, add a null version entry
+      if (!hasValidVersions && purchaseItem.quantity > 0) {
+        versions.push({
+          versionId: null,
+          quantity: purchaseItem.quantity
+        });
+      }
+
       console.log('DEBUG ShopService - Final versions array:', versions);
 
       // For single product purchase, totalQuantity is always purchaseItem.quantity

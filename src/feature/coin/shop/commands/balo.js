@@ -6,7 +6,6 @@
 import { shopService } from '../ShopService.js';
 import { shopHandler } from '../ShopHandler.js';
 import {
-  createInventorySubcategoryEmbed,
   createInventoryProductEmbed,
   createEmptyBaloEmbed,
   getShopErrorEmbed
@@ -134,16 +133,21 @@ async function showBaloByCategoryName(message, categoryName) {
     return;
   }
 
-  // Get subcategories for this category that user has products in
-  const subcategoriesResult = await shopService.getInventorySubcategories(userId, category._id);
+  // Get all user's inventory categories with subcategories
+  const inventoryResult = await shopService.getInventoryCategoriesWithSubcategories(userId);
 
-  if (!subcategoriesResult.success) {
+  if (!inventoryResult.success) {
     const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');
     await message.reply({ embeds: [errorEmbed] });
     return;
   }
 
-  if (subcategoriesResult.subcategories.length === 0) {
+  // Find the specific category
+  const inventoryCategory = inventoryResult.categories.find(cat =>
+    cat.name.toLowerCase() === categoryName.toLowerCase()
+  );
+
+  if (!inventoryCategory || inventoryCategory.subcategories.length === 0) {
     // No products in this category
     const balanceResult = await shopService.getUserBalance(userId);
     const balance = balanceResult.success ? balanceResult.balance : 0;
@@ -161,30 +165,44 @@ async function showBaloByCategoryName(message, categoryName) {
     return;
   }
 
-  if (subcategoriesResult.subcategories.length === 1) {
-    // Only one subcategory - show products directly
-    const subcategory = subcategoriesResult.subcategories[0];
-    await showBaloSubcategory(message, category.name, subcategory);
-  } else {
-    // Multiple subcategories - show subcategory selection
-    const embedData = createInventorySubcategoryEmbed(category.name, subcategoriesResult.subcategories, 1, 1);
-    const navigationButtons = shopHandler.createInventoryNavigationButtons(1, 1);
-    const subcategorySelect = shopHandler.createInventorySubcategorySelect(subcategoriesResult.subcategories);
+  // Show products directly like shop command
+  // Get all products from this category (across all subcategories)
+  const productsResult = await shopService.getInventoryProductsByCategory(userId, category._id, 1);
 
-    await message.reply({
-      embeds: [embedData],
-      components: [...navigationButtons, ...subcategorySelect]
-    });
-
-    logger.info('Balo subcategories displayed', {
-      userId,
-      categoryName,
-      subcategoryCount: subcategoriesResult.subcategories.length,
-      totalProducts: subcategoriesResult.subcategories.reduce((sum, sub) => sum + sub.productCount, 0),
-      module: 'BaloCommand',
-      function: 'showBaloByCategoryName'
-    });
+  if (!productsResult.success || productsResult.data.products.length === 0) {
+    // No products in this category
+    const balanceResult = await shopService.getUserBalance(userId);
+    const balance = balanceResult.success ? balanceResult.balance : 0;
+    const embed = createEmptyBaloEmbed(balance);
+    await message.reply({ embeds: [embed] });
+    return;
   }
+
+  const { products, totalPages } = productsResult.data;
+
+  // Create embed like shop command
+  const embedData = createInventoryProductEmbed(category.name, products, 1, totalPages);
+
+  // Add navigation if needed
+  let components = [];
+  if (totalPages > 1) {
+    const navigationButtons = shopHandler.createInventoryNavigationButtons(1, totalPages);
+    components = navigationButtons;
+  }
+
+  await message.reply({
+    embeds: [embedData],
+    components: components
+  });
+
+  logger.info('Balo category products displayed', {
+    userId,
+    categoryName,
+    productCount: products.length,
+    totalPages,
+    module: 'BaloCommand',
+    function: 'showBaloByCategoryName'
+  });
 }
 
 /**
@@ -195,6 +213,12 @@ async function showBaloByCategoryName(message, categoryName) {
  */
 async function showBaloSubcategory(message, categoryName, subcategory) {
   const userId = message.author.id;
+
+  console.log('DEBUG showBaloSubcategory:', {
+    subcategoryId: subcategory._id,
+    subcategoryName: subcategory.name,
+    userId
+  });
 
   // Get products in this subcategory
   const productsResult = await shopService.getInventoryProducts(userId, subcategory._id, 1);

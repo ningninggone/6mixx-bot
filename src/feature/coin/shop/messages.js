@@ -509,36 +509,38 @@ export function createInventorySubcategoryEmbed(categoryName, subcategories, cur
  * @param {number} totalPages - Total pages
  * @returns {Object} Embed data
  */
-export function createInventoryProductEmbed(subcategoryName, products, currentPage, totalPages) {
-  const description = products.length > 0
-    ? `Danh sách sản phẩm trong ${subcategoryName}:`
-    : `Không có sản phẩm nào trong ${subcategoryName}.`;
+export function createInventoryProductEmbed(categoryName, products, currentPage, totalPages) {
+  const fields = products.map((product, index) => {
+    return [
+      {
+        name: `${index + 1}. ${product.name}`,
+        value: `- Mã sản phẩm: **${product.code}**\n- Số lượng: **${product.totalQuantity}**\n- Thu nhập hàng ngày: **${product.dailyIncome.toLocaleString()}** ${MIXXCOIN_EMOJI}${
+          product.hasVersions && product.versions && product.versions.length > 0
+            ? `\n- Các phiên bản:\n${product.versions.map(v => `★ *${v.versionName || 'No version'} (x${v.quantity})*`).join('\n')}`
+            : ''
+        }`,
+        inline: false
+      }
+    ];
+  }).flat();
 
-  const fields = products.map(product => {
-    let value = `Mã sản phẩm: ${product.code}\n`;
-    value += `Số lượng: ${product.totalQuantity}\n`;
-    value += `Thu nhập hàng ngày: ${product.dailyIncome.toLocaleString()} ${MIXXCOIN_EMOJI}\n`;
-
-    if (product.hasVersions && product.versions && product.versions.length > 0) {
-      value += `Các phiên bản:\n`;
-      product.versions.forEach(version => {
-        value += `• ${version.versionName} (x${version.quantity})\n`;
-      });
-    } else if (product.hasVersions) {
-      value += `Các phiên bản:\n• Không có phiên bản cụ thể\n`;
-    }
-
-    return {
-      name: product.name,
-      value: value.trim(),
-      inline: false
-    };
-  });
-
-  return {
-    title: `${subcategoryName} ${currentPage}/${totalPages}`,
-    description: description,
+  const embed = {
+    title: `Balo của bạn - ${categoryName}`,
     fields: fields,
     color: 0x0099FF
   };
+
+  // Add footer if paginated
+  if (totalPages > 1 || currentPage > 1) {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    embed.footer = {
+      text: `Trang ${currentPage}/${totalPages} • Hôm nay lúc ${timeString}`
+    };
+  }
+
+  return embed;
 }
