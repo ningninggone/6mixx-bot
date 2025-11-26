@@ -3,8 +3,9 @@
  * Handles UI interactions for coin utilities
  */
 
-import { UTILITIES_MESSAGES } from './messages.js';
-import { createErrorEmbed } from '../../../utils/createEmbed.js';
+import { getUtilitiesErrorEmbed } from './messages.js';
+import { createEmbed } from '../../../utils/createEmbed.js';
+import { EMBED_COLOR } from '../../../shared/constants/colors.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 // Note: Utilities feature currently has no complex UI interactions
@@ -51,9 +52,10 @@ class UtilitiesHandler {
       // For now, just acknowledge the interaction
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({
-          embeds: [createErrorEmbed({
+          embeds: [createEmbed({
             title: 'Chức năng chưa được triển khai',
-            description: 'Tương tác này chưa được hỗ trợ.'
+            description: 'Tương tác này chưa được hỗ trợ.',
+            color: EMBED_COLOR.ERROR
           })],
           flags: 64 // Ephemeral
         });
@@ -68,7 +70,7 @@ class UtilitiesHandler {
 
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({
-          embeds: [createErrorEmbed(UTILITIES_MESSAGES.ERRORS.UNKNOWN_ERROR)],
+          embeds: [createEmbed(getUtilitiesErrorEmbed('UNKNOWN_ERROR'))],
           flags: 64 // Ephemeral
         });
       }

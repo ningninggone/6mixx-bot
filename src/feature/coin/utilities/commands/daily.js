@@ -1,5 +1,6 @@
-import { createSuccessEmbed, createErrorEmbed } from '../../../../utils/createEmbed.js';
-import { UTILITIES_MESSAGES } from '../messages.js';
+import { createEmbed } from '../../../../utils/createEmbed.js';
+import { EMBED_COLOR } from '../../../../shared/constants/colors.js';
+import { UTILITIES_MESSAGES, createDailySuccessEmbed, getUtilitiesErrorEmbed } from '../messages.js';
 import { User } from '../../../../database/models/User.js';
 import { getVipLevelByUserLevel } from '../../../../database/data/vip.js';
 import { utilitiesService } from '../UtilitiesService.js';
@@ -73,7 +74,7 @@ async function executeDaily(message) {
       .lean();
 
     if (!userData) {
-      const embed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.USER_NOT_FOUND);
+      const embed = createEmbed(getUtilitiesErrorEmbed('USER_NOT_FOUND'));
       return message.reply({ embeds: [embed] });
     }
 
@@ -82,12 +83,13 @@ async function executeDaily(message) {
     // ======================
     if (!canClaimDaily(userData.lastDailyClaimAt)) {
       const nextClaim = getNextClaimTimestamp();
-      const embed = createErrorEmbed({
+      const embed = createEmbed({
         title: UTILITIES_MESSAGES.DAILY.ALREADY_CLAIMED_TITLE,
         description: UTILITIES_MESSAGES.DAILY.ALREADY_CLAIMED_DESCRIPTION(
           Math.floor((nextClaim * 1000 - Date.now()) / (1000 * 60 * 60)),
           Math.floor(((nextClaim * 1000 - Date.now()) % (1000 * 60 * 60)) / (1000 * 60))
-        )
+        ),
+        color: EMBED_COLOR.ERROR
       });
       return message.reply({ embeds: [embed] });
     }
@@ -97,7 +99,7 @@ async function executeDaily(message) {
     const vipData = getVipLevelByUserLevel(vipLevel);
 
     if (!vipData) {
-      const embed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.UNKNOWN_ERROR);
+      const embed = createEmbed(getUtilitiesErrorEmbed('UNKNOWN_ERROR'));
       return message.reply({ embeds: [embed] });
     }
 
@@ -131,42 +133,15 @@ async function executeDaily(message) {
     }
 
     // Send success embed
-    const embed = createSuccessEmbed({
-      title: UTILITIES_MESSAGES.DAILY.SUCCESS_TITLE,
-      description: UTILITIES_MESSAGES.DAILY.SUCCESS_DESCRIPTION(finalReward, 1, finalReward + Math.round(vipData.multiplier * 100)),
-      fields: [
-        {
-          name: 'Thông tin VIP',
-          value: `**VIP ${vipLevel}** (${vipData.multiplier}x multiplier)`,
-          inline: true
-        },
-        {
-          name: 'Phần thưởng cơ bản',
-          value: `**${baseDailyReward.toLocaleString()}** 💰`,
-          inline: true
-        },
-        {
-          name: '🏪 Thu nhập từ shop',
-          value: `**${shopIncome.toLocaleString()}** 💰`,
-          inline: true
-        },
-        {
-          name: 'Tổng trước nhân',
-          value: `**${totalBaseReward.toLocaleString()}** 💰`,
-          inline: true
-        },
-        {
-          name: '🚀 Sau khi nhân VIP',
-          value: `**${finalReward.toLocaleString()}** 💰`,
-          inline: true
-        },
-        {
-          name: '⏰ Thời gian claim tiếp theo',
-          value: `<t:${getNextClaimTimestamp()}:R>`,
-          inline: true
-        }
-      ]
-    });
+    const embed = createEmbed(createDailySuccessEmbed({
+      finalReward,
+      vipLevel,
+      vipData,
+      baseDailyReward,
+      shopIncome,
+      totalBaseReward,
+      nextClaimTimestamp: getNextClaimTimestamp()
+    }));
 
     await message.reply({ embeds: [embed] });
 
@@ -183,7 +158,7 @@ async function executeDaily(message) {
       module: 'DailyCommand'
     });
 
-    const errorEmbed = createErrorEmbed(UTILITIES_MESSAGES.ERRORS.UNKNOWN_ERROR);
+    const errorEmbed = createEmbed(getUtilitiesErrorEmbed('UNKNOWN_ERROR'));
     return message.reply({ embeds: [errorEmbed] });
   }
 }

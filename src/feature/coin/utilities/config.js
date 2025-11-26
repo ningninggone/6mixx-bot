@@ -11,9 +11,7 @@ export const UTILITIES_CONFIG = {
   DAILY_RESET_HOUR: 0, // Reset daily limit at 00:00 (midnight)
 
   // Daily Reward Configuration
-  DAILY_BASE_REWARD: 100,
-  DAILY_STREAK_MULTIPLIER: 1.1, // 10% bonus per day
-  DAILY_MAX_STREAK: 30, // Max streak days
+  // Rewards are now handled by VIP system
 
   // UI/UX Configuration
   AUTO_CANCEL_TIMEOUT: 30000, // Auto-cancel timeout (30 seconds)
