@@ -410,9 +410,15 @@ export default {
       if (customId.startsWith('leaderboard_')) {
         console.log('DEBUG interactionCreate routing to utilitiesHandler:', { customId, type: interaction.isButton() ? 'button' : 'select' });
         try {
+          await interaction.deferUpdate();
           await utilitiesHandler.handleInteraction(interaction);
           return;
         } catch (error) {
+          // Silently ignore interaction errors (expired, already acknowledged, etc.)
+          if (error.code === 10062 || error.code === 40060) {
+            console.log('DEBUG ignoring expired/acknowledged leaderboard interaction');
+            return;
+          }
           console.error('DEBUG utilitiesHandler.handleInteraction threw error:', error);
           return; // Don't continue processing if handler fails
         }

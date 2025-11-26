@@ -119,8 +119,8 @@ class UtilitiesHandler {
         throw new Error('Invalid page number');
       }
 
-      // Defer update to prevent timeout
-      await interaction.deferUpdate();
+      // Note: deferUpdate is handled in interactionCreate.js for some patterns
+      // We assume it's already deferred or will be handled by Discord timeout
 
       // Import utilities service dynamically
       const { utilitiesService } = await import('./UtilitiesService.js');
