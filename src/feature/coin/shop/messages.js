@@ -558,13 +558,28 @@ export function createInventorySubcategoryEmbed(categoryName, subcategories, cur
 
 /**
  * Create inventory product embed
- * @param {string} subcategoryName - Subcategory name
+ * @param {string} categoryName - Category name
  * @param {Array} products - Products with versions and quantities
  * @param {number} currentPage - Current page
  * @param {number} totalPages - Total pages
+ * @param {string} subcategoryName - Subcategory name for footer
  * @returns {Object} Embed data
  */
-export function createInventoryProductEmbed(categoryName, products, currentPage, totalPages) {
+export function createInventoryProductEmbed(categoryName, products, currentPage, totalPages, subcategoryName = '') {
+  // Calculate totals
+  let totalValue = 0;
+  let totalIncome = 0;
+  let totalProducts = 0;
+
+  products.forEach(product => {
+    totalValue += product.totalQuantity * (product.price || 0);
+    totalIncome += product.totalQuantity * (product.dailyIncome || 0);
+    totalProducts += product.totalQuantity;
+  });
+
+  // Create description with totals
+  const description = `- Tổng sản phẩm: **${totalProducts}**\n- Tổng giá trị: **${totalValue.toLocaleString()}** ${MIXXCOIN_EMOJI}\n- Tổng thu nhập hàng ngày: **${totalIncome.toLocaleString()}** ${MIXXCOIN_EMOJI}`;
+
   const fields = products.map((product, index) => {
     return [
       {
@@ -581,20 +596,23 @@ export function createInventoryProductEmbed(categoryName, products, currentPage,
 
   const embed = {
     title: `Balo của bạn - ${categoryName}`,
+    description: description,
     fields: fields,
     color: SHOP_CONFIG.COLORS.INFO
   };
 
-  // Add footer if paginated
+  // Add footer with page info, subcategory name and time
+  let footerText = '';
   if (totalPages > 1 || currentPage > 1) {
-    const now = new Date();
-    const timeString = now.toLocaleTimeString('vi-VN', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-    embed.footer = {
-      text: `Trang ${currentPage}/${totalPages} • Hôm nay lúc ${timeString}`
-    };
+    footerText = `Trang ${currentPage}/${totalPages}`;
+  }
+
+  if (subcategoryName) {
+    footerText = footerText ? `${footerText} • ${subcategoryName}` : subcategoryName;
+  }
+
+  if (footerText) {
+    embed.footer = { text: footerText };
   }
 
   return embed;

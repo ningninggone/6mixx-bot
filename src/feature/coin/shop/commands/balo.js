@@ -171,22 +171,21 @@ async function showBaloByCategoryName(message, categoryName) {
 
   const { products, totalPages } = productsResult.data;
 
+  // Set default subcategory (first one with products or first one)
+  const defaultSubcategory = inventoryCategory.subcategories.find(sub => sub.productCount > 0) || inventoryCategory.subcategories[0];
+
   // Create embed like shop command
-  const embedData = createInventoryProductEmbed(category.name, products, 1, totalPages);
+  const subcategoryName = defaultSubcategory ? defaultSubcategory.name : '';
+  const embedData = createInventoryProductEmbed(category.name, products, 1, totalPages, subcategoryName);
 
   // Always show navigation buttons (disable when not applicable)
   const navigationButtons = shopHandler.createInventoryNavigationButtons(1, totalPages);
-
-  // Set default subcategory (first one with products or first one)
-  const defaultSubcategory = inventoryCategory.subcategories.find(sub => sub.productCount > 0) || inventoryCategory.subcategories[0];
   const subcategorySelect = shopHandler.createInventorySubcategorySelect(inventoryCategory.subcategories, defaultSubcategory?._id?.toString());
-
 
   // Combine components, filter out empty arrays and invalid objects
   const components = [...navigationButtons, ...subcategorySelect].filter(comp =>
     comp && comp.components && comp.components.length > 0
   );
-
 
   await message.reply({
     embeds: [embedData],

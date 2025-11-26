@@ -658,11 +658,24 @@ class ShopHandler {
         return true;
       }
 
-      // Parse current page from embed footer (like shop)
+      // Parse current page from embed footer or title
+      let pageMatch = null;
+
+      // First try footer (for shop and balo: "Trang 1/5")
       const embedFooter = embed.footer?.text || '';
-      const pageMatch = embedFooter.match(/Trang (\d+)\/(\d+)/);
+      pageMatch = embedFooter.match(/Trang (\d+)\/(\d+)/);
+
+      // If not found in footer, try title (fallback)
       if (!pageMatch) {
-        logger.warn('Could not parse current page from embed footer', { embedFooter });
+        const embedTitle = embed.title || '';
+        pageMatch = embedTitle.match(/(\d+)\/(\d+)$/);
+      }
+
+      if (!pageMatch) {
+        logger.warn('Could not parse current page from embed footer or title', {
+          embedFooter: embed.footer?.text,
+          embedTitle: embed.title
+        });
         await interaction.editReply({
           embeds: [getShopErrorEmbed('DATABASE_ERROR')],
           components: []
@@ -820,7 +833,7 @@ class ShopHandler {
         const { products, totalPages: newTotalPages } = productsResult.data;
 
         // Create embed and components
-        const embedData = createInventoryProductEmbed(categoryName, products, newPage, newTotalPages);
+        const embedData = createInventoryProductEmbed(categoryName, products, newPage, newTotalPages, '');
         const navigationButtons = this.createInventoryNavigationButtons(newPage, newTotalPages);
 
         // Get subcategories for select menu
@@ -947,7 +960,7 @@ class ShopHandler {
           }
         }
 
-        const embedData = createInventoryProductEmbed(categoryName, products, 1, totalPages);
+        const embedData = createInventoryProductEmbed(categoryName, products, 1, totalPages, '');
         const navigationButtons = this.createInventoryNavigationButtons(1, totalPages);
 
         // Create subcategory select menu (only if there are multiple subcategories)
@@ -990,7 +1003,7 @@ class ShopHandler {
           subcategoriesResult.subcategories.find(sub => sub._id.toString() === selectedValue) : null;
         const subcategoryName = subcategory ? subcategory.name : 'Tiểu mục';
 
-        const embedData = createInventoryProductEmbed(subcategoryName, productsResult.data.products, 1, 1);
+        const embedData = createInventoryProductEmbed(categoryName, productsResult.data.products, 1, 1, subcategoryName);
         const navigationButtons = this.createInventoryNavigationButtons(1, 1);
         const components = [...navigationButtons];
 
