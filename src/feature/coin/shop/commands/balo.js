@@ -224,49 +224,6 @@ async function showBaloByCategoryName(message, categoryName) {
   });
 }
 
-/**
- * Show balo subcategory products
- * @param {Message} message - Discord message
- * @param {string} categoryName - Category name
- * @param {Object} subcategory - Subcategory object
- */
-async function showBaloSubcategory(message, categoryName, subcategory) {
-  const userId = message.author.id;
-
-  console.log('DEBUG showBaloSubcategory:', {
-    subcategoryId: subcategory._id,
-    subcategoryName: subcategory.name,
-    userId
-  });
-
-  // Get products in this subcategory
-  const productsResult = await shopService.getInventoryProducts(userId, subcategory._id, 1);
-
-  if (!productsResult.success) {
-    const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');
-    await message.reply({ embeds: [errorEmbed] });
-    return;
-  }
-
-  const embedData = createInventoryProductEmbed(categoryName, productsResult.data.products, 1, 1);
-  const navigationButtons = shopHandler.createInventoryNavigationButtons(1, 1);
-
-  await message.reply({
-    embeds: [embedData],
-    components: [...navigationButtons]
-  });
-
-  logger.info('Balo products displayed', {
-    userId,
-    categoryName,
-    subcategoryName: subcategory.name,
-    productCount: productsResult.data.products.length,
-    totalQuantity: productsResult.data.products.reduce((sum, prod) => sum + prod.totalQuantity, 0),
-    module: 'BaloCommand',
-    function: 'showBaloSubcategory'
-  });
-}
-
 
 
 // Export command
