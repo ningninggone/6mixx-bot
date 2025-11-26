@@ -34,14 +34,20 @@ class UtilitiesHandler {
   }
 
   /**
-   * Handle interaction (for future use)
+   * Handle interaction
    * @param {Interaction} interaction - Discord interaction
    */
   async handleInteraction(interaction) {
     try {
-      // Utilities currently has no complex interactions
-      // This method is prepared for future enhancements
+      const customId = interaction.customId;
 
+      // Handle leaderboard navigation buttons
+      if (customId.startsWith('leaderboard_')) {
+        await this.handleLeaderboardNavigation(interaction);
+        return;
+      }
+
+      // For other utilities interactions
       logger.info('Utilities interaction received (no handler implemented)', {
         interactionType: interaction.type,
         customId: interaction.customId,
@@ -49,7 +55,7 @@ class UtilitiesHandler {
         function: 'handleInteraction'
       });
 
-      // For now, just acknowledge the interaction
+      // Acknowledge unknown interactions
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({
           embeds: [createEmbed({
@@ -74,6 +80,140 @@ class UtilitiesHandler {
           flags: 64 // Ephemeral
         });
       }
+    }
+  }
+
+  /**
+   * Handle leaderboard navigation button interactions
+   * @param {Interaction} interaction - Button interaction
+   */
+  async handleLeaderboardNavigation(interaction) {
+    try {
+      // Only allow the original command user to use navigation buttons
+      // Extract userId from message content or check against interaction user
+      const message = interaction.message;
+      if (!message || !message.embeds || message.embeds.length === 0) {
+        // Silently ignore if we can't verify the user
+        return;
+      }
+
+      // Parse customId: leaderboard_action_page_userId
+      const customId = interaction.customId;
+      const parts = customId.split('_');
+      if (parts.length < 4) {
+        throw new Error('Invalid leaderboard customId format');
+      }
+
+      const allowedUserId = parts[3];
+
+      // Only allow the original command user to use navigation buttons
+      if (interaction.user.id !== allowedUserId) {
+        // Silently ignore if not the original user
+        return;
+      }
+
+      const action = parts[1]; // first, prev, next, last
+      const currentPage = parseInt(parts[2]);
+
+      if (isNaN(currentPage)) {
+        throw new Error('Invalid page number');
+      }
+
+      // Defer update to prevent timeout
+      await interaction.deferUpdate();
+
+      // Import utilities service dynamically
+      const { utilitiesService } = await import('./UtilitiesService.js');
+      const { UTILITIES_CONFIG } = await import('./config.js');
+      const { createLeaderboardEmbed, createLeaderboardNavigation } = await import('./messages.js');
+
+      // Calculate new page
+      let newPage = currentPage;
+
+      // Get current leaderboard to know total pages
+      const currentResult = await utilitiesService.getLeaderboard(currentPage, UTILITIES_CONFIG.LEADERBOARD_PAGE_SIZE || 10);
+
+      if (!currentResult.success) {
+        throw new Error('Failed to get current leaderboard data');
+      }
+
+      switch (action) {
+        case 'first':
+          newPage = 1;
+          break;
+        case 'prev':
+          newPage = Math.max(1, currentPage - 1);
+          break;
+        case 'next':
+          newPage = Math.min(currentResult.totalPages, currentPage + 1);
+          break;
+        case 'last':
+          newPage = currentResult.totalPages;
+          break;
+        default:
+          throw new Error(`Unknown action: ${action}`);
+      }
+
+      // Get new leaderboard data
+      const result = await utilitiesService.getLeaderboard(newPage, UTILITIES_CONFIG.LEADERBOARD_PAGE_SIZE || 10);
+
+      if (!result.success || result.users.length === 0) {
+        // Fallback to empty state
+        const embed = createEmbed({
+          title: 'Bảng Xếp Hạng',
+          description: 'Chưa có dữ liệu xếp hạng',
+          color: UTILITIES_CONFIG.COLORS.WARNING
+        });
+
+        await interaction.editReply({
+          embeds: [embed],
+          components: []
+        });
+        return;
+      }
+
+      // Create embed using helper function
+      const embed = createEmbed(createLeaderboardEmbed({
+        users: result.users,
+        currentPage: newPage,
+        totalPages: result.totalPages
+      }));
+
+      // Create navigation components
+      const components = await createLeaderboardNavigation(newPage, result.totalPages, interaction.user.id);
+
+      // Update the message
+      await interaction.editReply({
+        embeds: [embed],
+        components
+      });
+
+      logger.info('Leaderboard navigation handled', {
+        userId: interaction.user.id,
+        action,
+        fromPage: currentPage,
+        toPage: newPage,
+        totalPages: result.totalPages,
+        module: 'UtilitiesHandler',
+        function: 'handleLeaderboardNavigation'
+      });
+
+    } catch (error) {
+      logger.error('Error handling leaderboard navigation', error, {
+        customId: interaction.customId,
+        userId: interaction.user.id,
+        module: 'UtilitiesHandler',
+        function: 'handleLeaderboardNavigation'
+      });
+
+      // Don't send error responses for navigation failures - just log and continue
+      // The deferUpdate prevents timeout, and users don't need to know about internal errors
+      logger.error('Failed to handle leaderboard navigation', error, {
+        customId: interaction.customId,
+        userId: interaction.user.id,
+        module: 'UtilitiesHandler',
+        function: 'handleLeaderboardNavigation'
+      });
     }
   }
 }

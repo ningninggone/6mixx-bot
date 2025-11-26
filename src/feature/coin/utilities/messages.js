@@ -154,6 +154,74 @@ export function createDailySuccessEmbed({
  * @param {Object} context - Additional context data
  * @returns {Object} Embed data
  */
+/**
+ * Create leaderboard embed
+ * @param {Object} params - Parameters
+ * @param {Array} params.users - Array of user objects with rank, vipLevel, coins, userId
+ * @param {number} params.currentPage - Current page number
+ * @param {number} params.totalPages - Total number of pages
+ * @returns {Object} Embed data
+ */
+export function createLeaderboardEmbed({ users, currentPage, totalPages }) {
+  // Create description with users
+  let description = '';
+  for (const user of users) {
+    const displayName = `<@${user.userId}>`;
+    description += `**#${user.rank}** ${displayName} — **VIP ${user.vipLevel}** (${user.coins.toLocaleString()} ${UTILITIES_CONFIG.EMOJIS.MIXX_COIN})\n`;
+  }
+
+  return {
+    title: 'Bảng Xếp Hạng',
+    description: description.trim(),
+    footer: { text: `Trang ${currentPage}/${totalPages}` },
+    color: UTILITIES_CONFIG.COLORS.SUCCESS
+  };
+}
+
+/**
+ * Create leaderboard navigation components
+ * @param {number} currentPage - Current page number
+ * @param {number} totalPages - Total number of pages
+ * @param {string} userId - User ID who can use the buttons
+ * @returns {Array} Array of ActionRow components
+ */
+export async function createLeaderboardNavigation(currentPage, totalPages, userId) {
+  if (totalPages <= 1) {
+    return [];
+  }
+
+  const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = await import('discord.js');
+
+  const navRow = new ActionRowBuilder().addComponents(
+    new ButtonBuilder({
+      customId: `leaderboard_first_${currentPage}_${userId}`,
+      label: '⏪ Đầu',
+      style: ButtonStyle.Secondary,
+      disabled: currentPage === 1
+    }),
+    new ButtonBuilder({
+      customId: `leaderboard_prev_${currentPage}_${userId}`,
+      label: '⬅️ Trước',
+      style: ButtonStyle.Secondary,
+      disabled: currentPage === 1
+    }),
+    new ButtonBuilder({
+      customId: `leaderboard_next_${currentPage}_${userId}`,
+      label: 'Tiếp ➡️',
+      style: ButtonStyle.Secondary,
+      disabled: currentPage >= totalPages
+    }),
+    new ButtonBuilder({
+      customId: `leaderboard_last_${currentPage}_${userId}`,
+      label: 'Cuối ⏩',
+      style: ButtonStyle.Secondary,
+      disabled: currentPage >= totalPages
+    })
+  );
+
+  return [navRow];
+}
+
 export function getUtilitiesErrorEmbed(errorType) {
   const errorConfig = UTILITIES_MESSAGES.ERRORS[errorType];
 

@@ -14,6 +14,7 @@ import { transferHandler } from '../feature/coin/transfer/index.js';
 import { managementHandler } from '../feature/coin/management/index.js';
 import { vipHandler } from '../feature/coin/vip/index.js';
 import { shopHandler } from '../feature/coin/shop/index.js';
+import { utilitiesHandler } from '../feature/coin/utilities/index.js';
 
 /**
  * Event: interactionCreate
@@ -402,6 +403,20 @@ export default {
               }
             }
 
+
+      // ============================================
+      // LEADERBOARD BUTTONS
+      // ============================================
+      if (customId.startsWith('leaderboard_')) {
+        console.log('DEBUG interactionCreate routing to utilitiesHandler:', { customId, type: interaction.isButton() ? 'button' : 'select' });
+        try {
+          await utilitiesHandler.handleInteraction(interaction);
+          return;
+        } catch (error) {
+          console.error('DEBUG utilitiesHandler.handleInteraction threw error:', error);
+          return; // Don't continue processing if handler fails
+        }
+      }
 
       // ============================================
       // VIP BUTTONS

@@ -1,7 +1,6 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { createEmbed } from '../../../../utils/createEmbed.js';
 import { UTILITIES_CONFIG } from '../config.js';
-// import { utilitiesService } from '../UtilitiesService.js';
+import { createLeaderboardEmbed, createLeaderboardNavigation } from '../messages.js';
 import { logger } from '../../../../shared/utils/logger.js';
 
 export default {
@@ -30,53 +29,14 @@ export default {
         return message.reply({ embeds: [embed] });
       }
 
-      // Tạo description với clickable mentions
-      let description = '';
+      // Tạo embed và navigation components
+      const embed = createEmbed(createLeaderboardEmbed({
+        users: result.users,
+        currentPage: page,
+        totalPages: result.totalPages
+      }));
 
-      for (const user of result.users) {
-        const displayName = `<@${user.userId}>`;
-        description += `**#${user.rank}** ${displayName} — **VIP ${user.vipLevel}** (${user.coins.toLocaleString()} ${UTILITIES_CONFIG.EMOJIS.MIXX_COIN})\n`;
-      }
-
-      // Tạo embed với footer
-      const embed = createEmbed({
-        title: 'Bảng Xếp Hạng',
-        description: description.trim(),
-        footer: { text: `Trang ${page}/${result.totalPages}` },
-        color: UTILITIES_CONFIG.COLORS.SUCCESS
-      });
-
-      // Tạo navigation buttons nếu có nhiều trang
-      let components = [];
-      if (result.totalPages > 1) {
-        const navRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder({
-            customId: `leaderboard_first_${page}`,
-            label: '⏪ Đầu',
-            style: ButtonStyle.Secondary,
-            disabled: page === 1
-          }),
-          new ButtonBuilder({
-            customId: `leaderboard_prev_${page}`,
-            label: '⬅️ Trước',
-            style: ButtonStyle.Secondary,
-            disabled: page === 1
-          }),
-          new ButtonBuilder({
-            customId: `leaderboard_next_${page}`,
-            label: 'Tiếp ➡️',
-            style: ButtonStyle.Secondary,
-            disabled: page >= result.totalPages
-          }),
-          new ButtonBuilder({
-            customId: `leaderboard_last_${page}`,
-            label: 'Cuối ⏩',
-            style: ButtonStyle.Secondary,
-            disabled: page >= result.totalPages
-          })
-        );
-        components.push(navRow);
-      }
+      const components = await createLeaderboardNavigation(page, result.totalPages, message.author.id);
 
       await message.reply({ embeds: [embed], components });
 
