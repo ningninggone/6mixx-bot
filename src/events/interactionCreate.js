@@ -399,8 +399,8 @@ export default {
         } catch (error) {
           console.error('DEBUG shopHandler.handleInteraction threw error:', error);
           return; // Don't continue processing if handler fails
-        }
-      }
+              }
+            }
 
 
       // ============================================

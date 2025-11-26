@@ -88,6 +88,32 @@ export const SHOP_MESSAGES = {
     BACK_TO_SHOP: '⬅️ Quay lại cửa hàng',
     BACK_TO_CATEGORIES: '⬅️ Danh mục',
     REFRESH: '🔄 Làm mới'
+  },
+
+  // Additional error messages for handlers
+  PRODUCTS_LOAD_ERROR: {
+    title: 'Lỗi hệ thống',
+    description: 'Không thể tải danh sách sản phẩm. Vui lòng thử lại hoặc liên hệ Quản trị viên để được hỗ trợ.'
+  },
+
+  CATEGORIES_LOAD_ERROR: {
+    title: 'Lỗi hệ thống',
+    description: 'Không thể tải danh mục. Vui lòng thử lại hoặc liên hệ Quản trị viên để được hỗ trợ.'
+  },
+
+  CATEGORY_NOT_FOUND: {
+    title: 'Lỗi hệ thống',
+    description: 'Không tìm thấy danh mục. Vui lòng thử lại hoặc liên hệ Quản trị viên để được hỗ trợ.'
+  },
+
+  SUBCATEGORIES_LOAD_ERROR: {
+    title: 'Lỗi hệ thống',
+    description: 'Không thể tải danh mục con. Vui lòng thử lại hoặc liên hệ Quản trị viên để được hỗ trợ.'
+  },
+
+  BUY_CANCELLED: {
+    title: 'Đã hủy đơn hàng',
+    description: 'Đơn hàng đã được hủy thành công.'
   }
 };
 
@@ -393,9 +419,74 @@ export const createEmptyBaloEmbed = createEmptyInventoryEmbed;
  */
 export function createErrorEmbed(title, description) {
   return {
-    title: title || 'Lỗi',
+    title: title || SHOP_MESSAGES.TITLES.ERROR_LOADING_PRODUCTS,
     description: description || 'Có lỗi xảy ra.',
     color: SHOP_CONFIG.COLORS.ERROR
+  };
+}
+
+/**
+ * Create generic error embed for loading products
+ * @returns {Object} Embed data
+ */
+export function createProductLoadErrorEmbed() {
+  const message = SHOP_MESSAGES.PRODUCTS_LOAD_ERROR;
+  return {
+    title: message.title,
+    description: message.description,
+    color: SHOP_CONFIG.COLORS.ERROR
+  };
+}
+
+/**
+ * Create generic error embed for loading categories
+ * @returns {Object} Embed data
+ */
+export function createCategoryLoadErrorEmbed() {
+  const message = SHOP_MESSAGES.CATEGORIES_LOAD_ERROR;
+  return {
+    title: message.title,
+    description: message.description,
+    color: SHOP_CONFIG.COLORS.ERROR
+  };
+}
+
+/**
+ * Create generic error embed for loading subcategories
+ * @returns {Object} Embed data
+ */
+export function createSubcategoryLoadErrorEmbed() {
+  const message = SHOP_MESSAGES.SUBCATEGORIES_LOAD_ERROR;
+  return {
+    title: message.title,
+    description: message.description,
+    color: SHOP_CONFIG.COLORS.ERROR
+  };
+}
+
+/**
+ * Create error embed for category not found
+ * @returns {Object} Embed data
+ */
+export function createCategoryNotFoundErrorEmbed() {
+  const message = SHOP_MESSAGES.CATEGORY_NOT_FOUND;
+  return {
+    title: message.title,
+    description: message.description,
+    color: SHOP_CONFIG.COLORS.ERROR
+  };
+}
+
+/**
+ * Create buy cancellation embed
+ * @returns {Object} Embed data
+ */
+export function createBuyCancellationEmbed() {
+  const message = SHOP_MESSAGES.BUY_CANCELLED;
+  return {
+    title: message.title,
+    description: message.description,
+    color: SHOP_CONFIG.COLORS.WARNING
   };
 }
 

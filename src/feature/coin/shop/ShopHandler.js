@@ -11,7 +11,12 @@ import {
   createInventoryCategoriesEmbed,
   createInventorySubcategoryEmbed,
   createInventoryProductEmbed,
-  getShopErrorEmbed
+  getShopErrorEmbed,
+  createProductLoadErrorEmbed,
+  createCategoryLoadErrorEmbed,
+  createSubcategoryLoadErrorEmbed,
+  createCategoryNotFoundErrorEmbed,
+  createBuyCancellationEmbed
 } from './messages.js';
 import { SHOP_CONFIG } from './config.js';
 import { logger } from '../../../shared/utils/logger.js';
@@ -211,11 +216,7 @@ class ShopHandler {
       const productsResult = await shopService.getProducts(subcategoryId, newPage);
       if (!productsResult.success) {
         await interaction.editReply({
-          embeds: [{
-            title: '❌ Lỗi',
-            description: 'Không thể tải sản phẩm.',
-            color: SHOP_CONFIG.COLORS.ERROR
-          }],
+          embeds: [createProductLoadErrorEmbed()],
           components: []
         });
         return;
@@ -352,11 +353,7 @@ class ShopHandler {
 
       if (!productsResult.success) {
         await interaction.editReply({
-          embeds: [{
-            title: '❌ Lỗi',
-            description: 'Không thể tải sản phẩm.',
-            color: SHOP_CONFIG.COLORS.ERROR
-          }],
+          embeds: [createProductLoadErrorEmbed()],
           components: []
         });
         return;
@@ -374,11 +371,7 @@ class ShopHandler {
       const categoriesResult = await shopService.getCategories();
       if (!categoriesResult.success) {
         await interaction.editReply({
-          embeds: [{
-            title: '❌ Lỗi',
-            description: 'Không thể tải danh mục.',
-            color: SHOP_CONFIG.COLORS.ERROR
-          }],
+          embeds: [createCategoryLoadErrorEmbed()],
           components: []
         });
         return;
@@ -390,11 +383,7 @@ class ShopHandler {
 
       if (!category) {
         await interaction.editReply({
-          embeds: [{
-            title: '❌ Lỗi',
-            description: 'Không tìm thấy danh mục.',
-            color: SHOP_CONFIG.COLORS.ERROR
-          }],
+          embeds: [createCategoryNotFoundErrorEmbed()],
           components: []
         });
         return;
@@ -404,11 +393,7 @@ class ShopHandler {
       const subcategoriesResult = await shopService.getSubcategories(category._id);
       if (!subcategoriesResult.success) {
         await interaction.editReply({
-          embeds: [{
-            title: '❌ Lỗi',
-            description: 'Không thể tải danh mục con.',
-            color: SHOP_CONFIG.COLORS.ERROR
-          }],
+          embeds: [createSubcategoryLoadErrorEmbed()],
           components: []
         });
         return;
@@ -604,11 +589,7 @@ class ShopHandler {
         this.shopTimeouts.delete(messageId);
       }
 
-      const cancelEmbed = {
-        title: '❌ Đã hủy',
-        description: 'Đơn hàng đã được hủy.',
-        color: SHOP_CONFIG.COLORS.WARNING
-      };
+      const cancelEmbed = createBuyCancellationEmbed();
 
       await interaction.editReply({
         embeds: [cancelEmbed],
