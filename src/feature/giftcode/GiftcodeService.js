@@ -1,6 +1,6 @@
 import { giftcodeRepository } from './GiftcodeRepository.js';
-import { managementService } from '../coin/management/index.js';
-import { transactionService } from '../coin/core/index.js';
+import { User } from '../../database/models/User.js';
+import { CoinTransaction } from '../../database/models/CoinTransaction.js';
 import { logger } from '../../shared/utils/logger.js';
 
 /**
@@ -101,8 +101,12 @@ class GiftcodeService {
       const finalAmount = giftcode.coinAmount; // Giftcode không áp dụng multiplier
 
       // Award coins to user
-      const coinResult = await managementService.addCoinsToUser(userId, finalAmount, 'giftcode');
-      if (!coinResult.success) {
+      const coinResult = await User.findOneAndUpdate(
+        { userId },
+        { $inc: { coins: finalAmount } },
+        { upsert: true, new: true }
+      );
+      if (!coinResult) {
         // Rollback giftcode usage if coin award failed
         logger.error('Failed to award coins, giftcode usage should be rolled back', null, {
           module: 'GiftcodeService',
@@ -113,12 +117,13 @@ class GiftcodeService {
         return { success: false, error: 'COIN_AWARD_FAILED' };
       }
 
-      // Log transaction
-      await transactionService.logTransaction({
+      // Create transaction record
+      await CoinTransaction.create({
         toUserId: userId,
         amount: finalAmount,
         type: 'giftcode',
-        description: `Giftcode: ${code}`
+        description: `Giftcode: ${code}`,
+        timestamp: new Date()
       });
 
       // Get usage stats
@@ -138,7 +143,7 @@ class GiftcodeService {
         data: {
           code: giftcode.code,
           coinAmount: finalAmount,
-          newBalance: coinResult.newBalance,
+          newBalance: coinResult.coins,
           remainingUses: usageStats?.remaining || 0,
           isExhausted: (usageStats?.remaining || 0) <= 0
         }
@@ -299,5 +304,6 @@ class GiftcodeService {
     }
   }
 }
+
 
 export const giftcodeService = new GiftcodeService();

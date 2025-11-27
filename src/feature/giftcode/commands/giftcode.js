@@ -1,6 +1,7 @@
 import { giftcodeService } from '../GiftcodeService.js';
-import { createGiftcodeUsageEmbed, createWarningEmbed, createErrorEmbed, GIFTCODE_MESSAGES } from '../messages.js';
+import { createGiftcodeUsageEmbed, getGiftcodeErrorEmbed, getGiftcodeEmbed, GIFTCODE_MESSAGES } from '../messages.js';
 import { GIFTCODE_CONFIG } from '../config.js';
+import { createEmbed } from '../../../shared/utils/embed.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 export default {
@@ -13,13 +14,13 @@ export default {
       // Validation 1: Check giftcode provided
       const code = args[0]?.toUpperCase();
       if (!code) {
-        const embed = createWarningEmbed(GIFTCODE_MESSAGES.USAGE);
+        const embed = createEmbed(getGiftcodeEmbed('USAGE'));
         return message.reply({ embeds: [embed] });
       }
 
       // Validate code format
       if (code.length > GIFTCODE_CONFIG.MAX_CODE_LENGTH || !GIFTCODE_CONFIG.CODE_REGEX.test(code)) {
-        const embed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.INVALID_CODE);
+        const embed = createEmbed(getGiftcodeErrorEmbed('INVALID_CODE'));
         return message.reply({ embeds: [embed] });
       }
 
@@ -27,33 +28,34 @@ export default {
       const result = await giftcodeService.useGiftcode(code, message.author.id);
 
       if (!result.success) {
-        let errorEmbed;
+        let errorData;
         switch (result.error) {
           case 'INVALID_CODE':
-            errorEmbed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.INVALID_CODE);
+            errorData = getGiftcodeErrorEmbed('INVALID_CODE');
             break;
 
           case 'GIFTCODE_NOT_FOUND_OR_EXHAUSTED': {
             // Check if giftcode exists but is exhausted
             const infoResult = await giftcodeService.getGiftcodeInfo(code);
             if (infoResult.success && infoResult.data.isExhausted) {
-              errorEmbed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.EXHAUSTED);
+              errorData = getGiftcodeErrorEmbed('EXHAUSTED');
             } else {
-              errorEmbed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.NOT_FOUND);
+              errorData = getGiftcodeErrorEmbed('NOT_FOUND');
             }
             break;
           }
 
           case 'ALREADY_USED':
-            errorEmbed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.ALREADY_USED);
+            errorData = getGiftcodeErrorEmbed('ALREADY_USED');
             break;
 
           case 'COIN_AWARD_FAILED':
           case 'DATABASE_ERROR':
           default:
-            errorEmbed = createErrorEmbed(GIFTCODE_MESSAGES.ERRORS.UNKNOWN_ERROR);
+            errorData = getGiftcodeErrorEmbed('UNKNOWN_ERROR');
             break;
         }
+        const errorEmbed = createEmbed(errorData);
         return message.reply({ embeds: [errorEmbed] });
       }
 
@@ -66,10 +68,7 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed({
-        title: 'Lỗi Không Xác Định',
-        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
-      });
+      const errorEmbed = createEmbed(getGiftcodeErrorEmbed('UNKNOWN_ERROR'));
       await message.reply({ embeds: [errorEmbed] });
     }
   }

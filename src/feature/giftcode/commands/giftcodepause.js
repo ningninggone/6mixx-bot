@@ -1,7 +1,8 @@
 import { hasAdministratorPermission } from '../../../shared/utils/checkPermissions.js';
 import { giftcodeService } from '../GiftcodeService.js';
-import { createGiftcodePauseEmbed, createWarningEmbed, createErrorEmbed, GIFTCODE_MESSAGES } from '../messages.js';
+import { createGiftcodePauseEmbed, getGiftcodeErrorEmbed, getGiftcodeEmbed, GIFTCODE_MESSAGES } from '../messages.js';
 import { GIFTCODE_CONFIG } from '../config.js';
+import { createEmbed } from '../../../shared/utils/embed.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 export default {
@@ -13,25 +14,19 @@ export default {
     try {
       // Check admin permission
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: 'Không có quyền',
-          description: 'Bạn không có quyền Quản trị viên để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.'
-        });
+        const embed = createEmbed(getGiftcodeErrorEmbed('NO_PERMISSION'));
         return message.reply({ embeds: [embed] });
       }
       // Validation 1: Check giftcode provided
       const code = args[0]?.toUpperCase();
       if (!code) {
-        const embed = createWarningEmbed({
-          title: 'Dừng giftcode',
-          description: '**Cách dùng:** `.giftcodepause <mã_giftcode>`\n\n**Ví dụ:** `.giftcodepause WELCOME2024`\n\n**Lưu ý:** Chỉ người tạo hoặc Admin mới có thể dừng giftcode.'
-        });
+        const embed = createEmbed(getGiftcodeEmbed('PAUSE'));
         return message.reply({ embeds: [embed] });
       }
 
       // Validate code format
       if (code.length > GIFTCODE_CONFIG.MAX_CODE_LENGTH || !GIFTCODE_CONFIG.CODE_REGEX.test(code)) {
-        const embed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.INVALID_CODE);
+        const embed = createEmbed(getGiftcodeErrorEmbed('INVALID_CODE'));
         return message.reply({ embeds: [embed] });
       }
 
@@ -39,21 +34,22 @@ export default {
       const result = await giftcodeService.pauseGiftcode(code, message.author.id);
 
       if (!result.success) {
-        let errorEmbed;
+        let errorData;
         switch (result.error) {
           case 'GIFTCODE_NOT_FOUND':
-            errorEmbed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.NOT_FOUND);
+            errorData = getGiftcodeErrorEmbed('NOT_FOUND');
             break;
 
           case 'NOT_AUTHORIZED':
-            errorEmbed = createErrorEmbed(GIFTCODE_MESSAGES.ERRORS.NOT_AUTHORIZED);
+            errorData = getGiftcodeErrorEmbed('NOT_AUTHORIZED');
             break;
 
           case 'DATABASE_ERROR':
           default:
-            errorEmbed = createErrorEmbed(GIFTCODE_MESSAGES.ERRORS.UNKNOWN_ERROR);
+            errorData = getGiftcodeErrorEmbed('UNKNOWN_ERROR');
             break;
         }
+        const errorEmbed = createEmbed(errorData);
         return message.reply({ embeds: [errorEmbed] });
       }
 
@@ -66,10 +62,7 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed({
-        title: 'Lỗi Không Xác Định',
-        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
-      });
+      const errorEmbed = createEmbed(getGiftcodeErrorEmbed('UNKNOWN_ERROR'));
       await message.reply({ embeds: [errorEmbed] });
     }
   }

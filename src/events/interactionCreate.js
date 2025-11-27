@@ -3,7 +3,7 @@ import { werewolfHandler } from '../commands/werewolf/handlers/index.js';
 import { confessionHandler } from '../commands/confession/index.js';
 import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
 import { blackjackHandler } from '../commands/games/blackjack/index.js';
-import { transactionService } from '../feature/coin/core/index.js';
+import { CoinTransaction } from '../database/models/CoinTransaction.js';
 import { createSuccessEmbed, createErrorEmbed } from '../utils/createEmbed.js';
 import { logger } from '../utils/logger.js';
 import { COIN_CONFIG } from '../feature/coin/core/index.js';
@@ -739,12 +739,13 @@ export default {
               await user.save({ session });
 
               // Create transaction record
-              await transactionService.logTransaction({
+              await CoinTransaction.create({
                 fromUserId: interaction.user.id, // User spending money
                 toUserId: null, // System receiving money
                 type: 'shop_purchase', // New type for shop purchases
                 amount: totalCost, // Positive amount for deduction
-                description: `${product.name}|${quantity}`
+                description: `${product.name}|${quantity}`,
+                timestamp: new Date()
               });
 
               await session.commitTransaction();
@@ -898,3 +899,4 @@ export default {
     }
   }
 };
+

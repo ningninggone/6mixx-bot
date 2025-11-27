@@ -1,7 +1,8 @@
 import { hasAdministratorPermission } from '../../../shared/utils/checkPermissions.js';
 import { giftcodeService } from '../GiftcodeService.js';
-import { createGiftcodeCreationEmbed, createWarningEmbed, createErrorEmbed, GIFTCODE_MESSAGES } from '../messages.js';
+import { createGiftcodeCreationEmbed, getGiftcodeErrorEmbed, getGiftcodeEmbed, GIFTCODE_MESSAGES } from '../messages.js';
 import { GIFTCODE_CONFIG } from '../config.js';
+import { createEmbed } from '../../../shared/utils/embed.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 export default {
@@ -13,11 +14,7 @@ export default {
     try {
       // Check admin permission
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: 'Không có quyền',
-          description:
-            'Bạn không có quyền Quản Trị để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.'
-        });
+        const embed = createEmbed(getGiftcodeErrorEmbed('NO_PERMISSION'));
         return message.reply({ embeds: [embed] });
       }
 
@@ -27,29 +24,25 @@ export default {
       const coinAmount = parseInt(args[2]);
 
       if (!code || isNaN(maxUses) || isNaN(coinAmount)) {
-        const embed = createWarningEmbed({
-          title: 'Tạo giftcode',
-          description:
-            '**Cách dùng:** `.giftcodeadd <mã> <số_lượt> <số_coin>`\n\n**Ví dụ:** `.giftcodeadd WELCOME 50 1000`\n\n**Giải thích:**\n• **<mã>:** Mã giftcode (tối đa 20 ký tự)\n• **<số_lượt>:** Số người có thể sử dụng (1-10000)\n• **<số_coin>:** Số coin mỗi người nhận (1-1000000)'
-        });
+        const embed = createEmbed(getGiftcodeEmbed('CREATE'));
         return message.reply({ embeds: [embed] });
       }
 
       // Validation 2: Code format and length
       if (code.length > GIFTCODE_CONFIG.MAX_CODE_LENGTH || !GIFTCODE_CONFIG.CODE_REGEX.test(code)) {
-        const embed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.CODE_TOO_LONG);
+        const embed = createEmbed(getGiftcodeErrorEmbed('CODE_TOO_LONG'));
         return message.reply({ embeds: [embed] });
       }
 
       // Validation 3: Max uses range
       if (maxUses < GIFTCODE_CONFIG.MIN_MAX_USES || maxUses > GIFTCODE_CONFIG.MAX_MAX_USES) {
-        const embed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.INVALID_USES);
+        const embed = createEmbed(getGiftcodeErrorEmbed('INVALID_USES'));
         return message.reply({ embeds: [embed] });
       }
 
       // Validation 4: Coin amount range
       if (coinAmount < GIFTCODE_CONFIG.MIN_COIN_AMOUNT || coinAmount > GIFTCODE_CONFIG.MAX_COIN_AMOUNT) {
-        const embed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.INVALID_AMOUNT);
+        const embed = createEmbed(getGiftcodeErrorEmbed('INVALID_AMOUNT'));
         return message.reply({ embeds: [embed] });
       }
 
@@ -62,24 +55,25 @@ export default {
       );
 
       if (!result.success) {
-        let errorEmbed;
+        let errorData;
         switch (result.error) {
           case 'INVALID_CODE':
           case 'INVALID_MAX_USES':
           case 'INVALID_COIN_AMOUNT':
             // These should be caught by validation above, but just in case
-            errorEmbed = createWarningEmbed(GIFTCODE_MESSAGES.CREATE);
+            errorData = getGiftcodeEmbed('CREATE');
             break;
 
           case 'CODE_EXISTS':
-            errorEmbed = createWarningEmbed(GIFTCODE_MESSAGES.ERRORS.CODE_EXISTS);
+            errorData = getGiftcodeErrorEmbed('CODE_EXISTS');
             break;
 
           case 'DATABASE_ERROR':
           default:
-            errorEmbed = createErrorEmbed(GIFTCODE_MESSAGES.ERRORS.UNKNOWN_ERROR);
+            errorData = getGiftcodeErrorEmbed('UNKNOWN_ERROR');
             break;
         }
+        const errorEmbed = createEmbed(errorData);
         return message.reply({ embeds: [errorEmbed] });
       }
 
@@ -92,10 +86,7 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed({
-        title: 'Lỗi Không Xác Định',
-        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
-      });
+      const errorEmbed = createEmbed(getGiftcodeErrorEmbed('UNKNOWN_ERROR'));
       await message.reply({ embeds: [errorEmbed] });
     }
   }

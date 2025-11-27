@@ -1,8 +1,9 @@
 import { hasAdministratorPermission } from '../../../shared/utils/checkPermissions.js';
 import { giftcodeService } from '../GiftcodeService.js';
-import { createGiftcodeListEmbed, createWarningEmbed, createErrorEmbed } from '../messages.js';
+import { createGiftcodeListEmbed, getGiftcodeErrorEmbed } from '../messages.js';
 import { GIFTCODE_CONFIG } from '../config.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { createEmbed } from '../../../shared/utils/embed.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 // Filter types (duplicated for local use)
@@ -147,10 +148,7 @@ export default {
     try {
       // Check admin permission
       if (!hasAdministratorPermission(message.member)) {
-        const embed = createErrorEmbed({
-          title: 'Không có quyền',
-          description: 'Bạn không có quyền Quản trị viên để sử dụng lệnh này. Vui lòng thử lại hoặc liên hệ Quản Trị Viên.'
-        });
+        const embed = createEmbed(getGiftcodeErrorEmbed('NO_PERMISSION'));
         return message.reply({ embeds: [embed] });
       }
 
@@ -160,9 +158,10 @@ export default {
       const page = parsePageNumber(args);
 
       if (page < 1) {
-        const embed = createWarningEmbed({
+        const embed = createEmbed({
           title: 'Trang không hợp lệ',
-          description: 'Số trang phải lớn hơn 0.'
+          description: 'Số trang phải lớn hơn 0.',
+          color: GIFTCODE_CONFIG.COLORS.WARNING
         });
         return message.reply({ embeds: [embed] });
       }
@@ -176,18 +175,20 @@ export default {
       const result = await giftcodeService.getFilteredList(filters, page, GIFTCODE_CONFIG.ITEMS_PER_PAGE);
 
       if (result.total === 0) {
-        const embed = createWarningEmbed({
+        const embed = createEmbed({
           title: 'Không có giftcode',
-          description: 'Không có giftcode nào trong hệ thống.'
+          description: 'Không có giftcode nào trong hệ thống.',
+          color: GIFTCODE_CONFIG.COLORS.WARNING
         });
         return message.reply({ embeds: [embed] });
       }
 
       // Validate page
       if (page > result.totalPages) {
-        const embed = createWarningEmbed({
+        const embed = createEmbed({
           title: 'Trang không tồn tại',
-          description: `Chỉ có ${result.totalPages} trang. Vui lòng chọn trang từ 1 đến ${result.totalPages}.`
+          description: `Chỉ có ${result.totalPages} trang. Vui lòng chọn trang từ 1 đến ${result.totalPages}.`,
+          color: GIFTCODE_CONFIG.COLORS.WARNING
         });
         return message.reply({ embeds: [embed] });
       }
@@ -221,10 +222,7 @@ export default {
         function: 'execute',
         user: message.author?.id
       });
-      const errorEmbed = createErrorEmbed({
-        title: 'Lỗi Không Xác Định',
-        description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
-      });
+      const errorEmbed = createEmbed(getGiftcodeErrorEmbed('UNKNOWN_ERROR'));
       await message.reply({ embeds: [errorEmbed] });
     }
   }
