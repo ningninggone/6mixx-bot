@@ -52,15 +52,16 @@ class GiftcodeRepository {
       const savedGiftcode = await giftcode.save();
       return { success: true, giftcode: savedGiftcode };
     } catch (error) {
+      // Handle duplicate key error (expected behavior)
+      if (error.code === 11000) {
+        return { success: false, error: 'CODE_EXISTS' };
+      }
+
+      // Log only unexpected errors
       logger.error('[GiftcodeRepository] Error creating giftcode', error, {
         module: 'GiftcodeRepository',
         function: 'createGiftcode'
       });
-
-      if (error.code === 11000) {
-        // Duplicate key error
-        return { success: false, error: 'CODE_EXISTS' };
-      }
 
       return { success: false, error: 'DATABASE_ERROR' };
     }
