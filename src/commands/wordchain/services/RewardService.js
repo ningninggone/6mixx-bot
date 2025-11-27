@@ -101,7 +101,7 @@ class RewardService {
               amount: Math.abs(finalAmount),
               type: 'wordchain',
               channelId,
-              description: undefined
+              description: null
             };
 
             if (reward.total > 0) {

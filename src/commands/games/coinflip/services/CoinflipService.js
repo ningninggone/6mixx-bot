@@ -6,9 +6,7 @@ import { transactionService } from '../../../coin/services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
 import { randomFlip } from '../utils/helpers.js';
-import { getFaceName } from '../utils/constants.js';
 import { logger } from '../../../../utils/logger.js';
-import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class CoinflipService {
   /**
@@ -85,14 +83,6 @@ class CoinflipService {
 
         const newBalance = updateResult.newBalance;
 
-        // Format mô tả giao dịch để log (dùng netProfit để hiển thị đúng)
-        const resultDescription = this.#formatTransactionDescription(
-          face,
-          resultFace,
-          isWin,
-          netProfit
-        );
-
         // Log transaction (luôn log vì luôn có thay đổi coin)
         // Sử dụng fire-and-forget để không block response
         const logPromise = isWin
@@ -101,7 +91,7 @@ class CoinflipService {
               toUserId: userId,
               amount: amount, // Log net profit, không phải 2*amount
               type: 'coinflip',
-              description: resultDescription,
+              description: null,
               channelId: null,
               messageId: null
             })
@@ -110,7 +100,7 @@ class CoinflipService {
               fromUserId: userId,
               amount: amount,
               type: 'coinflip',
-              description: resultDescription,
+              description: null,
               channelId: null,
               messageId: null
             });
@@ -161,21 +151,6 @@ class CoinflipService {
     }
   }
 
-  /**
-   * Định dạng mô tả giao dịch
-   * @param {string} face - Mặt đã cược
-   * @param {string} resultFace - Mặt kết quả
-   * @param {boolean} isWin - Thắng hay thua
-   * @param {number} netProfit - Lợi nhuận ròng (để hiển thị)
-   */
-  #formatTransactionDescription(face, resultFace, isWin, netProfit) {
-    const faceStr = getFaceName(face);
-    const resultStr = getFaceName(resultFace);
-    const status = isWin ? 'Thắng' : 'Thua';
-    const changeStr = netProfit >= 0 ? `+${netProfit}` : `${netProfit}`;
-
-    return `Coinflip: Cược ${faceStr} | Kết quả: ${resultStr} | ${status} ${changeStr} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-  }
 }
 
 export const coinflipService = new CoinflipService();

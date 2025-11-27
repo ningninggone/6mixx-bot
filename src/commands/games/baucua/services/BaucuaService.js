@@ -6,9 +6,7 @@ import { transactionService } from '../../../coin/services/index.js';
 import { cacheRepository } from '../repositories/index.js';
 import { validationService } from './ValidationService.js';
 import { randomThreeFaces, countFaceOccurrences, calculateWinnings } from '../utils/helpers.js';
-import { getFaceName } from '../utils/constants.js';
 import { logger } from '../../../../utils/logger.js';
-import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BaucuaService {
   /**
@@ -99,14 +97,6 @@ class BaucuaService {
 
         const newBalance = updateResult.newBalance;
 
-        // Format mô tả giao dịch để log
-        const resultDescription = this.#formatTransactionDescription(
-          bets,
-          resultFaces,
-          betResults,
-          totalCoinChange
-        );
-
         // Log transaction chỉ khi có thay đổi coin (không log khi totalCoinChange = 0)
         // Sử dụng fire-and-forget để không block response
         if (totalCoinChange !== 0) {
@@ -117,7 +107,7 @@ class BaucuaService {
                   toUserId: userId,
                   amount: totalCoinChange,
                   type: 'baucua',
-                  description: resultDescription,
+                  description: null,
                   channelId: null,
                   messageId: null
                 })
@@ -126,7 +116,7 @@ class BaucuaService {
                   fromUserId: userId,
                   amount: Math.abs(totalCoinChange), // Dùng giá trị tuyệt đối
                   type: 'baucua',
-                  description: resultDescription,
+                  description: null,
                   channelId: null,
                   messageId: null
                 });
@@ -177,17 +167,6 @@ class BaucuaService {
     }
   }
 
-  /**
-   * Định dạng mô tả giao dịch
-   */
-  #formatTransactionDescription(bets, resultFaces, betResults, totalCoinChange) {
-    const betStr = bets.map(b => `${getFaceName(b.face)} (${b.amount})`).join(', ');
-    const resultStr = resultFaces.map(f => getFaceName(f)).join(', ');
-    const status = totalCoinChange > 0 ? 'Thắng' : 'Thua';
-    const changeStr = totalCoinChange >= 0 ? `+${totalCoinChange}` : `${totalCoinChange}`;
-
-    return `Bầu Cua: Cược ${betStr} | Kết quả: ${resultStr} | ${status} ${changeStr} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-  }
 }
 
 export const baucuaService = new BaucuaService();

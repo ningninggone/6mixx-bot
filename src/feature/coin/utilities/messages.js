@@ -297,7 +297,7 @@ export function formatTransactionDescription(transaction, userId) {
       mainDescription = 'Thu nhập hàng ngày';
       break;
     case 'wordchain':
-      mainDescription = 'Thưởng trò chơi nối từ';
+      mainDescription = transaction.fromUserId === userId ? 'Phạt trò chơi nối từ' : 'Thưởng trò chơi nối từ';
       break;
     case 'confession_approve':
       mainDescription = 'Thưởng bài đăng Confession';
@@ -306,13 +306,13 @@ export function formatTransactionDescription(transaction, userId) {
       mainDescription = 'Nhận từ giftcode';
       break;
     case 'baucua':
-      mainDescription = 'Thưởng trò chơi bầu cua';
+      mainDescription = transaction.fromUserId === userId ? 'Phạt trò chơi bầu cua' : 'Thưởng trò chơi bầu cua';
       break;
     case 'blackjack':
-      mainDescription = 'Thưởng trò chơi xì dách';
+      mainDescription = transaction.fromUserId === userId ? 'Phạt trò chơi xì dách' : 'Thưởng trò chơi xì dách';
       break;
     case 'coinflip':
-      mainDescription = 'Thưởng trò chơi tung đồng xu';
+      mainDescription = transaction.fromUserId === userId ? 'Phạt trò chơi tung đồng xu' : 'Thưởng trò chơi tung đồng xu';
       break;
     default:
       mainDescription = transaction.type;

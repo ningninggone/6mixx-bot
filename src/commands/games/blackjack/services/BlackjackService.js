@@ -15,7 +15,6 @@ import {
   isXiLat
 } from '../utils/helpers.js';
 import { BLACKJACK_CONFIG } from '../utils/config.js';
-import { COIN_CONFIG } from '../../../coin/utils/config.js';
 
 class BlackjackService {
   /**
@@ -703,21 +702,13 @@ class BlackjackService {
       }
 
       // Log transaction
-      const description = this.#formatTransactionDescription(
-        betAmount,
-        resultType,
-        playerScore,
-        dealerScore,
-        coinChange
-      );
-
       if (coinChange !== 0) {
         if (coinChange > 0) {
           await transactionService.logTransaction({
             toUserId: userId,
             amount: coinChange,
             type: 'blackjack',
-            description,
+            description: null,
             channelId: gameState.channelId,
             messageId: gameState.messageId
           });
@@ -726,7 +717,7 @@ class BlackjackService {
             fromUserId: userId,
             amount: betAmount,
             type: 'blackjack',
-            description,
+            description: null,
             channelId: gameState.channelId,
             messageId: gameState.messageId
           });
@@ -769,21 +760,6 @@ class BlackjackService {
     }
   }
 
-  /**
-   * Định dạng mô tả giao dịch
-   * @private
-   */
-  #formatTransactionDescription(betAmount, resultType, playerScore, dealerScore, coinChange) {
-    const resultStr =
-      resultType === 'PLAYER_WIN' || resultType === 'DEALER_BUST'
-        ? 'Thắng'
-        : resultType === 'PLAYER_LOSE' || resultType === 'PLAYER_BUST'
-          ? 'Thua'
-          : 'Hòa';
-    const changeStr = coinChange >= 0 ? `+${coinChange}` : `${coinChange}`;
-
-    return `Blackjack: Cược ${betAmount.toLocaleString('vi-VN')} | ${resultStr} (${playerScore} vs ${dealerScore}) | ${changeStr} ${COIN_CONFIG.EMOJI_MIXX_COIN}`;
-  }
 }
 
 export const blackjackService = new BlackjackService();
