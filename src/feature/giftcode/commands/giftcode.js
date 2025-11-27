@@ -1,5 +1,5 @@
 import { giftcodeService } from '../GiftcodeService.js';
-import { createGiftcodeUsageEmbed, getGiftcodeErrorEmbed, getGiftcodeEmbed, GIFTCODE_MESSAGES } from '../messages.js';
+import { createGiftcodeUsageEmbed, getGiftcodeErrorEmbed, getGiftcodeEmbed } from '../messages.js';
 import { GIFTCODE_CONFIG } from '../config.js';
 import { createEmbed } from '../../../shared/utils/embed.js';
 import { logger } from '../../../shared/utils/logger.js';
