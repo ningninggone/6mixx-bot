@@ -13,5 +13,5 @@ export { default as giftcodelistCommand } from './commands/giftcodelist.js';
 export { default as giftcodepauseCommand } from './commands/giftcodepause.js';
 
 // Export config and messages
-export { GIFTCODE_CONFIG, GIFTCODE_MESSAGES } from './config.js';
+export { GIFTCODE_CONFIG } from './config.js';
 export * from './messages.js';

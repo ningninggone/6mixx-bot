@@ -9,6 +9,7 @@ import { managementHandler } from '../feature/coin/management/index.js';
 import { vipHandler } from '../feature/coin/vip/index.js';
 import { shopHandler } from '../feature/coin/shop/index.js';
 import { utilitiesHandler } from '../feature/coin/utilities/index.js';
+import { giftcodeHandler } from '../feature/giftcode/index.js';
 
 /**
  * Event: interactionCreate
@@ -314,6 +315,13 @@ export default {
         if (handled) return;
       }
 
+      // ============================================
+      // GIFTCODE BUTTONS
+      // ============================================
+      if (customId.startsWith('giftcodelist_')) {
+        const handled = await giftcodeHandler.handleInteraction(interaction);
+        if (handled) return;
+      }
 
       // ============================================
       // BLACKJACK BUTTONS
