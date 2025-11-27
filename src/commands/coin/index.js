@@ -18,13 +18,9 @@ export {
 } from '../../feature/coin/core/index.js';
 export {
   transactionService,
-  leaderboardService,
   validationService,
   shopService
 } from './services/index.js';
-
-// Export handlers
-export { coinHandler } from './handlers/index.js';
 
 // Export features
 export { default as coinTransfer } from '../../feature/coin/transfer/index.js';

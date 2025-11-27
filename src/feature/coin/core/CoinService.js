@@ -93,6 +93,23 @@ class CoinService {
         { upsert: true, new: true }
       );
 
+      // Log successful coin award
+      logger.info(`User ${userId} received ${finalAmount} coin(s) from chat (base: ${baseAmount}, multiplier: ${multiplier}x)`, {
+        module: 'CoinService',
+        function: 'awardCoinForMessage',
+        userId,
+        channelId,
+        baseAmount,
+        finalAmount,
+        multiplier,
+        newBalance: result.coins,
+        channelType: COIN_CONFIG.SPECIAL_CHANNEL_IDS.includes(channelId)
+          ? 'special'
+          : COIN_CONFIG.PREMIUM_CHANNEL_IDS.includes(channelId)
+            ? 'premium'
+            : 'normal'
+      });
+
       // Không log transaction cho chat (để giảm database bloat)
       return {
         success: true,

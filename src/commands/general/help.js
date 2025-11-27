@@ -10,7 +10,7 @@ const HELP_COMMANDS = {
   coin: {
     label: 'Coin',
     description: 'Hệ thống coin và shop',
-    path: '../coin/commands/coinhelp.js',
+    path: '../feature/coin/utilities/commands/coinhelp.js',
     adminOnly: false
   },
   blackjack: {
