@@ -1,4 +1,4 @@
-import { createEmbed } from '../../../../utils/createEmbed.js';
+import { createEmbed } from '../../../../shared/utils/embed.js';
 import { UTILITIES_CONFIG } from '../config.js';
 import { createLeaderboardEmbed, createLeaderboardNavigation } from '../messages.js';
 import { logger } from '../../../../shared/utils/logger.js';

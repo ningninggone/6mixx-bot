@@ -1,8 +1,8 @@
-import { createEmbed } from '../../../../utils/createEmbed.js';
+import { createEmbed } from '../../../../shared/utils/embed.js';
 import { createBalanceEmbed, getUtilitiesErrorEmbed } from '../messages.js';
 // import { utilitiesService } from '../UtilitiesService.js';
 import { User } from '../../../../database/models/User.js';
-import { hasAdministratorPermission } from '../../../../utils/checkPermissions.js';
+import { hasAdministratorPermission } from '../../../../shared/utils/checkPermissions.js';
 import { logger } from '../../../../shared/utils/logger.js';
 
 export default {
@@ -36,7 +36,7 @@ export default {
       const dailyIncome = userDoc?.dailyIncome || 0;
 
       // Get VIP data
-      const { getVipLevel } = await import('../../../../database/data/vip.js');
+      const { getVipLevel } = await import('../../../../shared/constants/vip.js');
       const vipData = getVipLevel(vipLevel);
 
       // Tạo embed với thông tin chi tiết

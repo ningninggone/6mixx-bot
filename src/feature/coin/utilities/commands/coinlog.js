@@ -2,7 +2,7 @@
 // any code, functions, or constants from src/commands/ directory.
 // All functionality must be self-contained within the feature.
 
-import { createEmbed } from '../../../../utils/createEmbed.js';
+import { createEmbed } from '../../../../shared/utils/embed.js';
 import { UTILITIES_CONFIG } from '../config.js';
 import {
   createTransactionHistoryEmbed,
@@ -11,7 +11,7 @@ import {
   getUtilitiesErrorEmbed
 } from '../messages.js';
 import { logger } from '../../../../shared/utils/logger.js';
-import { hasAdministratorPermission } from '../../../../utils/checkPermissions.js';
+import { hasAdministratorPermission } from '../../../../shared/utils/checkPermissions.js';
 
 // Transaction types
 const TRANSACTION_TYPES = {

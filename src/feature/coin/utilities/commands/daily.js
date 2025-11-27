@@ -1,8 +1,8 @@
-import { createEmbed } from '../../../../utils/createEmbed.js';
+import { createEmbed } from '../../../../shared/utils/embed.js';
 import { UTILITIES_MESSAGES, createDailySuccessEmbed, getUtilitiesErrorEmbed } from '../messages.js';
 import { UTILITIES_CONFIG } from '../config.js';
 import { User } from '../../../../database/models/User.js';
-import { getVipLevelByUserLevel } from '../../../../database/data/vip.js';
+import { getVipLevelByUserLevel } from '../../../../shared/constants/vip.js';
 // import { utilitiesService } from '../UtilitiesService.js';
 import { logger } from '../../../../shared/utils/logger.js';
 

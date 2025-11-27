@@ -8,7 +8,7 @@
  */
 
 import { getUtilitiesErrorEmbed } from './messages.js';
-import { createEmbed } from '../../../utils/createEmbed.js';
+import { createEmbed } from '../../../shared/utils/embed.js';
 import { EMBED_COLOR } from '../../../shared/constants/colors.js';
 import { logger } from '../../../shared/utils/logger.js';
 
