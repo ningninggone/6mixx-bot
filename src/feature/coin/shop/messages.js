@@ -16,8 +16,7 @@ export const SHOP_MESSAGES = {
     CATEGORIES_DESCRIPTION: 'Cách sử dụng: `.shop <tên danh mục>`\nVí dụ: `.shop merch`',
     CATEGORY_TITLE: (categoryName, page, totalPages) => `${categoryName} ${page}/${totalPages}`,
     PRODUCT_TITLE: (productName) => `${productName}`,
-    EMPTY_CATEGORY: 'Danh mục này chưa có sản phẩm nào.',
-    SELECT_PRODUCT: 'Chọn sản phẩm để xem chi tiết:'
+    EMPTY_CATEGORY: 'Danh mục này chưa có sản phẩm nào.'
   },
 
   /**
@@ -145,7 +144,6 @@ export const SHOP_MESSAGES = {
 export function createShopSubcategoryEmbed(categoryName, subcategories, currentPage, totalPages) {
   return {
     title: SHOP_MESSAGES.SHOP.CATEGORY_TITLE(categoryName, currentPage, totalPages),
-    description: subcategories.length > 0 ? SHOP_MESSAGES.SHOP.SELECT_PRODUCT : SHOP_MESSAGES.SHOP.EMPTY_CATEGORY,
     fields: subcategories.map(sub => ({
       name: sub.name,
       value: `ID: ${sub._id}`,
