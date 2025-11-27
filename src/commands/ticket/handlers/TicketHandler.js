@@ -31,8 +31,18 @@ class TicketHandler {
     try {
       const { user, guild } = interaction;
 
-      // Defer reply
-      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      // Defer reply with error handling
+      try {
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      } catch (deferError) {
+        logger.error('[TicketHandler] Failed to defer reply', deferError, {
+          user: interaction.user?.id
+        });
+        // If defer fails, try direct reply
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral }).catch(() => {});
+        return;
+      }
 
       // Get config
       const configResult = await ticketService.getConfig(guild.id);
@@ -41,7 +51,9 @@ class TicketHandler {
           title: MESSAGES.ERRORS.NOT_SETUP_REPORT.title,
           description: MESSAGES.ERRORS.NOT_SETUP_REPORT.description
         });
-        await interaction.editReply({ embeds: [errorEmbed] });
+        await interaction.editReply({ embeds: [errorEmbed] }).catch((editError) => {
+          logger.error('[TicketHandler] Failed to edit reply for config error', editError);
+        });
         return;
       }
 
@@ -52,7 +64,9 @@ class TicketHandler {
           title: MESSAGES.ERRORS.NOT_SETUP_REPORT.title,
           description: MESSAGES.ERRORS.NOT_SETUP_REPORT.description
         });
-        await interaction.editReply({ embeds: [errorEmbed] });
+        await interaction.editReply({ embeds: [errorEmbed] }).catch((editError) => {
+          logger.error('[TicketHandler] Failed to edit reply for validation error', editError);
+        });
         return;
       }
 
@@ -67,7 +81,9 @@ class TicketHandler {
       if (!result.success) {
         const errorMsg = this.#getErrorMessage(result.error);
         const errorEmbed = createErrorEmbed(errorMsg);
-        await interaction.editReply({ embeds: [errorEmbed] });
+        await interaction.editReply({ embeds: [errorEmbed] }).catch((editError) => {
+          logger.error('[TicketHandler] Failed to edit reply for ticket creation error', editError);
+        });
         return;
       }
 
@@ -78,14 +94,18 @@ class TicketHandler {
         fields: MESSAGES.EMBEDS.REPORT_WELCOME.FIELDS,
         footer: MESSAGES.EMBEDS.REPORT_WELCOME.FOOTER
       });
-      await result.data.channel.send({ embeds: [welcomeEmbed] });
+      await result.data.channel.send({ embeds: [welcomeEmbed] }).catch((sendError) => {
+        logger.error('[TicketHandler] Failed to send welcome message', sendError);
+      });
 
       // Reply success to user
       const successEmbed = createSuccessEmbed({
         title: MESSAGES.SUCCESS.TICKET_CREATED.title,
         description: MESSAGES.SUCCESS.TICKET_CREATED.description(result.data.ticket.ticketId)
       });
-      await interaction.editReply({ embeds: [successEmbed] });
+      await interaction.editReply({ embeds: [successEmbed] }).catch((editError) => {
+        logger.error('[TicketHandler] Failed to edit reply for success', editError);
+      });
     } catch (error) {
       logger.error('[TicketHandler] Error in handleReportButton', error, {
         module: 'TicketHandler',
@@ -105,8 +125,18 @@ class TicketHandler {
     try {
       const { user, guild } = interaction;
 
-      // Defer reply
-      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      // Defer reply with error handling
+      try {
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      } catch (deferError) {
+        logger.error('[TicketHandler] Failed to defer reply', deferError, {
+          user: interaction.user?.id
+        });
+        // If defer fails, try direct reply
+        const errorEmbed = createErrorEmbed(MESSAGES.ERRORS.CANNOT_CREATE_CHANNEL);
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral }).catch(() => {});
+        return;
+      }
 
       // Get config
       const configResult = await ticketService.getConfig(guild.id);
@@ -115,7 +145,9 @@ class TicketHandler {
           title: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.title,
           description: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.description
         });
-        await interaction.editReply({ embeds: [errorEmbed] });
+        await interaction.editReply({ embeds: [errorEmbed] }).catch((editError) => {
+          logger.error('[TicketHandler] Failed to edit reply for config error', editError);
+        });
         return;
       }
 
@@ -129,7 +161,9 @@ class TicketHandler {
           title: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.title,
           description: MESSAGES.ERRORS.NOT_SETUP_FEEDBACK.description
         });
-        await interaction.editReply({ embeds: [errorEmbed] });
+        await interaction.editReply({ embeds: [errorEmbed] }).catch((editError) => {
+          logger.error('[TicketHandler] Failed to edit reply for validation error', editError);
+        });
         return;
       }
 
@@ -144,7 +178,9 @@ class TicketHandler {
       if (!result.success) {
         const errorMsg = this.#getErrorMessage(result.error);
         const errorEmbed = createErrorEmbed(errorMsg);
-        await interaction.editReply({ embeds: [errorEmbed] });
+        await interaction.editReply({ embeds: [errorEmbed] }).catch((editError) => {
+          logger.error('[TicketHandler] Failed to edit reply for ticket creation error', editError);
+        });
         return;
       }
 
@@ -155,14 +191,18 @@ class TicketHandler {
         fields: MESSAGES.EMBEDS.FEEDBACK_WELCOME.FIELDS,
         footer: MESSAGES.EMBEDS.FEEDBACK_WELCOME.FOOTER
       });
-      await result.data.channel.send({ embeds: [welcomeEmbed] });
+      await result.data.channel.send({ embeds: [welcomeEmbed] }).catch((sendError) => {
+        logger.error('[TicketHandler] Failed to send welcome message', sendError);
+      });
 
       // Reply success to user
       const successEmbed = createSuccessEmbed({
         title: MESSAGES.SUCCESS.TICKET_CREATED.title,
         description: MESSAGES.SUCCESS.TICKET_CREATED.description(result.data.ticket.ticketId)
       });
-      await interaction.editReply({ embeds: [successEmbed] });
+      await interaction.editReply({ embeds: [successEmbed] }).catch((editError) => {
+        logger.error('[TicketHandler] Failed to edit reply for success', editError);
+      });
     } catch (error) {
       logger.error('[TicketHandler] Error in handleFeedbackButton', error, {
         module: 'TicketHandler',
@@ -434,12 +474,21 @@ class TicketHandler {
   async #handleError(interaction, errorMessage) {
     const errorEmbed = createErrorEmbed(errorMessage);
 
-    if (interaction.deferred) {
-      await interaction.editReply({ embeds: [errorEmbed] }).catch(() => {});
-    } else if (!interaction.replied) {
-      await interaction
-        .reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral })
-        .catch(() => {});
+    try {
+      if (interaction.deferred && !interaction.replied) {
+        await interaction.editReply({ embeds: [errorEmbed] });
+      } else if (!interaction.replied) {
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+      } else {
+        // Interaction already replied, try followUp
+        await interaction.followUp({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral }).catch(() => {});
+      }
+    } catch (error) {
+      logger.error('[TicketHandler] Failed to handle error interaction', error, {
+        user: interaction.user?.id,
+        deferred: interaction.deferred,
+        replied: interaction.replied
+      });
     }
   }
 }
