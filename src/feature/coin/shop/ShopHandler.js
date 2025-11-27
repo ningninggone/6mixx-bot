@@ -64,7 +64,7 @@ class ShopHandler {
 
       // Handle inventory navigation
       if (customId.startsWith('inv_') && (customId.includes('_first_') || customId.includes('_prev_') || customId.includes('_next_') || customId.includes('_last_'))) {
-        return await this.handleInventoryNavigation(interaction, customId);
+        return await this.handleShopNavigation(interaction, customId);
       }
 
       // Handle inventory selection
@@ -120,6 +120,9 @@ class ShopHandler {
     }
 
     try {
+      // Detect context
+      const isBaloContext = customId.startsWith('inv_');
+
       const parts = customId.split('_');
       let action, subcategoryId;
 
@@ -150,6 +153,10 @@ class ShopHandler {
       const currentPage = parseInt(pageMatch[1]);
       const totalPages = parseInt(pageMatch[2]);
 
+      // Parse subcategory name from footer if available
+      const footerParts = embedFooter.split(' • ');
+      let footerSubcategoryName = footerParts.length > 1 ? footerParts[1] : '';
+
       // Calculate new page
       let newPage = currentPage;
       switch (action) {
@@ -177,7 +184,10 @@ class ShopHandler {
 
       // Get category info for embed
       const embedTitle = interaction.message.embeds[0]?.title || '';
-      const titleMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
+      let titleMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/); // Shop title
+      if (!titleMatch) {
+        titleMatch = embedTitle.match(/Balo của bạn - (.+)/); // Balo title
+      }
       if (!titleMatch) {
         logger.warn('Could not parse category from embed title', { embedTitle });
         return true;
@@ -185,78 +195,149 @@ class ShopHandler {
 
       const categoryName = titleMatch[1];
 
-      // Get category
-      const categoriesResult = await shopService.getCategories();
-      if (!categoriesResult.success) {
-        logger.warn('Could not get categories for navigation');
-        return true;
-      }
+      let products, updatedTotalPages, subcategoryName;
 
-      const category = categoriesResult.categories.find(cat =>
-        cat.name.toLowerCase() === categoryName.toLowerCase()
-      );
+      if (isBaloContext) {
+        // Balo context - get products by category name
+        const inventoryResult = await shopService.getInventoryCategoriesWithSubcategories(interaction.user.id);
+        if (!inventoryResult.success) {
+          logger.warn('Could not get inventory categories for navigation');
+          return true;
+        }
 
-      if (!category) {
-        logger.warn('Category not found', { categoryName });
-        return true;
-      }
+        const inventoryCategory = inventoryResult.categories.find(cat =>
+          cat.name.toLowerCase() === categoryName.toLowerCase()
+        );
 
-      // Get subcategories
-      const subcategoriesResult = await shopService.getSubcategories(category._id);
-      if (!subcategoriesResult.success || subcategoriesResult.subcategories.length === 0) {
-        logger.warn('Could not get subcategories for navigation');
-        return true;
-      }
+        if (!inventoryCategory) {
+          logger.warn('Inventory category not found', { categoryName });
+          return true;
+        }
 
-      // Get subcategoryId from embed title if not already parsed
-      if (!subcategoryId) {
-        // Use first subcategory (this matches the current behavior)
-        subcategoryId = subcategoriesResult.subcategories[0]._id.toString();
-      }
+        if (!inventoryCategory.subcategories || !Array.isArray(inventoryCategory.subcategories)) {
+          logger.warn('Inventory category has no subcategories', { categoryName });
+          return true;
+        }
 
-      // Load products for new page
-      const productsResult = await shopService.getProducts(subcategoryId, newPage);
-      if (!productsResult.success) {
-        await interaction.editReply({
-          embeds: [createProductLoadErrorEmbed()],
-          components: []
-        });
-        return;
-      }
+        // Set default subcategory
+        const subcategoriesWithProducts = inventoryCategory.subcategories.filter(sub => sub.productCount > 0);
+        const defaultSubcategory = subcategoriesWithProducts[0] || inventoryCategory.subcategories[0];
 
-      const { products, totalPages: updatedTotalPages } = productsResult.data;
-
-      // Add versions to products
-      for (const product of products) {
-        if (product.hasVersions) {
-          const versionsResult = await shopService.getProductVersions(product._id);
-          if (versionsResult.success) {
-            product.versions = versionsResult.versions.map(v => v.versionName);
+        // Get subcategoryId from footer subcategory name
+        let subcategoryId = null;
+        if (footerSubcategoryName && footerSubcategoryName !== 'Sản phẩm') {
+          const subcategory = inventoryCategory.subcategories.find(sub => sub.name === footerSubcategoryName);
+          if (subcategory) {
+            subcategoryId = subcategory._id.toString();
           }
         }
+
+        // If no subcategoryId found, use default subcategory
+        if (!subcategoryId) {
+          subcategoryId = defaultSubcategory._id.toString();
+          subcategoryName = defaultSubcategory.name;
+        } else {
+          subcategoryName = footerSubcategoryName;
+        }
+
+        // Get products from specific subcategory
+        const productsResult = await shopService.getInventoryProducts(interaction.user.id, subcategoryId, newPage);
+        if (!productsResult.success) {
+          await interaction.editReply({
+            embeds: [createProductLoadErrorEmbed()],
+            components: []
+          });
+          return;
+        }
+
+        products = productsResult.data.products;
+        updatedTotalPages = productsResult.data.totalPages;
+
+      } else {
+        // Shop context
+        // Get category
+        const categoriesResult = await shopService.getCategories();
+        if (!categoriesResult.success) {
+          logger.warn('Could not get categories for navigation');
+          return true;
+        }
+
+        const category = categoriesResult.categories.find(cat =>
+          cat.name.toLowerCase() === categoryName.toLowerCase()
+        );
+
+        if (!category) {
+          logger.warn('Category not found', { categoryName });
+          return true;
+        }
+
+        // Get subcategories
+        const subcategoriesResult = await shopService.getSubcategories(category._id);
+        if (!subcategoriesResult.success || subcategoriesResult.subcategories.length === 0) {
+          logger.warn('Could not get subcategories for navigation');
+          return true;
+        }
+
+        // Get subcategoryId from embed title if not already parsed
+        if (!subcategoryId) {
+          // Use first subcategory (this matches the current behavior)
+          subcategoryId = subcategoriesResult.subcategories[0]._id.toString();
+        }
+
+        // Load products for new page
+        const productsResult = await shopService.getProducts(subcategoryId, newPage);
+        if (!productsResult.success) {
+          await interaction.editReply({
+            embeds: [createProductLoadErrorEmbed()],
+            components: []
+          });
+          return;
+        }
+
+        const { products: shopProducts, totalPages: shopTotalPages } = productsResult.data;
+        products = shopProducts;
+        updatedTotalPages = shopTotalPages;
+
+        // Add versions to products
+        for (const product of products) {
+          if (product.hasVersions) {
+            const versionsResult = await shopService.getProductVersions(product._id);
+            if (versionsResult.success) {
+              product.versions = versionsResult.versions.map(v => v.versionName);
+            }
+          }
+        }
+
+        // Get subcategory name for footer
+        const selectedSubcategory = subcategoriesResult.subcategories.find(sub => sub._id.toString() === subcategoryId.toString());
+        subcategoryName = footerSubcategoryName || (selectedSubcategory ? selectedSubcategory.name : 'Sản phẩm');
       }
 
-      // Get subcategory name for footer
-      const selectedSubcategory = subcategoriesResult.subcategories.find(sub => sub._id.toString() === subcategoryId.toString());
-      const subcategoryName = selectedSubcategory ? selectedSubcategory.name : 'Sản phẩm';
-
-      // Create updated embed
-      const embed = createShopEmbed(products, categoryName, subcategoryName, newPage, updatedTotalPages);
+      // Create updated embed - detect context
+      let embed;
+      if (isBaloContext) {
+        embed = createInventoryProductEmbed(categoryName, products, newPage, updatedTotalPages, subcategoryName, 0, 0, 0, 0);
+      } else {
+        embed = createShopEmbed(products, categoryName, subcategoryName, newPage, updatedTotalPages);
+      }
 
       // Create navigation components (always show navigation, just disable when needed)
-      const navigationButtons = this.createShopNavigationButtons(newPage, updatedTotalPages, subcategoryId);
+      const navigationButtons = isBaloContext
+        ? this.createInventoryNavigationButtons(newPage, updatedTotalPages)
+        : this.createShopNavigationButtons(newPage, updatedTotalPages, subcategoryId);
 
       // Keep subcategory select if it exists in current components
       const currentComponents = interaction.message.components || [];
+      const subcategorySelectCustomId = isBaloContext ? 'inv_select_subcategory' : 'shop_subcategory_select';
       const subcategorySelect = currentComponents.find(comp =>
-        comp.components?.[0]?.customId === 'shop_subcategory_select'
+        comp.components?.[0]?.customId === subcategorySelectCustomId
       );
 
       const components = [];
+      components.push(...navigationButtons);
       if (subcategorySelect) {
         components.push(subcategorySelect);
       }
-      components.push(...navigationButtons);
 
       await interaction.editReply({
         embeds: [embed],
@@ -416,11 +497,11 @@ class ShopHandler {
       // Create embed
       const embed = createShopEmbed(products, categoryName, subcategoryName, 1, totalPages);
 
-      // Create components: subcategory select + navigation buttons (always show navigation, just disable when needed)
+      // Create components: navigation buttons + subcategory select (navigation on top, select below)
       const subcategorySelect = this.createSubcategorySelect(subcategories, subcategoryId);
       const navigationButtons = this.createShopNavigationButtons(1, totalPages, subcategoryId);
 
-      const components = [...subcategorySelect, ...navigationButtons];
+      const components = [...navigationButtons, ...subcategorySelect];
 
       await interaction.editReply({
         embeds: [embed],
@@ -784,11 +865,10 @@ class ShopHandler {
         const embedData = createInventorySubcategoryEmbed(categoryName, subcategoriesResult.subcategories, newPage, 1);
         const navigationButtons = this.createInventoryNavigationButtons(newPage, 1);
         const subcategorySelect = this.createInventorySubcategorySelect(subcategoriesResult.subcategories);
-        const components = [...navigationButtons, ...subcategorySelect];
 
         await interaction.editReply({
           embeds: [embedData],
-          components
+          components: [...navigationButtons, ...subcategorySelect]
         });
 
       } else {
@@ -861,11 +941,9 @@ class ShopHandler {
           ? this.createInventorySubcategorySelect(inventoryCategory.subcategories, inventoryCategory.subcategories[0]?._id?.toString())
           : [];
 
-        const components = [...navigationButtons, ...subcategorySelect];
-
         await interaction.editReply({
           embeds: [embedData],
-          components
+          components: [...navigationButtons, ...subcategorySelect]
         });
       }
 
@@ -934,11 +1012,10 @@ class ShopHandler {
         const embedData = createInventorySubcategoryEmbed(categoryName, validationResult.subcategories, 1, 1);
         const navigationButtons = this.createInventoryNavigationButtons(1, 1);
         const subcategorySelect = this.createInventorySubcategorySelect(validationResult.subcategories);
-        const components = [...navigationButtons, ...subcategorySelect];
 
         await interaction.editReply({
           embeds: [embedData],
-          components
+          components: [...navigationButtons, ...subcategorySelect]
         });
         return true;
       }
@@ -960,6 +1037,7 @@ class ShopHandler {
         // Get subcategory and category info for embed
         const categoriesResult = await shopService.getInventoryCategoriesWithSubcategories(userId);
         let categoryName = 'Balo của bạn';
+        let subcategoryName = '';
 
         if (categoriesResult.success) {
           const category = categoriesResult.categories.find(cat =>
@@ -967,10 +1045,14 @@ class ShopHandler {
           );
           if (category) {
             categoryName = category.name;
+            const subcategory = category.subcategories.find(sub => sub._id.toString() === selectedValue);
+            if (subcategory) {
+              subcategoryName = subcategory.name;
+            }
           }
         }
 
-        const embedData = createInventoryProductEmbed(categoryName, products, 1, totalPages, '');
+        const embedData = createInventoryProductEmbed(categoryName, products, 1, totalPages, subcategoryName);
         const navigationButtons = this.createInventoryNavigationButtons(1, totalPages);
 
         // Create subcategory select menu (only if there are multiple subcategories)
@@ -984,11 +1066,9 @@ class ShopHandler {
           }
         }
 
-        const components = [...navigationButtons, ...subcategorySelect];
-
         await interaction.editReply({
           embeds: [embedData],
-          components
+          components: [...navigationButtons, ...subcategorySelect]
         });
 
       } else if (customId === 'inv_subcategory_select') {

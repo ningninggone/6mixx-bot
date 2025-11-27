@@ -499,21 +499,8 @@ export function createInventorySubcategoryEmbed(categoryName, subcategories, cur
  * @param {string} subcategoryName - Subcategory name for footer
  * @returns {Object} Embed data
  */
-export function createInventoryProductEmbed(categoryName, products, currentPage, totalPages, subcategoryName = '') {
-  // Calculate totals
-  let totalValue = 0;
-  let totalIncome = 0;
-  let totalProducts = 0;
-
-  products.forEach(product => {
-    totalValue += product.totalQuantity * (product.price || 0);
-    totalIncome += product.totalQuantity * (product.dailyIncome || 0);
-    totalProducts += product.totalQuantity;
-  });
-
-  // Create description with totals
-  const description = `- Tổng sản phẩm: **${totalProducts}**\n- Tổng giá trị: **${totalValue.toLocaleString()}** ${MIXXCOIN_EMOJI}\n- Tổng thu nhập hàng ngày: **${totalIncome.toLocaleString()}** ${MIXXCOIN_EMOJI}`;
-
+// eslint-disable-next-line no-unused-vars
+export function createInventoryProductEmbed(categoryName, products, currentPage, totalPages, subcategoryName = '', totalValue = 0, totalIncome = 0, totalProducts = 0, startIndex = 0) {
   const fields = products.map((product, index) => {
     return [
       {
@@ -530,14 +517,15 @@ export function createInventoryProductEmbed(categoryName, products, currentPage,
 
   const embed = {
     title: `Balo của bạn - ${categoryName}`,
-    description: description,
     fields: fields,
     color: SHOP_CONFIG.COLORS.INFO
   };
 
   // Add footer with page info, subcategory name and time
   let footerText = '';
-  if (totalPages > 1 || currentPage > 1) {
+
+  // Always show page info if there are multiple pages or if we have subcategory name
+  if (totalPages > 1 || currentPage > 1 || subcategoryName) {
     footerText = `Trang ${currentPage}/${totalPages}`;
   }
 
