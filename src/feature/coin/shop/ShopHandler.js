@@ -316,7 +316,8 @@ class ShopHandler {
       // Create updated embed - detect context
       let embed;
       if (isBaloContext) {
-        embed = createInventoryProductEmbed(categoryName, products, newPage, updatedTotalPages, subcategoryName, 0, 0, 0, 0);
+        const startIndex = (newPage - 1) * SHOP_CONFIG.PRODUCTS_PER_PAGE;
+        embed = createInventoryProductEmbed(categoryName, products, newPage, updatedTotalPages, subcategoryName, 0, 0, 0, startIndex);
       } else {
         embed = createShopEmbed(products, categoryName, subcategoryName, newPage, updatedTotalPages);
       }
@@ -923,7 +924,8 @@ class ShopHandler {
         const { products, totalPages: newTotalPages } = productsResult.data;
 
         // Create embed and components
-        const embedData = createInventoryProductEmbed(categoryName, products, newPage, newTotalPages, '');
+        const startIndex = (newPage - 1) * SHOP_CONFIG.PRODUCTS_PER_PAGE;
+        const embedData = createInventoryProductEmbed(categoryName, products, newPage, newTotalPages, '', 0, 0, 0, startIndex);
         const navigationButtons = this.createInventoryNavigationButtons(newPage, newTotalPages);
 
         // Get subcategories for select menu
@@ -1052,7 +1054,7 @@ class ShopHandler {
           }
         }
 
-        const embedData = createInventoryProductEmbed(categoryName, products, 1, totalPages, subcategoryName);
+        const embedData = createInventoryProductEmbed(categoryName, products, 1, totalPages, subcategoryName, 0, 0, 0, 0);
         const navigationButtons = this.createInventoryNavigationButtons(1, totalPages);
 
         // Create subcategory select menu (only if there are multiple subcategories)
@@ -1093,7 +1095,7 @@ class ShopHandler {
           subcategoriesResult.subcategories.find(sub => sub._id.toString() === selectedValue) : null;
         const subcategoryName = subcategory ? subcategory.name : 'Tiểu mục';
 
-        const embedData = createInventoryProductEmbed(categoryName, productsResult.data.products, 1, 1, subcategoryName);
+        const embedData = createInventoryProductEmbed(categoryName, productsResult.data.products, 1, 1, subcategoryName, 0, 0, 0, 0);
         const navigationButtons = this.createInventoryNavigationButtons(1, 1);
         const components = [...navigationButtons];
 
