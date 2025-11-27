@@ -1,7 +1,7 @@
 export const COIN_CONFIG = {
   // Coin reward amounts for chat messages
-  COIN_AMOUNT_MIN: 300,
-  COIN_AMOUNT_MAX: 500,
+  COIN_AMOUNT_MIN: 800,
+  COIN_AMOUNT_MAX: 1000,
   COOLDOWN_MS: 2 * 60 * 1000,
 
   // Premium channels: higher reward range
@@ -9,11 +9,11 @@ export const COIN_CONFIG = {
     '1401221639403864238' // xóm trộn
     // '1399608832828772466' // mixx-lore
   ],
-  PREMIUM_CHANNEL_MIN: 800,
-  PREMIUM_CHANNEL_MAX: 1000,
+  PREMIUM_CHANNEL_MIN: 1000,
+  PREMIUM_CHANNEL_MAX: 2000,
 
   // Special channels: fixed bonus
-  SPECIAL_CHANNEL_BONUS: 1000,
+  SPECIAL_CHANNEL_BONUS: 5000,
   SPECIAL_CHANNEL_IDS: [
     '1422812713247047771', // ảnh chụp
     '1422812790401273866', // tranh vẽ
