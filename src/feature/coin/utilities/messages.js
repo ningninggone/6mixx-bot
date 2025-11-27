@@ -12,15 +12,14 @@ import { UTILITIES_CONFIG } from './config.js';
 export const UTILITIES_MESSAGES = {
   // Balance Messages
   BALANCE: {
-    SUCCESS_TITLE: 'Thông tin tài khoản',
+    SUCCESS_TITLE: 'Thông tin tài khoản'
   },
 
   // Daily Messages
   DAILY: {
     ALREADY_CLAIMED_TITLE: 'Đã nhận thưởng hôm nay',
     ALREADY_CLAIMED_DESCRIPTION: (hours, minutes) =>
-      `Bạn đã nhận thưởng hôm nay rồi!\n\nThời gian còn lại: **${hours}h ${minutes}m**`,
-
+      `Bạn đã nhận thưởng hôm nay rồi!\n\nThời gian còn lại: **${hours}h ${minutes}m**`
   },
 
   // Error Messages
@@ -261,9 +260,7 @@ export function formatTransactionDescription(transaction, userId) {
   switch (transaction.type) {
     case 'transfer': {
       const otherUser = isIncoming ? transaction.fromUserId : transaction.toUserId;
-      mainDescription = isIncoming
-        ? `Nhận xu từ <@${otherUser}>`
-        : `Gửi xu tới <@${otherUser}>`;
+      mainDescription = isIncoming ? `Nhận xu từ <@${otherUser}>` : `Gửi xu tới <@${otherUser}>`;
       break;
     }
     case 'admin_add': {
@@ -298,6 +295,24 @@ export function formatTransactionDescription(transaction, userId) {
     }
     case 'daily':
       mainDescription = 'Thu nhập hàng ngày';
+      break;
+    case 'wordchain':
+      mainDescription = 'Thưởng trò chơi nối từ';
+      break;
+    case 'confession_approve':
+      mainDescription = 'Thưởng bài đăng Confession';
+      break;
+    case 'giftcode':
+      mainDescription = 'Nhận từ giftcode';
+      break;
+    case 'baucua':
+      mainDescription = 'Thưởng trò chơi bầu cua';
+      break;
+    case 'blackjack':
+      mainDescription = 'Thưởng trò chơi xì dách';
+      break;
+    case 'coinflip':
+      mainDescription = 'Thưởng trò chơi tung đồng xu';
       break;
     default:
       mainDescription = transaction.type;
@@ -335,7 +350,15 @@ export function createTransactionField(transaction, userId) {
  * @param {number} params.totalTransactions - Total transactions
  * @returns {Object} Embed data
  */
-export function createTransactionHistoryEmbed({ username, transactions, filter, currentPage, totalPages, totalTransactions, targetUserId }) {
+export function createTransactionHistoryEmbed({
+  username,
+  transactions,
+  filter,
+  currentPage,
+  totalPages,
+  totalTransactions,
+  targetUserId
+}) {
   const filterText = filter === 'all' ? 'Tất cả' : filter === 'incoming' ? 'Nhận vào' : 'Chuyển đi';
 
   return {
