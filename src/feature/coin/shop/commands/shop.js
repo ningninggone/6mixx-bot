@@ -64,10 +64,17 @@ async function showShopCategories(message) {
     return;
   }
 
-  // Create fields for each category with their subcategories (matching old format)
+  // Create fields for each category with their subcategories (optimized with Promise.all)
+  const subcategoryPromises = categories.map(category =>
+    shopService.getSubcategories(category._id)
+  );
+
+  const subcategoryResults = await Promise.all(subcategoryPromises);
+
   const fields = [];
-  for (const category of categories) {
-    const subcategoriesResult = await shopService.getSubcategories(category._id);
+  for (let i = 0; i < categories.length; i++) {
+    const category = categories[i];
+    const subcategoriesResult = subcategoryResults[i];
     let subcategoryList = '';
 
     if (!subcategoriesResult.success || subcategoriesResult.subcategories.length === 0) {

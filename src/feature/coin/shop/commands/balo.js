@@ -111,8 +111,12 @@ async function showBaloCategories(message) {
 async function showBaloByCategoryName(message, categoryName) {
   const userId = message.author.id;
 
-  // Get all categories to find the matching one
-  const categoriesResult = await shopService.getCategories();
+  // Get categories and inventory data in parallel (independent queries)
+  const [categoriesResult, inventoryResult] = await Promise.all([
+    shopService.getCategories(),
+    shopService.getInventoryCategoriesWithSubcategories(userId)
+  ]);
+
   if (!categoriesResult.success) {
     const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');
     await message.reply({ embeds: [errorEmbed] });
@@ -129,9 +133,6 @@ async function showBaloByCategoryName(message, categoryName) {
     await message.reply({ embeds: [errorEmbed] });
     return;
   }
-
-  // Get all user's inventory categories with subcategories
-  const inventoryResult = await shopService.getInventoryCategoriesWithSubcategories(userId);
 
   if (!inventoryResult.success) {
     const errorEmbed = getShopErrorEmbed('DATABASE_ERROR');

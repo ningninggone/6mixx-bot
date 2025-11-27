@@ -120,19 +120,13 @@ class ShopHandler {
     }
 
     try {
-      // Detect context
-      const isBaloContext = customId.startsWith('inv_');
-
       const parts = customId.split('_');
       let action, subcategoryId;
 
       // Parse different customId formats
       if (customId.startsWith('shop_nav_')) {
-        // shop_nav_[action]_[userId] format
         action = parts[2];
-        // subcategoryId will be determined from context
       } else {
-        // shop_[action]_[subcategoryId] format (old format)
         action = parts[1];
         subcategoryId = parts[2];
       }
@@ -142,20 +136,15 @@ class ShopHandler {
         return true;
       }
 
-      // Parse current page from embed footer
-      const embedFooter = interaction.message.embeds[0]?.footer?.text || '';
-      const pageMatch = embedFooter.match(/Trang (\d+)\/(\d+)/);
-      if (!pageMatch) {
-        logger.warn('Could not parse current page from embed', { embedFooter });
+      // Parse embed information using helper
+      const embed = interaction.message.embeds[0];
+      if (!embed) {
+        logger.warn('No embed found in message');
         return true;
       }
 
-      const currentPage = parseInt(pageMatch[1]);
-      const totalPages = parseInt(pageMatch[2]);
-
-      // Parse subcategory name from footer if available
-      const footerParts = embedFooter.split(' • ');
-      let footerSubcategoryName = footerParts.length > 1 ? footerParts[1] : '';
+      const embedInfo = this._parseEmbedInfo(embed);
+      const { currentPage, totalPages, categoryName, subcategoryName: footerSubcategoryName } = embedInfo;
 
       // Calculate new page
       let newPage = currentPage;
@@ -182,22 +171,9 @@ class ShopHandler {
         return true;
       }
 
-      // Get category info for embed
-      const embedTitle = interaction.message.embeds[0]?.title || '';
-      let titleMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/); // Shop title
-      if (!titleMatch) {
-        titleMatch = embedTitle.match(/Balo của bạn - (.+)/); // Balo title
-      }
-      if (!titleMatch) {
-        logger.warn('Could not parse category from embed title', { embedTitle });
-        return true;
-      }
-
-      const categoryName = titleMatch[1];
-
       let products, updatedTotalPages, subcategoryName;
 
-      if (isBaloContext) {
+      if (embedInfo.isBaloContext) {
         // Balo context - get products by category name
         const inventoryResult = await shopService.getInventoryCategoriesWithSubcategories(interaction.user.id);
         if (!inventoryResult.success) {
@@ -225,8 +201,8 @@ class ShopHandler {
 
         // Get subcategoryId from footer subcategory name
         let subcategoryId = null;
-        if (footerSubcategoryName && footerSubcategoryName !== 'Sản phẩm') {
-          const subcategory = inventoryCategory.subcategories.find(sub => sub.name === footerSubcategoryName);
+        if (embedInfo.subcategoryName && embedInfo.subcategoryName !== 'Sản phẩm') {
+          const subcategory = inventoryCategory.subcategories.find(sub => sub.name === embedInfo.subcategoryName);
           if (subcategory) {
             subcategoryId = subcategory._id.toString();
           }
@@ -237,7 +213,7 @@ class ShopHandler {
           subcategoryId = defaultSubcategory._id.toString();
           subcategoryName = defaultSubcategory.name;
         } else {
-          subcategoryName = footerSubcategoryName;
+          subcategoryName = embedInfo.subcategoryName;
         }
 
         // Get products from specific subcategory
@@ -314,20 +290,20 @@ class ShopHandler {
       }
 
       // Create updated embed - detect context
-      let embed;
-      if (isBaloContext) {
+      let updatedEmbed;
+      if (embedInfo.isBaloContext) {
         const startIndex = (newPage - 1) * SHOP_CONFIG.PRODUCTS_PER_PAGE;
-        embed = createInventoryProductEmbed(categoryName, products, newPage, updatedTotalPages, subcategoryName, 0, 0, 0, startIndex);
+        updatedEmbed = createInventoryProductEmbed(categoryName, products, newPage, updatedTotalPages, subcategoryName, 0, 0, 0, startIndex);
       } else {
-        embed = createShopEmbed(products, categoryName, subcategoryName, newPage, updatedTotalPages);
+        updatedEmbed = createShopEmbed(products, categoryName, subcategoryName, newPage, updatedTotalPages);
       }
 
       // Create navigation components (always show navigation, just disable when needed)
-      const navigationButtons = this.createNavigationButtons(newPage, updatedTotalPages, isBaloContext ? 'inv' : 'shop', isBaloContext ? null : subcategoryId);
+      const navigationButtons = this.createNavigationButtons(newPage, updatedTotalPages, embedInfo.isBaloContext ? 'inv' : 'shop', embedInfo.isBaloContext ? null : subcategoryId);
 
       // Keep subcategory select if it exists in current components
       const currentComponents = interaction.message.components || [];
-      const subcategorySelectCustomId = isBaloContext ? 'inv_select_subcategory' : 'shop_subcategory_select';
+      const subcategorySelectCustomId = embedInfo.isBaloContext ? 'inv_select_subcategory' : 'shop_subcategory_select';
       const subcategorySelect = currentComponents.find(comp =>
         comp.components?.[0]?.customId === subcategorySelectCustomId
       );
@@ -339,7 +315,7 @@ class ShopHandler {
       }
 
       await interaction.editReply({
-        embeds: [embed],
+        embeds: [updatedEmbed],
         components: components
       });
 
@@ -1151,6 +1127,43 @@ class ShopHandler {
    * @param {number} totalPages - Total pages
    * @returns {Array} Action rows
    */
+  /**
+   * Parse embed information for navigation
+   * @param {Object} embed - Discord embed object
+   * @returns {Object} Parsed information
+   */
+  _parseEmbedInfo(embed) {
+    const embedTitle = embed?.title || '';
+    const embedFooter = embed?.footer?.text || '';
+
+    // Parse page info from footer
+    const pageMatch = embedFooter.match(/Trang (\d+)\/(\d+)/);
+    const currentPage = pageMatch ? parseInt(pageMatch[1]) : 1;
+    const totalPages = pageMatch ? parseInt(pageMatch[2]) : 1;
+
+    // Parse subcategory name from footer
+    const footerParts = embedFooter.split(' • ');
+    const subcategoryName = footerParts.length > 1 ? footerParts[1] : '';
+
+    // Parse category name from title
+    let titleMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
+    if (!titleMatch) {
+      titleMatch = embedTitle.match(/Balo của bạn - (.+)/);
+    }
+    const categoryName = titleMatch ? titleMatch[1] : '';
+
+    // Detect context
+    const isBaloContext = embedTitle.startsWith('Balo của bạn');
+
+    return {
+      currentPage,
+      totalPages,
+      subcategoryName,
+      categoryName,
+      isBaloContext
+    };
+  }
+
   /**
    * Create navigation buttons (unified for shop and inventory)
    * @param {number} currentPage - Current page

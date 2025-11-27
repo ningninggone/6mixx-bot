@@ -440,20 +440,22 @@ class ShopService {
         return { success: false, error: 'INVALID_USER_ID' };
       }
 
-      const categories = await shopRepository.getInventoryCategories(userId);
+      // Cache inventory categories by userId (short-lived cache for better performance)
+      const cacheKey = `inventory_categories_${userId}`;
+      let categories = shopCache.get(cacheKey);
+
+      if (!categories) {
+        categories = await shopRepository.getInventoryCategories(userId);
+        // Cache for 5 minutes (inventory doesn't change frequently)
+        shopCache.set(cacheKey, categories, 5 * 60 * 1000);
+      }
 
       return {
         success: true,
         categories
       };
     } catch (error) {
-      logger.error('Error in getInventoryCategories service', error, {
-        module: 'ShopService',
-        function: 'getInventoryCategories',
-        userId
-      });
-
-      return { success: false, error: 'DATABASE_ERROR' };
+      return this._handleServiceError(error, 'getInventoryCategories', { userId });
     }
   }
 
@@ -468,20 +470,22 @@ class ShopService {
         return { success: false, error: 'INVALID_USER_ID' };
       }
 
-      const categories = await shopRepository.getInventoryCategoriesWithSubcategories(userId);
+      // Cache inventory categories with subcategories by userId
+      const cacheKey = `inventory_categories_with_sub_${userId}`;
+      let categories = shopCache.get(cacheKey);
+
+      if (!categories) {
+        categories = await shopRepository.getInventoryCategoriesWithSubcategories(userId);
+        // Cache for 5 minutes
+        shopCache.set(cacheKey, categories, 5 * 60 * 1000);
+      }
 
       return {
         success: true,
         categories
       };
     } catch (error) {
-      logger.error('Error in getInventoryCategoriesWithSubcategories service', error, {
-        module: 'ShopService',
-        function: 'getInventoryCategoriesWithSubcategories',
-        userId
-      });
-
-      return { success: false, error: 'DATABASE_ERROR' };
+      return this._handleServiceError(error, 'getInventoryCategoriesWithSubcategories', { userId });
     }
   }
 
