@@ -260,25 +260,25 @@ export function formatTransactionDescription(transaction, userId) {
   switch (transaction.type) {
     case 'transfer': {
       const otherUser = isIncoming ? transaction.fromUserId : transaction.toUserId;
-      mainDescription = isIncoming ? `Nhận xu từ <@${otherUser}>` : `Gửi xu tới <@${otherUser}>`;
+      mainDescription = isIncoming ? `📈 Nhận xu từ <@${otherUser}>` : `📉 Gửi xu tới <@${otherUser}>`;
       break;
     }
     case 'admin_add': {
       // Description chứa admin ID hoặc 'Admin'
       const adminId = description && description !== 'Admin' ? description : 'admin';
-      mainDescription = `Quản trị viên <@${adminId}> cộng xu`;
+      mainDescription = `📈 Quản trị viên <@${adminId}> cộng xu`;
       break;
     }
     case 'admin_remove': {
       // Description chứa admin ID hoặc 'Admin'
       const adminId2 = description && description !== 'Admin' ? description : 'admin';
-      mainDescription = `Quản trị viên <@${adminId2}> trừ xu`;
+      mainDescription = `📉 Quản trị viên <@${adminId2}> trừ xu`;
       break;
     }
     case 'vip_upgrade': {
       // Description chứa level (ví dụ: "14")
       const level = description || 'unknown';
-      mainDescription = `Nâng cấp lên **VIP ${level}**`;
+      mainDescription = `📉 Nâng cấp lên **VIP ${level}**`;
       break;
     }
     case 'shop_purchase': {
@@ -287,32 +287,32 @@ export function formatTransactionDescription(transaction, userId) {
       if (parts.length >= 2) {
         const productName = parts[0];
         const quantity = parseInt(parts[1]) || 1;
-        mainDescription = `Mua **${quantity}** cái **${productName}**`;
+        mainDescription = `📉 Mua **${quantity}** cái **${productName}**`;
       } else {
         mainDescription = 'Mua hàng';
       }
       break;
     }
     case 'daily':
-      mainDescription = 'Thu nhập hàng ngày';
+      mainDescription = '📈 Thu nhập hàng ngày';
       break;
     case 'wordchain':
-      mainDescription = transaction.fromUserId === userId ? '**Phạt** trò chơi **Nối Từ**' : '**Thưởng** trò chơi **Nối Từ**';
+      mainDescription = transaction.fromUserId === userId ? '📉 **Phạt** trò chơi **Nối Từ**' : '📈 **Thưởng** trò chơi **Nối Từ**';
       break;
     case 'confession_approve':
-      mainDescription = 'Thưởng bài đăng Confession';
+      mainDescription = '📈 Thưởng bài đăng Confession';
       break;
     case 'giftcode':
-      mainDescription = 'Nhận từ giftcode';
+      mainDescription = '📈 Nhận từ giftcode';
       break;
     case 'baucua':
-      mainDescription = transaction.fromUserId === userId ? '**Phạt** trò chơi **Bầu Cua**' : '**Thưởng** trò chơi **Bầu Cua**';
+      mainDescription = transaction.fromUserId === userId ? '📉 **Phạt** trò chơi **Bầu Cua**' : '📈 **Thưởng** trò chơi **Bầu Cua**';
       break;
     case 'blackjack':
-      mainDescription = transaction.fromUserId === userId ? '**Phạt** trò chơi **Xì Dách**' : '**Thưởng** trò chơi **Xì Dách**';
+      mainDescription = transaction.fromUserId === userId ? '📉 **Phạt** trò chơi **Xì Dách**' : '📈 **Thưởng** trò chơi **Xì Dách**';
       break;
     case 'coinflip':
-      mainDescription = transaction.fromUserId === userId ? '**Phạt** trò chơi **Tung Đồng Xu**' : '**Thưởng** trò chơi **Tung Đồng Xu**';
+      mainDescription = transaction.fromUserId === userId ? '📉 **Phạt** trò chơi **Tung Đồng Xu**' : '📈 **Thưởng** trò chơi **Tung Đồng Xu**';
       break;
     default:
       mainDescription = transaction.type;
