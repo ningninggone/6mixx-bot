@@ -8,19 +8,19 @@ export {
   userRepository,
   transactionRepository,
   guildRepository,
-  cacheRepository,
-  giftcodeRepository
+  cacheRepository
 } from './repositories/index.js';
 
 // Export services
 export {
   coinService,
+  cooldownService
+} from '../../feature/coin/core/index.js';
+export {
   transactionService,
   leaderboardService,
-  cooldownService,
   validationService,
-  shopService,
-  giftcodeService
+  shopService
 } from './services/index.js';
 
 // Export handlers
