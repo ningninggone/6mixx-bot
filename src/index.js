@@ -2,6 +2,7 @@ import { Client, GatewayIntentBits, Collection } from 'discord.js';
 import dotenv from 'dotenv';
 import express from 'express';
 import { connectDatabase } from './database/connection.js';
+import { loadCommands } from './commands/index.js';
 import { loadFeatureCommands } from './feature/index.js';
 import { loadEvents } from './events/index.js';
 import { logger } from './utils/logger.js';
@@ -82,9 +83,8 @@ async function main() {
     // 1. Kết nối MongoDB
     await connectDatabase();
 
-    // TẠM THỜI TẮT CÁI NÀY (KHÔNG ĐƯỢC THAY ĐỔI HAY ÁP DỤNG ESLINT VÀO ĐÂY VÀ CẢ VÀO IMPORT CỦA NÓ)
     // 2. Load commands
-    // await loadCommands(client);
+    await loadCommands(client);
 
     // 2.1. Load feature commands
     await loadFeatureCommands(client);
