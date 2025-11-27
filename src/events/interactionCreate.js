@@ -24,12 +24,6 @@ export default {
   name: 'interactionCreate',
 
   async execute(interaction, client) {
-    console.log('DEBUG interactionCreate received:', {
-      type: interaction.isCommand() ? 'command' : interaction.isButton() ? 'button' : 'select',
-      customId: interaction.customId,
-      userId: interaction.user?.id
-    });
-
     try {
       // ============================================
       // SLASH COMMAND INTERACTIONS
@@ -151,13 +145,10 @@ export default {
         // Handle balo subcategory select menu
         // Handle balo subcategory select menu (legacy format - redirect to new handler)
         if (customId === 'balo_subcategory_select') {
-          console.log('DEBUG routing balo_subcategory_select to shopHandler');
           try {
             const handled = await shopHandler.handleInteraction(interaction);
-            console.log('DEBUG shopHandler.handleInteraction returned:', handled);
             if (handled) return;
           } catch (error) {
-            console.error('DEBUG shopHandler.handleInteraction threw error:', error);
             logger.error('Error in shopHandler.handleInteraction for balo_subcategory_select', error, {
               customId,
               userId: interaction.user?.id
@@ -207,13 +198,14 @@ export default {
 
         // Handle inventory subcategory select menu (new format)
         if (customId === 'inv_select_subcategory') {
-          console.log('DEBUG routing inv_select_subcategory to shopHandler');
           try {
             const handled = await shopHandler.handleInteraction(interaction);
-            console.log('DEBUG shopHandler.handleInteraction returned:', handled);
             if (handled) return;
           } catch (error) {
-            console.error('DEBUG shopHandler.handleInteraction threw error:', error);
+            logger.error('Error in shopHandler.handleInteraction for inv_select_subcategory', error, {
+              customId,
+              userId: interaction.user?.id
+            });
             return; // Don't continue processing if handler fails
           }
         }
@@ -304,17 +296,18 @@ export default {
       // SHOP & BALO BUTTONS
       // ============================================
       if (customId.startsWith('shop_') || customId.startsWith('balo_') || customId.startsWith('inv_')) {
-        console.log('DEBUG interactionCreate routing to shopHandler:', { customId, type: interaction.isButton() ? 'button' : 'select' });
         try {
           const handled = await shopHandler.handleInteraction(interaction);
-          console.log('DEBUG shopHandler.handleInteraction returned:', handled);
           if (handled) return;
         } catch (error) {
-          console.error('DEBUG shopHandler.handleInteraction threw error:', error);
+          logger.error('Error in shopHandler.handleInteraction for shop/balo/inv interactions', error, {
+            customId,
+            userId: interaction.user?.id,
+            type: interaction.isButton() ? 'button' : 'select'
+          });
           return; // Don't continue processing if handler fails
-              }
-            }
-
+        }
+      }
 
       // ============================================
       // LEADERBOARD BUTTONS
