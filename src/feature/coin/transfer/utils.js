@@ -3,6 +3,7 @@
  */
 
 import { TRANSFER_CONFIG } from './config.js';
+import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
 
 /**
  * Calculate timezone offset in milliseconds
@@ -44,7 +45,7 @@ export function isDailyResetTime() {
  * @returns {string} Formatted string
  */
 export function formatCoinAmount(amount, emoji) {
-  const defaultEmoji = emoji || '💰'; // Will be updated to use config later
+  const defaultEmoji = emoji || MIXXCOIN_EMOJI;
   return `${amount.toLocaleString()} ${defaultEmoji}`;
 }
 
