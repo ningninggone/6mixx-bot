@@ -2,6 +2,8 @@
  * Admin Coin Utilities - Helper functions for add and remove coin operations
  */
 
+import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
+
 
 /**
  * Format coin amount with emoji
@@ -10,7 +12,7 @@
  * @returns {string} Formatted string
  */
 export function formatCoinAmount(amount, emoji) {
-  const defaultEmoji = emoji || '💰'; // Will be updated to use config later
+  const defaultEmoji = emoji || MIXXCOIN_EMOJI;
   return `${amount.toLocaleString()} ${defaultEmoji}`;
 }
 

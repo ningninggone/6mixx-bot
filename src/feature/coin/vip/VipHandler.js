@@ -5,6 +5,7 @@
 
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { createErrorEmbed } from '../../../shared/utils/embed.js';
+import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
 import { vipService } from './VipService.js';
 import { createVipListEmbed, createVipUpgradeConfirmEmbed, createVipUpgradeSuccessEmbed, getVipErrorEmbed } from './messages.js';
 import { VIP_CONFIG } from './config.js';
@@ -470,11 +471,11 @@ class VipHandler {
     return vipLevels.map(vip => ({
       name: `VIP ${vip.level}${vip.level === currentLevel ? ' (Hiện tại)' : ''}`,
       value:
-        `• Phí nâng cấp: **${vip.costUpgrade.toLocaleString()}** 💰\n` +
-        `• Khả năng nhận 💰: **${vip.multiplier}x**\n` +
-        `• Hạn mức chuyển tiền mỗi ngày: **${vip.dailyTransferLimit.toLocaleString()}** 💰\n` +
+        `• Phí nâng cấp: **${vip.costUpgrade.toLocaleString()}** ${MIXXCOIN_EMOJI}\n` +
+        `• Khả năng nhận ${MIXXCOIN_EMOJI}: **${vip.multiplier}x**\n` +
+        `• Hạn mức chuyển tiền mỗi ngày: **${vip.dailyTransferLimit.toLocaleString()}** ${MIXXCOIN_EMOJI}\n` +
         `• Phí chuyển: **${(vip.transferFee * 100).toFixed(1)}%**\n` +
-        `• Thu nhập hàng ngày: **${vip.dailyReward.toLocaleString()}** 💰`,
+        `• Thu nhập hàng ngày: **${vip.dailyReward.toLocaleString()}** ${MIXXCOIN_EMOJI}`,
       inline: false
     }));
   }
