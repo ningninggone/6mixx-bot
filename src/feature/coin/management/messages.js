@@ -455,8 +455,11 @@ export function getUnifiedSuccessEmbed(operation, { admin, target, amount, newBa
   const messages = operation === 'ADD' ? ADD_MESSAGES : REMOVE_MESSAGES;
   const emoji = MIXXCOIN_EMOJI;
 
+  // Use correct success key based on operation
+  const successKey = operation === 'ADD' ? 'ADD_COMPLETED' : 'REMOVE_COMPLETED';
+
   return {
-    title: messages.SUCCESS.ADD_COMPLETED.title, // Same title structure
+    title: messages.SUCCESS[successKey].title,
     fields: [
       {
         name: messages.SUCCESS.SUCCESS_ADMIN_FIELD.name,
