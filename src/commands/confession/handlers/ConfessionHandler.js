@@ -448,7 +448,7 @@ class ConfessionHandler {
         // Get VIP multiplier
         const userDoc = await User.findOne({ userId: confession.authorId }).select('vipLevel').lean();
         const vipLevel = userDoc?.vipLevel || 0;
-        const { getVipLevelByUserLevel } = await import('../../coin/utils/vip.js');
+        const { getVipLevelByUserLevel } = await import('../../../shared/constants/vip.js');
         const vipData = getVipLevelByUserLevel(vipLevel);
         const multiplier = vipData?.multiplier || 1.0;
 

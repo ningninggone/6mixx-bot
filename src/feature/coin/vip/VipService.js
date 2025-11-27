@@ -4,7 +4,7 @@
  */
 
 import { vipRepository } from './VipRepository.js';
-import { getVipLevelsForDisplay, getNextVipLevel } from '../../../database/data/vip.js';
+import { getVipLevelsForDisplay, getNextVipLevel } from '../../../shared/constants/vip.js';
 import { logger } from '../../../shared/utils/logger.js';
 
 /**
