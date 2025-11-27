@@ -7,7 +7,10 @@ import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
 import { SHOP_CONFIG } from './config.js';
 
 export const SHOP_MESSAGES = {
-  // Shop Display Messages
+  /**
+   * Thông điệp hiển thị cửa hàng - Shop Display Messages
+   * Chứa các thông điệp dùng để hiển thị giao diện chính của cửa hàng MixxShop
+   */
   SHOP: {
     CATEGORIES_TITLE: `MixxShop`,
     CATEGORIES_DESCRIPTION: 'Cách sử dụng: `.shop <tên danh mục>`\nVí dụ: `.shop merch`',
@@ -18,109 +21,119 @@ export const SHOP_MESSAGES = {
     SELECT_PRODUCT: 'Chọn sản phẩm để xem chi tiết:'
   },
 
-  // Buy Messages
-  BUY: {
-    SUCCESS_TITLE: 'Mua hàng thành công',
-    SUCCESS_DESCRIPTION: (productName, quantity, totalCost, emoji = MIXXCOIN_EMOJI) =>
-      `Bạn đã mua thành công ${quantity} cái **${productName}** với giá **${totalCost.toLocaleString()}** ${emoji}.`,
+  /**
+   * Thông điệp mua hàng thành công - Buy Success Messages
+   * Thông điệp hiển thị khi người dùng mua sản phẩm thành công
+   */
+  BUY_SUCCESS: {
+    TITLE: 'Mua hàng thành công',
+    DESCRIPTION: (productName, quantity, totalCost, emoji = MIXXCOIN_EMOJI) =>
+      `Bạn đã mua thành công ${quantity} cái **${productName}** với giá **${totalCost.toLocaleString()}** ${emoji}.`
+  },
 
-    CONFIRM_TITLE: 'Xác nhận mua hàng',
-    CONFIRM_DESCRIPTION: (productName) =>
+  /**
+   * Thông điệp xác nhận mua hàng - Buy Confirmation Messages
+   * Thông điệp yêu cầu xác nhận trước khi thực hiện giao dịch mua hàng
+   */
+  BUY_CONFIRM: {
+    TITLE: 'Xác nhận mua hàng',
+    DESCRIPTION: (productName) =>
       `Bạn có đồng ý mua **${productName}** không?`
   },
 
-  // Inventory/Balo Messages
-  INVENTORY: {
+  /**
+   * Thông điệp chính của balo (inventory) - Main Inventory Messages
+   * Thông điệp hiển thị trang chính của balo với danh sách danh mục
+   */
+  INVENTORY_MAIN: {
     TITLE: (page, totalPages) => `Balo của bạn ${page}/${totalPages}`,
-    EMPTY_TITLE: 'Balo trống',
-    EMPTY_DESCRIPTION: () =>
-      `Bạn chưa có sản phẩm nào trong balo!\n\n` +
-      `Sử dụng lệnh \`.shop\` để mua sản phẩm.`,
-    CATEGORY_TITLE: (categoryName, page, totalPages) => `${categoryName} ${page}/${totalPages}`,
     SELECT_CATEGORY: 'Chọn danh mục để xem sản phẩm trong balo:'
   },
 
-  // Error Messages
+  /**
+   * Thông điệp balo trống - Empty Inventory Messages
+   * Thông điệp hiển thị khi người dùng chưa có sản phẩm nào trong balo
+   */
+  INVENTORY_EMPTY: {
+    TITLE: 'Balo trống',
+    DESCRIPTION: () =>
+      `Bạn chưa có sản phẩm nào trong balo!\n\n` +
+      `Sử dụng lệnh \`.shop\` để mua sản phẩm.`
+  },
+
+  /**
+   * Thông điệp danh mục balo - Inventory Category Messages
+   * Thông điệp hiển thị khi xem chi tiết sản phẩm trong một danh mục cụ thể
+   */
+  INVENTORY_CATEGORY: {
+    TITLE: (categoryName, page, totalPages) => `${categoryName} ${page}/${totalPages}`,
+    SELECT_CATEGORY: 'Chọn tiểu mục để xem sản phẩm trong balo:'
+  },
+
+  /**
+   * Thông điệp lỗi - Error Messages
+   * Chứa tất cả các thông điệp lỗi có thể xảy ra trong hệ thống cửa hàng
+   */
   ERRORS: {
+    /**
+     * Lỗi không tìm thấy sản phẩm - Product Not Found Error
+     * Xảy ra khi người dùng nhập mã sản phẩm không tồn tại
+     */
     PRODUCT_NOT_FOUND: {
-      title: 'Sản phẩm không tồn tại',
-      getDescription: (productCode) =>
+      TITLE: 'Sản phẩm không tồn tại',
+      DESCRIPTION: (productCode) =>
         `Không tìm thấy sản phẩm với mã **${productCode}**!\n\nSử dụng lệnh \`.shop\` để xem danh sách sản phẩm.`
     },
 
+    /**
+     * Lỗi không đủ xu - Insufficient Coins Error
+     * Xảy ra khi người dùng không có đủ xu để mua sản phẩm
+     */
     INSUFFICIENT_COINS: {
-      title: 'Không đủ xu',
-      getDescription: (required, current, emoji = MIXXCOIN_EMOJI) =>
+      TITLE: 'Không đủ xu',
+      DESCRIPTION: (required, current, emoji = MIXXCOIN_EMOJI) =>
         `Bạn cần **${required.toLocaleString()}** ${emoji} để mua sản phẩm này.\n\nSố dư hiện tại: **${current.toLocaleString()}** ${emoji}`
     },
 
+    /**
+     * Lỗi số lượng không hợp lệ - Invalid Quantity Error
+     * Xảy ra khi người dùng nhập số lượng sản phẩm không hợp lệ (âm, 0, quá lớn, v.v.)
+     */
     INVALID_QUANTITY: {
-      title: 'Số lượng không hợp lệ',
-      description: 'Vui lòng nhập số lượng hợp lệ (tối thiểu 1)!'
+      TITLE: 'Số lượng không hợp lệ',
+      DESCRIPTION: 'Vui lòng nhập số lượng hợp lệ (tối thiểu 1)!'
     },
 
+    /**
+     * Lỗi thiếu mã sản phẩm - Missing Product Code Error
+     * Xảy ra khi người dùng không cung cấp mã sản phẩm trong lệnh mua
+     */
     MISSING_PRODUCT_CODE: {
-      title: 'Thiếu thông tin',
-      description: 'Vui lòng cung cấp mã sản phẩm!\n\n**Cách sử dụng:** `.buy <mã sản phẩm> [số lượng]`\n**Ví dụ:** `.buy MV001` hoặc `.buy MV001 2`'
+      TITLE: 'Thiếu thông tin',
+      DESCRIPTION: 'Vui lòng cung cấp mã sản phẩm!\n\n**Cách sử dụng:** `.buy <mã sản phẩm> [số lượng]`\n**Ví dụ:** `.buy MV001` hoặc `.buy MV001 2`'
     },
 
-    // System Errors - Consolidated
+    /**
+     * Lỗi hệ thống không xác định - Unknown System Error
+     * Lỗi mặc định cho các trường hợp ngoại lệ không mong muốn
+     */
     UNKNOWN_ERROR: {
-      title: 'Lỗi không xác định',
-      description: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
+      TITLE: 'Lỗi không xác định',
+      DESCRIPTION: 'Bạn có thể thử lại hoặc liên hệ với Quản trị viên để được hỗ trợ.'
     }
   },
 
-
-  // Additional error messages for handlers
-  // System Errors - All consolidated into UNKNOWN_ERROR in ERRORS object
-
+  /**
+   * Thông điệp hủy lệnh mua - Buy Cancellation Messages
+   * Thông điệp hiển thị khi người dùng hủy giao dịch mua hàng
+   */
   BUY_CANCELLED: {
-    title: 'Đã hủy lệnh mua',
-    description: 'Lệnh mua sản phẩm này đã bị hủy bởi bạn.'
+    TITLE: 'Đã hủy lệnh mua',
+    DESCRIPTION: 'Lệnh mua sản phẩm này đã bị hủy bởi bạn.'
   }
 };
 
-/**
- * Create shop category embed
- * @param {Array} categories - Category list
- * @param {number} currentPage - Current page
- * @param {number} totalPages - Total pages
- * @returns {Object} Embed data
- */
-export function createShopCategoryEmbed(categories, currentPage, totalPages) {
-  return {
-    title: SHOP_MESSAGES.SHOP.CATEGORIES_TITLE(currentPage, totalPages),
-    description: SHOP_MESSAGES.SHOP.SELECT_CATEGORY,
-    fields: categories.map(category => ({
-      name: category.name,
-      value: `ID: ${category._id}`,
-      inline: true
-    })),
-    color: SHOP_CONFIG.COLORS.SUCCESS
-  };
-}
 
-/**
- * Create shop categories overview embed
- * @param {Array} categories - Categories array
- * @returns {Object} Embed data
- */
-export function createShopCategoriesEmbed(categories) {
-  const fields = categories.map(category => ({
-    name: category.name,
-    value: category.name,
-    inline: true
-  }));
-
-  return {
-    title: SHOP_MESSAGES.SHOP.CATEGORIES_TITLE,
-    description: SHOP_MESSAGES.SHOP.CATEGORIES_DESCRIPTION,
-    fields: fields,
-    color: SHOP_CONFIG.COLORS.PRIMARY,
-    timestamp: new Date()
-  };
-}
 
 /**
  * Create shop subcategory embed
@@ -190,37 +203,6 @@ export function createShopEmbed(products, categoryName, subcategoryName, current
     };
 }
 
-/**
- * Create shop product embed
- * @param {Object} product - Product data
- * @param {Array} versions - Product versions
- * @returns {Object} Embed data
- */
-export function createShopProductEmbed(product, versions = []) {
-    const fields = [
-      {
-        name: 'Giá',
-        value: `**${product.price?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}`,
-        inline: true
-      }
-    ];
-
-    if (versions.length > 0) {
-      fields.push({
-        name: 'Phiên bản',
-        value: versions.map(v => v.name).join(', '),
-        inline: false
-      });
-    }
-
-  return {
-    title: SHOP_MESSAGES.SHOP.PRODUCT_TITLE(product.name),
-    description: product.description || 'Không có mô tả.',
-    fields,
-    color: SHOP_CONFIG.COLORS.SUCCESS,
-    image: product.imageUrl ? { url: product.imageUrl } : undefined
-  };
-}
 
 /**
  * Create buy confirmation embed (matching old format)
@@ -235,8 +217,8 @@ export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalan
   const emoji = MIXXCOIN_EMOJI;
 
   return {
-    title: SHOP_MESSAGES.BUY.CONFIRM_TITLE,
-    description: SHOP_MESSAGES.BUY.CONFIRM_DESCRIPTION(product.name),
+    title: SHOP_MESSAGES.BUY_CONFIRM.TITLE,
+    description: SHOP_MESSAGES.BUY_CONFIRM.DESCRIPTION(product.name),
     fields: [
       {
         name: 'Số lượng',
@@ -282,7 +264,7 @@ export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalan
 export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, selectedVersion = null, revealedVersions = [], isRevealing = false, dailyIncomeIncrease = 0, newDailyIncome = 0) {
   const emoji = MIXXCOIN_EMOJI;
 
-  let description = SHOP_MESSAGES.BUY.SUCCESS_DESCRIPTION(product.name, quantity, totalCost, emoji);
+  let description = SHOP_MESSAGES.BUY_SUCCESS.DESCRIPTION(product.name, quantity, totalCost, emoji);
 
   const fields = [];
 
@@ -332,7 +314,7 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
     );
 
   return {
-    title: SHOP_MESSAGES.BUY.SUCCESS_TITLE,
+    title: SHOP_MESSAGES.BUY_SUCCESS.TITLE,
     description: description,
     fields: fields,
     color: SHOP_CONFIG.COLORS.SUCCESS
@@ -348,7 +330,7 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
  */
 export function createInventoryEmbed(items, currentPage, totalPages) {
   return {
-    title: SHOP_MESSAGES.INVENTORY.TITLE(currentPage, totalPages),
+    title: SHOP_MESSAGES.INVENTORY_MAIN.TITLE(currentPage, totalPages),
     description: items.length > 0 ? 'Danh sách sản phẩm trong balo:' : 'Balo trống',
     fields: items.map(item => ({
       name: `${item.productName} x${item.quantity}`,
@@ -359,34 +341,13 @@ export function createInventoryEmbed(items, currentPage, totalPages) {
   };
 }
 
-/**
- * Create empty inventory embed
- * @returns {Object} Embed data
- */
-export function createEmptyInventoryEmbed() {
-  return {
-    title: SHOP_MESSAGES.INVENTORY.EMPTY_TITLE,
-    description: SHOP_MESSAGES.INVENTORY.EMPTY_DESCRIPTION(),
-    color: SHOP_CONFIG.COLORS.WARNING
-  };
-}
+// Alias for backward compatibility - redefines createEmptyBaloEmbed to maintain compatibility
+export const createEmptyBaloEmbed = () => ({
+  title: SHOP_MESSAGES.INVENTORY_EMPTY.TITLE,
+  description: SHOP_MESSAGES.INVENTORY_EMPTY.DESCRIPTION(),
+  color: SHOP_CONFIG.COLORS.WARNING
+});
 
-// Alias for backward compatibility
-export const createEmptyBaloEmbed = createEmptyInventoryEmbed;
-
-/**
- * Create error embed
- * @param {string} title - Error title
- * @param {string} description - Error description
- * @returns {Object} Embed data
- */
-export function createErrorEmbed(title, description) {
-  return {
-    title: title || SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR.title,
-    description: description || 'Có lỗi xảy ra.',
-    color: SHOP_CONFIG.COLORS.ERROR
-  };
-}
 
 /**
  * Create generic error embed for loading products
@@ -395,8 +356,8 @@ export function createErrorEmbed(title, description) {
 export function createProductLoadErrorEmbed() {
   const message = SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR;
   return {
-    title: message.title,
-    description: message.description,
+    title: message.TITLE,
+    description: message.DESCRIPTION,
     color: SHOP_CONFIG.COLORS.ERROR
   };
 }
@@ -408,8 +369,8 @@ export function createProductLoadErrorEmbed() {
 export function createCategoryLoadErrorEmbed() {
   const message = SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR;
   return {
-    title: message.title,
-    description: message.description,
+    title: message.TITLE,
+    description: message.DESCRIPTION,
     color: SHOP_CONFIG.COLORS.ERROR
   };
 }
@@ -421,8 +382,8 @@ export function createCategoryLoadErrorEmbed() {
 export function createSubcategoryLoadErrorEmbed() {
   const message = SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR;
   return {
-    title: message.title,
-    description: message.description,
+    title: message.TITLE,
+    description: message.DESCRIPTION,
     color: SHOP_CONFIG.COLORS.ERROR
   };
 }
@@ -434,8 +395,8 @@ export function createSubcategoryLoadErrorEmbed() {
 export function createCategoryNotFoundErrorEmbed() {
   const message = SHOP_MESSAGES.ERRORS.UNKNOWN_ERROR;
   return {
-    title: message.title,
-    description: message.description,
+    title: message.TITLE,
+    description: message.DESCRIPTION,
     color: SHOP_CONFIG.COLORS.ERROR
   };
 }
@@ -447,36 +408,13 @@ export function createCategoryNotFoundErrorEmbed() {
 export function createBuyCancellationEmbed() {
   const message = SHOP_MESSAGES.BUY_CANCELLED;
   return {
-    title: message.title,
-    description: message.description,
+    title: message.TITLE,
+    description: message.DESCRIPTION,
     color: SHOP_CONFIG.COLORS.WARNING
   };
 }
 
-/**
- * Create balo coming soon embed
- * @returns {Object} Embed data
- */
-export function createBaloComingSoonEmbed() {
-  return {
-    title: 'Balo',
-    description: 'Inventory navigation feature coming soon!',
-    color: SHOP_CONFIG.COLORS.INFO
-  };
-}
 
-/**
- * Create balo category selection embed
- * @param {string} selectedCategory - Selected category name
- * @returns {Object} Embed data
- */
-export function createBaloCategoryEmbed(selectedCategory) {
-  return {
-    title: 'Balo',
-    description: `Selected category: ${selectedCategory}`,
-    color: SHOP_CONFIG.COLORS.INFO
-  };
-}
 
 /**
  * Get error embed data by error type
@@ -491,13 +429,13 @@ export function getShopErrorEmbed(errorType, context = {}) {
     return getShopErrorEmbed('UNKNOWN_ERROR');
   }
 
-  let description = errorConfig.description;
-  if (typeof errorConfig.getDescription === 'function') {
-    description = errorConfig.getDescription(...Object.values(context));
+  let description = errorConfig.DESCRIPTION;
+  if (typeof errorConfig.DESCRIPTION === 'function') {
+    description = errorConfig.DESCRIPTION(...Object.values(context));
   }
 
   return {
-    title: errorConfig.title,
+    title: errorConfig.TITLE,
     description: description,
     color: SHOP_CONFIG.COLORS.ERROR
   };
@@ -522,7 +460,7 @@ export function createInventoryCategoriesEmbed(categories, currentPage, totalPag
   }));
 
   return {
-    title: SHOP_MESSAGES.INVENTORY.TITLE(currentPage, totalPages),
+    title: SHOP_MESSAGES.INVENTORY_MAIN.TITLE(currentPage, totalPages),
     description: description,
     fields: fields,
     color: SHOP_CONFIG.COLORS.INFO
@@ -549,7 +487,7 @@ export function createInventorySubcategoryEmbed(categoryName, subcategories, cur
   }));
 
   return {
-    title: SHOP_MESSAGES.INVENTORY.CATEGORY_TITLE(categoryName, currentPage, totalPages),
+    title: SHOP_MESSAGES.INVENTORY_CATEGORY.TITLE(categoryName, currentPage, totalPages),
     description: description,
     fields: fields,
     color: SHOP_CONFIG.COLORS.INFO
