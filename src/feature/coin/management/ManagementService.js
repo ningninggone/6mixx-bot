@@ -169,43 +169,6 @@ class ManagementService {
   }
 
   /**
-   * Add coins to user (for giftcode redemption)
-   * @param {string} userId - User to add coins to
-   * @param {number} amount - Amount of coins to add
-   * @param {string} reason - Reason for adding coins
-   * @returns {Promise<{success: boolean, newBalance?: number, error?: string}>}
-   */
-  async addCoinsToUser(userId, amount, reason = 'giftcode') {
-    try {
-      // Use management operation for consistency
-      const operation = await this.confirmManagementOperation(
-        'SYSTEM', // adminId
-        userId,
-        amount,
-        'ADD'
-      );
-
-      if (!operation.success) {
-        return { success: false, error: operation.error };
-      }
-
-      return {
-        success: true,
-        newBalance: operation.data.newBalance
-      };
-    } catch (error) {
-      logger.error('Error adding coins to user', error, {
-        module: 'ManagementService',
-        function: 'addCoinsToUser',
-        userId,
-        amount,
-        reason
-      });
-      return { success: false, error: 'DATABASE_ERROR' };
-    }
-  }
-
-  /**
    * Confirm and execute the admin operation
    * @param {string} adminId - Admin performing the operation
    * @param {string} targetUserId - Target user to modify coins for
