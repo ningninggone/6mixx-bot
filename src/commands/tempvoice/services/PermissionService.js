@@ -36,22 +36,28 @@ class PermissionService {
         allow: [PermissionFlagsBits.Connect]
       });
 
-      // Allow trusted roles (filter out invalid IDs)
+      // Allow trusted roles (filter out invalid/cached roles)
       for (const roleId of trustedRoleIds) {
         if (!roleId || typeof roleId !== 'string') continue;
-        overwrites.push({
-          id: roleId,
-          allow: [PermissionFlagsBits.Connect]
-        });
+        // Check if role exists and is cached
+        if (channel.guild.roles.cache.has(roleId)) {
+          overwrites.push({
+            id: roleId,
+            allow: [PermissionFlagsBits.Connect]
+          });
+        }
       }
 
-      // Allow trusted users (filter out invalid IDs)
+      // Allow trusted users (filter out invalid/cached users)
       for (const userId of trustedUserIds) {
         if (!userId || typeof userId !== 'string') continue;
-        overwrites.push({
-          id: userId,
-          allow: [PermissionFlagsBits.Connect]
-        });
+        // Check if user exists and is cached in guild
+        if (channel.guild.members.cache.has(userId)) {
+          overwrites.push({
+            id: userId,
+            allow: [PermissionFlagsBits.Connect]
+          });
+        }
       }
 
       await channel.permissionOverwrites.set(overwrites);

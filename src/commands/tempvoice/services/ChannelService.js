@@ -173,6 +173,16 @@ class ChannelService {
       await channel.delete();
       return { success: true };
     } catch (error) {
+      // Handle case where channel is already deleted
+      if (error.code === 10003) { // Unknown Channel
+        logger.info('[ChannelService] Channel already deleted', {
+          module: 'ChannelService',
+          function: 'deleteChannel',
+          channelId: channel?.id
+        });
+        return { success: true }; // Consider as success
+      }
+
       logger.error('[ChannelService] Error deleting channel', error, {
         module: 'ChannelService',
         function: 'deleteChannel',

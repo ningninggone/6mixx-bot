@@ -217,13 +217,22 @@ export default {
             setTimeout(async () => {
               try {
                 const freshChannel = guild.channels.cache.get(channelId);
-                // Check again: only count human members, ignore bots
-                const freshHumanMembers = freshChannel?.members.filter(m => !m.user.bot).size || 0;
-                if (freshChannel && freshHumanMembers > 0) return;
 
-                if (freshChannel) {
-                  await channelService.deleteChannel(freshChannel);
+                // If channel doesn't exist anymore, it's already deleted
+                if (!freshChannel) {
+                  logger.info('Channel already deleted during cleanup', {
+                    module: 'VoiceStateUpdate',
+                    function: 'deleteEmptyChannel',
+                    channelId
+                  });
+                  return;
                 }
+
+                // Check again: only count human members, ignore bots
+                const freshHumanMembers = freshChannel.members.filter(m => !m.user.bot).size || 0;
+                if (freshHumanMembers > 0) return;
+
+                await channelService.deleteChannel(freshChannel);
 
                 // Reload tempVoice from database to get latest state
                 const reloadResult = await TempVoice.findById(tempVoiceId);
