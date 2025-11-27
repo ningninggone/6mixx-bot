@@ -8,7 +8,6 @@ import { createSuccessEmbed, createErrorEmbed } from '../utils/createEmbed.js';
 import { logger } from '../utils/logger.js';
 import { COIN_CONFIG } from '../feature/coin/core/index.js';
 import { shopCache } from '../utils/shopCache.js';
-import { User } from '../database/models/User.js';
 import { transferHandler } from '../feature/coin/transfer/index.js';
 import { managementHandler } from '../feature/coin/management/index.js';
 import { vipHandler } from '../feature/coin/vip/index.js';
@@ -284,14 +283,6 @@ export default {
       }
 
       // ============================================
-      // VIP BUTTONS
-      // ============================================
-      if (customId.startsWith('vip_')) {
-        const handled = await vipHandler.handleInteraction(interaction);
-        if (handled) return;
-          }
-
-      // ============================================
       // SHOP & BALO BUTTONS
       // ============================================
       if (customId.startsWith('shop_') || customId.startsWith('balo_') || customId.startsWith('inv_')) {
@@ -328,170 +319,10 @@ export default {
       // ============================================
       // VIP BUTTONS
       // ============================================
+      // Handle VIP interactions
       if (customId.startsWith('vip_')) {
-        try {
-          await interaction.deferUpdate();
-
-          const { processVipUpgrade } = await import('../commands/coin/commands/vip.js');
-
-          if (customId.startsWith('vip_upgrade_')) {
-            // vip_upgrade_{userId}
-            const parts = customId.split('_');
-            const userId = parts[2];
-
-            console.log('VIP upgrade button clicked:', customId);
-            console.log('Parsed userId:', userId, 'Current user:', interaction.user.id);
-
-            // Verify user
-            if (interaction.user.id !== userId) {
-              console.log('User verification failed');
-              await interaction.followUp({
-                content: '❌ Bạn không thể thực hiện hành động này!',
-                flags: MessageFlags.Ephemeral
-              });
-              return;
-            }
-
-            // Get user's next VIP level
-            const userDoc = await User.findOne({ userId }).select('vipLevel').lean();
-            const currentVipLevel = userDoc?.vipLevel || 0;
-            const nextVipLevel = currentVipLevel + 1;
-
-            const { handleVipUpgradeConfirmation } = await import(
-              '../commands/coin/commands/vip.js'
-            );
-            await handleVipUpgradeConfirmation(interaction, nextVipLevel.toString(), userId);
-          } else if (customId.startsWith('vip_confirm_')) {
-            // vip_confirm_{userId}_{targetVipLevel}
-            const parts = customId.split('_');
-            const userId = parts[2];
-            const targetVipLevel = parseInt(parts[3]);
-
-            if (interaction.user.id !== userId) {
-              await interaction.reply({
-                content: '❌ Bạn không thể thực hiện hành động này!',
-                flags: MessageFlags.Ephemeral
-              });
-              return;
-            }
-
-            await processVipUpgrade(interaction, targetVipLevel, userId);
-          } else if (customId.startsWith('vip_first_')) {
-            // vip_first_{userId}
-            const parts = customId.split('_');
-            const userIdNav = parts[2];
-
-            if (interaction.user.id !== userIdNav) {
-              await interaction.followUp({
-                content: '❌ Bạn không thể thực hiện hành động này!',
-                flags: MessageFlags.Ephemeral
-              });
-              return;
-            }
-
-            const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
-            const { embed, components } = await updateVipEmbed(userIdNav, 1);
-            await interaction.editReply({ embeds: [embed], components: components });
-          } else if (customId.startsWith('vip_prev_')) {
-            // vip_prev_{userId}
-            const parts = customId.split('_');
-            const userIdNav = parts[2];
-
-            if (interaction.user.id !== userIdNav) {
-              await interaction.followUp({
-                content: '❌ Bạn không thể thực hiện hành động này!',
-                flags: MessageFlags.Ephemeral
-              });
-              return;
-            }
-
-            // Get current page from footer
-            const currentPage = parseInt(
-              interaction.message.embeds[0].footer?.text?.split('/')[0]?.split(' ')[1] || '1'
-            );
-            const newPage = Math.max(1, currentPage - 1);
-
-            const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
-            const { embed, components } = await updateVipEmbed(userIdNav, newPage);
-            await interaction.editReply({ embeds: [embed], components: components });
-          } else if (customId.startsWith('vip_next_')) {
-            // vip_next_{userId}
-            const parts = customId.split('_');
-            const userIdNav = parts[2];
-
-            if (interaction.user.id !== userIdNav) {
-              await interaction.followUp({
-                content: '❌ Bạn không thể thực hiện hành động này!',
-                flags: MessageFlags.Ephemeral
-              });
-              return;
-            }
-
-            // Get current page from footer
-            const footerText = interaction.message.embeds[0].footer?.text || '';
-            const totalPages = parseInt(footerText.split('/')[1] || '1');
-            const currentPage = parseInt(footerText.split('/')[0]?.split(' ')[1] || '1');
-            const newPage = Math.min(totalPages, currentPage + 1);
-
-            const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
-            const { embed, components } = await updateVipEmbed(userIdNav, newPage);
-            await interaction.editReply({ embeds: [embed], components: components });
-          } else if (customId.startsWith('vip_last_')) {
-            // vip_last_{userId}
-            const parts = customId.split('_');
-            const userIdNav = parts[2];
-
-            if (interaction.user.id !== userIdNav) {
-              await interaction.followUp({
-                content: '❌ Bạn không thể thực hiện hành động này!',
-                flags: MessageFlags.Ephemeral
-              });
-              return;
-            }
-
-            // Get total pages from footer
-            const totalPages = parseInt(
-              interaction.message.embeds[0].footer?.text?.split('/')[1] || '1'
-            );
-
-            const { updateVipEmbed } = await import('../commands/coin/commands/vip.js');
-            const { embed, components } = await updateVipEmbed(userIdNav, totalPages);
-            await interaction.editReply({ embeds: [embed], components: components });
-          } else if (customId.startsWith('vip_cancel_')) {
-            // vip_cancel_{userId}
-            const parts = customId.split('_');
-            const userId = parts[2];
-
-            if (interaction.user.id !== userId) {
-              await interaction.reply({
-                content: '❌ Bạn không thể thực hiện hành động này!',
-                flags: MessageFlags.Ephemeral
-              });
-              return;
-            }
-
-            const cancelEmbed = {
-              title: '❌ Đã hủy',
-              description: 'Bạn đã hủy nâng cấp VIP.',
-              color: 0xff0000
-            };
-
-            await interaction.editReply({ embeds: [cancelEmbed], components: [] });
-          }
-        } catch (error) {
-          logger.error('VIP button interaction error', error, {
-            module: 'VipInteraction',
-            function: 'handleButton',
-            user: interaction.user?.id,
-            customId: customId
-          });
-
-          await interaction.followUp({
-            content: '❌ Có lỗi xảy ra khi xử lý yêu cầu VIP!',
-            flags: MessageFlags.Ephemeral
-          });
-        }
-        return;
+        const handled = await vipHandler.handleInteraction(interaction);
+        if (handled) return;
       }
 
       // ============================================
@@ -723,7 +554,7 @@ export default {
               }
 
               // Create purchase using ShopService
-              const { shopService } = await import('../commands/coin/services/index.js');
+              const { shopService } = await import('../feature/coin/shop/index.js');
               const purchaseResult = await shopService.createPurchase(
                 interaction.user.id,
                 purchaseItem
