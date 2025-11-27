@@ -9,7 +9,7 @@ export const GIFTCODE_CONFIG = {
   MIN_MAX_USES: 1,
   MAX_MAX_USES: 10000,
   MIN_COIN_AMOUNT: 1,
-  MAX_COIN_AMOUNT: 1000000,
+  MAX_COIN_AMOUNT: 999999999999, // Không giới hạn thực tế
 
   // Pagination
   ITEMS_PER_PAGE: 5,

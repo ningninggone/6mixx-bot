@@ -26,7 +26,7 @@ export const GIFTCODE_MESSAGES = {
    */
   CREATE: {
     TITLE: 'Tạo giftcode',
-    DESCRIPTION: '**Cách dùng:** `.giftcodeadd <mã> <số_lượt> <số_coin>`\n\n**Ví dụ:** `.giftcodeadd WELCOME 50 1000`\n\n**Giải thích:**\n• **<mã>:** Mã giftcode (tối đa 20 ký tự)\n• **<số_lượt>:** Số người có thể sử dụng (1-10000)\n• **<số_coin>:** Số coin mỗi người nhận (1-1000000)'
+    DESCRIPTION: '**Cách dùng:** `.giftcodeadd <mã> <số_lượt> <số_coin>`\n\n**Ví dụ:** `.giftcodeadd WELCOME 50 1000`\n\n**Giải thích:**\n• **<mã>:** Mã giftcode (tối đa 20 ký tự)\n• **<số_lượt>:** Số người có thể sử dụng (1-10000)\n• **<số_coin>:** Số coin mỗi người nhận (tối thiểu 1 coin)'
   },
 
   /**
@@ -112,7 +112,7 @@ export const GIFTCODE_MESSAGES = {
      */
     INVALID_AMOUNT: {
       TITLE: 'Số coin không hợp lệ',
-      DESCRIPTION: 'Số coin phải từ 1 đến 1,000,000.'
+      DESCRIPTION: 'Số coin phải ít nhất 1 coin.'
     },
 
     /**

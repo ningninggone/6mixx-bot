@@ -27,7 +27,7 @@ class GiftcodeService {
         return { success: false, error: 'INVALID_MAX_USES' };
       }
 
-      if (!coinAmount || coinAmount < 1 || coinAmount > 1000000) {
+      if (!coinAmount || coinAmount < 1) {
         return { success: false, error: 'INVALID_COIN_AMOUNT' };
       }
 
