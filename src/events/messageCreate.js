@@ -49,28 +49,10 @@ export default {
       // Award coin cho user nếu đủ điều kiện (không phải command)
       try {
         if (coinService.canAwardCoinForMessage(message)) {
-          const result = await coinService.awardCoinForMessage(
+         await coinService.awardCoinForMessage(
             message.author.id,
             message.channel.id
           );
-
-          if (result.success) {
-            // Log với thông tin kênh
-            let channelInfo = '';
-            if (result.channelType === 'premium') {
-              channelInfo = ' từ kênh premium';
-            } else if (result.channelType === 'special') {
-              channelInfo = ' từ kênh đặc biệt';
-            }
-
-            logger.info(`${message.author.username} nhận ${result.awarded} coin${channelInfo}`, {
-              module: 'MessageCreate',
-              function: 'execute',
-              user: message.author.id,
-              guild: message.guild?.id,
-              channel: message.channel?.id
-            });
-          }
         }
       } catch (error) {
         logger.error('Lỗi khi award coin', error, {
