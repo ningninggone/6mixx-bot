@@ -1,6 +1,6 @@
 import { giftcodeRepository } from './GiftcodeRepository.js';
-import { coinService } from '../../commands/coin/services/CoinService.js';
-import { transactionService } from '../../commands/coin/services/TransactionService.js';
+import { managementService } from '../coin/management/index.js';
+import { transactionService } from '../coin/core/index.js';
 import { logger } from '../../shared/utils/logger.js';
 
 /**
@@ -101,7 +101,7 @@ class GiftcodeService {
       const finalAmount = giftcode.coinAmount; // Giftcode không áp dụng multiplier
 
       // Award coins to user
-      const coinResult = await coinService.addCoinsAdmin(userId, finalAmount, null);
+      const coinResult = await managementService.addCoinsToUser(userId, finalAmount, 'giftcode');
       if (!coinResult.success) {
         // Rollback giftcode usage if coin award failed
         logger.error('Failed to award coins, giftcode usage should be rolled back', null, {

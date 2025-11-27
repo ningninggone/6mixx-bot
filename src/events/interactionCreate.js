@@ -2,12 +2,11 @@ import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { werewolfHandler } from '../commands/werewolf/handlers/index.js';
 import { confessionHandler } from '../commands/confession/index.js';
 import { ticketHandler, TICKET_TYPE } from '../commands/ticket/index.js';
-import { coinHandler } from '../commands/coin/index.js';
 import { blackjackHandler } from '../commands/games/blackjack/index.js';
-import { transactionService } from '../commands/coin/services/index.js';
+import { transactionService } from '../feature/coin/core/index.js';
 import { createSuccessEmbed, createErrorEmbed } from '../utils/createEmbed.js';
 import { logger } from '../utils/logger.js';
-import { COIN_CONFIG } from '../commands/coin/utils/config.js';
+import { COIN_CONFIG } from '../feature/coin/core/index.js';
 import { shopCache } from '../utils/shopCache.js';
 import { User } from '../database/models/User.js';
 import { transferHandler } from '../feature/coin/transfer/index.js';
@@ -256,7 +255,7 @@ export default {
       // COIN LEADERBOARD BUTTONS
       // ============================================
       if (customId.startsWith('coinlb_')) {
-        const handled = await coinHandler.handleLeaderboardButton(interaction);
+        const handled = await utilitiesHandler.handleLeaderboardNavigation(interaction);
         if (handled) return;
       }
 

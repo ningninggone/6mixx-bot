@@ -1,7 +1,7 @@
 import { messageHandler } from '../commands/wordchain/handlers/index.js';
 import { onlyMediaHandler } from '../commands/onlymedia/index.js';
 import { pinHandler } from '../commands/pin/handlers/index.js';
-import { coinService } from '../commands/coin/index.js';
+import { coinService } from '../feature/coin/core/index.js';
 import { logger } from '../utils/logger.js';
 
 export default {

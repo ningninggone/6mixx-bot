@@ -3,7 +3,7 @@
  * Caches shop data to improve performance and reduce database queries
  */
 
-import { COIN_CONFIG } from '../commands/coin/utils/config.js';
+import { COIN_CONFIG } from '../feature/coin/core/index.js';
 
 class ShopCache {
   constructor() {
