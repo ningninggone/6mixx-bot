@@ -410,9 +410,12 @@ export function getUnifiedConfirmEmbed(operation, { admin, target, amount, newBa
   const messages = operation === 'ADD' ? ADD_MESSAGES : REMOVE_MESSAGES;
   const emoji = MIXXCOIN_EMOJI;
 
+  // Use correct confirm key based on operation
+  const confirmKey = operation === 'ADD' ? 'CONFIRM_ADD' : 'CONFIRM_REMOVE';
+
   return {
-    title: messages.INFO.CONFIRM_ADD.title, // Same title for both
-    description: messages.INFO.CONFIRM_ADD.description,
+    title: messages.INFO[confirmKey].title,
+    description: messages.INFO[confirmKey].description,
     fields: [
       {
         name: messages.SUCCESS.CONFIRM_ADMIN_FIELD.name,
