@@ -175,40 +175,41 @@ class ShopHandler {
         return true;
       }
 
+      // Get category info for embed
+      const embedTitle = interaction.message.embeds[0]?.title || '';
+      const titleMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
+      if (!titleMatch) {
+        logger.warn('Could not parse category from embed title', { embedTitle });
+        return true;
+      }
+
+      const categoryName = titleMatch[1];
+
+      // Get category
+      const categoriesResult = await shopService.getCategories();
+      if (!categoriesResult.success) {
+        logger.warn('Could not get categories for navigation');
+        return true;
+      }
+
+      const category = categoriesResult.categories.find(cat =>
+        cat.name.toLowerCase() === categoryName.toLowerCase()
+      );
+
+      if (!category) {
+        logger.warn('Category not found', { categoryName });
+        return true;
+      }
+
+      // Get subcategories
+      const subcategoriesResult = await shopService.getSubcategories(category._id);
+      if (!subcategoriesResult.success || subcategoriesResult.subcategories.length === 0) {
+        logger.warn('Could not get subcategories for navigation');
+        return true;
+      }
+
       // Get subcategoryId from embed title if not already parsed
       if (!subcategoryId) {
-        // Parse from embed title: "Cửa hàng MixxShop - [Category]"
-        const embedTitle = interaction.message.embeds[0]?.title || '';
-        const titleMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
-        if (!titleMatch) {
-          logger.warn('Could not parse category from embed title', { embedTitle });
-          return true;
-        }
-
-        const categoryName = titleMatch[1];
-
-        // Get category and subcategories to find subcategoryId
-        const categoriesResult = await shopService.getCategories();
-        if (!categoriesResult.success) {
-          logger.warn('Could not get categories for navigation');
-          return true;
-        }
-
-        const category = categoriesResult.categories.find(cat =>
-          cat.name.toLowerCase() === categoryName.toLowerCase()
-        );
-
-        if (!category) {
-          logger.warn('Category not found', { categoryName });
-          return true;
-        }
-
-        const subcategoriesResult = await shopService.getSubcategories(category._id);
-        if (!subcategoriesResult.success || subcategoriesResult.subcategories.length === 0) {
-          logger.warn('Could not get subcategories for navigation');
-          return true;
-        }
-
         // Use first subcategory (this matches the current behavior)
         subcategoryId = subcategoriesResult.subcategories[0]._id.toString();
       }
@@ -235,13 +236,12 @@ class ShopHandler {
         }
       }
 
-      // Get category info for embed
-      const embedTitle = interaction.message.embeds[0]?.title || '';
-      const titleMatch = embedTitle.match(/Cửa hàng MixxShop - (.+)/);
-      const categoryName = titleMatch ? titleMatch[1] : 'MixxShop';
+      // Get subcategory name for footer
+      const selectedSubcategory = subcategoriesResult.subcategories.find(sub => sub._id.toString() === subcategoryId.toString());
+      const subcategoryName = selectedSubcategory ? selectedSubcategory.name : 'Sản phẩm';
 
       // Create updated embed
-      const embed = createShopEmbed(products, categoryName, 'Sản phẩm', newPage, updatedTotalPages);
+      const embed = createShopEmbed(products, categoryName, subcategoryName, newPage, updatedTotalPages);
 
       // Create navigation components (always show navigation, just disable when needed)
       const navigationButtons = this.createShopNavigationButtons(newPage, updatedTotalPages, subcategoryId);
@@ -410,7 +410,7 @@ class ShopHandler {
       }
 
       const subcategories = subcategoriesResult.subcategories;
-      const selectedSubcategory = subcategories.find(sub => sub._id === subcategoryId);
+      const selectedSubcategory = subcategories.find(sub => sub._id.toString() === subcategoryId.toString());
       const subcategoryName = selectedSubcategory ? selectedSubcategory.name : 'Sản phẩm';
 
       // Create embed

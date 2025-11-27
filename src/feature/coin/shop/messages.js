@@ -17,7 +17,6 @@ export const SHOP_MESSAGES = {
     CATEGORY_TITLE: (categoryName, page, totalPages) => `${categoryName} ${page}/${totalPages}`,
     PRODUCT_TITLE: (productName) => `${productName}`,
     EMPTY_CATEGORY: 'Danh mục này chưa có sản phẩm nào.',
-    SELECT_CATEGORY: 'Chọn danh mục để xem sản phẩm:',
     SELECT_PRODUCT: 'Chọn sản phẩm để xem chi tiết:'
   },
 
@@ -196,10 +195,9 @@ export function createShopEmbed(products, categoryName, subcategoryName, current
       title: `Cửa hàng MixxShop - ${categoryName}`,
       fields: fields,
       footer: {
-        text: `Trang ${currentPage}/${totalPages}`
+        text: `Trang ${currentPage}/${totalPages} • ${subcategoryName}`
       },
-      color: SHOP_CONFIG.COLORS.PRIMARY,
-      timestamp: new Date()
+      color: SHOP_CONFIG.COLORS.PRIMARY
     };
 }
 
