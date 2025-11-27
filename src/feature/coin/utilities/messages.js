@@ -81,7 +81,7 @@ export function createBalanceEmbed({ user, balance, vipLevel, dailyIncome, vipDa
         inline: false
       },
       {
-        name: 'Hạn mức chuyển khoản',
+        name: 'Hạn mức chuyển khoản hàng ngày',
         value: `**${vipData?.dailyTransferLimit?.toLocaleString() || 0}** ${emoji}`,
         inline: false
       },
