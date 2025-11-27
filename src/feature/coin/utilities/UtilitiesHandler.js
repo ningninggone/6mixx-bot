@@ -307,16 +307,27 @@ class UtilitiesHandler {
         throw new Error('Failed to get transaction history');
       }
 
-      // Get target user info
-      const { User } = await import('../../../database/models/User.js');
-      const targetUser = await User.findOne({ userId: targetUserId }).select('userId').lean();
-      if (!targetUser) {
-        throw new Error('Target user not found');
+      // Get target user info from Discord
+      let targetUsername = 'Unknown User';
+      try {
+        const targetUser = await interaction.guild.members.fetch(targetUserId);
+        targetUsername = targetUser.user.username;
+      } catch (error) {
+        // Fallback: try to get from database
+        try {
+          const { User } = await import('../../../database/models/User.js');
+          const dbUser = await User.findOne({ userId: targetUserId }).select('userId').lean();
+          if (dbUser) {
+            targetUsername = `User ${targetUserId}`;
+          }
+        } catch (dbError) {
+          logger.warn('Could not fetch username for coinlog', { targetUserId, error: error.message, dbError: dbError.message });
+        }
       }
 
       // Create embed
       const embed = createEmbed(createTransactionHistoryEmbed({
-        username: `<@${targetUserId}>`,
+        username: targetUsername,
         transactions: result.transactions,
         filter,
         currentPage: result.currentPage,
