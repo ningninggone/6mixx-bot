@@ -26,6 +26,7 @@ export default {
         'shop',
         'buy',
         'balo',
+        'vip',
         'giftcode',
         'giftcodelist',
         'giftcodeadd',
@@ -66,14 +67,13 @@ export default {
           '4. `.cointransfer` (`ck`, `chuyenkhoan`, `gui`) `@user 100` — Chuyển coin\n' +
           '5. `.coinbalance @user` — Xem coin của người khác\n' +
           '6. `.shop` (`cuahang`) — Xem menu cửa hàng\n' +
-          '7. `.shop album` — Xem cửa hàng album\n' +
-          '8. `.shop booster` — Xem gói nâng cấp coin\n' +
-          '9. `.buy` (`mua`) `<ID>` — Mua album hoặc upgrade\n' +
-          '10. `.balo` (`tui`) — Xem balo và album đã sưu tập\n' +
-          '11. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode\n' +
-          '12. `.giftcodelist` (`gclist`) — Danh sách giftcode (có bộ lọc)\n' +
-          '13. `.giftcodeadd` (`gcadd`) `<mã> <số_lượt> <số_coin>` — Tạo giftcode\n' +
-          '14. `.giftcodepause` (`gcpause`) `<mã>` — Dừng giftcode',
+          '7. `.buy` (`mua`) `<ID>` — Mua sản phẩm\n' +
+          '8. `.balo` (`tui`) — Xem balo \n' +
+          '9. `.vip` — Xem danh sách cấp VIP và nâng cấp\n' +
+          '10. `.giftcode` (`gc`) `<mã>` — Nhận coin từ giftcode\n' +
+          '11. `.giftcodelist` (`gclist`) — Danh sách giftcode (có bộ lọc)\n' +
+          '12. `.giftcodeadd` (`gcadd`) `<mã> <số_lượt> <số_coin>` — Tạo giftcode\n' +
+          '13. `.giftcodepause` (`gcpause`) `<mã>` — Dừng giftcode',
         inline: false
       });
 
