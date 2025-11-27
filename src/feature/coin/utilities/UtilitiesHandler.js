@@ -129,8 +129,7 @@ class UtilitiesHandler {
         throw new Error('Invalid page number');
       }
 
-      // Note: deferUpdate is handled in interactionCreate.js for some patterns
-      // We assume it's already deferred or will be handled by Discord timeout
+      // Note: Using interaction.update() for button interactions that update the message
 
       // Import utilities service dynamically
       const { utilitiesService } = await import('./UtilitiesService.js');
@@ -175,7 +174,7 @@ class UtilitiesHandler {
           color: UTILITIES_CONFIG.COLORS.WARNING
         });
 
-        await interaction.editReply({
+        await interaction.update({
           embeds: [embed],
           components: []
         });
@@ -193,7 +192,7 @@ class UtilitiesHandler {
       const components = await createLeaderboardNavigation(newPage, result.totalPages, interaction.user.id);
 
       // Update the message
-      await interaction.editReply({
+      await interaction.update({
         embeds: [embed],
         components
       });
