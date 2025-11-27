@@ -5,6 +5,8 @@ import {
   filterCommandsByPermission,
   getAdminCommands
 } from '../../../../shared/utils/helpPermissionHelper.js';
+import { COIN_CONFIG } from '../../../coin/core/config.js';
+import { COIN_CONFIG as COMMAND_CONFIG } from '../../../../commands/coin/utils/config.js';
 
 export default {
   name: 'coinhelp',
@@ -79,21 +81,21 @@ export default {
       fields.push(
         {
           name: 'Từ chat',
-          value: `- Nhận ngẫu nhiên cho **5-10** coin mỗi tin nhắn/2 phút\n` +
-            `- Kênh premium (<#1165964004548700170>, <#1165964037478043658>): nhận ngẫu nhiên **10-15** coin cho mỗi tin nhắn/2 phút\n` +
-            `- Kênh đặc biệt (<#1165964071823222854>, <#1165964095460063242>, <#1165964116494327858>): nhận 20 coin cho mỗi tin nhắn`,
+          value: `- Nhận ngẫu nhiên **${COIN_CONFIG.COIN_AMOUNT_MIN}-${COIN_CONFIG.COIN_AMOUNT_MAX}** coin mỗi tin nhắn/2 phút\n` +
+            `- Kênh premium (<#${COIN_CONFIG.PREMIUM_CHANNEL_IDS[0]}>): nhận ngẫu nhiên **${COIN_CONFIG.PREMIUM_CHANNEL_MIN}-${COIN_CONFIG.PREMIUM_CHANNEL_MAX}** coin cho mỗi tin nhắn/2 phút\n` +
+            `- Kênh đặc biệt (${COIN_CONFIG.SPECIAL_CHANNEL_IDS.map(id => `<#${id}>`).join(', ')}): nhận **${COIN_CONFIG.SPECIAL_CHANNEL_BONUS}** coin cho mỗi tin nhắn`,
           inline: false
         },
         {
           name: 'Từ trò chơi nối từ',
-          value: `- **Nhận 5** coin mỗi từ nối được\n` +
-            `- **Nhận 50** coin cho người thắng\n` +
-            `- **Trừ 2** coin mỗi lần search`,
+          value: `- **Nhận ${COMMAND_CONFIG.WORDCHAIN_WORD_REWARD}** coin mỗi từ nối được\n` +
+            `- **Nhận ${COMMAND_CONFIG.WORDCHAIN_WINNER_BONUS}** coin cho người thắng\n` +
+            `- **Trừ ${COMMAND_CONFIG.WORDCHAIN_SEARCH_PENALTY}** coin mỗi lần search`,
           inline: false
         },
         {
           name: 'Từ Confession',
-          value: `- **Nhận 10** coin khi confession được duyệt`,
+          value: `- **Nhận ${COMMAND_CONFIG.CONFESSION_APPROVE_REWARD}** coin khi confession được duyệt`,
           inline: false
         },
         {
