@@ -323,9 +323,7 @@ class ShopHandler {
       }
 
       // Create navigation components (always show navigation, just disable when needed)
-      const navigationButtons = isBaloContext
-        ? this.createInventoryNavigationButtons(newPage, updatedTotalPages)
-        : this.createShopNavigationButtons(newPage, updatedTotalPages, subcategoryId);
+      const navigationButtons = this.createNavigationButtons(newPage, updatedTotalPages, isBaloContext ? 'inv' : 'shop', isBaloContext ? null : subcategoryId);
 
       // Keep subcategory select if it exists in current components
       const currentComponents = interaction.message.components || [];
@@ -499,8 +497,11 @@ class ShopHandler {
       const embed = createShopEmbed(products, categoryName, subcategoryName, 1, totalPages);
 
       // Create components: navigation buttons + subcategory select (navigation on top, select below)
-      const subcategorySelect = this.createSubcategorySelect(subcategories, subcategoryId);
-      const navigationButtons = this.createShopNavigationButtons(1, totalPages, subcategoryId);
+      const subcategorySelect = this.createSelectDropdown(subcategories, subcategoryId, {
+        customId: 'shop_subcategory_select',
+        placeholder: 'Chọn danh mục con'
+      });
+      const navigationButtons = this.createNavigationButtons(1, totalPages, 'shop', subcategoryId);
 
       const components = [...navigationButtons, ...subcategorySelect];
 
@@ -800,7 +801,7 @@ class ShopHandler {
 
       if (newPage === currentPage) {
         // No change needed, just update button states
-        const navigationButtons = this.createInventoryNavigationButtons(currentPage, totalPages);
+        const navigationButtons = this.createNavigationButtons(currentPage, totalPages, 'inv');
         await interaction.editReply({ components: navigationButtons });
         return true;
       }
@@ -822,7 +823,7 @@ class ShopHandler {
         }
 
         const embedData = createInventoryCategoriesEmbed(categoriesResult.categories, newPage, 1);
-        const navigationButtons = this.createInventoryNavigationButtons(newPage, 1);
+        const navigationButtons = this.createNavigationButtons(newPage, 1, 'inv');
         const components = [...navigationButtons];
 
         await interaction.editReply({
@@ -864,8 +865,12 @@ class ShopHandler {
         }
 
         const embedData = createInventorySubcategoryEmbed(categoryName, subcategoriesResult.subcategories, newPage, 1);
-        const navigationButtons = this.createInventoryNavigationButtons(newPage, 1);
-        const subcategorySelect = this.createInventorySubcategorySelect(subcategoriesResult.subcategories);
+        const navigationButtons = this.createNavigationButtons(newPage, 1, 'inv');
+        const subcategorySelect = this.createSelectDropdown(subcategoriesResult.subcategories, null, {
+          customId: 'inv_select_subcategory',
+          placeholder: 'Chọn tiểu mục',
+          showCount: true
+        });
 
         await interaction.editReply({
           embeds: [embedData],
@@ -926,7 +931,7 @@ class ShopHandler {
         // Create embed and components
         const startIndex = (newPage - 1) * SHOP_CONFIG.PRODUCTS_PER_PAGE;
         const embedData = createInventoryProductEmbed(categoryName, products, newPage, newTotalPages, '', 0, 0, 0, startIndex);
-        const navigationButtons = this.createInventoryNavigationButtons(newPage, newTotalPages);
+        const navigationButtons = this.createNavigationButtons(newPage, newTotalPages, 'inv');
 
         // Get subcategories for select menu
         const inventoryResult = await shopService.getInventoryCategoriesWithSubcategories(userId);
@@ -940,7 +945,11 @@ class ShopHandler {
 
         const inventoryCategory = inventoryResult.categories.find(cat => cat.name === categoryName);
         const subcategorySelect = inventoryCategory && inventoryCategory.subcategories.length > 0
-          ? this.createInventorySubcategorySelect(inventoryCategory.subcategories, inventoryCategory.subcategories[0]?._id?.toString())
+          ? this.createSelectDropdown(inventoryCategory.subcategories, inventoryCategory.subcategories[0]?._id?.toString(), {
+              customId: 'inv_select_subcategory',
+              placeholder: 'Chọn tiểu mục',
+              showCount: true
+            })
           : [];
 
         await interaction.editReply({
@@ -1012,8 +1021,12 @@ class ShopHandler {
         const categoryName = category ? category.name : 'Danh mục';
 
         const embedData = createInventorySubcategoryEmbed(categoryName, validationResult.subcategories, 1, 1);
-        const navigationButtons = this.createInventoryNavigationButtons(1, 1);
-        const subcategorySelect = this.createInventorySubcategorySelect(validationResult.subcategories);
+        const navigationButtons = this.createNavigationButtons(1, 1, 'inv');
+        const subcategorySelect = this.createSelectDropdown(validationResult.subcategories, null, {
+          customId: 'inv_select_subcategory',
+          placeholder: 'Chọn tiểu mục',
+          showCount: true
+        });
 
         await interaction.editReply({
           embeds: [embedData],
@@ -1055,7 +1068,7 @@ class ShopHandler {
         }
 
         const embedData = createInventoryProductEmbed(categoryName, products, 1, totalPages, subcategoryName, 0, 0, 0, 0);
-        const navigationButtons = this.createInventoryNavigationButtons(1, totalPages);
+        const navigationButtons = this.createNavigationButtons(1, totalPages, 'inv');
 
         // Create subcategory select menu (only if there are multiple subcategories)
         let subcategorySelect = [];
@@ -1064,7 +1077,11 @@ class ShopHandler {
             cat.subcategories.some(sub => sub._id.toString() === selectedValue)
           );
           if (category && category.subcategories.length > 1) {
-            subcategorySelect = this.createInventorySubcategorySelect(category.subcategories, selectedValue);
+            subcategorySelect = this.createSelectDropdown(category.subcategories, selectedValue, {
+              customId: 'inv_select_subcategory',
+              placeholder: 'Chọn tiểu mục',
+              showCount: true
+            });
           }
         }
 
@@ -1096,7 +1113,7 @@ class ShopHandler {
         const subcategoryName = subcategory ? subcategory.name : 'Tiểu mục';
 
         const embedData = createInventoryProductEmbed(categoryName, productsResult.data.products, 1, 1, subcategoryName, 0, 0, 0, 0);
-        const navigationButtons = this.createInventoryNavigationButtons(1, 1);
+        const navigationButtons = this.createNavigationButtons(1, 1, 'inv');
         const components = [...navigationButtons];
 
         await interaction.editReply({
@@ -1134,43 +1151,39 @@ class ShopHandler {
    * @param {number} totalPages - Total pages
    * @returns {Array} Action rows
    */
-  createShopNavigationButtons(currentPage, totalPages, subcategoryId = null) {
-    const components = [];
-    const navButtons = [];
+  /**
+   * Create navigation buttons (unified for shop and inventory)
+   * @param {number} currentPage - Current page
+   * @param {number} totalPages - Total pages
+   * @param {string} context - 'shop' or 'inv'
+   * @param {string} subcategoryId - Subcategory ID (for shop context)
+   * @returns {Array} Action rows with navigation buttons
+   */
+  createNavigationButtons(currentPage, totalPages, context = 'shop', subcategoryId = null) {
+    const buttons = [];
+    const prefix = context === 'inv' ? 'inv_' : (subcategoryId ? 'shop_' : 'shop_nav_');
+    const suffix = context === 'inv' ? '_1' : (subcategoryId ? `_${subcategoryId}` : '');
 
-    // Use old format with subcategoryId for compatibility
-    const prefix = subcategoryId ? `shop_` : 'shop_nav_';
-    const suffix = subcategoryId ? `_${subcategoryId}` : '';
-
-    // First page button
-    navButtons.push(
+    // Always create all 4 navigation buttons
+    buttons.push(
       new ButtonBuilder()
         .setCustomId(`${prefix}first${suffix}`)
         .setLabel('⏪ Đầu')
         .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage === 1)
-    );
+        .setDisabled(currentPage === 1),
 
-    // Previous page button
-    navButtons.push(
       new ButtonBuilder()
         .setCustomId(`${prefix}prev${suffix}`)
         .setLabel('⬅️ Trước')
         .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage === 1)
-    );
+        .setDisabled(currentPage === 1),
 
-    // Next page button
-    navButtons.push(
       new ButtonBuilder()
         .setCustomId(`${prefix}next${suffix}`)
         .setLabel('Tiếp ➡️')
         .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage === totalPages)
-    );
+        .setDisabled(currentPage === totalPages),
 
-    // Last page button
-    navButtons.push(
       new ButtonBuilder()
         .setCustomId(`${prefix}last${suffix}`)
         .setLabel('Cuối ⏩')
@@ -1178,8 +1191,7 @@ class ShopHandler {
         .setDisabled(currentPage === totalPages)
     );
 
-    components.push(new ActionRowBuilder().addComponents(navButtons));
-    return components;
+    return [new ActionRowBuilder().addComponents(buttons)];
   }
 
   /**
@@ -1209,96 +1221,39 @@ class ShopHandler {
    * @param {string} defaultSubcategoryId - Default selected subcategory ID
    * @returns {Array} Action rows
    */
-  createSubcategorySelect(subcategories, defaultSubcategoryId = null) {
-    if (subcategories.length <= 1) return [];
+  /**
+   * Create select dropdown (unified for different contexts)
+   * @param {Array} items - Items to display in dropdown
+   * @param {string} defaultItemId - Default selected item ID
+   * @param {Object} config - Configuration for the select
+   * @param {string} config.customId - Custom ID for the select
+   * @param {string} config.placeholder - Placeholder text
+   * @param {boolean} config.showCount - Whether to show item count in description
+   * @returns {Array} Action rows
+   */
+  createSelectDropdown(items, defaultItemId = null, config = {}) {
+    if (items.length <= 1) return [];
 
-    const options = subcategories.map(subcategory => {
-      // Truncate name if too long for select option
-      const label = subcategory.name.length > SHOP_CONFIG.MAX_SELECT_LABEL_LENGTH
-        ? subcategory.name.substring(0, SHOP_CONFIG.SELECT_LABEL_TRUNCATE_LENGTH) + '...'
-        : subcategory.name;
-      const value = subcategory._id.toString();
-      const isSelected = defaultSubcategoryId && value === defaultSubcategoryId.toString();
+    const {
+      customId = 'select',
+      placeholder = 'Chọn mục',
+      showCount = false
+    } = config;
+
+    const options = items.map(item => {
+      const label = item.name.length > SHOP_CONFIG.MAX_SELECT_LABEL_LENGTH
+        ? item.name.substring(0, SHOP_CONFIG.SELECT_LABEL_TRUNCATE_LENGTH) + '...'
+        : item.name;
+      const value = item._id.toString();
+      const isSelected = defaultItemId && value === defaultItemId.toString();
 
       const option = new StringSelectMenuOptionBuilder()
         .setLabel(label)
         .setValue(value);
 
-      if (isSelected) {
-        option.setDefault(true);
+      if (showCount && item.productCount !== undefined) {
+        option.setDescription(`${item.productCount} sản phẩm`);
       }
-
-      return option;
-    });
-
-    const selectMenu = new StringSelectMenuBuilder()
-      .setCustomId('shop_subcategory_select')
-      .setPlaceholder('Chọn danh mục con')
-      .addOptions(options);
-
-    return [new ActionRowBuilder().addComponents(selectMenu)];
-  }
-
-
-  /**
-   * Create inventory navigation buttons
-   * @param {number} currentPage - Current page
-   * @param {number} totalPages - Total pages
-   * @returns {Array} Action rows with navigation buttons
-   */
-  createInventoryNavigationButtons(currentPage, totalPages) {
-    const buttons = [];
-
-    // Always create all 4 navigation buttons
-    buttons.push(
-      new ButtonBuilder()
-        .setCustomId('inv_first_1')
-        .setLabel('⏪ Đầu')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage === 1),
-
-      new ButtonBuilder()
-        .setCustomId('inv_prev_1')
-        .setLabel('⬅️ Trước')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage === 1),
-
-      new ButtonBuilder()
-        .setCustomId('inv_next_1')
-        .setLabel('Tiếp ➡️')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage === totalPages),
-
-      new ButtonBuilder()
-        .setCustomId('inv_last_1')
-        .setLabel('Cuối ⏩')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(currentPage === totalPages)
-    );
-
-    return [new ActionRowBuilder().addComponents(buttons)];
-  }
-
-  /**
-   * Create inventory category select dropdown
-   * @param {Array} categories - Category list
-   * @param {string} defaultCategoryId - Default selected category ID
-   * @returns {Array} Action rows
-   */
-  createInventoryCategorySelect(categories, defaultCategoryId = null) {
-    if (categories.length <= 1) return [];
-
-    const options = categories.map(category => {
-      const label = category.name.length > SHOP_CONFIG.MAX_SELECT_LABEL_LENGTH
-        ? category.name.substring(0, SHOP_CONFIG.SELECT_LABEL_TRUNCATE_LENGTH) + '...'
-        : category.name;
-      const value = category._id.toString();
-      const isSelected = defaultCategoryId && value === defaultCategoryId.toString();
-
-      const option = new StringSelectMenuOptionBuilder()
-        .setLabel(label)
-        .setValue(value)
-        .setDescription(`${category.productCount} sản phẩm`);
 
       if (isSelected) {
         option.setDefault(true);
@@ -1308,48 +1263,13 @@ class ShopHandler {
     });
 
     const selectMenu = new StringSelectMenuBuilder()
-      .setCustomId('inv_category_select')
-      .setPlaceholder('Chọn danh mục')
+      .setCustomId(customId)
+      .setPlaceholder(placeholder)
       .addOptions(options);
 
     return [new ActionRowBuilder().addComponents(selectMenu)];
   }
 
-  /**
-   * Create inventory subcategory select dropdown
-   * @param {Array} subcategories - Subcategory list
-   * @param {string} defaultSubcategoryId - Default selected subcategory ID
-   * @returns {Array} Action rows
-   */
-  createInventorySubcategorySelect(subcategories, defaultSubcategoryId = null) {
-    if (subcategories.length <= 1) return [];
-
-    const options = subcategories.map(subcategory => {
-      const label = subcategory.name.length > SHOP_CONFIG.MAX_SELECT_LABEL_LENGTH
-        ? subcategory.name.substring(0, SHOP_CONFIG.SELECT_LABEL_TRUNCATE_LENGTH) + '...'
-        : subcategory.name;
-      const value = subcategory._id.toString();
-      const isSelected = defaultSubcategoryId && value === defaultSubcategoryId.toString();
-
-      const option = new StringSelectMenuOptionBuilder()
-        .setLabel(label)
-        .setValue(value)
-        .setDescription(`${subcategory.productCount} sản phẩm`);
-
-      if (isSelected) {
-        option.setDefault(true);
-      }
-
-      return option;
-    });
-
-    const selectMenu = new StringSelectMenuBuilder()
-      .setCustomId('inv_select_subcategory')
-      .setPlaceholder('Chọn tiểu mục')
-      .addOptions(options);
-
-    return [new ActionRowBuilder().addComponents(selectMenu)];
-  }
 }
 
 export const shopHandler = new ShopHandler();

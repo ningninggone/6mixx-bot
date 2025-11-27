@@ -13,6 +13,22 @@ import { logger } from '../../../shared/utils/logger.js';
  */
 class ShopService {
   /**
+   * Helper function for standardized error handling
+   * @param {Error} error - Error object
+   * @param {string} functionName - Name of the calling function
+   * @param {Object} context - Additional context for logging
+   * @returns {Object} Standardized error response
+   */
+  _handleServiceError(error, functionName, context = {}) {
+    logger.error(`Error in ${functionName} service`, error, {
+      module: 'ShopService',
+      function: functionName,
+      ...context
+    });
+
+    return { success: false, error: 'DATABASE_ERROR' };
+  }
+  /**
    * Get shop categories
    * @returns {Promise<{success: boolean, categories?: Array, error?: string}>}
    */
@@ -35,12 +51,7 @@ class ShopService {
         categories
       };
     } catch (error) {
-      logger.error('Error in getCategories service', error, {
-        module: 'ShopService',
-        function: 'getCategories'
-      });
-
-      return { success: false, error: 'DATABASE_ERROR' };
+      return this._handleServiceError(error, 'getCategories');
     }
   }
 
@@ -529,15 +540,7 @@ class ShopService {
         data: result
       };
     } catch (error) {
-      logger.error('Error in getInventoryProducts service', error, {
-        module: 'ShopService',
-        function: 'getInventoryProducts',
-        userId,
-        subcategoryId,
-        page
-      });
-
-      return { success: false, error: 'DATABASE_ERROR' };
+      return this._handleServiceError(error, 'getInventoryProducts', { userId, subcategoryId, page });
     }
   }
 

@@ -149,108 +149,20 @@ export default {
         }
 
         // Handle balo subcategory select menu
+        // Handle balo subcategory select menu (legacy format - redirect to new handler)
         if (customId === 'balo_subcategory_select') {
+          console.log('DEBUG routing balo_subcategory_select to shopHandler');
           try {
-            const subcategoryName = interaction.values[0];
-
-            // Import balo functions
-            const baloModule = await import('../commands/coin/commands/balo.js');
-            const {
-              getInventoryCategories,
-              getInventoryProducts,
-              createInventoryEmbed,
-              createNavigationButtons,
-              createInventorySubcategorySelect
-            } = baloModule;
-
-            // Parse category from embed title (format: "Balo của [user] - [Category]")
-            const embedTitle = interaction.message.embeds[0]?.title || '';
-            const categoryNameMatch = embedTitle.match(/Balo của .+ - (.+)/);
-            if (!categoryNameMatch) {
-              if (!interaction.replied && !interaction.deferred) {
-                await interaction.reply({
-                  content: '❌ Không thể xác định danh mục!',
-                  flags: MessageFlags.Ephemeral
-                });
-              }
-              return;
-            }
-
-            const categoryName = categoryNameMatch[1];
-
-            // Get user's inventory categories
-            const categories = await getInventoryCategories(interaction.user.id);
-
-            // Find category by name
-            const category = categories.find(
-              cat => cat.name.toLowerCase() === categoryName.toLowerCase()
-            );
-            if (!category) {
-              if (!interaction.replied && !interaction.deferred) {
-                await interaction.reply({
-                  content: '❌ Không tìm thấy danh mục!',
-                  flags: MessageFlags.Ephemeral
-                });
-              }
-              return;
-            }
-
-            // Get products for selected subcategory
-            const { products, totalPages } = await getInventoryProducts(
-              interaction.user.id,
-              subcategoryName,
-              1,
-              COIN_CONFIG.SHOP_PRODUCTS_PER_PAGE
-            );
-
-            // Create embed and components
-            const newEmbed = createInventoryEmbed(
-              products,
-              category.name,
-              subcategoryName,
-              1,
-              totalPages,
-              interaction.user
-            );
-            const newSubcategorySelect = createInventorySubcategorySelect(
-              Array.from(category.subcategories.values()),
-              subcategoryName
-            );
-
-            const components =
-              totalPages > 1
-                ? [createNavigationButtons(1, totalPages, subcategoryName), newSubcategorySelect]
-                : [newSubcategorySelect];
-
-            // Update message
-            await interaction.update({
-              embeds: [newEmbed],
-              components: components
-            });
+            const handled = await shopHandler.handleInteraction(interaction);
+            console.log('DEBUG shopHandler.handleInteraction returned:', handled);
+            if (handled) return;
           } catch (error) {
-            console.error('Balo select menu error:', error);
-
-            // Check if interaction is still valid before responding
-            if (!interaction.replied && !interaction.deferred) {
-              try {
-                await interaction.reply({
-                  content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
-                  flags: MessageFlags.Ephemeral
-                });
-              } catch {
-                // If reply fails, try followUp
-                try {
-                  await interaction.followUp({
-                    content: '❌ Có lỗi xảy ra khi xử lý yêu cầu!',
-                    ephemeral: true
-                  });
-                } catch (followUpError) {
-                  console.error('Failed to send error response:', followUpError);
-                }
-              }
-            }
+            console.error('DEBUG shopHandler.handleInteraction threw error:', error);
+            logger.error('Error in shopHandler.handleInteraction for balo_subcategory_select', error, {
+              customId,
+              userId: interaction.user?.id
+            });
           }
-          return;
         }
 
         // Handle help select menu

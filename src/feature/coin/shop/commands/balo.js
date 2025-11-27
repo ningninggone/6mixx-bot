@@ -179,8 +179,12 @@ async function showBaloByCategoryName(message, categoryName) {
   const embedData = createInventoryProductEmbed(category.name, products, 1, totalPages, subcategoryName);
 
   // Always show navigation buttons (disable when not applicable)
-  const navigationButtons = shopHandler.createInventoryNavigationButtons(1, totalPages);
-  const subcategorySelect = shopHandler.createInventorySubcategorySelect(inventoryCategory.subcategories, defaultSubcategory?._id?.toString());
+  const navigationButtons = shopHandler.createNavigationButtons(1, totalPages, 'inv');
+  const subcategorySelect = shopHandler.createSelectDropdown(inventoryCategory.subcategories, defaultSubcategory?._id?.toString(), {
+    customId: 'inv_select_subcategory',
+    placeholder: 'Chọn tiểu mục',
+    showCount: true
+  });
 
   // Combine components, filter out empty arrays and invalid objects
   const components = [...navigationButtons, ...subcategorySelect].filter(comp =>

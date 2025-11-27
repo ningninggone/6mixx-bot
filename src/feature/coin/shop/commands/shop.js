@@ -174,10 +174,13 @@ async function showShopByCategoryName(message, categoryName) {
   const embed = createShopEmbed(products, category.name, defaultSubcategory.name, 1, totalPages);
 
   // Create subcategory select menu and navigation components (always show navigation, just disable when needed)
-  const subcategorySelect = shopHandler.createSubcategorySelect(subcategories, defaultSubcategory._id);
-  const navigationButtons = shopHandler.createShopNavigationButtons(1, totalPages, defaultSubcategory._id);
+  const subcategorySelect = shopHandler.createSelectDropdown(subcategories, defaultSubcategory._id, {
+    customId: 'shop_subcategory_select',
+    placeholder: 'Chọn danh mục con'
+  });
+  const navigationButtons = shopHandler.createNavigationButtons(1, totalPages, 'shop', defaultSubcategory._id);
 
-  const components = [...subcategorySelect, ...navigationButtons];
+  const components = [...navigationButtons, ...subcategorySelect];
 
   await message.reply({
     embeds: [embed],

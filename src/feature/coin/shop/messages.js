@@ -6,6 +6,57 @@
 import { MIXXCOIN_EMOJI } from '../../../shared/constants/emojis.js';
 import { SHOP_CONFIG } from './config.js';
 
+/**
+ * Helper function to create footer text for embeds
+ * @param {number} currentPage - Current page
+ * @param {number} totalPages - Total pages
+ * @param {string} subcategoryName - Subcategory name (optional)
+ * @returns {string} Footer text
+ */
+function createEmbedFooter(currentPage, totalPages, subcategoryName = '') {
+  let footerText = '';
+
+  // Always show page info if there are multiple pages or if we have subcategory name
+  if (totalPages > 1 || currentPage > 1 || subcategoryName) {
+    footerText = `Trang ${currentPage}/${totalPages}`;
+  }
+
+  if (subcategoryName) {
+    footerText = footerText ? `${footerText} • ${subcategoryName}` : subcategoryName;
+  }
+
+  return footerText;
+}
+
+/**
+ * Helper function to format product field value
+ * @param {Object} product - Product object
+ * @param {boolean} isInventory - Whether this is for inventory display
+ * @returns {string} Formatted field value
+ */
+function formatProductFieldValue(product, isInventory = false) {
+  if (isInventory) {
+    return `- Mã sản phẩm: **${product.code}**\n- Số lượng: **${product.totalQuantity}**\n- Tổng giá trị: **${(product.totalQuantity * (product.price || 0)).toLocaleString()}** ${MIXXCOIN_EMOJI}\n- Tổng thu nhập hàng ngày: **${(product.totalQuantity * product.dailyIncome).toLocaleString()}** ${MIXXCOIN_EMOJI}${
+      product.hasVersions && product.versions && product.versions.length > 0
+        ? `\n- Các phiên bản:\n${product.versions.map(v => `★ *${v.versionName || 'Không xác định'} (x${v.quantity || 0})*`).join('\n')}`
+        : ''
+    }`;
+  } else {
+    let value = `- Mã sản phẩm: **${product.code || 'N/A'}**\n`;
+    value += `- Giá sản phẩm: **${product.price?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}\n`;
+
+    if (product.dailyIncome) {
+      value += `- Thu nhập hàng ngày: **${product.dailyIncome.toLocaleString()}** ${MIXXCOIN_EMOJI}\n`;
+    }
+
+    if (product.description) {
+      value += `- Mô tả: ${product.description}`;
+    }
+
+    return value;
+  }
+}
+
 export const SHOP_MESSAGES = {
   /**
    * Thông điệp hiển thị cửa hàng - Shop Display Messages
@@ -168,35 +219,26 @@ export function createShopEmbed(products, categoryName, subcategoryName, current
     const itemsPerPage = SHOP_CONFIG.PRODUCTS_PER_PAGE;
     const productNumber = (currentPage - 1) * itemsPerPage + index + 1;
 
-    let value = `- Mã sản phẩm: **${product.code || 'N/A'}**\n`;
-    value += `- Giá sản phẩm: **${product.price?.toLocaleString() || 'N/A'}** ${MIXXCOIN_EMOJI}\n`;
-
-    // Add daily income if available (placeholder for now)
-    value += `- Thu nhập hàng ngày: **${(product.dailyIncome || 0).toLocaleString()}** ${MIXXCOIN_EMOJI}`;
-
-    // Add versions if available
-    if (product.hasVersions && product.versions && product.versions.length > 0) {
-      value += '\n- Các phiên bản (nhận ngẫu nhiên):';
-      product.versions.forEach(version => {
-        value += `\n★ *${version}*`;
-      });
-    }
-
     return {
       name: `${productNumber}. ${product.name}`,
-      value: value,
+      value: formatProductFieldValue(product, false),
       inline: false
     };
   });
 
-    return {
-      title: `Cửa hàng MixxShop - ${categoryName}`,
-      fields: fields,
-      footer: {
-        text: `Trang ${currentPage}/${totalPages} • ${subcategoryName}`
-      },
-      color: SHOP_CONFIG.COLORS.PRIMARY
-    };
+  const embed = {
+    title: `Cửa hàng MixxShop - ${categoryName}`,
+    fields: fields,
+    color: SHOP_CONFIG.COLORS.PRIMARY
+  };
+
+  // Add footer with page info and subcategory name
+  const footerText = createEmbedFooter(currentPage, totalPages, subcategoryName);
+  if (footerText) {
+    embed.footer = { text: footerText };
+  }
+
+  return embed;
 }
 
 
@@ -505,11 +547,7 @@ export function createInventoryProductEmbed(categoryName, products, currentPage,
     return [
       {
         name: `${startIndex + index + 1}. ${product.name}`,
-        value: `- Mã sản phẩm: **${product.code}**\n- Số lượng: **${product.totalQuantity}**\n- Tổng giá trị: **${(product.totalQuantity * (product.price || 0)).toLocaleString()}** ${MIXXCOIN_EMOJI}\n- Tổng thu nhập hàng ngày: **${(product.totalQuantity * product.dailyIncome).toLocaleString()}** ${MIXXCOIN_EMOJI}${
-          product.hasVersions && product.versions && product.versions.length > 0
-            ? `\n- Các phiên bản:\n${product.versions.map(v => `★ *${v.versionName || 'Không xác định'} (x${v.quantity || 0})*`).join('\n')}`
-            : ''
-        }`,
+        value: formatProductFieldValue(product, true),
         inline: false
       }
     ];
@@ -521,18 +559,8 @@ export function createInventoryProductEmbed(categoryName, products, currentPage,
     color: SHOP_CONFIG.COLORS.INFO
   };
 
-  // Add footer with page info, subcategory name and time
-  let footerText = '';
-
-  // Always show page info if there are multiple pages or if we have subcategory name
-  if (totalPages > 1 || currentPage > 1 || subcategoryName) {
-    footerText = `Trang ${currentPage}/${totalPages}`;
-  }
-
-  if (subcategoryName) {
-    footerText = footerText ? `${footerText} • ${subcategoryName}` : subcategoryName;
-  }
-
+  // Add footer with page info and subcategory name
+  const footerText = createEmbedFooter(currentPage, totalPages, subcategoryName);
   if (footerText) {
     embed.footer = { text: footerText };
   }
