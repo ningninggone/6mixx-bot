@@ -117,7 +117,7 @@ class ManagementRepository {
           toUserId: operationType === 'admin_add' ? userId : null,
           amount: Math.abs(amount), // Always positive
           type: operationType,
-          description: operationType === 'admin_add' ? `${amount}` : `${Math.abs(amount)}`
+          description: adminId  // Store admin ID for proper display
         });
 
         await transaction.save({ session });
