@@ -1,10 +1,10 @@
 // External dependencies
-import { createErrorEmbed, createInfoEmbed } from '../../../utils/createEmbed.js';
-import { logger } from '../../../utils/logger.js';
+import { createErrorEmbed, createInfoEmbed } from '../../../../shared/utils/embed.js';
+import { logger } from '../../../../shared/utils/logger.js';
 import {
   filterCommandsByPermission,
   getAdminCommands
-} from '../../../utils/helpPermissionHelper.js';
+} from '../../../../shared/utils/helpPermissionHelper.js';
 
 export default {
   name: 'coinhelp',
