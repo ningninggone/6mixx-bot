@@ -11,8 +11,7 @@ const userInventorySchema = new mongoose.Schema(
   {
     userId: {
       type: String,
-      required: true,
-      index: true
+      required: true
     },
     productId: {
       type: mongoose.Schema.Types.ObjectId,

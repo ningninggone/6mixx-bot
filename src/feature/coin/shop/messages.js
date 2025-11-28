@@ -550,18 +550,15 @@ export function createInventorySubcategoryEmbed(
  * @param {number} currentPage - Current page
  * @param {number} totalPages - Total pages
  * @param {string} subcategoryName - Subcategory name for footer
+ * @param {number} startIndex - Starting index for numbering
  * @returns {Object} Embed data
  */
-// eslint-disable-next-line no-unused-vars
 export function createInventoryProductEmbed(
   categoryName,
   products,
   currentPage,
   totalPages,
   subcategoryName = '',
-  totalValue = 0,
-  totalIncome = 0,
-  totalProducts = 0,
   startIndex = 0
 ) {
   const fields = products

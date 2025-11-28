@@ -12,15 +12,8 @@ export {
 } from './repositories/index.js';
 
 // Export services
-export {
-  coinService,
-  cooldownService
-} from '../../feature/coin/core/index.js';
-export {
-  transactionService,
-  validationService,
-  shopService
-} from './services/index.js';
+export { coinService, cooldownService } from '../../feature/coin/core/index.js';
+export { transactionService, validationService } from './services/index.js';
 
 // Export features
 export { default as coinTransfer } from '../../feature/coin/transfer/index.js';

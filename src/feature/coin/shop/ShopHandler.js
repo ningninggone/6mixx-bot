@@ -3,7 +3,13 @@
  * Handles UI interactions for shop system
  */
 
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, StringSelectMenuOptionBuilder } from 'discord.js';
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  StringSelectMenuBuilder,
+  StringSelectMenuOptionBuilder
+} from 'discord.js';
 import { shopService } from './ShopService.js';
 import {
   createBuySuccessEmbed,
@@ -42,8 +48,13 @@ class ShopHandler {
 
     try {
       // Handle shop navigation
-      if (customId.startsWith('shop_nav_') || customId.startsWith('shop_first_') || customId.startsWith('shop_prev_') ||
-          customId.startsWith('shop_next_') || customId.startsWith('shop_last_')) {
+      if (
+        customId.startsWith('shop_nav_') ||
+        customId.startsWith('shop_first_') ||
+        customId.startsWith('shop_prev_') ||
+        customId.startsWith('shop_next_') ||
+        customId.startsWith('shop_last_')
+      ) {
         return await this.handleShopNavigation(interaction, customId);
       }
 
@@ -63,7 +74,13 @@ class ShopHandler {
       }
 
       // Handle inventory navigation
-      if (customId.startsWith('inv_') && (customId.includes('_first_') || customId.includes('_prev_') || customId.includes('_next_') || customId.includes('_last_'))) {
+      if (
+        customId.startsWith('inv_') &&
+        (customId.includes('_first_') ||
+          customId.includes('_prev_') ||
+          customId.includes('_next_') ||
+          customId.includes('_last_'))
+      ) {
         return await this.handleShopNavigation(interaction, customId);
       }
 
@@ -144,7 +161,12 @@ class ShopHandler {
       }
 
       const embedInfo = this._parseEmbedInfo(embed);
-      const { currentPage, totalPages, categoryName, subcategoryName: footerSubcategoryName } = embedInfo;
+      const {
+        currentPage,
+        totalPages,
+        categoryName,
+        subcategoryName: footerSubcategoryName
+      } = embedInfo;
 
       // Calculate new page
       let newPage = currentPage;
@@ -175,14 +197,16 @@ class ShopHandler {
 
       if (embedInfo.isBaloContext) {
         // Balo context - get products by category name
-        const inventoryResult = await shopService.getInventoryCategoriesWithSubcategories(interaction.user.id);
+        const inventoryResult = await shopService.getInventoryCategoriesWithSubcategories(
+          interaction.user.id
+        );
         if (!inventoryResult.success) {
           logger.warn('Could not get inventory categories for navigation');
           return true;
         }
 
-        const inventoryCategory = inventoryResult.categories.find(cat =>
-          cat.name.toLowerCase() === categoryName.toLowerCase()
+        const inventoryCategory = inventoryResult.categories.find(
+          cat => cat.name.toLowerCase() === categoryName.toLowerCase()
         );
 
         if (!inventoryCategory) {
@@ -196,13 +220,18 @@ class ShopHandler {
         }
 
         // Set default subcategory
-        const subcategoriesWithProducts = inventoryCategory.subcategories.filter(sub => sub.productCount > 0);
-        const defaultSubcategory = subcategoriesWithProducts[0] || inventoryCategory.subcategories[0];
+        const subcategoriesWithProducts = inventoryCategory.subcategories.filter(
+          sub => sub.productCount > 0
+        );
+        const defaultSubcategory =
+          subcategoriesWithProducts[0] || inventoryCategory.subcategories[0];
 
         // Get subcategoryId from footer subcategory name
         let subcategoryId = null;
         if (embedInfo.subcategoryName && embedInfo.subcategoryName !== 'Sản phẩm') {
-          const subcategory = inventoryCategory.subcategories.find(sub => sub.name === embedInfo.subcategoryName);
+          const subcategory = inventoryCategory.subcategories.find(
+            sub => sub.name === embedInfo.subcategoryName
+          );
           if (subcategory) {
             subcategoryId = subcategory._id.toString();
           }
@@ -217,7 +246,11 @@ class ShopHandler {
         }
 
         // Get products from specific subcategory
-        const productsResult = await shopService.getInventoryProducts(interaction.user.id, subcategoryId, newPage);
+        const productsResult = await shopService.getInventoryProducts(
+          interaction.user.id,
+          subcategoryId,
+          newPage
+        );
         if (!productsResult.success) {
           await interaction.editReply({
             embeds: [createProductLoadErrorEmbed()],
@@ -228,7 +261,6 @@ class ShopHandler {
 
         products = productsResult.data.products;
         updatedTotalPages = productsResult.data.totalPages;
-
       } else {
         // Shop context
         // Get category
@@ -238,8 +270,8 @@ class ShopHandler {
           return true;
         }
 
-        const category = categoriesResult.categories.find(cat =>
-          cat.name.toLowerCase() === categoryName.toLowerCase()
+        const category = categoriesResult.categories.find(
+          cat => cat.name.toLowerCase() === categoryName.toLowerCase()
         );
 
         if (!category) {
@@ -285,27 +317,50 @@ class ShopHandler {
         }
 
         // Get subcategory name for footer
-        const selectedSubcategory = subcategoriesResult.subcategories.find(sub => sub._id.toString() === subcategoryId.toString());
-        subcategoryName = footerSubcategoryName || (selectedSubcategory ? selectedSubcategory.name : 'Sản phẩm');
+        const selectedSubcategory = subcategoriesResult.subcategories.find(
+          sub => sub._id.toString() === subcategoryId.toString()
+        );
+        subcategoryName =
+          footerSubcategoryName || (selectedSubcategory ? selectedSubcategory.name : 'Sản phẩm');
       }
 
       // Create updated embed - detect context
       let updatedEmbed;
       if (embedInfo.isBaloContext) {
         const startIndex = (newPage - 1) * SHOP_CONFIG.PRODUCTS_PER_PAGE;
-        updatedEmbed = createInventoryProductEmbed(categoryName, products, newPage, updatedTotalPages, subcategoryName, 0, 0, 0, startIndex);
+        updatedEmbed = createInventoryProductEmbed(
+          categoryName,
+          products,
+          newPage,
+          updatedTotalPages,
+          subcategoryName,
+          startIndex
+        );
       } else {
-        updatedEmbed = createShopEmbed(products, categoryName, subcategoryName, newPage, updatedTotalPages);
+        updatedEmbed = createShopEmbed(
+          products,
+          categoryName,
+          subcategoryName,
+          newPage,
+          updatedTotalPages
+        );
       }
 
       // Create navigation components (always show navigation, just disable when needed)
-      const navigationButtons = this.createNavigationButtons(newPage, updatedTotalPages, embedInfo.isBaloContext ? 'inv' : 'shop', embedInfo.isBaloContext ? null : subcategoryId);
+      const navigationButtons = this.createNavigationButtons(
+        newPage,
+        updatedTotalPages,
+        embedInfo.isBaloContext ? 'inv' : 'shop',
+        embedInfo.isBaloContext ? null : subcategoryId
+      );
 
       // Keep subcategory select if it exists in current components
       const currentComponents = interaction.message.components || [];
-      const subcategorySelectCustomId = embedInfo.isBaloContext ? 'inv_select_subcategory' : 'shop_subcategory_select';
-      const subcategorySelect = currentComponents.find(comp =>
-        comp.components?.[0]?.customId === subcategorySelectCustomId
+      const subcategorySelectCustomId = embedInfo.isBaloContext
+        ? 'inv_select_subcategory'
+        : 'shop_subcategory_select';
+      const subcategorySelect = currentComponents.find(
+        comp => comp.components?.[0]?.customId === subcategorySelectCustomId
       );
 
       const components = [];
@@ -393,7 +448,11 @@ class ShopHandler {
 
       if (preparedProduct.hasVersions) {
         const versionsResult = await shopService.getProductVersions(preparedProduct._id);
-        if (versionsResult.success && versionsResult.versions && Array.isArray(versionsResult.versions)) {
+        if (
+          versionsResult.success &&
+          versionsResult.versions &&
+          Array.isArray(versionsResult.versions)
+        ) {
           preparedProduct.versions = versionsResult.versions.map(v => v.versionName);
         } else {
           preparedProduct.versions = [];
@@ -443,8 +502,8 @@ class ShopHandler {
         return;
       }
 
-      const category = categoriesResult.categories.find(cat =>
-        cat.name.toLowerCase() === categoryName.toLowerCase()
+      const category = categoriesResult.categories.find(
+        cat => cat.name.toLowerCase() === categoryName.toLowerCase()
       );
 
       if (!category) {
@@ -466,7 +525,9 @@ class ShopHandler {
       }
 
       const subcategories = subcategoriesResult.subcategories;
-      const selectedSubcategory = subcategories.find(sub => sub._id.toString() === subcategoryId.toString());
+      const selectedSubcategory = subcategories.find(
+        sub => sub._id.toString() === subcategoryId.toString()
+      );
       const subcategoryName = selectedSubcategory ? selectedSubcategory.name : 'Sản phẩm';
 
       // Create embed
@@ -487,7 +548,6 @@ class ShopHandler {
       });
 
       // Subcategory selection handled successfully
-
     } catch (error) {
       logger.error('Error handling subcategory selection', error, {
         subcategoryId,
@@ -537,8 +597,14 @@ class ShopHandler {
       const purchaseResult = await shopService.executePurchase(userId, productCode, quantity);
 
       if (purchaseResult.success) {
-        const { product, quantity: qty, totalCost, newBalance, purchasedVersions, dailyIncomeIncrease } = purchaseResult.data;
-
+        const {
+          product,
+          quantity: qty,
+          totalCost,
+          newBalance,
+          purchasedVersions,
+          dailyIncomeIncrease
+        } = purchaseResult.data;
 
         // If product has versions, start with "Đang mở túi mù..." field
         let initialRevealedVersions = [];
@@ -549,7 +615,16 @@ class ShopHandler {
         }
 
         // Create initial success embed with versions field if applicable
-        const initialSuccessEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, initialRevealedVersions, isInitialRevealing, dailyIncomeIncrease);
+        const initialSuccessEmbed = createBuySuccessEmbed(
+          product,
+          qty,
+          totalCost,
+          newBalance,
+          null,
+          initialRevealedVersions,
+          isInitialRevealing,
+          dailyIncomeIncrease
+        );
 
         await interaction.editReply({
           embeds: [initialSuccessEmbed],
@@ -591,7 +666,16 @@ class ShopHandler {
             }
 
             // Update embed with revealed versions
-            const updatedEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, revealedVersions, i < qty - 1, dailyIncomeIncrease);
+            const updatedEmbed = createBuySuccessEmbed(
+              product,
+              qty,
+              totalCost,
+              newBalance,
+              null,
+              revealedVersions,
+              i < qty - 1,
+              dailyIncomeIncrease
+            );
 
             await interaction.editReply({
               embeds: [updatedEmbed],
@@ -769,7 +853,6 @@ class ShopHandler {
           newPage = currentPage;
       }
 
-
       if (newPage === currentPage) {
         // No change needed, just update button states
         const navigationButtons = this.createNavigationButtons(currentPage, totalPages, 'inv');
@@ -782,7 +865,10 @@ class ShopHandler {
       const fields = embed.fields || [];
 
       // Check if this is categories view
-      if (description.includes('danh mục') && fields.some(field => field.value.includes('sản phẩm'))) {
+      if (
+        description.includes('danh mục') &&
+        fields.some(field => field.value.includes('sản phẩm'))
+      ) {
         // Categories view
         const categoriesResult = await shopService.getInventoryCategories(userId);
         if (!categoriesResult.success) {
@@ -801,7 +887,6 @@ class ShopHandler {
           embeds: [embedData],
           components
         });
-
       } else if (description.includes('tiểu mục')) {
         // Subcategories view - need to extract category from title or context
         const categoryName = embed.title.split(' ')[0]; // Assume first word is category name
@@ -826,7 +911,10 @@ class ShopHandler {
           return true;
         }
 
-        const subcategoriesResult = await shopService.getInventorySubcategories(userId, category._id);
+        const subcategoriesResult = await shopService.getInventorySubcategories(
+          userId,
+          category._id
+        );
         if (!subcategoriesResult.success) {
           await interaction.editReply({
             embeds: [getShopErrorEmbed('DATABASE_ERROR')],
@@ -835,19 +923,27 @@ class ShopHandler {
           return true;
         }
 
-        const embedData = createInventorySubcategoryEmbed(categoryName, subcategoriesResult.subcategories, newPage, 1);
+        const embedData = createInventorySubcategoryEmbed(
+          categoryName,
+          subcategoriesResult.subcategories,
+          newPage,
+          1
+        );
         const navigationButtons = this.createNavigationButtons(newPage, 1, 'inv');
-        const subcategorySelect = this.createSelectDropdown(subcategoriesResult.subcategories, null, {
-          customId: 'inv_select_subcategory',
-          placeholder: 'Chọn tiểu mục',
-          showCount: true
-        });
+        const subcategorySelect = this.createSelectDropdown(
+          subcategoriesResult.subcategories,
+          null,
+          {
+            customId: 'inv_select_subcategory',
+            placeholder: 'Chọn tiểu mục',
+            showCount: true
+          }
+        );
 
         await interaction.editReply({
           embeds: [embedData],
           components: [...navigationButtons, ...subcategorySelect]
         });
-
       } else {
         // Products view - extract category from title
         const title = embed.title;
@@ -888,7 +984,12 @@ class ShopHandler {
         }
 
         // Get products for this category with new page
-        const productsResult = await shopService.getInventoryProductsByCategory(userId, category._id, newPage, SHOP_CONFIG.PRODUCTS_PER_PAGE);
+        const productsResult = await shopService.getInventoryProductsByCategory(
+          userId,
+          category._id,
+          newPage,
+          SHOP_CONFIG.PRODUCTS_PER_PAGE
+        );
         if (!productsResult.success) {
           await interaction.editReply({
             embeds: [getShopErrorEmbed('DATABASE_ERROR')],
@@ -901,7 +1002,14 @@ class ShopHandler {
 
         // Create embed and components
         const startIndex = (newPage - 1) * SHOP_CONFIG.PRODUCTS_PER_PAGE;
-        const embedData = createInventoryProductEmbed(categoryName, products, newPage, newTotalPages, '', 0, 0, 0, startIndex);
+        const embedData = createInventoryProductEmbed(
+          categoryName,
+          products,
+          newPage,
+          newTotalPages,
+          '',
+          startIndex
+        );
         const navigationButtons = this.createNavigationButtons(newPage, newTotalPages, 'inv');
 
         // Get subcategories for select menu
@@ -915,13 +1023,18 @@ class ShopHandler {
         }
 
         const inventoryCategory = inventoryResult.categories.find(cat => cat.name === categoryName);
-        const subcategorySelect = inventoryCategory && inventoryCategory.subcategories.length > 0
-          ? this.createSelectDropdown(inventoryCategory.subcategories, inventoryCategory.subcategories[0]?._id?.toString(), {
-              customId: 'inv_select_subcategory',
-              placeholder: 'Chọn tiểu mục',
-              showCount: true
-            })
-          : [];
+        const subcategorySelect =
+          inventoryCategory && inventoryCategory.subcategories.length > 0
+            ? this.createSelectDropdown(
+                inventoryCategory.subcategories,
+                inventoryCategory.subcategories[0]?._id?.toString(),
+                {
+                  customId: 'inv_select_subcategory',
+                  placeholder: 'Chọn tiểu mục',
+                  showCount: true
+                }
+              )
+            : [];
 
         await interaction.editReply({
           embeds: [embedData],
@@ -970,7 +1083,6 @@ class ShopHandler {
     }
 
     try {
-
       const userId = interaction.user.id;
       const selectedValue = interaction.values[0];
 
@@ -987,11 +1099,17 @@ class ShopHandler {
 
         // Get category name
         const categoriesResult = await shopService.getCategories();
-        const category = categoriesResult.success ?
-          categoriesResult.categories.find(cat => cat._id.toString() === selectedValue) : null;
+        const category = categoriesResult.success
+          ? categoriesResult.categories.find(cat => cat._id.toString() === selectedValue)
+          : null;
         const categoryName = category ? category.name : 'Danh mục';
 
-        const embedData = createInventorySubcategoryEmbed(categoryName, validationResult.subcategories, 1, 1);
+        const embedData = createInventorySubcategoryEmbed(
+          categoryName,
+          validationResult.subcategories,
+          1,
+          1
+        );
         const navigationButtons = this.createNavigationButtons(1, 1, 'inv');
         const subcategorySelect = this.createSelectDropdown(validationResult.subcategories, null, {
           customId: 'inv_select_subcategory',
@@ -1031,14 +1149,23 @@ class ShopHandler {
           );
           if (category) {
             categoryName = category.name;
-            const subcategory = category.subcategories.find(sub => sub._id.toString() === selectedValue);
+            const subcategory = category.subcategories.find(
+              sub => sub._id.toString() === selectedValue
+            );
             if (subcategory) {
               subcategoryName = subcategory.name;
             }
           }
         }
 
-        const embedData = createInventoryProductEmbed(categoryName, products, 1, totalPages, subcategoryName, 0, 0, 0, 0);
+        const embedData = createInventoryProductEmbed(
+          categoryName,
+          products,
+          1,
+          totalPages,
+          subcategoryName,
+          0
+        );
         const navigationButtons = this.createNavigationButtons(1, totalPages, 'inv');
 
         // Create subcategory select menu (only if there are multiple subcategories)
@@ -1060,7 +1187,6 @@ class ShopHandler {
           embeds: [embedData],
           components: [...navigationButtons, ...subcategorySelect]
         });
-
       } else if (customId === 'inv_subcategory_select') {
         // Subcategory selected - show products
         const productsResult = await shopService.getInventoryProducts(userId, selectedValue, 1);
@@ -1079,11 +1205,19 @@ class ShopHandler {
         const categoryName = categoryNameMatch ? categoryNameMatch[1] : '';
 
         const subcategoriesResult = await shopService.getSubcategories(categoryName);
-        const subcategory = subcategoriesResult.success ?
-          subcategoriesResult.subcategories.find(sub => sub._id.toString() === selectedValue) : null;
+        const subcategory = subcategoriesResult.success
+          ? subcategoriesResult.subcategories.find(sub => sub._id.toString() === selectedValue)
+          : null;
         const subcategoryName = subcategory ? subcategory.name : 'Tiểu mục';
 
-        const embedData = createInventoryProductEmbed(categoryName, productsResult.data.products, 1, 1, subcategoryName, 0, 0, 0, 0);
+        const embedData = createInventoryProductEmbed(
+          categoryName,
+          productsResult.data.products,
+          1,
+          1,
+          subcategoryName,
+          0
+        );
         const navigationButtons = this.createNavigationButtons(1, 1, 'inv');
         const components = [...navigationButtons];
 
@@ -1169,8 +1303,8 @@ class ShopHandler {
    */
   createNavigationButtons(currentPage, totalPages, context = 'shop', subcategoryId = null) {
     const buttons = [];
-    const prefix = context === 'inv' ? 'inv_' : (subcategoryId ? 'shop_' : 'shop_nav_');
-    const suffix = context === 'inv' ? '_1' : (subcategoryId ? `_${subcategoryId}` : '');
+    const prefix = context === 'inv' ? 'inv_' : subcategoryId ? 'shop_' : 'shop_nav_';
+    const suffix = context === 'inv' ? '_1' : subcategoryId ? `_${subcategoryId}` : '';
 
     // Always create all 4 navigation buttons
     buttons.push(
@@ -1242,22 +1376,17 @@ class ShopHandler {
   createSelectDropdown(items, defaultItemId = null, config = {}) {
     if (items.length <= 1) return [];
 
-    const {
-      customId = 'select',
-      placeholder = 'Chọn mục',
-      showCount = false
-    } = config;
+    const { customId = 'select', placeholder = 'Chọn mục', showCount = false } = config;
 
     const options = items.map(item => {
-      const label = item.name.length > SHOP_CONFIG.MAX_SELECT_LABEL_LENGTH
-        ? item.name.substring(0, SHOP_CONFIG.SELECT_LABEL_TRUNCATE_LENGTH) + '...'
-        : item.name;
+      const label =
+        item.name.length > SHOP_CONFIG.MAX_SELECT_LABEL_LENGTH
+          ? item.name.substring(0, SHOP_CONFIG.SELECT_LABEL_TRUNCATE_LENGTH) + '...'
+          : item.name;
       const value = item._id.toString();
       const isSelected = defaultItemId && value === defaultItemId.toString();
 
-      const option = new StringSelectMenuOptionBuilder()
-        .setLabel(label)
-        .setValue(value);
+      const option = new StringSelectMenuOptionBuilder().setLabel(label).setValue(value);
 
       if (showCount && item.productCount !== undefined) {
         option.setDescription(`${item.productCount} sản phẩm`);
@@ -1277,7 +1406,6 @@ class ShopHandler {
 
     return [new ActionRowBuilder().addComponents(selectMenu)];
   }
-
 }
 
 export const shopHandler = new ShopHandler();

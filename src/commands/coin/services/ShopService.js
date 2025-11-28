@@ -1,6 +1,4 @@
-import mongoose from 'mongoose';
-import { ShopOrder, ShopProduct } from '../../../database/models/index.js';
-import { logger } from '../../../utils/logger.js';
+// DEPRECATED: This service has been replaced by UserInventory-based system
 
 /**
  * ShopService - Shop purchase logic using Shop models
@@ -13,123 +11,11 @@ class ShopService {
    * @param {Object} purchaseItem - { productId, productVersionId?, quantity }
    * @returns {Promise<{success: boolean, purchase?: Object, error?: string}>}
    */
+  /*
   async createPurchase(userId, purchaseItem) {
-    const session = await mongoose.startSession();
-    session.startTransaction();
-
-    try {
-      // Get product with category/subcategory info
-      const product = await ShopProduct.findById(purchaseItem.productId)
-        .populate({
-          path: 'subcategoryId',
-          populate: { path: 'categoryId' }
-        })
-        .session(session);
-
-      if (!product?.subcategoryId?.categoryId) {
-        throw new Error(`Product ${purchaseItem.productId} category info missing`);
-        }
-
-      console.log('DEBUG ShopService - Product info:', {
-        productId: purchaseItem.productId,
-        productName: product.name,
-        hasVersions: product.hasVersions,
-        versionsCount: product.versions?.length || 0,
-        quantity: purchaseItem.quantity
-      });
-
-      // Generate random versions and count them
-      const versionCounts = new Map();
-      console.log('DEBUG ShopService - Starting version generation for quantity:', purchaseItem.quantity);
-      for (let i = 0; i < purchaseItem.quantity; i++) {
-        let versionId = null;
-
-        // If product has versions, assign a random version
-        if (product.hasVersions && product.versions?.length > 0) {
-          const randomVersion = product.versions[Math.floor(Math.random() * product.versions.length)];
-          versionId = randomVersion._id.toString();
-        }
-
-        const key = versionId || 'no_version';
-        versionCounts.set(key, (versionCounts.get(key) || 0) + 1);
-      }
-
-      // Create versions array - always include at least one entry
-      const versions = [];
-      console.log('DEBUG ShopService - versionCounts map:', Object.fromEntries(versionCounts));
-
-      let hasValidVersions = false;
-      for (const [versionId, count] of versionCounts) {
-        if (versionId !== 'no_version') {
-          versions.push({
-            versionId: versionId,
-            quantity: count
-          });
-          hasValidVersions = true;
-        }
-      }
-
-      // If no valid versions but we have quantity, add a null version entry
-      if (!hasValidVersions && purchaseItem.quantity > 0) {
-        versions.push({
-          versionId: null,
-          quantity: purchaseItem.quantity
-        });
-      }
-
-      console.log('DEBUG ShopService - Final versions array:', versions);
-
-      // For single product purchase, totalQuantity is always purchaseItem.quantity
-      // regardless of whether versions are generated or not
-      const totalQuantity = purchaseItem.quantity;
-
-      // Create single ShopOrder
-      const order = await ShopOrder.create({
-        userId,
-        categoryId: product.subcategoryId.categoryId._id,
-        subcategoryId: product.subcategoryId._id,
-        productId: purchaseItem.productId,
-        versions: versions,
-        totalQuantity: totalQuantity,
-        totalAmount: Math.round(product.price * purchaseItem.quantity)
-      }, { session });
-
-      await session.commitTransaction();
-
-      logger.info(`Purchase created successfully`, {
-        module: 'ShopService',
-        function: 'createPurchase',
-        userId,
-        productCode: product.code,
-        quantity: purchaseItem.quantity,
-        totalAmount: Math.round(product.price * purchaseItem.quantity),
-        versionCount: versions.length
-      });
-
-      return {
-        success: true,
-        purchase: {
-          id: order._id,
-          totalAmount: Math.round(product.price * purchaseItem.quantity),
-          order: order
-        }
-      };
-    } catch (error) {
-      await session.abortTransaction();
-
-      logger.error('Error creating purchase', error, {
-        module: 'ShopService',
-        function: 'createPurchase',
-        userId
-      });
-
-      return {
-        success: false,
-        error: error.message
-      };
-    } finally {
-      session.endSession();
-    }
+    // DEPRECATED: This method uses ShopOrder which has been replaced by UserInventory
+    // Use the main shop flow in src/feature/coin/shop/ instead
+    throw new Error('This method is deprecated. Use UserInventory-based shop system.');
   }
 
   /**
@@ -165,6 +51,7 @@ class ShopService {
    * @param {string} userId - Discord user ID
    * @returns {Promise<{success: boolean, purchases?: Array, error?: string}>}
    */
+  /*
   async getUserPurchases(userId) {
     try {
       logger.info('Getting user purchases', { userId });
@@ -230,6 +117,7 @@ class ShopService {
       return { success: false, error: 'DATABASE_ERROR' };
     }
   }
+  */
 }
 
 export const shopService = new ShopService();
