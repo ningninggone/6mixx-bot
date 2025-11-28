@@ -20,7 +20,6 @@ function cloneArray(arr) {
  * @param {string} guildId - Discord guild ID
  * @returns {Promise<Object|null>}
  */
-// Legacy getCachedGuildConfig removed (use getCachedGuild instead)
 
 /**
  * Lấy channelId log tin nhắn với cache

@@ -102,7 +102,6 @@ class ManagementRepository {
                 ? {
                     vipLevel: 0,
                     lastCoinAwardAt: new Date(),
-                    // dailyIncome: 0, // DEPRECATED: calculated real-time from UserInventory
                     lastDailyClaimAt: new Date(),
                     dailyTransferAmount: 0,
                     lastTransferDate: null
@@ -117,7 +116,7 @@ class ManagementRepository {
           toUserId: operationType === 'admin_add' ? userId : null,
           amount: Math.abs(amount), // Always positive
           type: operationType,
-          description: adminId  // Store admin ID for proper display
+          description: adminId // Store admin ID for proper display
         });
 
         await transaction.save({ session });

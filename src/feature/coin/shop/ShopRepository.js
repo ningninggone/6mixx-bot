@@ -10,7 +10,6 @@ import { ShopCategory } from '../../../database/models/ShopCategory.js';
 import { ShopSubcategory } from '../../../database/models/ShopSubcategory.js';
 import { ShopProduct } from '../../../database/models/ShopProduct.js';
 import { ShopProductVersion } from '../../../database/models/ShopProductVersion.js';
-// import { ShopOrder } from '../../../database/models/ShopOrder.js'; // Deprecated
 import { UserInventory } from '../../../database/models/UserInventory.js';
 import { SHOP_CONFIG } from './config.js';
 import { shopCache } from './ShopCache.js';
@@ -465,7 +464,6 @@ class ShopRepository {
           purchasedVersions: purchasedVersions,
           newBalance: userUpdate.coins,
           dailyIncomeIncrease
-          // newDailyIncome removed - will be calculated real-time
         };
 
         logger.info('Purchase result data', {

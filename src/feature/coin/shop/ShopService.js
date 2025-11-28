@@ -185,7 +185,10 @@ class ShopService {
 
       logger.info('Cache warm-up completed', { module: 'ShopService', function: 'warmCache' });
     } catch (error) {
-      logger.error('Error during cache warm-up', error, { module: 'ShopService', function: 'warmCache' });
+      logger.error('Error during cache warm-up', error, {
+        module: 'ShopService',
+        function: 'warmCache'
+      });
     }
   }
 
@@ -336,7 +339,13 @@ class ShopService {
       }
 
       // Execute purchase transaction
-      const purchaseResult = await shopRepository.executePurchase(userId, product, quantity, totalCost, allVersions);
+      const purchaseResult = await shopRepository.executePurchase(
+        userId,
+        product,
+        quantity,
+        totalCost,
+        allVersions
+      );
       if (!purchaseResult.success) {
         return purchaseResult;
       }
@@ -365,7 +374,6 @@ class ShopService {
           newBalance: purchaseResult.newBalance,
           allVersions,
           dailyIncomeIncrease: purchaseResult.dailyIncomeIncrease || 0
-          // newDailyIncome removed - will be calculated real-time
         }
       };
     } catch (error) {
@@ -380,7 +388,6 @@ class ShopService {
       return { success: false, error: 'UNKNOWN_ERROR' };
     }
   }
-
 
   /**
    * Get product versions
@@ -531,7 +538,11 @@ class ShopService {
         data: result
       };
     } catch (error) {
-      return this._handleServiceError(error, 'getInventoryProducts', { userId, subcategoryId, page });
+      return this._handleServiceError(error, 'getInventoryProducts', {
+        userId,
+        subcategoryId,
+        page
+      });
     }
   }
 
@@ -543,13 +554,23 @@ class ShopService {
    * @param {number} limit - Items per page
    * @returns {Promise<{success: boolean, data?: Object, error?: string}>}
    */
-  async getInventoryProductsByCategory(userId, categoryId, page = 1, limit = SHOP_CONFIG.PRODUCTS_PER_PAGE) {
+  async getInventoryProductsByCategory(
+    userId,
+    categoryId,
+    page = 1,
+    limit = SHOP_CONFIG.PRODUCTS_PER_PAGE
+  ) {
     try {
       if (!userId || !categoryId) {
         return { success: false, error: 'INVALID_PARAMETERS' };
       }
 
-      const result = await shopRepository.getInventoryProductsByCategory(userId, categoryId, page, limit);
+      const result = await shopRepository.getInventoryProductsByCategory(
+        userId,
+        categoryId,
+        page,
+        limit
+      );
 
       return {
         success: true,
