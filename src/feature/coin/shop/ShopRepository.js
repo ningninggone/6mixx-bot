@@ -10,7 +10,8 @@ import { ShopCategory } from '../../../database/models/ShopCategory.js';
 import { ShopSubcategory } from '../../../database/models/ShopSubcategory.js';
 import { ShopProduct } from '../../../database/models/ShopProduct.js';
 import { ShopProductVersion } from '../../../database/models/ShopProductVersion.js';
-import { ShopOrder } from '../../../database/models/ShopOrder.js';
+// import { ShopOrder } from '../../../database/models/ShopOrder.js'; // Deprecated
+import { UserInventory } from '../../../database/models/UserInventory.js';
 import { SHOP_CONFIG } from './config.js';
 import { shopCache } from './ShopCache.js';
 import { logger } from '../../../shared/utils/logger.js';
@@ -312,21 +313,20 @@ class ShopRepository {
 
       await session.withTransaction(async () => {
         // Get current user data
-        const currentUser = await User.findOne({ userId }).select('coins dailyIncome').lean();
+        const currentUser = await User.findOne({ userId }).select('coins').lean();
         if (!currentUser) {
           throw new Error('USER_NOT_FOUND');
         }
 
-        // Calculate daily income increase
+        // Calculate daily income increase (for logging only)
         const dailyIncomeIncrease = (product.dailyIncome || 0) * quantity;
 
-        // Deduct coins and add daily income from user
+        // Deduct coins from user (dailyIncome will be calculated real-time)
         const userUpdate = await User.findOneAndUpdate(
           { userId, coins: { $gte: totalCost } },
           {
             $inc: {
-              coins: -totalCost,
-              dailyIncome: dailyIncomeIncrease
+              coins: -totalCost
             }
           },
           { session, new: true }
@@ -344,103 +344,109 @@ class ShopRepository {
           description: `${product.name}|${quantity}`
         }], { session });
 
-
-        // Get category and subcategory info
-        const populatedProduct = await ShopProduct.findById(product._id)
-          .populate({
-            path: 'subcategoryId',
-            populate: {
-              path: 'categoryId'
-            }
-          })
-          .lean();
-
-        if (!populatedProduct) {
-          throw new Error(`Product not found: ${product._id}`);
-        }
-
-        if (!populatedProduct.subcategoryId) {
-          throw new Error(`Product has no subcategory: ${product.name} (${product.code})`);
-        }
-
-        if (!populatedProduct.subcategoryId.categoryId) {
-          throw new Error(`Subcategory has no category: ${populatedProduct.subcategoryId.name}`);
-        }
-
-        // Generate random versions and count them
-        const versionCounts = new Map();
-        for (let i = 0; i < quantity; i++) {
-          let versionId = null;
-
-          // If product has versions, assign a random version
-          if (product.hasVersions && allVersions.length > 0) {
+        // Generate purchased versions for return to UI
+        let purchasedVersions = [];
+        if (product.hasVersions && allVersions.length > 0) {
+          // Generate random versions for each quantity
+          const versionCounts = new Map();
+          for (let i = 0; i < quantity; i++) {
             const randomVersion = allVersions[Math.floor(Math.random() * allVersions.length)];
-            versionId = randomVersion._id.toString();
+            const versionId = randomVersion._id.toString();
+            versionCounts.set(versionId, (versionCounts.get(versionId) || 0) + 1);
           }
 
-          const key = versionId || 'no_version';
-          versionCounts.set(key, (versionCounts.get(key) || 0) + 1);
-        }
-
-        // Create versions array
-        const orderVersions = [];
-        for (const [versionId, count] of versionCounts) {
-          if (versionId !== 'no_version') {
-            orderVersions.push({
+          // Convert to versions array for UserInventory and UI
+          for (const [versionId, count] of versionCounts) {
+            purchasedVersions.push({
               versionId: versionId,
-              quantity: count
+              quantity: count,
+              versionName: allVersions.find(v => v._id.toString() === versionId)?.versionName
             });
           }
         }
 
-        // Create shop order with denormalized data
-        let shopOrder;
+        // Update or create UserInventory record
+        let inventoryUpdate;
         try {
-          // For shop purchase, totalQuantity is always the quantity parameter
-          // regardless of whether versions are generated or not
-          const totalQuantity = quantity;
+          if (product.hasVersions && purchasedVersions.length > 0) {
+            // Product with versions: add to versions array
+            inventoryUpdate = await UserInventory.findOneAndUpdate(
+              { userId, productId: product._id },
+              [
+                {
+                  $set: {
+                    versions: {
+                      $concatArrays: [
+                        '$versions',
+                        purchasedVersions.map(v => ({
+                          versionId: mongoose.Types.ObjectId(v.versionId),
+                          quantity: v.quantity
+                        }))
+                      ]
+                    }
+                  }
+                },
+                {
+                  $set: {
+                    totalQuantity: { $sum: '$versions.quantity' }
+                  }
+                }
+              ],
+              {
+                session,
+                upsert: true,
+                new: true,
+                runValidators: true
+              }
+            );
+          } else {
+            // Product without versions: just increase totalQuantity
+            inventoryUpdate = await UserInventory.findOneAndUpdate(
+              { userId, productId: product._id },
+              {
+                $inc: { totalQuantity: quantity },
+                $setOnInsert: { versions: [] }
+              },
+              {
+                session,
+                upsert: true,
+                new: true,
+                runValidators: true
+              }
+            );
+          }
 
-          shopOrder = await ShopOrder.create([{
-            userId,
-            categoryId: populatedProduct.subcategoryId.categoryId._id,
-            subcategoryId: populatedProduct.subcategoryId._id,
-            productId: product._id,
-            versions: orderVersions,
-            totalQuantity: totalQuantity,
-            totalAmount: Math.round(totalCost)
-          }], { session });
-
-          logger.info('ShopOrder created successfully', {
-            orderId: shopOrder[0]._id.toString(),
+          logger.info('UserInventory updated successfully', {
             userId,
             productId: product._id,
-            totalCost
+            productName: product.name,
+            quantity,
+            totalQuantity: inventoryUpdate.totalQuantity,
+            hasVersions: product.hasVersions
           });
-        } catch (createError) {
-          logger.error('Failed to create ShopOrder', createError, {
+        } catch (updateError) {
+          logger.error('Failed to update UserInventory', updateError, {
             userId,
             productId: product._id,
-            categoryId: populatedProduct?.subcategoryId?.categoryId?._id,
-            subcategoryId: populatedProduct?.subcategoryId?._id,
-            totalCost,
-            versions: orderVersions
+            productName: product.name,
+            quantity,
+            hasVersions: product.hasVersions
           });
-          throw createError;
+          throw updateError;
         }
 
         result = {
           transactionId: transaction[0]._id.toString(),
-          orderId: shopOrder[0]._id.toString(),
+          inventoryId: inventoryUpdate._id.toString(),
+          purchasedVersions: purchasedVersions,
           newBalance: userUpdate.coins,
-          dailyIncomeIncrease,
-          newDailyIncome: userUpdate.dailyIncome
+          dailyIncomeIncrease
+          // newDailyIncome removed - will be calculated real-time
         };
 
         logger.info('Purchase result data', {
           userId,
           dailyIncomeIncrease,
-          newDailyIncome: userUpdate.dailyIncome,
-          currentUserDailyIncome: currentUser.dailyIncome,
           module: 'ShopRepository',
           function: 'executePurchase'
         });
@@ -492,42 +498,61 @@ class ShopRepository {
         throw new Error('User ID is required');
       }
 
-      // Query from ShopOrder (denormalized - no joins needed!)
-      const categories = await ShopOrder.aggregate([
-        // Match user's orders
-        { $match: { userId } },
+      // Query from UserInventory with product population to get category info
+      const categories = await UserInventory.aggregate([
+        // Match user's inventory
+        { $match: { userId, totalQuantity: { $gt: 0 } } },
 
-        // Unwind versions array to count quantities
-        { $unwind: '$versions' },
-
-        // Group by category
+        // Lookup product info
         {
-          $group: {
-            _id: '$categoryId',
-            name: { $first: '$categoryId' }, // Will be populated
-            position: { $first: '$categoryId' }, // Will be populated
-            productCount: { $sum: '$versions.quantity' },
-            subcategoryIds: { $addToSet: '$subcategoryId' }
+          $lookup: {
+            from: 'shopproducts',
+            localField: 'productId',
+            foreignField: '_id',
+            as: 'product'
           }
         },
+        { $unwind: '$product' },
 
-        // Populate category info
+        // Lookup subcategory info
+        {
+          $lookup: {
+            from: 'shopsubcategories',
+            localField: 'product.subcategoryId',
+            foreignField: '_id',
+            as: 'subcategory'
+          }
+        },
+        { $unwind: '$subcategory' },
+
+        // Lookup category info
         {
           $lookup: {
             from: 'shopcategories',
-            localField: '_id',
+            localField: 'subcategory.categoryId',
             foreignField: '_id',
             as: 'category'
           }
         },
         { $unwind: '$category' },
 
+        // Group by category
+        {
+          $group: {
+            _id: '$category._id',
+            name: { $first: '$category.name' },
+            position: { $first: '$category.position' },
+            productCount: { $sum: '$totalQuantity' },
+            subcategoryIds: { $addToSet: '$subcategory._id' }
+          }
+        },
+
         // Final projection
         {
           $project: {
-            _id: '$category._id',
-            name: '$category.name',
-            position: '$category.position',
+            _id: 1,
+            name: 1,
+            position: 1,
             productCount: 1,
             subcategoryCount: { $size: '$subcategoryIds' }
           }
@@ -559,53 +584,64 @@ class ShopRepository {
         throw new Error('User ID is required');
       }
 
-      // Get all user's orders with populated data
-      const orders = await ShopOrder.find({ userId }).lean()
-        .populate('categoryId', 'name position')
-        .populate('subcategoryId', 'name position')
+      // Get all user's inventory with populated data
+      const inventories = await UserInventory.find({ userId, totalQuantity: { $gt: 0 } })
+        .populate({
+          path: 'productId',
+          populate: {
+            path: 'subcategoryId',
+            populate: {
+              path: 'categoryId',
+              select: 'name position'
+            }
+          }
+        })
         .lean();
 
-      logger.info(`Found ${orders.length} orders for inventory`, { userId });
+      logger.info(`Found ${inventories.length} inventory items for user`, { userId });
 
       // Group by category and subcategory
       const categoryMap = new Map();
 
-      for (const order of orders) {
-        const categoryId = order.categoryId._id.toString();
-        const subcategoryId = order.subcategoryId._id.toString();
+      for (const inventory of inventories) {
+        const product = inventory.productId;
+        if (!product || !product.subcategoryId || !product.subcategoryId.categoryId) {
+          logger.warn('Invalid inventory item - missing product/subcategory/category data', {
+            inventoryId: inventory._id,
+            productId: inventory.productId
+          });
+          continue;
+        }
 
-        logger.info(`Processing order: category=${order.categoryId.name}, subcategory=${order.subcategoryId.name}, versions=${order.versions.length}`, {
-          categoryId,
-          subcategoryId,
-          totalQuantity: order.versions.reduce((sum, version) => sum + version.quantity, 0)
-        });
+        const category = product.subcategoryId.categoryId;
+        const subcategory = product.subcategoryId;
+        const categoryId = category._id.toString();
+        const subcategoryId = subcategory._id.toString();
 
         if (!categoryMap.has(categoryId)) {
           categoryMap.set(categoryId, {
-            _id: order.categoryId._id,
-            name: order.categoryId.name,
-            position: order.categoryId.position,
+            _id: category._id,
+            name: category.name,
+            position: category.position,
             subcategories: new Map()
           });
         }
 
-        const category = categoryMap.get(categoryId);
+        const categoryData = categoryMap.get(categoryId);
         const subcategoryKey = subcategoryId;
 
-        if (!category.subcategories.has(subcategoryKey)) {
-          category.subcategories.set(subcategoryKey, {
-            _id: order.subcategoryId._id,
-            name: order.subcategoryId.name,
-            position: order.subcategoryId.position,
+        if (!categoryData.subcategories.has(subcategoryKey)) {
+          categoryData.subcategories.set(subcategoryKey, {
+            _id: subcategory._id,
+            name: subcategory.name,
+            position: subcategory.position,
             productCount: 0
           });
-          logger.info(`Created new subcategory entry: ${order.subcategoryId.name}`);
         }
 
-        // Count total products in this subcategory
-        const subcategory = category.subcategories.get(subcategoryKey);
-        subcategory.productCount += order.totalQuantity;
-        logger.info(`Updated ${order.subcategoryId.name} count: +${order.totalQuantity} = ${subcategory.productCount}`);
+        // Add total quantity to subcategory count
+        const subcategoryData = categoryData.subcategories.get(subcategoryKey);
+        subcategoryData.productCount += inventory.totalQuantity;
       }
 
       // Convert to array format and filter out empty subcategories
@@ -642,41 +678,56 @@ class ShopRepository {
         throw new Error('User ID and Category ID are required');
       }
 
-      // Query from ShopOrder (super fast - no joins!)
-      const subcategories = await ShopOrder.aggregate([
-        // Match user's orders in specific category
-        { $match: { userId, categoryId: new mongoose.Types.ObjectId(categoryId) } },
+      // Query from UserInventory with product population to get subcategory info
+      const subcategories = await UserInventory.aggregate([
+        // Match user's inventory
+        { $match: { userId, totalQuantity: { $gt: 0 } } },
 
-        // Unwind versions to count quantities
-        { $unwind: '$versions' },
-
-        // Group by subcategory
+        // Lookup product info
         {
-          $group: {
-            _id: '$subcategoryId',
-            name: { $first: '$subcategoryId' }, // Will be populated
-            position: { $first: '$subcategoryId' }, // Will be populated
-            productCount: { $sum: '$versions.quantity' }
+          $lookup: {
+            from: 'shopproducts',
+            localField: 'productId',
+            foreignField: '_id',
+            as: 'product'
           }
         },
+        { $unwind: '$product' },
 
-        // Populate subcategory info
+        // Lookup subcategory info
         {
           $lookup: {
             from: 'shopsubcategories',
-            localField: '_id',
+            localField: 'product.subcategoryId',
             foreignField: '_id',
             as: 'subcategory'
           }
         },
         { $unwind: '$subcategory' },
 
+        // Filter by category
+        {
+          $match: {
+            'subcategory.categoryId': new mongoose.Types.ObjectId(categoryId)
+          }
+        },
+
+        // Group by subcategory
+        {
+          $group: {
+            _id: '$subcategory._id',
+            name: { $first: '$subcategory.name' },
+            position: { $first: '$subcategory.position' },
+            productCount: { $sum: '$totalQuantity' }
+          }
+        },
+
         // Final projection
         {
           $project: {
-            _id: '$subcategory._id',
-            name: '$subcategory.name',
-            position: '$subcategory.position',
+            _id: 1,
+            name: 1,
+            position: 1,
             productCount: 1
           }
         },
@@ -713,59 +764,60 @@ class ShopRepository {
 
       const skip = (page - 1) * limit;
 
-      // Query from ShopOrder with pagination (much simpler!)
+      // Query from UserInventory with pagination
+      const result = await UserInventory.aggregate([
+        // Match user's inventory in specific subcategory
+        { $match: { userId, totalQuantity: { $gt: 0 } } },
 
-      // Get all orders for this subcategory (both with and without versions)
-      const orders = await ShopOrder.find({
-        userId,
-        subcategoryId: new mongoose.Types.ObjectId(subcategoryId)
-      }).populate('productId').sort({ createdAt: -1 }).lean();
-
-
-      // Process orders to create product entries
-      const productMap = new Map();
-
-      for (const order of orders) {
-        const productId = order.productId._id.toString();
-
-        if (!productMap.has(productId)) {
-          productMap.set(productId, {
-            _id: order.productId._id,
-            name: order.productId.name,
-            code: order.productId.code,
-            price: order.productId.price,
-            dailyIncome: order.productId.dailyIncome,
-            hasVersions: order.productId.hasVersions,
-            totalQuantity: 0,
-            versions: []
-          });
-        }
-
-        const product = productMap.get(productId);
-        product.totalQuantity += order.totalQuantity;
-
-        // Add versions from this order
-        if (order.versions && order.versions.length > 0) {
-          for (const version of order.versions) {
-            product.versions.push({
-              versionId: version.versionId,
-              quantity: version.quantity
-            });
+        // Lookup product info and filter by subcategory
+        {
+          $lookup: {
+            from: 'shopproducts',
+            let: { productId: '$productId' },
+            pipeline: [
+              {
+                $match: {
+                  $expr: { $eq: ['$_id', '$$productId'] },
+                  subcategoryId: new mongoose.Types.ObjectId(subcategoryId)
+                }
+              }
+            ],
+            as: 'product'
           }
-        } else if (order.totalQuantity > 0) {
-          // For orders without versions, add a null version entry
-          product.versions.push({
-            versionId: null,
-            quantity: order.totalQuantity
-          });
-        }
-      }
+        },
+        { $unwind: '$product' },
 
-      // Convert to array and populate version names if needed
-      const productsWithVersions = Array.from(productMap.values());
+        // Add computed fields
+        {
+          $addFields: {
+            'product.versions': '$versions',
+            'product.totalQuantity': '$totalQuantity'
+          }
+        },
+
+        // Group to handle pagination
+        {
+          $group: {
+            _id: null,
+            products: { $push: '$product' },
+            totalCount: { $sum: 1 }
+          }
+        },
+
+        // Apply pagination
+        {
+          $project: {
+            products: { $slice: ['$products', skip, limit] },
+            totalCount: 1
+          }
+        }
+      ]);
+
+      const data = result[0] || { products: [], totalCount: 0 };
+      const totalPages = Math.ceil(data.totalCount / limit);
 
       // Populate version names for products that have versions
-      for (const product of productsWithVersions) {
+      for (const product of data.products) {
         if (product.hasVersions && product.versions.some(v => v.versionId)) {
           const versionIds = product.versions
             .filter(v => v.versionId)
@@ -789,17 +841,11 @@ class ShopRepository {
         }
       }
 
-      // Apply pagination
-      const totalProducts = productsWithVersions.length;
-      const totalPages = Math.ceil(totalProducts / limit);
-      const paginatedProducts = productsWithVersions.slice(skip, skip + limit);
-
-
       return {
-        products: paginatedProducts,
+        products: data.products,
         currentPage: page,
         totalPages,
-        totalProducts,
+        totalProducts: data.totalCount,
         hasNextPage: page < totalPages,
         hasPrevPage: page > 1
       };
@@ -833,68 +879,71 @@ class ShopRepository {
 
       const skip = (page - 1) * limit;
 
-      // Get all orders for this category (across all subcategories)
-      const orders = await ShopOrder.find({
-        userId,
-        categoryId: new mongoose.Types.ObjectId(categoryId)
-      }).populate('productId').sort({ createdAt: -1 }).lean();
+      // Query from UserInventory with pagination
+      const result = await UserInventory.aggregate([
+        // Match user's inventory
+        { $match: { userId, totalQuantity: { $gt: 0 } } },
 
-
-      // Process orders to create product entries
-      const productMap = new Map();
-
-      for (const order of orders) {
-        const productId = order.productId._id.toString();
-
-        if (!productMap.has(productId)) {
-          productMap.set(productId, {
-            _id: order.productId._id,
-            name: order.productId.name,
-            code: order.productId.code,
-            price: order.productId.price,
-            dailyIncome: order.productId.dailyIncome,
-            hasVersions: order.productId.hasVersions,
-            totalQuantity: 0,
-            versions: []
-          });
-        }
-
-        const product = productMap.get(productId);
-        product.totalQuantity += order.totalQuantity;
-
-        // Add versions from this order
-        if (order.versions && order.versions.length > 0) {
-          for (const version of order.versions) {
-            // Check if this version already exists, if so add to quantity
-            const existingVersion = product.versions.find(v => v.versionId === version.versionId);
-            if (existingVersion) {
-              existingVersion.quantity += version.quantity;
-            } else {
-              product.versions.push({
-                versionId: version.versionId,
-                quantity: version.quantity
-              });
-            }
+        // Lookup product info
+        {
+          $lookup: {
+            from: 'shopproducts',
+            localField: 'productId',
+            foreignField: '_id',
+            as: 'product'
           }
-        } else if (order.totalQuantity > 0) {
-          // For orders without versions, add a null version entry
-          const existingNullVersion = product.versions.find(v => v.versionId === null);
-          if (existingNullVersion) {
-            existingNullVersion.quantity += order.totalQuantity;
-          } else {
-            product.versions.push({
-              versionId: null,
-              quantity: order.totalQuantity
-            });
+        },
+        { $unwind: '$product' },
+
+        // Lookup subcategory and category info
+        {
+          $lookup: {
+            from: 'shopsubcategories',
+            localField: 'product.subcategoryId',
+            foreignField: '_id',
+            as: 'subcategory'
+          }
+        },
+        { $unwind: '$subcategory' },
+
+        // Filter by category
+        {
+          $match: {
+            'subcategory.categoryId': new mongoose.Types.ObjectId(categoryId)
+          }
+        },
+
+        // Add computed fields
+        {
+          $addFields: {
+            'product.versions': '$versions',
+            'product.totalQuantity': '$totalQuantity'
+          }
+        },
+
+        // Group to handle pagination
+        {
+          $group: {
+            _id: null,
+            products: { $push: '$product' },
+            totalCount: { $sum: 1 }
+          }
+        },
+
+        // Apply pagination
+        {
+          $project: {
+            products: { $slice: ['$products', skip, limit] },
+            totalCount: 1
           }
         }
-      }
+      ]);
 
-      // Convert to array and populate version names if needed
-      const productsWithVersions = Array.from(productMap.values());
+      const data = result[0] || { products: [], totalCount: 0 };
+      const totalPages = Math.ceil(data.totalCount / limit);
 
       // Populate version names for products that have versions
-      for (const product of productsWithVersions) {
+      for (const product of data.products) {
         if (product.hasVersions && product.versions.some(v => v.versionId)) {
           const versionIds = product.versions
             .filter(v => v.versionId)
@@ -918,17 +967,11 @@ class ShopRepository {
         }
       }
 
-      // Apply pagination
-      const totalProducts = productsWithVersions.length;
-      const totalPages = Math.ceil(totalProducts / limit);
-      const paginatedProducts = productsWithVersions.slice(skip, skip + limit);
-
-
       return {
-        products: paginatedProducts,
+        products: data.products,
         currentPage: page,
         totalPages,
-        totalProducts,
+        totalProducts: data.totalCount,
         hasNextPage: page < totalPages,
         hasPrevPage: page > 1
       };

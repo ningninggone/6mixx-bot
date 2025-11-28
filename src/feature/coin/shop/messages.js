@@ -66,7 +66,7 @@ export const SHOP_MESSAGES = {
     CATEGORIES_TITLE: `MixxShop`,
     CATEGORIES_DESCRIPTION: 'Cách sử dụng: `.shop <tên danh mục>`\nVí dụ: `.shop merch`',
     CATEGORY_TITLE: (categoryName, page, totalPages) => `${categoryName} ${page}/${totalPages}`,
-    PRODUCT_TITLE: (productName) => `${productName}`,
+    PRODUCT_TITLE: productName => `${productName}`,
     EMPTY_CATEGORY: 'Danh mục này chưa có sản phẩm nào.'
   },
 
@@ -86,8 +86,7 @@ export const SHOP_MESSAGES = {
    */
   BUY_CONFIRM: {
     TITLE: 'Xác nhận mua hàng',
-    DESCRIPTION: (productName) =>
-      `Bạn có đồng ý mua **${productName}** không?`
+    DESCRIPTION: productName => `Bạn có đồng ý mua **${productName}** không?`
   },
 
   /**
@@ -106,8 +105,7 @@ export const SHOP_MESSAGES = {
   INVENTORY_EMPTY: {
     TITLE: 'Balo trống',
     DESCRIPTION: () =>
-      `Bạn chưa có sản phẩm nào trong balo!\n\n` +
-      `Sử dụng lệnh \`.shop\` để mua sản phẩm.`
+      `Bạn chưa có sản phẩm nào trong balo!\n\n` + `Sử dụng lệnh \`.shop\` để mua sản phẩm.`
   },
 
   /**
@@ -130,7 +128,7 @@ export const SHOP_MESSAGES = {
      */
     PRODUCT_NOT_FOUND: {
       TITLE: 'Sản phẩm không tồn tại',
-      DESCRIPTION: (productCode) =>
+      DESCRIPTION: productCode =>
         `Không tìm thấy sản phẩm với mã **${productCode}**!\n\nSử dụng lệnh \`.shop\` để xem danh sách sản phẩm.`
     },
 
@@ -159,7 +157,8 @@ export const SHOP_MESSAGES = {
      */
     MISSING_PRODUCT_CODE: {
       TITLE: 'Thiếu thông tin',
-      DESCRIPTION: 'Vui lòng cung cấp mã sản phẩm!\n\n**Cách sử dụng:** `.buy <mã sản phẩm> [số lượng]`\n**Ví dụ:** `.buy MV001` hoặc `.buy MV001 2`'
+      DESCRIPTION:
+        'Vui lòng cung cấp mã sản phẩm!\n\n**Cách sử dụng:** `.buy <mã sản phẩm> [số lượng]`\n**Ví dụ:** `.buy MV001` hoặc `.buy MV001 2`'
     },
 
     /**
@@ -181,8 +180,6 @@ export const SHOP_MESSAGES = {
     DESCRIPTION: 'Lệnh mua sản phẩm này đã bị hủy bởi bạn.'
   }
 };
-
-
 
 /**
  * Create shop subcategory embed
@@ -241,7 +238,6 @@ export function createShopEmbed(products, categoryName, subcategoryName, current
   return embed;
 }
 
-
 /**
  * Create buy confirmation embed (matching old format)
  * @param {Object} product - Product data
@@ -251,7 +247,14 @@ export function createShopEmbed(products, categoryName, subcategoryName, current
  * @param {number} newBalance - Balance after purchase
  * @returns {Object} Embed data
  */
-export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalance, newBalance, dailyIncomeIncrease = 0) {
+export function createBuyConfirmEmbed(
+  product,
+  quantity,
+  totalCost,
+  currentBalance,
+  newBalance,
+  dailyIncomeIncrease = 0
+) {
   const emoji = MIXXCOIN_EMOJI;
 
   return {
@@ -299,7 +302,16 @@ export function createBuyConfirmEmbed(product, quantity, totalCost, currentBalan
  * @param {number} newBalance - Balance after purchase
  * @returns {Object} Embed data
  */
-export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, selectedVersion = null, revealedVersions = [], isRevealing = false, dailyIncomeIncrease = 0, newDailyIncome = 0) {
+export function createBuySuccessEmbed(
+  product,
+  quantity,
+  totalCost,
+  newBalance,
+  selectedVersion = null,
+  revealedVersions = [],
+  isRevealing = false,
+  dailyIncomeIncrease = 0
+) {
   const emoji = MIXXCOIN_EMOJI;
 
   let description = SHOP_MESSAGES.BUY_SUCCESS.DESCRIPTION(product.name, quantity, totalCost, emoji);
@@ -327,29 +339,24 @@ export function createBuySuccessEmbed(product, quantity, totalCost, newBalance, 
   }
 
   // Add other fields
-    // Add common fields
-    fields.push(
-      {
-        name: 'Phí mua hàng',
-        value: `**${totalCost.toLocaleString()}** ${emoji}`,
-        inline: false
-      },
-      {
-        name: 'Số dư hiện tại',
-        value: `**${newBalance.toLocaleString()}** ${emoji}`,
-        inline: false
-      },
-      {
-        name: 'Thu nhập tăng thêm',
-        value: `**+${dailyIncomeIncrease.toLocaleString()}** ${emoji}`,
-        inline: false
-      },
-      {
-        name: 'Thu nhập hiện tại',
-        value: `**${newDailyIncome.toLocaleString()}** ${emoji}`,
-        inline: false
-      }
-    );
+  // Add common fields
+  fields.push(
+    {
+      name: 'Phí mua hàng',
+      value: `**${totalCost.toLocaleString()}** ${emoji}`,
+      inline: false
+    },
+    {
+      name: 'Số dư hiện tại',
+      value: `**${newBalance.toLocaleString()}** ${emoji}`,
+      inline: false
+    },
+    {
+      name: 'Thu nhập tăng thêm',
+      value: `**+${dailyIncomeIncrease.toLocaleString()}** ${emoji}`,
+      inline: false
+    }
+  );
 
   return {
     title: SHOP_MESSAGES.BUY_SUCCESS.TITLE,
@@ -385,7 +392,6 @@ export const createEmptyBaloEmbed = () => ({
   description: SHOP_MESSAGES.INVENTORY_EMPTY.DESCRIPTION(),
   color: SHOP_CONFIG.COLORS.WARNING
 });
-
 
 /**
  * Create generic error embed for loading products
@@ -452,8 +458,6 @@ export function createBuyCancellationEmbed() {
   };
 }
 
-
-
 /**
  * Get error embed data by error type
  * @param {string} errorType - Error type key from SHOP_MESSAGES.ERRORS
@@ -487,9 +491,10 @@ export function getShopErrorEmbed(errorType, context = {}) {
  * @returns {Object} Embed data
  */
 export function createInventoryCategoriesEmbed(categories, currentPage, totalPages) {
-  const description = categories.length > 0
-    ? `Bạn có sản phẩm trong ${categories.length} danh mục. Chọn danh mục để xem chi tiết:`
-    : 'Bạn chưa có sản phẩm nào trong balo!';
+  const description =
+    categories.length > 0
+      ? `Bạn có sản phẩm trong ${categories.length} danh mục. Chọn danh mục để xem chi tiết:`
+      : 'Bạn chưa có sản phẩm nào trong balo!';
 
   const fields = categories.map(category => ({
     name: category.name,
@@ -513,10 +518,16 @@ export function createInventoryCategoriesEmbed(categories, currentPage, totalPag
  * @param {number} totalPages - Total pages
  * @returns {Object} Embed data
  */
-export function createInventorySubcategoryEmbed(categoryName, subcategories, currentPage, totalPages) {
-  const description = subcategories.length > 0
-    ? `Chọn tiểu mục để xem sản phẩm trong balo:`
-    : 'Không có sản phẩm nào trong danh mục này.';
+export function createInventorySubcategoryEmbed(
+  categoryName,
+  subcategories,
+  currentPage,
+  totalPages
+) {
+  const description =
+    subcategories.length > 0
+      ? `Chọn tiểu mục để xem sản phẩm trong balo:`
+      : 'Không có sản phẩm nào trong danh mục này.';
 
   const fields = subcategories.map(subcategory => ({
     name: subcategory.name,
@@ -542,16 +553,28 @@ export function createInventorySubcategoryEmbed(categoryName, subcategories, cur
  * @returns {Object} Embed data
  */
 // eslint-disable-next-line no-unused-vars
-export function createInventoryProductEmbed(categoryName, products, currentPage, totalPages, subcategoryName = '', totalValue = 0, totalIncome = 0, totalProducts = 0, startIndex = 0) {
-  const fields = products.map((product, index) => {
-    return [
-      {
-        name: `${startIndex + index + 1}. ${product.name}`,
-        value: formatProductFieldValue(product, true),
-        inline: false
-      }
-    ];
-  }).flat();
+export function createInventoryProductEmbed(
+  categoryName,
+  products,
+  currentPage,
+  totalPages,
+  subcategoryName = '',
+  totalValue = 0,
+  totalIncome = 0,
+  totalProducts = 0,
+  startIndex = 0
+) {
+  const fields = products
+    .map((product, index) => {
+      return [
+        {
+          name: `${startIndex + index + 1}. ${product.name}`,
+          value: formatProductFieldValue(product, true),
+          inline: false
+        }
+      ];
+    })
+    .flat();
 
   const embed = {
     title: `Balo của bạn - ${categoryName}`,

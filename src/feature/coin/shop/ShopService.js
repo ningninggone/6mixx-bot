@@ -360,11 +360,12 @@ class ShopService {
           quantity,
           totalCost,
           transactionId: purchaseResult.transactionId,
-          orderId: purchaseResult.orderId,
+          inventoryId: purchaseResult.inventoryId,
+          purchasedVersions: purchaseResult.purchasedVersions || [],
           newBalance: purchaseResult.newBalance,
           allVersions,
-          dailyIncomeIncrease: purchaseResult.dailyIncomeIncrease || 0,
-          newDailyIncome: purchaseResult.newDailyIncome || 0
+          dailyIncomeIncrease: purchaseResult.dailyIncomeIncrease || 0
+          // newDailyIncome removed - will be calculated real-time
         }
       };
     } catch (error) {
@@ -440,15 +441,8 @@ class ShopService {
         return { success: false, error: 'INVALID_USER_ID' };
       }
 
-      // Cache inventory categories by userId (short-lived cache for better performance)
-      const cacheKey = `inventory_categories_${userId}`;
-      let categories = shopCache.get(cacheKey);
-
-      if (!categories) {
-        categories = await shopRepository.getInventoryCategories(userId);
-        // Cache for 5 minutes (inventory doesn't change frequently)
-        shopCache.set(cacheKey, categories, 5 * 60 * 1000);
-      }
+      // No caching - always fresh from database
+      const categories = await shopRepository.getInventoryCategories(userId);
 
       return {
         success: true,
@@ -470,15 +464,8 @@ class ShopService {
         return { success: false, error: 'INVALID_USER_ID' };
       }
 
-      // Cache inventory categories with subcategories by userId
-      const cacheKey = `inventory_categories_with_sub_${userId}`;
-      let categories = shopCache.get(cacheKey);
-
-      if (!categories) {
-        categories = await shopRepository.getInventoryCategoriesWithSubcategories(userId);
-        // Cache for 5 minutes
-        shopCache.set(cacheKey, categories, 5 * 60 * 1000);
-      }
+      // No caching - always fresh from database
+      const categories = await shopRepository.getInventoryCategoriesWithSubcategories(userId);
 
       return {
         success: true,

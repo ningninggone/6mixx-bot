@@ -537,12 +537,7 @@ class ShopHandler {
       const purchaseResult = await shopService.executePurchase(userId, productCode, quantity);
 
       if (purchaseResult.success) {
-        const { product, quantity: qty, totalCost, newBalance, orderId, dailyIncomeIncrease, newDailyIncome } = purchaseResult.data;
-
-        // Get the actual purchased versions from ShopOrder
-        const { ShopOrder } = await import('../../../database/models/index.js');
-        const shopOrder = await ShopOrder.findById(orderId).populate('versions.versionId', 'versionName');
-        const purchasedVersions = shopOrder.versions;
+        const { product, quantity: qty, totalCost, newBalance, purchasedVersions, dailyIncomeIncrease } = purchaseResult.data;
 
 
         // If product has versions, start with "Đang mở túi mù..." field
@@ -554,7 +549,7 @@ class ShopHandler {
         }
 
         // Create initial success embed with versions field if applicable
-        const initialSuccessEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, initialRevealedVersions, isInitialRevealing, dailyIncomeIncrease, newDailyIncome);
+        const initialSuccessEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, initialRevealedVersions, isInitialRevealing, dailyIncomeIncrease);
 
         await interaction.editReply({
           embeds: [initialSuccessEmbed],
@@ -565,7 +560,7 @@ class ShopHandler {
         if (purchasedVersions && purchasedVersions.length > 0) {
           const versionCounts = new Map();
 
-          // Reveal versions from purchased order (each reveal = 1 version)
+          // Reveal versions from purchased data (each reveal = 1 version)
           for (let i = 0; i < qty; i++) {
             await new Promise(resolve => setTimeout(resolve, SHOP_CONFIG.VERSION_REVEAL_DELAY_MS));
 
@@ -573,7 +568,7 @@ class ShopHandler {
             let versionFound = false;
             for (const purchasedVersion of purchasedVersions) {
               if (purchasedVersion.quantity > 0) {
-                const versionName = purchasedVersion.versionId.versionName;
+                const versionName = purchasedVersion.versionName;
 
                 // Update count for this version
                 const currentCount = versionCounts.get(versionName) || 0;
@@ -596,7 +591,7 @@ class ShopHandler {
             }
 
             // Update embed with revealed versions
-            const updatedEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, revealedVersions, i < qty - 1, dailyIncomeIncrease, newDailyIncome);
+            const updatedEmbed = createBuySuccessEmbed(product, qty, totalCost, newBalance, null, revealedVersions, i < qty - 1, dailyIncomeIncrease);
 
             await interaction.editReply({
               embeds: [updatedEmbed],

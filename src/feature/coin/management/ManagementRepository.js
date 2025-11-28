@@ -102,7 +102,7 @@ class ManagementRepository {
                 ? {
                     vipLevel: 0,
                     lastCoinAwardAt: new Date(),
-                    dailyIncome: 0,
+                    // dailyIncome: 0, // DEPRECATED: calculated real-time from UserInventory
                     lastDailyClaimAt: new Date(),
                     dailyTransferAmount: 0,
                     lastTransferDate: null

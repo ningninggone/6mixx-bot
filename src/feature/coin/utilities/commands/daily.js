@@ -2,6 +2,7 @@ import { createEmbed } from '../../../../shared/utils/embed.js';
 import { UTILITIES_MESSAGES, createDailySuccessEmbed, getUtilitiesErrorEmbed } from '../messages.js';
 import { UTILITIES_CONFIG } from '../config.js';
 import { User } from '../../../../database/models/User.js';
+import { UserInventory } from '../../../../database/models/UserInventory.js';
 import { getVipLevelByUserLevel } from '../../../../shared/constants/vip.js';
 // import { utilitiesService } from '../UtilitiesService.js';
 import { logger } from '../../../../shared/utils/logger.js';
@@ -70,13 +71,16 @@ async function executeDaily(message) {
 
     // Get user data
     const userData = await User.findOne({ userId })
-      .select('coins vipLevel dailyIncome lastDailyClaimAt')
+      .select('coins vipLevel lastDailyClaimAt')
       .lean();
 
     if (!userData) {
       const embed = createEmbed(getUtilitiesErrorEmbed('USER_NOT_FOUND'));
       return message.reply({ embeds: [embed] });
     }
+
+    // Calculate daily income from UserInventory
+    const dailyIncome = await calculateUserDailyIncome(userId);
 
     // ======================
     // CHECK DAILY VN TIME
@@ -105,7 +109,7 @@ async function executeDaily(message) {
 
     // Calculate rewards
     const baseDailyReward = vipData.dailyReward;
-    const shopIncome = userData.dailyIncome || 0;
+    const shopIncome = dailyIncome;
     const totalBaseReward = baseDailyReward + shopIncome;
     const finalReward = Math.round(totalBaseReward * vipData.multiplier);
 
@@ -176,3 +180,43 @@ export default {
     await executeDaily(message);
   }
 };
+
+/**
+ * Calculate user's daily income from UserInventory
+ * @param {string} userId - User ID
+ * @returns {Promise<number>} - Total daily income
+ */
+async function calculateUserDailyIncome(userId) {
+  try {
+    const result = await UserInventory.aggregate([
+      // Match user's inventory
+      { $match: { userId, totalQuantity: { $gt: 0 } } },
+
+      // Lookup product info to get dailyIncome
+      {
+        $lookup: {
+          from: 'shopproducts',
+          localField: 'productId',
+          foreignField: '_id',
+          as: 'product'
+        }
+      },
+      { $unwind: '$product' },
+
+      // Calculate income for each inventory item
+      {
+        $group: {
+          _id: null,
+          totalIncome: {
+            $sum: { $multiply: ['$totalQuantity', '$product.dailyIncome'] }
+          }
+        }
+      }
+    ]);
+
+    return result[0]?.totalIncome || 0;
+  } catch (error) {
+    logger.error('Error calculating user daily income', error, { userId });
+    return 0;
+  }
+}

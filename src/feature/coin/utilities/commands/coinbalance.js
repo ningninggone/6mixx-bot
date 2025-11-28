@@ -2,6 +2,7 @@ import { createEmbed } from '../../../../shared/utils/embed.js';
 import { createBalanceEmbed, getUtilitiesErrorEmbed } from '../messages.js';
 // import { utilitiesService } from '../UtilitiesService.js';
 import { User } from '../../../../database/models/User.js';
+import { UserInventory } from '../../../../database/models/UserInventory.js';
 import { hasAdministratorPermission } from '../../../../shared/utils/checkPermissions.js';
 import { logger } from '../../../../shared/utils/logger.js';
 
@@ -30,10 +31,12 @@ export default {
       const balanceResult = await utilitiesService.getUserBalance(userToCheck.id);
       const balance = balanceResult.success ? balanceResult.balance : 0;
 
-      // Get user data for VIP level and daily income
-      const userDoc = await User.findOne({ userId: userToCheck.id }).select('vipLevel dailyIncome').lean();
+      // Get user data for VIP level
+      const userDoc = await User.findOne({ userId: userToCheck.id }).select('vipLevel').lean();
       const vipLevel = userDoc?.vipLevel || 0;
-      const dailyIncome = userDoc?.dailyIncome || 0;
+
+      // Calculate daily income from UserInventory
+      const dailyIncome = await calculateUserDailyIncome(userToCheck.id);
 
       // Get VIP data
       const { getVipLevel } = await import('../../../../shared/constants/vip.js');
@@ -69,3 +72,43 @@ export default {
     }
   }
 };
+
+/**
+ * Calculate user's daily income from UserInventory
+ * @param {string} userId - User ID
+ * @returns {Promise<number>} - Total daily income
+ */
+async function calculateUserDailyIncome(userId) {
+  try {
+    const result = await UserInventory.aggregate([
+      // Match user's inventory
+      { $match: { userId, totalQuantity: { $gt: 0 } } },
+
+      // Lookup product info to get dailyIncome
+      {
+        $lookup: {
+          from: 'shopproducts',
+          localField: 'productId',
+          foreignField: '_id',
+          as: 'product'
+        }
+      },
+      { $unwind: '$product' },
+
+      // Calculate income for each inventory item
+      {
+        $group: {
+          _id: null,
+          totalIncome: {
+            $sum: { $multiply: ['$totalQuantity', '$product.dailyIncome'] }
+          }
+        }
+      }
+    ]);
+
+    return result[0]?.totalIncome || 0;
+  } catch (error) {
+    logger.error('Error calculating user daily income', error, { userId });
+    return 0;
+  }
+}
