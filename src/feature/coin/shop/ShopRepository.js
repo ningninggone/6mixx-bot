@@ -130,9 +130,7 @@ class ShopRepository {
               }
             ],
             // Get total count
-            totalCount: [
-              { $count: "count" }
-            ]
+            totalCount: [{ $count: 'count' }]
           }
         },
 
@@ -148,14 +146,17 @@ class ShopRepository {
       const data = result[0] || { products: [], totalItems: 0 };
       const totalPages = Math.ceil(data.totalItems / limit);
 
-      logger.info(`Retrieved ${data.products.length} products for subcategory ${subcategoryId} (page ${page}/${totalPages})`, {
-        module: 'ShopRepository',
-        function: 'getProductsBySubcategory',
-        subcategoryId,
-        page,
-        limit,
-        totalItems: data.totalItems
-      });
+      logger.info(
+        `Retrieved ${data.products.length} products for subcategory ${subcategoryId} (page ${page}/${totalPages})`,
+        {
+          module: 'ShopRepository',
+          function: 'getProductsBySubcategory',
+          subcategoryId,
+          page,
+          limit,
+          totalItems: data.totalItems
+        }
+      );
 
       return {
         products: data.products,
@@ -337,12 +338,17 @@ class ShopRepository {
         }
 
         // Create coin transaction
-        const transaction = await CoinTransaction.create([{
-          fromUserId: userId,
-          amount: totalCost,
-          type: 'shop_purchase',
-          description: `${product.name}|${quantity}`
-        }], { session });
+        const transaction = await CoinTransaction.create(
+          [
+            {
+              fromUserId: userId,
+              amount: totalCost,
+              type: 'shop_purchase',
+              description: `${product.name}|${quantity}`
+            }
+          ],
+          { session }
+        );
 
         // Generate purchased versions for return to UI
         let purchasedVersions = [];
@@ -379,7 +385,7 @@ class ShopRepository {
                       $concatArrays: [
                         '$versions',
                         purchasedVersions.map(v => ({
-                          versionId: mongoose.Types.ObjectId(v.versionId),
+                          versionId: new mongoose.Types.ObjectId(v.versionId),
                           quantity: v.quantity
                         }))
                       ]
@@ -756,7 +762,12 @@ class ShopRepository {
    * @param {number} limit - Items per page
    * @returns {Promise<Object>} Paginated result with products, total count, total pages
    */
-  async getInventoryProducts(userId, subcategoryId, page = 1, limit = SHOP_CONFIG.PRODUCTS_PER_PAGE) {
+  async getInventoryProducts(
+    userId,
+    subcategoryId,
+    page = 1,
+    limit = SHOP_CONFIG.PRODUCTS_PER_PAGE
+  ) {
     try {
       if (!userId || !subcategoryId) {
         throw new Error('User ID and Subcategory ID are required');
@@ -819,18 +830,16 @@ class ShopRepository {
       // Populate version names for products that have versions
       for (const product of data.products) {
         if (product.hasVersions && product.versions.some(v => v.versionId)) {
-          const versionIds = product.versions
-            .filter(v => v.versionId)
-            .map(v => v.versionId);
+          const versionIds = product.versions.filter(v => v.versionId).map(v => v.versionId);
 
           if (versionIds.length > 0) {
             const versionDocs = await ShopProductVersion.find({
               _id: { $in: versionIds }
-            }).select('versionName').lean();
+            })
+              .select('versionName')
+              .lean();
 
-            const versionMap = new Map(
-              versionDocs.map(v => [v._id.toString(), v.versionName])
-            );
+            const versionMap = new Map(versionDocs.map(v => [v._id.toString(), v.versionName]));
 
             // Update versions with names
             product.versions = product.versions.map(v => ({
@@ -849,7 +858,6 @@ class ShopRepository {
         hasNextPage: page < totalPages,
         hasPrevPage: page > 1
       };
-
     } catch (error) {
       logger.error('Error getting inventory products', error, {
         module: 'ShopRepository',
@@ -871,7 +879,12 @@ class ShopRepository {
    * @param {number} limit - Items per page
    * @returns {Promise<Object>} Paginated products result
    */
-  async getInventoryProductsByCategory(userId, categoryId, page = 1, limit = SHOP_CONFIG.PRODUCTS_PER_PAGE) {
+  async getInventoryProductsByCategory(
+    userId,
+    categoryId,
+    page = 1,
+    limit = SHOP_CONFIG.PRODUCTS_PER_PAGE
+  ) {
     try {
       if (!userId || !categoryId) {
         throw new Error('User ID and Category ID are required');
@@ -945,18 +958,16 @@ class ShopRepository {
       // Populate version names for products that have versions
       for (const product of data.products) {
         if (product.hasVersions && product.versions.some(v => v.versionId)) {
-          const versionIds = product.versions
-            .filter(v => v.versionId)
-            .map(v => v.versionId);
+          const versionIds = product.versions.filter(v => v.versionId).map(v => v.versionId);
 
           if (versionIds.length > 0) {
             const versionDocs = await ShopProductVersion.find({
               _id: { $in: versionIds }
-            }).select('versionName').lean();
+            })
+              .select('versionName')
+              .lean();
 
-            const versionMap = new Map(
-              versionDocs.map(v => [v._id.toString(), v.versionName])
-            );
+            const versionMap = new Map(versionDocs.map(v => [v._id.toString(), v.versionName]));
 
             // Update versions with names
             product.versions = product.versions.map(v => ({
@@ -975,7 +986,6 @@ class ShopRepository {
         hasNextPage: page < totalPages,
         hasPrevPage: page > 1
       };
-
     } catch (error) {
       logger.error('Error getting inventory products by category', error, {
         module: 'ShopRepository',
