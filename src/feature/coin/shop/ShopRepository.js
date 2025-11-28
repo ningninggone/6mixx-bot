@@ -371,6 +371,18 @@ class ShopRepository {
           }
         }
 
+        // Get category and subcategory IDs from product
+        const productDoc = await ShopProduct.findById(product._id)
+          .populate('subcategoryId', 'categoryId')
+          .session(session);
+
+        if (!productDoc?.subcategoryId?.categoryId) {
+          throw new Error(`Product ${product._id} missing category/subcategory data`);
+        }
+
+        const categoryId = productDoc.subcategoryId.categoryId;
+        const subcategoryId = productDoc.subcategoryId._id;
+
         // Update or create UserInventory record
         let inventoryUpdate;
         try {
@@ -381,6 +393,8 @@ class ShopRepository {
               [
                 {
                   $set: {
+                    categoryId: categoryId,
+                    subcategoryId: subcategoryId,
                     versions: {
                       $concatArrays: [
                         '$versions',
@@ -411,7 +425,11 @@ class ShopRepository {
               { userId, productId: product._id },
               {
                 $inc: { totalQuantity: quantity },
-                $setOnInsert: { versions: [] }
+                $setOnInsert: {
+                  categoryId: categoryId,
+                  subcategoryId: subcategoryId,
+                  versions: []
+                }
               },
               {
                 session,
@@ -504,38 +522,16 @@ class ShopRepository {
         throw new Error('User ID is required');
       }
 
-      // Query from UserInventory with product population to get category info
+      // Use denormalized data - no lookups needed!
       const categories = await UserInventory.aggregate([
         // Match user's inventory
         { $match: { userId, totalQuantity: { $gt: 0 } } },
 
-        // Lookup product info
-        {
-          $lookup: {
-            from: 'shopproducts',
-            localField: 'productId',
-            foreignField: '_id',
-            as: 'product'
-          }
-        },
-        { $unwind: '$product' },
-
-        // Lookup subcategory info
-        {
-          $lookup: {
-            from: 'shopsubcategories',
-            localField: 'product.subcategoryId',
-            foreignField: '_id',
-            as: 'subcategory'
-          }
-        },
-        { $unwind: '$subcategory' },
-
-        // Lookup category info
+        // Lookup category info for name and position
         {
           $lookup: {
             from: 'shopcategories',
-            localField: 'subcategory.categoryId',
+            localField: 'categoryId',
             foreignField: '_id',
             as: 'category'
           }
@@ -549,7 +545,7 @@ class ShopRepository {
             name: { $first: '$category.name' },
             position: { $first: '$category.position' },
             productCount: { $sum: '$totalQuantity' },
-            subcategoryIds: { $addToSet: '$subcategory._id' }
+            subcategoryIds: { $addToSet: '$subcategoryId' }
           }
         },
 
@@ -590,37 +586,30 @@ class ShopRepository {
         throw new Error('User ID is required');
       }
 
-      // Get all user's inventory with populated data
+      // Get all user's inventory with denormalized data
       const inventories = await UserInventory.find({ userId, totalQuantity: { $gt: 0 } })
-        .populate({
-          path: 'productId',
-          populate: {
-            path: 'subcategoryId',
-            populate: {
-              path: 'categoryId',
-              select: 'name position'
-            }
-          }
-        })
+        .populate('categoryId', 'name position')
+        .populate('subcategoryId', 'name position')
         .lean();
 
       logger.info(`Found ${inventories.length} inventory items for user`, { userId });
 
-      // Group by category and subcategory
+      // Group by category and subcategory using denormalized data
       const categoryMap = new Map();
 
       for (const inventory of inventories) {
-        const product = inventory.productId;
-        if (!product || !product.subcategoryId || !product.subcategoryId.categoryId) {
-          logger.warn('Invalid inventory item - missing product/subcategory/category data', {
+        const category = inventory.categoryId;
+        const subcategory = inventory.subcategoryId;
+
+        if (!category || !subcategory) {
+          logger.warn('Invalid inventory item - missing category/subcategory data', {
             inventoryId: inventory._id,
-            productId: inventory.productId
+            categoryId: inventory.categoryId,
+            subcategoryId: inventory.subcategoryId
           });
           continue;
         }
 
-        const category = product.subcategoryId.categoryId;
-        const subcategory = product.subcategoryId;
         const categoryId = category._id.toString();
         const subcategoryId = subcategory._id.toString();
 
@@ -684,39 +673,27 @@ class ShopRepository {
         throw new Error('User ID and Category ID are required');
       }
 
-      // Query from UserInventory with product population to get subcategory info
+      // Use denormalized data - direct query with single lookup
       const subcategories = await UserInventory.aggregate([
-        // Match user's inventory
-        { $match: { userId, totalQuantity: { $gt: 0 } } },
-
-        // Lookup product info
+        // Match user's inventory in specific category
         {
-          $lookup: {
-            from: 'shopproducts',
-            localField: 'productId',
-            foreignField: '_id',
-            as: 'product'
+          $match: {
+            userId,
+            totalQuantity: { $gt: 0 },
+            categoryId: new mongoose.Types.ObjectId(categoryId)
           }
         },
-        { $unwind: '$product' },
 
         // Lookup subcategory info
         {
           $lookup: {
             from: 'shopsubcategories',
-            localField: 'product.subcategoryId',
+            localField: 'subcategoryId',
             foreignField: '_id',
             as: 'subcategory'
           }
         },
         { $unwind: '$subcategory' },
-
-        // Filter by category
-        {
-          $match: {
-            'subcategory.categoryId': new mongoose.Types.ObjectId(categoryId)
-          }
-        },
 
         // Group by subcategory
         {
@@ -775,24 +752,23 @@ class ShopRepository {
 
       const skip = (page - 1) * limit;
 
-      // Query from UserInventory with pagination
+      // Use denormalized data - direct query with pagination
       const result = await UserInventory.aggregate([
         // Match user's inventory in specific subcategory
-        { $match: { userId, totalQuantity: { $gt: 0 } } },
+        {
+          $match: {
+            userId,
+            totalQuantity: { $gt: 0 },
+            subcategoryId: new mongoose.Types.ObjectId(subcategoryId)
+          }
+        },
 
-        // Lookup product info and filter by subcategory
+        // Lookup product info
         {
           $lookup: {
             from: 'shopproducts',
-            let: { productId: '$productId' },
-            pipeline: [
-              {
-                $match: {
-                  $expr: { $eq: ['$_id', '$$productId'] },
-                  subcategoryId: new mongoose.Types.ObjectId(subcategoryId)
-                }
-              }
-            ],
+            localField: 'productId',
+            foreignField: '_id',
             as: 'product'
           }
         },
@@ -892,10 +868,16 @@ class ShopRepository {
 
       const skip = (page - 1) * limit;
 
-      // Query from UserInventory with pagination
+      // Use denormalized data - direct query with pagination
       const result = await UserInventory.aggregate([
-        // Match user's inventory
-        { $match: { userId, totalQuantity: { $gt: 0 } } },
+        // Match user's inventory in specific category
+        {
+          $match: {
+            userId,
+            totalQuantity: { $gt: 0 },
+            categoryId: new mongoose.Types.ObjectId(categoryId)
+          }
+        },
 
         // Lookup product info
         {
@@ -907,24 +889,6 @@ class ShopRepository {
           }
         },
         { $unwind: '$product' },
-
-        // Lookup subcategory and category info
-        {
-          $lookup: {
-            from: 'shopsubcategories',
-            localField: 'product.subcategoryId',
-            foreignField: '_id',
-            as: 'subcategory'
-          }
-        },
-        { $unwind: '$subcategory' },
-
-        // Filter by category
-        {
-          $match: {
-            'subcategory.categoryId': new mongoose.Types.ObjectId(categoryId)
-          }
-        },
 
         // Add computed fields
         {

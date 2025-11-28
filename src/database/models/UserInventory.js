@@ -18,6 +18,17 @@ const userInventorySchema = new mongoose.Schema(
       ref: 'ShopProduct',
       required: true
     },
+    // Denormalized category/subcategory for fast balo queries
+    categoryId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'ShopCategory',
+      required: true
+    },
+    subcategoryId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'ShopSubcategory',
+      required: true
+    },
     // Versions with their quantities
     versions: [
       {
@@ -47,6 +58,10 @@ const userInventorySchema = new mongoose.Schema(
 // Compound indexes for fast queries
 userInventorySchema.index({ userId: 1 }); // Get user's full inventory
 userInventorySchema.index({ userId: 1, productId: 1 }, { unique: true }); // One record per user-product
+userInventorySchema.index({ userId: 1, categoryId: 1 }); // Group by category for balo
+userInventorySchema.index({ userId: 1, subcategoryId: 1 }); // Group by subcategory for balo
+userInventorySchema.index({ userId: 1, categoryId: 1, subcategoryId: 1 }); // Nested grouping
 userInventorySchema.index({ totalQuantity: 1 }); // Cleanup empty inventories
+userInventorySchema.index({ userId: 1, totalQuantity: -1 }); // Sort inventory by quantity
 
 export const UserInventory = mongoose.model('UserInventory', userInventorySchema);
