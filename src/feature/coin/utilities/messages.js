@@ -233,6 +233,7 @@ export async function createLeaderboardNavigation(currentPage, totalPages, userI
 export function formatDate(date) {
   if (!date) return 'N/A';
   return new Date(date).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
