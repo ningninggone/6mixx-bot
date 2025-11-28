@@ -329,7 +329,7 @@ export function formatTransactionDescription(transaction, userId) {
  * @returns {Object} Field object
  */
 export function createTransactionField(transaction, userId) {
-  const timestamp = formatDate(transaction.timestamp || transaction.createdAt);
+  const timestamp = formatDate(transaction.createdAt || transaction.timestamp);
   const description = formatTransactionDescription(transaction, userId);
 
   return {

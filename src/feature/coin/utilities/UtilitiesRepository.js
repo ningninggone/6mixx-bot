@@ -114,8 +114,7 @@ class UtilitiesRepository {
   async createTransaction(transactionData) {
     try {
       const transaction = new CoinTransaction({
-        ...transactionData,
-        timestamp: new Date()
+        ...transactionData
       });
 
       await transaction.save();
@@ -265,7 +264,7 @@ class UtilitiesRepository {
 
       // Get transactions with pagination
       const transactions = await CoinTransaction.find(query)
-        .sort({ timestamp: -1 }) // Newest first
+        .sort({ createdAt: -1 }) // Newest first
         .skip(skip)
         .limit(limit)
         .lean();
