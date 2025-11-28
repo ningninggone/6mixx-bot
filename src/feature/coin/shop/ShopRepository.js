@@ -865,17 +865,28 @@ class ShopRepository {
         // Add versions from this order
         if (order.versions && order.versions.length > 0) {
           for (const version of order.versions) {
-            product.versions.push({
-              versionId: version.versionId,
-              quantity: version.quantity
-            });
+            // Check if this version already exists, if so add to quantity
+            const existingVersion = product.versions.find(v => v.versionId === version.versionId);
+            if (existingVersion) {
+              existingVersion.quantity += version.quantity;
+            } else {
+              product.versions.push({
+                versionId: version.versionId,
+                quantity: version.quantity
+              });
+            }
           }
         } else if (order.totalQuantity > 0) {
           // For orders without versions, add a null version entry
-          product.versions.push({
-            versionId: null,
-            quantity: order.totalQuantity
-          });
+          const existingNullVersion = product.versions.find(v => v.versionId === null);
+          if (existingNullVersion) {
+            existingNullVersion.quantity += order.totalQuantity;
+          } else {
+            product.versions.push({
+              versionId: null,
+              quantity: order.totalQuantity
+            });
+          }
         }
       }
 
